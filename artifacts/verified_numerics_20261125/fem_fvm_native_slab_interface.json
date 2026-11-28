@@ -1,0 +1,562 @@
+{
+  "command": "PYTHONPATH=../TensorFEM/src:../TensorFVM/src:../TensorDEM/src:../TensorSPH/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/two_layer_conduction.py",
+  "sources": [
+    {
+      "commit": "17f33b9d78bf54ab54e3a54101fdf6b4378633aa",
+      "file": "two_layer_conduction.py",
+      "source_sha256": "ad7d626b696fdcd69ba80f963111726266b1894c7e96fa17a6559e5f82ea3df2"
+    },
+    {
+      "commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+      "file": "thermal.py",
+      "source_sha256": "debf2a43b9f05cce04adff833d257281872b2f2173442ec5a44a9c1f1ff36d75"
+    },
+    {
+      "commit": "e90849f6fbf62fa1792c6db15af22c30735e028c",
+      "file": "energy.py",
+      "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+    },
+    {
+      "commit": "2626285925f51122101936b4308cd977e20be486",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "ab3aa8280b38e9a41f6a0adf84fd2ce0bf97ee46c1a155de052c74a17bf4988b"
+    },
+    {
+      "commit": "89f2d7ab572d797f5febd66cebc633cef5e52723",
+      "file": "contact_chain.py",
+      "source_sha256": "6f9fcd7d8a5155c27dc9319dc18b0838553726baf498bb733ce8bf056e7e45ec"
+    }
+  ],
+  "total_cases_passed": 76,
+  "reference": "Unit-area source-free slab. Flux equals the signed reservoir temperature difference divided by the sum of material, contact, and applicable external film resistances. Interface jump equals flux times contact resistance.",
+  "fem_fvm": [
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 1.6484591469634324e-12,
+        "left_flux_W_m2": 6.139089236967266e-12,
+        "right_flux_W_m2": 5.9117155615240335e-12,
+        "interface_flux_W_m2": 4.511946372076636e-13
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 5.684341886080802e-14,
+        "left_flux_W_m2": 0.0,
+        "right_flux_W_m2": 0.0,
+        "interface_flux_W_m2": 0.0
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 3.8902214782865485e-12,
+        "right_flux_W_m2": 3.0446756227320293e-12,
+        "left_interface_K": 6.252776074688882e-13,
+        "right_interface_K": 7.389644451905042e-13,
+        "jump_K": 8.704148513061227e-14,
+        "interface_flux_W_m2": 3.197442310920451e-13
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 1.3855583347321954e-13,
+        "right_flux_W_m2": 1.3855583347321954e-13,
+        "left_interface_K": 1.7053025658242404e-13,
+        "right_interface_K": 1.7053025658242404e-13,
+        "jump_K": 2.6645352591003757e-14,
+        "interface_flux_W_m2": 5.1514348342607263e-14
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 1.5916157281026244e-12,
+        "left_flux_W_m2": 5.115907697472721e-12,
+        "right_flux_W_m2": 6.59383658785373e-12,
+        "interface_flux_W_m2": 9.094947017729282e-13
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 5.684341886080802e-14,
+        "left_flux_W_m2": 0.0,
+        "right_flux_W_m2": 0.0,
+        "interface_flux_W_m2": 0.0
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 3.7267966490617255e-12,
+        "right_flux_W_m2": 2.8670399387920042e-12,
+        "left_interface_K": 7.389644451905042e-13,
+        "right_interface_K": 6.821210263296962e-13,
+        "jump_K": 3.019806626980426e-14,
+        "interface_flux_W_m2": 5.915268275202834e-13
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        1.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 1.957545237019076e-12,
+        "right_flux_W_m2": 1.680433570072637e-12,
+        "left_interface_K": 1.7053025658242404e-13,
+        "right_interface_K": 2.2737367544323206e-13,
+        "jump_K": 3.019806626980426e-14,
+        "interface_flux_W_m2": 1.0658141036401503e-13
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 5.115907697472721e-13,
+        "left_flux_W_m2": 1.1240786079724785e-11,
+        "right_flux_W_m2": 2.4016344468691386e-12,
+        "interface_flux_W_m2": 1.0331291377951857e-11
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 1.1368683772161603e-13,
+        "left_flux_W_m2": 3.311129148642067e-12,
+        "right_flux_W_m2": 1.4921397450962104e-12,
+        "interface_flux_W_m2": 0.0
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 2.2453150450019166e-12,
+        "right_flux_W_m2": 3.154809746774845e-12,
+        "left_interface_K": 0.0,
+        "right_interface_K": 3.979039320256561e-13,
+        "jump_K": 3.9523939676655573e-13,
+        "interface_flux_W_m2": 3.211653165635653e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        310.0,
+        290.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 3.211653165635653e-12,
+        "right_flux_W_m2": 4.263256414560601e-13,
+        "left_interface_K": 1.7053025658242404e-13,
+        "right_interface_K": 2.2737367544323206e-13,
+        "jump_K": 5.417888360170764e-14,
+        "interface_flux_W_m2": 1.4921397450962104e-13
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 5.115907697472721e-13,
+        "left_flux_W_m2": 1.0587086762825493e-11,
+        "right_flux_W_m2": 3.055333763768431e-12,
+        "interface_flux_W_m2": 7.858602657506708e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "interface_K": 2.2737367544323206e-13,
+        "left_flux_W_m2": 3.311129148642067e-12,
+        "right_flux_W_m2": 2.1458390619955026e-12,
+        "interface_flux_W_m2": 0.0
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 9.57811607804615e-12,
+        "right_flux_W_m2": 4.575895218295045e-12,
+        "left_interface_K": 5.684341886080802e-14,
+        "right_interface_K": 4.547473508864641e-13,
+        "jump_K": 5.142553050063725e-13,
+        "interface_flux_W_m2": 1.3358203432289883e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "wall_K": [
+        290.0,
+        310.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 3.211653165635653e-12,
+        "right_flux_W_m2": 4.263256414560601e-13,
+        "left_interface_K": 1.1368683772161603e-13,
+        "right_interface_K": 1.1368683772161603e-13,
+        "jump_K": 2.6645352591003757e-15,
+        "interface_flux_W_m2": 2.1316282072803006e-14
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        310.0,
+        290.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "left_flux_W_m2": 1.3486101124726702e-11,
+        "right_flux_W_m2": 2.8848035071860068e-12,
+        "left_wall_K": 6.252776074688882e-13,
+        "right_wall_K": 5.684341886080801e-13,
+        "interface_K": 1.1937117960769683e-12,
+        "interface_flux_W_m2": 4.391154106997419e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        310.0,
+        290.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "left_flux_W_m2": 6.146194664324867e-12,
+        "right_flux_W_m2": 3.375077994860476e-13,
+        "left_wall_K": 4.547473508864641e-13,
+        "right_wall_K": 1.1368683772161603e-13,
+        "interface_K": 5.684341886080801e-13,
+        "interface_flux_W_m2": 2.2239987629291136e-12
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        290.0,
+        310.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "left_flux_W_m2": 1.3798739928461146e-11,
+        "right_flux_W_m2": 2.5721647034515627e-12,
+        "left_wall_K": 6.252776074688882e-13,
+        "right_wall_K": 5.684341886080801e-13,
+        "interface_K": 1.1937117960769683e-12,
+        "interface_flux_W_m2": 4.703792910731863e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        290.0,
+        310.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.0,
+      "absolute_errors": {
+        "left_flux_W_m2": 6.348699344016495e-12,
+        "right_flux_W_m2": 4.405364961712621e-13,
+        "left_wall_K": 5.115907697472721e-13,
+        "right_wall_K": 1.1368683772161603e-13,
+        "interface_K": 5.684341886080801e-13,
+        "interface_flux_W_m2": 1.0835776720341528e-12
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        310.0,
+        290.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 2.0584423054970102e-11,
+        "right_flux_W_m2": 4.881428594671888e-12,
+        "left_wall_K": 1.1937117960769683e-12,
+        "right_wall_K": 1.5347723092418164e-12,
+        "left_interface_K": 2.1032064978498966e-12,
+        "right_interface_K": 2.5011104298755527e-12,
+        "jump_K": 3.979039320256561e-13,
+        "interface_flux_W_m2": 6.942002528376179e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        310.0,
+        290.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 4.915179374620493e-12,
+        "right_flux_W_m2": 6.714628852932947e-13,
+        "left_wall_K": 3.979039320256561e-13,
+        "right_wall_K": 2.2737367544323206e-13,
+        "left_interface_K": 6.252776074688882e-13,
+        "right_interface_K": 5.684341886080801e-13,
+        "jump_K": 5.684341886080802e-14,
+        "interface_flux_W_m2": 2.4158453015843406e-13
+      }
+    },
+    {
+      "solver": "fem",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        290.0,
+        310.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 1.5795365015947027e-11,
+        "right_flux_W_m2": 3.304023721284466e-12,
+        "left_wall_K": 1.0800249583553523e-12,
+        "right_wall_K": 1.5347723092418164e-12,
+        "left_interface_K": 1.9326762412674725e-12,
+        "right_interface_K": 2.3874235921539366e-12,
+        "jump_K": 4.547473508864641e-13,
+        "interface_flux_W_m2": 2.1511681325137033e-12
+      }
+    },
+    {
+      "solver": "fvm",
+      "cells_x": 16,
+      "conductivities": [
+        10.0,
+        1.0
+      ],
+      "ambient_K": [
+        290.0,
+        310.0
+      ],
+      "film_coefficients_W_m2_K": [
+        12.0,
+        3.0
+      ],
+      "contact_resistance_m2_K_W": 0.3,
+      "absolute_errors": {
+        "left_flux_W_m2": 6.261657858885883e-12,
+        "right_flux_W_m2": 7.318590178329032e-13,
+        "left_wall_K": 5.115907697472721e-13,
+        "right_wall_K": 1.7053025658242404e-13,
+        "left_interface_K": 6.821210263296962e-13,
+        "right_interface_K": 5.115907697472721e-13,
+        "jump_K": 1.7053025658242404e-13,
+        "interface_flux_W_m2": 4.369837824924616e-13
+      }
+    }
+  ]
+}
