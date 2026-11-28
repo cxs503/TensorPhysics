@@ -640,3 +640,8 @@ modes place analytical zeros at 3 and 15 ms. The command advances both solvers
 to 25 ms, compares all three signed energies to independent quadrature of the
 width-integrated power, and reports differences on 16, 32 and 64 cells per axis.
 Positive energy crosses toward increasing x.
+
+Add `--sph-root` to include TensorSPH. Pairwise heat and timing differences
+use the three common grids. The report also gives the 128-cell SPH refinement.
+The same finest-grid tolerances apply to each solver (40 µJ for the largest
+of the three interval errors and 20 µs for the largest reversal-time error).
