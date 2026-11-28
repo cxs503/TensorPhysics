@@ -228,12 +228,12 @@ def lattice(n):
         g, crossing = lbm.thermal_contact_plane_3d(
             lbm.thermal_stream_3d(post), "x", mid, RESISTANCE, dt=dt, spacing=dx,
             volumetric_heat_capacity=(1., CAPACITY))
-        g, (west, east) = lbm.thermal_temperature_wall_pair_3d(g, "x", (0., 0.), dt=dt, spacing=dx)
+        g, (west, east) = lbm.thermal_temperature_wall_pair_3d(
+            g, "x", (0., 0.), dt=dt, spacing=dx, volumetric_heat_capacity=(1., CAPACITY))
         updated = lbm.thermal_macroscopic_3d(g)
         delta = dx * cp * (updated-field)[0, 0]
         storage[step] = torch.stack((delta[:mid].sum(), delta[mid:].sum()))
-        # Wall diagnostics above use unit capacity. Scale each by its own material.
-        walls[step] = dt * torch.stack((west.squeeze(), CAPACITY*east.squeeze()))
+        walls[step] = dt * torch.stack((west.squeeze(), east.squeeze()))
         flux[step] = crossing.squeeze()
         field = updated
     contact_heat = dt*flux
