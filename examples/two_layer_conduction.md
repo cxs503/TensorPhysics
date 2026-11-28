@@ -652,3 +652,9 @@ in this case. Each grid checks the three interval energies and both reversal
 times against FVM and checks the sum of the interval energies against the
 integrated link heat. To include all four solvers, run
 `python examples/fvm_lbm_double_section_reversal.py --sph-root --dem-root`.
+
+Add `--dg-root` to include quadratic SIPG in the double-reversal test. The
+SDIRK2 mean face power and its endpoint value determine the two partial
+heats during each crossing step. The transverse cosine satisfies the
+adiabatic transverse walls used by DG and the periodic conditions used by the
+other solvers. The JSON report includes the DG split-step energy residual.

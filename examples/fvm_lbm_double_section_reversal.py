@@ -26,7 +26,7 @@ def reference_heat(first, second, end):
     return [quad(power, a, b, epsabs=1e-15)[0] for a, b in zip(edges, edges[1:])]
 
 
-def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None):
+def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None):
     roots = [.003, .015]
     reference = reference_heat(*roots, .025)
     versions = dict(physics=provenance(__file__))
@@ -45,8 +45,14 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None):
     if dem_root is not None:
         solvers.append(("dem", dem_root, "src/tensordem/thermal/contact_chain.py", "subdomain_balance_J",
                         "examples/thermal_section_reversal.py", paired_options, grids))
+    if dg_root is not None:
+        solvers.append(("dg", dg_root, "tensordg/transient_diffusion_2d.py", "subdomain_balance_J",
+                        plate, paired_options, grids))
     for name, root, source, balance_key, script, options, sizes in solvers:
-        runs, versions[name] = run_case(root, script, source, *options)
+        runs, versions[name] = run_case(root, script, source, *options,
+                                        package_root="." if name == "dg" else "src")
+        if name == "dg":
+            versions[name]["face_power"] = provenance(root/"tensordg/poisson_2d_bc.py")
         if name == "sph":
             versions[name]["midpoint_driver"] = provenance(root/"benchmarks/case_conduction_2d/transient_wall_counterflow.py")
         if sorted(run["n"] for run in runs) != list(sizes):
@@ -65,6 +71,10 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None):
             if name == "dem":
                 row["lobe_sum_residual_J"] = run["lobe_sum_residual_J"]
                 passed &= row["lobe_sum_residual_J"] < 1e-12
+            if name == "dg":
+                row["split_step_residual_J"] = run["split_step_residual_J"]
+                row["storage_history_error_J"] = run["storage_history_error_J"]
+                passed &= row["split_step_residual_J"] < 1e-12
             rows.append(row)
             if run["n"] in comparisons:
                 comparisons[run["n"]][name] = row
@@ -90,6 +100,8 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None):
         command += " --sph-root"
     if dem_root is not None:
         command += " --dem-root"
+    if dg_root is not None:
+        command += " --dg-root"
     return dict(command=command, **({"additional_refinement": extra} if extra else {}),
                 section_x_m=3/8, end_s=.025, reference_reversal_times_s=roots,
                 reference_signed_lobe_heat_J=reference, versions=versions,
@@ -105,7 +117,9 @@ if __name__ == "__main__":
                         help="include the SPH fixed-temperature benchmark and its finer grid")
     parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
                         help="include signed heat from the fixed particle network")
+    parser.add_argument("--dg-root", type=Path, nargs="?", const=siblings/"TensorDG",
+                        help="include the quadratic SIPG benchmark")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root, args.dem_root)
+    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root, args.dem_root, args.dg_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)
