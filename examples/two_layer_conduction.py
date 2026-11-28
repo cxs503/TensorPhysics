@@ -63,11 +63,14 @@ def fem(k, left, right, resistance=0., *, films=None):
         # Fourier flux from the adjacent elements, independently of the film law.
         left_flux = k[0] * n * (wall_t[0] - t[ends[0]+1].mean())
         right_flux = k[-1] * n * (t[ends[1]-1].mean() - wall_t[1])
+    # Outward power on the right edge of the last left-material element.
+    element_power = thermal.thermal_element_nodal_power(model, t)
+    interface_flux = -element_power[mid-1, [1, 2]].real.sum()
     face = float(t[[mid, stride + mid]].mean())
     traces = {"interface_K": face}
     if resistance:
         traces = contact_traces(face, float(t[[mid+1, stride+mid+1]].mean()))
-    return {**traces, **wall_data,
+    return {**traces, **wall_data, "interface_flux_W_m2": float(interface_flux),
             "left_flux_W_m2": float(left_flux),
             "right_flux_W_m2": float(right_flux),
             "nodal_temperature_K": t.tolist()}
@@ -85,17 +88,13 @@ def fvm(k, left, right, resistance=0., *, films=None):
     rx[0, n//2-1] = resistance
     t, info = energy.solve_steady_energy(dx, np.array([1.]), k[None, :],
                                          np.zeros((1, n + 1)), np.zeros((2, n)), bc,
-                                         high_order=False, contact_resistance_x=rx)
-    i = n // 2
-    # Reconstruct the interface trace from the two half-cell resistances.
-    face = (k[i-1] * t[0, i-1] + k[i] * t[0, i]) / (k[i-1] + k[i])
+                                         high_order=False, contact_resistance_x=rx,
+                                         return_interior_power=True, return_interior_traces=True)
+    cut = n // 2 - 1
+    a, b = (trace[0, cut] for trace in info["interior_traces"]["x"])
+    traces = contact_traces(a, b) if resistance else {"interface_K": float(a)}
+    traces["interface_flux_W_m2"] = float(info["interior_power"]["x"][0, cut])
     boundary = info["ledger"].boundary
-    traces = {"interface_K": float(face)}
-    if resistance:
-        # Extrapolate from adjacent cells within each material independently.
-        a = t[0, i-1] + 0.5*(t[0, i-1] - t[0, i-2])
-        b = t[0, i] - 0.5*(t[0, i+1] - t[0, i])
-        traces = contact_traces(a, b)
     if films is not None:
         traces.update(left_wall_K=float(1.5*t[0, 0] - .5*t[0, 1]),
                       right_wall_K=float(1.5*t[0, -1] - .5*t[0, -2]))
@@ -203,12 +202,13 @@ def film_runs():
             expected.update(contact_traces(ti, to) if resistance else {"interface_K": ti})
             for solve in (fem, fvm, dem, sph_layered):
                 actual = solve(k, left, right, resistance, films=films)
-                errors = {key: abs(actual[key] - value) for key, value in expected.items()}
+                references = {**expected, "interface_flux_W_m2": flux} if solve in (fem, fvm) else expected
+                errors = {key: abs(actual[key] - value) for key, value in references.items()}
                 runs.append({"solver": solve.__name__, "cells_x": len(k), "conductivities": [10., 1.],
                              "ambient_K": [left, right], "film_coefficients_W_m2_K": films,
                              "contact_resistance_m2_K_W": resistance, "expected": expected,
                              "result": actual, "absolute_errors": errors,
-                             "absolute_tolerances": dict.fromkeys(expected, 1e-8),
+                             "absolute_tolerances": dict.fromkeys(references, 1e-8),
                              "passed": all(error <= 1e-8 for error in errors.values())})
     return runs
 
@@ -231,14 +231,15 @@ def main():
                         continue
                     k = np.repeat([k1, k2], cells // 2)
                     result = solver(k, left, right, resistance=resistance) if resistance else solver(k, left, right)
-                    errors = {key: abs(result[key] - ref) for key, ref in expected.items()}
-                    tolerances = {key: 1e-8 for key in expected}
+                    references = {**expected, "interface_flux_W_m2": flux} if solver in (fem, fvm) else expected
+                    errors = {key: abs(result[key] - ref) for key, ref in references.items()}
+                    tolerances = {key: 1e-8 for key in references}
                     if solver is sph and k1 != k2:
                         tolerances = {"interface_K": 0.05 * abs(left-right),
                                       "left_flux_W_m2": 0.05 * abs(flux),
                                       "right_flux_W_m2": 0.05 * abs(flux)}
                     runs.append({"solver": solver.__name__, "conductivities": [k1, k2],
-                                 "wall_K": [left, right], "contact_resistance_m2_K_W": resistance, "expected": expected, "result": result,
+                                 "wall_K": [left, right], "contact_resistance_m2_K_W": resistance, "expected": references, "result": result,
                                  "cells_x": cells, "absolute_errors": errors, "absolute_tolerances": tolerances,
                                  "passed": all(errors[key] <= tolerances[key] for key in errors)})
     runs.extend(film_runs())

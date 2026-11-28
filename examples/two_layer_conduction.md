@@ -6,6 +6,13 @@ command emits JSON with solver source revisions and hashes, independent series
 resistance predictions, computed temperatures and fluxes, absolute errors,
 tolerances and pass flags. It exits unsuccessfully if any case misses its gate.
 
+The FEM and FVM rows also report `interface_flux_W_m2`, positive left to
+right. FEM sums the outward nodal powers on the left element's interface edge.
+FVM reads the power on the same face and both one-sided temperatures directly
+from the steady energy solver. The represented contact area is 1 m². Each
+interface flux is checked against the series resistance prediction in both
+directions, with fixed-temperature ends and with external films.
+
 The unit-area slab has two equal 0.5 m layers, a 20 K wall-temperature
 difference and zero internal heating. Both heat-flow directions are tested.
 For layer conductivities 10 and 1 W/(m K), perfect contact gives an exact
