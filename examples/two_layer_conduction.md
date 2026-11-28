@@ -665,3 +665,15 @@ Q4 reconstructs section power from four adjacent element columns on the
 uniform mesh. The nodal weak form independently checks energy transfer and
 storage in each subdomain. The transverse cosine satisfies Q4's adiabatic
 walls. FEM and SPH also report their 128-cell refinements.
+
+### Contact jumps below the spacing of absolute temperatures
+
+Run `python examples/fvm_sph_contact_jumps.py` with sibling TensorFVM and
+TensorSPH checkouts, or specify their paths with `--fvm-root` and
+`--sph-root`. Three layers occupy 0.25, 0.5 and 0.25 m. Either interface
+can carry a resistance of 1e-15 m² K/W alongside a perfect or finite contact.
+The two wall drives reverse the sign of the heat flux at a 300 K datum.
+For each section the reference is the imposed wall difference divided by
+the total series resistance, multiplied by the local contact resistance.
+All four transverse rows are checked. The solution is uniform across the
+width, satisfying both the FVM insulated and SPH periodic side conditions.
