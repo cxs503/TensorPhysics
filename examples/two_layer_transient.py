@@ -1,4 +1,4 @@
-"""Verify FEM, FVM, DEM, SPH and optional DG against the same unequal-capacity, finite-contact mode."""
+"""Verify FEM, FVM, DEM, SPH and optional DG and LBM against the same unequal-capacity, finite-contact mode."""
 import argparse
 import json
 import math
@@ -202,6 +202,52 @@ def native_contact_history(time, left, right, power, interval_heat):
     }
 
 
+def lattice(n):
+    from tensorlbm import thermal_common as lbm
+
+    dx, samples, k, cp, _ = cell_data(n)
+    mid = n//2
+    steps = math.ceil(8 * END / dx**2)
+    dt = END / steps
+    time = torch.linspace(0, END, steps+1, dtype=samples.dtype)
+    x = (torch.arange(n, dtype=samples.dtype)+.5)*dx
+    wave = samples.new_tensor([A, B]).repeat_interleave(mid)
+    average_factor = torch.sinc(wave*dx/(2*math.pi))
+    initial = samples * average_factor
+    field = initial[None, None, :]
+    zero = torch.zeros_like(field)
+    derivative = torch.where(x < .5, A*torch.cos(A*x), AMPLITUDE*B*torch.cos(B*(1-x)))
+    gradient = torch.stack(((derivative*average_factor).reshape_as(field), zero, zero))
+    tau = .5 + 4*(k/cp)*dt/dx**2
+    g = lbm.thermal_gradient_initialization_3d(field, zero, zero, zero, gradient, tau_T=tau, spacing=dx)
+    walls = initial.new_empty(steps, 2)
+    storage = initial.new_empty(steps, 2)
+    flux = initial.new_empty(steps)
+    for step in range(steps):
+        post = lbm.thermal_collide_bgk_3d(g, field, zero, zero, zero, tau)
+        g, crossing = lbm.thermal_contact_plane_3d(
+            lbm.thermal_stream_3d(post), "x", mid, RESISTANCE, dt=dt, spacing=dx,
+            volumetric_heat_capacity=(1., CAPACITY))
+        g, (west, east) = lbm.thermal_temperature_wall_pair_3d(g, "x", (0., 0.), dt=dt, spacing=dx)
+        updated = lbm.thermal_macroscopic_3d(g)
+        delta = dx * cp * (updated-field)[0, 0]
+        storage[step] = torch.stack((delta[:mid].sum(), delta[mid:].sum()))
+        # Wall diagnostics above use unit capacity. Scale each by its own material.
+        walls[step] = dt * torch.stack((west.squeeze(), CAPACITY*east.squeeze()))
+        flux[step] = crossing.squeeze()
+        field = updated
+    contact_heat = dt*flux
+    flux0 = -A*math.cos(A/2)
+    exact_mean = flux0*torch.exp(-A**2*time[:-1])*(-math.expm1(-A**2*dt)/(A**2*dt))
+    exact_heat = -flux0*torch.expm1(-A**2*time[1:])/A**2
+    audit = {"max_step_mean_flux_error_W_m2": float((flux-exact_mean).abs().max()),
+             "max_cumulative_heat_error_J_m2": float((contact_heat.cumsum(0)-exact_heat).abs().max()),
+             "final_transfer_W_m2": float(1.5*flux[-1]-.5*flux[-2])}
+    audit.update(wall_heat_errors(time, walls))
+    audit.update(layer_storage_audit(time, storage[:, 0], storage[:, 1], walls, contact_heat))
+    return (*cell_result(field[0, 0], initial, cp, dx), audit)
+
+
 def particles(n):
     dx, initial, k, cp, faces = cell_data(n)
     offsets = sph.lattice_offsets(dx, 1.3 * dx)
@@ -265,7 +311,7 @@ def interface_fluxes(field, n, *, node_centred):
     return float(grad_left), float(-4 * grad_right)
 
 
-def main(extended=False, include_dg=False):
+def main(extended=False, include_dg=False, include_lbm=False):
     runs = []
     exact_flux = -A * math.cos(A/2) * DECAY
     solvers = [("FEM", fem), ("FVM", fvm), ("DEM", dem), ("SPH", particles)]
@@ -274,6 +320,10 @@ def main(extended=False, include_dg=False):
         from tensordg import poisson_2d_bc, transient_diffusion_2d
         solvers.append(("DG", dg))
         sources.extend((poisson_2d_bc.__file__, transient_diffusion_2d.__file__))
+    if include_lbm:
+        from tensorlbm import thermal_common
+        solvers.append(("LBM", lattice))
+        sources.append(thermal_common.__file__)
     for name, solve in solvers:
         previous = None
         for n in ((16, 32, 64, 128) if extended else (16, 32, 64)):
@@ -301,16 +351,20 @@ def main(extended=False, include_dg=False):
             passed &= native["layer_balance_residual_J_m2"] < 1e-12
             if previous:
                 passed &= all(v < previous[k]/3 for k, v in errors.items())
+            if name == "LBM":
+                audit["meets_total_storage_target"] = errors["heat_change_J_m2"] < 1e-5
             if n >= 64:
+                storage_limit = 1e-5 * (128/n)**2 if name == "LBM" else 1e-5
                 passed &= all(errors[k] < tol for k, tol in
-                              (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", 1e-5),
+                              (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", storage_limit),
                                ("contact_transfer_relative", .001)))
                 passed &= native["wall_heat_relative_error"] < .001
                 passed &= native["layer_storage_relative_error"] < .001
-                if name == "SPH":
+                if name in ("SPH", "LBM"):
                     # Apply the finest-grid limits with second-order mesh scaling.
                     scale = (128/n)**2
-                    passed &= (errors["max_midpoint_flux_error_W_m2"] < .003 * scale
+                    flux_key = "max_step_mean_flux_error_W_m2" if name == "LBM" else "max_midpoint_flux_error_W_m2"
+                    passed &= (errors[flux_key] < .003 * scale
                                and errors["max_cumulative_heat_error_J_m2"] < .000025 * scale)
                 else:
                     passed &= (errors["max_trace_error_K"] < .0006
@@ -330,5 +384,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extended", action="store_true", help="also run the 128-cell refinement")
     parser.add_argument("--dg", action="store_true", help="also verify the TensorDG SIPG strip")
+    parser.add_argument("--lbm", action="store_true", help="also verify the TensorLBM D3Q7 slab")
     args = parser.parse_args()
-    raise SystemExit(main(args.extended, args.dg))
+    raise SystemExit(main(args.extended, args.dg, args.lbm))

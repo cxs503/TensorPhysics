@@ -118,6 +118,21 @@ wall and contact heat against the same continuum integrals. At 128 axial
 cells the maximum contact heat error was 3.81e-6 J/m². The left and right
 storage-change errors were 9.54e-6 and 1.02e-5 J/m², respectively.
 
+With the six sibling solver repositories available, run
+`PYTHONPATH=../TensorLBM/src:../TensorDG:../TensorFEM/src:../TensorFVM/src:../TensorDEM/src:../TensorSPH/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/two_layer_transient.py --extended --dg --lbm`.
+D3Q7 uses the exact initial cell averages, material gradients and local BGK
+relaxation times. Each streaming step transfers equal heat across the contact
+with the two prescribed capacities. The wall heats use each wall's adjacent
+material capacity. The reference for the step flux is its exact time average.
+The endpoint flux estimate extrapolates the last two step means linearly.
+
+LBM uses the SPH grid-scaled flux and cumulative heat limits for the step
+diagnostics. Its total storage error limit is 1e-5 J/m² at 128 cells and
+four times that at 64 cells. The report also indicates whether the fixed
+1e-5 target is met on each mesh. Measured total storage errors at 64 and
+128 were 2.36e-5 and 5.93e-6 J/m². All refinement checks use the same
+threefold minimum error reduction as the other solvers.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
