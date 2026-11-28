@@ -1,0 +1,995 @@
+{
+  "sources": [
+    {
+      "commit": "eda3816f86a1bd21f963bbf80cba0eb9a68c3f09",
+      "file": "two_layer_transient.py",
+      "source_sha256": "9a11a0e37ab2fc13e986fb11bf58e7230a97a293c036897694dfebe496d995a7"
+    },
+    {
+      "commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+      "file": "thermal.py",
+      "source_sha256": "debf2a43b9f05cce04adff833d257281872b2f2173442ec5a44a9c1f1ff36d75"
+    },
+    {
+      "commit": "e90849f6fbf62fa1792c6db15af22c30735e028c",
+      "file": "energy.py",
+      "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+    },
+    {
+      "commit": "89f2d7ab572d797f5febd66cebc633cef5e52723",
+      "file": "contact_chain.py",
+      "source_sha256": "6f9fcd7d8a5155c27dc9319dc18b0838553726baf498bb733ce8bf056e7e45ec"
+    },
+    {
+      "commit": "0c757cd91c4b5e0072d0b4ad23e403c72290af9a",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "36081b621ba63c59c62073e37274932b01d6cc00a6e53027ef7b9aa8174cce02"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "poisson_2d_bc.py",
+      "source_sha256": "cca311eedf8523d8dd24e1f9b30dc2e8386bef39f437696bd572d7fa9b51fa3a"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "transient_diffusion_2d.py",
+      "source_sha256": "c009fac23474084fa1bb98a586a1b572b153bbf8c3312394c8dd74a792c007d7"
+    },
+    {
+      "commit": "24dd5191078ce143c955df13a2b4b5ecbe92d2a7",
+      "file": "thermal_common.py",
+      "source_sha256": "eb0087d4a357830157464352ca0a4deff0e2bb6383e9307fa1dd6936b8097a7f"
+    }
+  ],
+  "time_s": 0.015,
+  "analytic_interface_flux_W_m2": 2.388157755560381,
+  "analytic_jump_K": 0.7536566363491336,
+  "analytic_layer_heat_changes_J_m2": [
+    -0.10262837738197728,
+    0.12753019738787758
+  ],
+  "analytic_heat_change_J_m2": 0.024901820005900306,
+  "runs": [
+    {
+      "solver": "FEM",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.001734809563578743,
+        "jump_K": 0.0017261726130977095,
+        "heat_change_J_m2": 6.944849292277178e-06,
+        "max_trace_error_K": 0.001274743027289249,
+        "max_flux_error_W_m2": 0.005469828453146697,
+        "max_cumulative_heat_error_J_m2": 4.452526990384592e-05,
+        "max_west_wall_heat_error_J_m2": 6.919595473366819e-05,
+        "max_east_wall_heat_error_J_m2": 7.614080402550127e-05,
+        "max_left_storage_change_error_J_m2": 0.0001137212246374586,
+        "max_right_storage_change_error_J_m2": 0.00012066607392974271,
+        "contact_transfer_relative": 0.0022903966207471482
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.43458809828806,
+        "right_W_m2": 2.417638511109674,
+        "left_relative_error": 0.019441907729744745,
+        "right_relative_error": 0.012344559516913156,
+        "native_history": {
+          "final_transfer_W_m2": 2.3826879271072343,
+          "max_trace_error_K": 0.001274743027289249,
+          "max_flux_error_W_m2": 0.005469828453146697,
+          "max_cumulative_heat_error_J_m2": 4.452526990384592e-05,
+          "wall_heat_relative_error": 0.001150996308914326,
+          "max_west_wall_heat_error_J_m2": 6.919595473366819e-05,
+          "max_east_wall_heat_error_J_m2": 7.614080402550127e-05,
+          "layer_balance_residual_J_m2": 7.28583859910259e-17,
+          "max_left_storage_change_error_J_m2": 0.0001137212246374586,
+          "max_right_storage_change_error_J_m2": 0.00012066607392974271,
+          "layer_storage_relative_error": 0.0011080875245079082
+        },
+        "contact_transfer_W_m2": 2.3826879271072343,
+        "contact_transfer_relative_error": 0.0022903966207471482
+      }
+    },
+    {
+      "solver": "FEM",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.00043487970446343116,
+        "jump_K": 0.0004287297590590544,
+        "heat_change_J_m2": 1.795342667289257e-06,
+        "max_trace_error_K": 0.0003162972456806079,
+        "max_flux_error_W_m2": 0.0013585421394233244,
+        "max_cumulative_heat_error_J_m2": 1.1030854068380669e-05,
+        "max_west_wall_heat_error_J_m2": 1.679994246019112e-05,
+        "max_east_wall_heat_error_J_m2": 1.8595285128056305e-05,
+        "max_left_storage_change_error_J_m2": 2.7830796528710566e-05,
+        "max_right_storage_change_error_J_m2": 2.9626139195992884e-05,
+        "contact_transfer_relative": 0.0005688661631586545
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.402027885370387,
+        "right_W_m2": 2.3980458676166876,
+        "left_relative_error": 0.0058078783856352345,
+        "right_relative_error": 0.004140476915012847,
+        "native_history": {
+          "final_transfer_W_m2": 2.3867992134209577,
+          "max_trace_error_K": 0.0003162972456806079,
+          "max_flux_error_W_m2": 0.0013585421394233244,
+          "max_cumulative_heat_error_J_m2": 1.1030854068380669e-05,
+          "wall_heat_relative_error": 0.0002794480087178352,
+          "max_west_wall_heat_error_J_m2": 1.679994246019112e-05,
+          "max_east_wall_heat_error_J_m2": 1.8595285128056305e-05,
+          "layer_balance_residual_J_m2": 6.852157730108388e-17,
+          "max_left_storage_change_error_J_m2": 2.7830796528710566e-05,
+          "max_right_storage_change_error_J_m2": 2.9626139195992884e-05,
+          "layer_storage_relative_error": 0.00027118032301266776
+        },
+        "contact_transfer_W_m2": 2.3867992134209577,
+        "contact_transfer_relative_error": 0.0005688661631586545
+      }
+    },
+    {
+      "solver": "FEM",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.00010867724417507052,
+        "jump_K": 0.00010700734100599352,
+        "heat_change_J_m2": 4.5246050787289827e-07,
+        "max_trace_error_K": 7.892569075840239e-05,
+        "max_flux_error_W_m2": 0.0003390806887382247,
+        "max_cumulative_heat_error_J_m2": 2.7514229701680604e-06,
+        "max_west_wall_heat_error_J_m2": 4.169015248425834e-06,
+        "max_east_wall_heat_error_J_m2": 4.621475758789795e-06,
+        "max_left_storage_change_error_J_m2": 6.9204382186910385e-06,
+        "max_right_storage_change_error_J_m2": 7.3728987265153645e-06,
+        "contact_transfer_relative": 0.00014198420851752047
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3918878988745718,
+        "right_W_m2": 2.390933906066863,
+        "left_relative_error": 0.0015619333796126345,
+        "right_relative_error": 0.0011624652936004232,
+        "native_history": {
+          "final_transfer_W_m2": 2.387818674871643,
+          "max_trace_error_K": 7.892569075840239e-05,
+          "max_flux_error_W_m2": 0.0003390806887382247,
+          "max_cumulative_heat_error_J_m2": 2.7514229701680604e-06,
+          "wall_heat_relative_error": 6.934684521970897e-05,
+          "max_west_wall_heat_error_J_m2": 4.169015248425834e-06,
+          "max_east_wall_heat_error_J_m2": 4.621475758789795e-06,
+          "layer_balance_residual_J_m2": 6.591949208711867e-17,
+          "max_left_storage_change_error_J_m2": 6.9204382186910385e-06,
+          "max_right_storage_change_error_J_m2": 7.3728987265153645e-06,
+          "layer_storage_relative_error": 6.743201437292086e-05
+        },
+        "contact_transfer_W_m2": 2.387818674871643,
+        "contact_transfer_relative_error": 0.00014198420851752047
+      }
+    },
+    {
+      "solver": "FEM",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 2.717963013743052e-05,
+        "jump_K": 2.6740903115052284e-05,
+        "heat_change_J_m2": 1.1334058275941361e-07,
+        "max_trace_error_K": 1.9722144238287775e-05,
+        "max_flux_error_W_m2": 8.473553085686092e-05,
+        "max_cumulative_heat_error_J_m2": 6.874624096306348e-07,
+        "max_west_wall_heat_error_J_m2": 1.0403215904564167e-06,
+        "max_east_wall_heat_error_J_m2": 1.1536621792179735e-06,
+        "max_left_storage_change_error_J_m2": 1.7277840048401938e-06,
+        "max_right_storage_change_error_J_m2": 1.841124587620424e-06,
+        "contact_transfer_relative": 3.5481546668991726e-05
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3891216601068095,
+        "right_W_m2": 2.3888889757062515,
+        "left_relative_error": 0.0004036184561861944,
+        "right_relative_error": 0.0003061858640485138,
+        "native_history": {
+          "final_transfer_W_m2": 2.388073020029524,
+          "max_trace_error_K": 1.9722144238287775e-05,
+          "max_flux_error_W_m2": 8.473553085686092e-05,
+          "max_cumulative_heat_error_J_m2": 6.874624096306348e-07,
+          "wall_heat_relative_error": 1.730457098695978e-05,
+          "max_west_wall_heat_error_J_m2": 1.0403215904564167e-06,
+          "max_east_wall_heat_error_J_m2": 1.1536621792179735e-06,
+          "layer_balance_residual_J_m2": 1.8951853975046618e-16,
+          "max_left_storage_change_error_J_m2": 1.7277840048401938e-06,
+          "max_right_storage_change_error_J_m2": 1.841124587620424e-06,
+          "layer_storage_relative_error": 1.6835343682863416e-05
+        },
+        "contact_transfer_W_m2": 2.388073020029524,
+        "contact_transfer_relative_error": 3.5481546668991726e-05
+      }
+    },
+    {
+      "solver": "FVM",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.0027068206800822114,
+        "jump_K": 0.02996574569682431,
+        "heat_change_J_m2": 1.578498377378945e-05,
+        "max_trace_error_K": 0.007055585042262447,
+        "max_flux_error_W_m2": 0.031159472855259107,
+        "max_cumulative_heat_error_J_m2": 0.0002995248530780689,
+        "max_west_wall_heat_error_J_m2": 0.00014676605089273403,
+        "max_east_wall_heat_error_J_m2": 0.00016255103466637777,
+        "max_left_storage_change_error_J_m2": 0.00044629090397092785,
+        "max_right_storage_change_error_J_m2": 0.0004620758877447173,
+        "contact_transfer_relative": 0.005068450608515129
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.5123389035950154,
+        "right_W_m2": 2.459443144320929,
+        "left_relative_error": 0.051998720664705456,
+        "right_relative_error": 0.02984953091753373,
+        "native_history": {
+          "final_transfer_W_m2": 2.376053495930981,
+          "max_trace_error_K": 0.007055585042262447,
+          "max_flux_error_W_m2": 0.031159472855259107,
+          "max_cumulative_heat_error_J_m2": 0.0002995248530780689,
+          "wall_heat_relative_error": 0.002441286972651239,
+          "max_west_wall_heat_error_J_m2": 0.00014676605089273403,
+          "max_east_wall_heat_error_J_m2": 0.00016255103466637777,
+          "layer_balance_residual_J_m2": 5.0306980803327406e-17,
+          "max_left_storage_change_error_J_m2": 0.00044629090397092785,
+          "max_right_storage_change_error_J_m2": 0.0004620758877447173,
+          "layer_storage_relative_error": 0.004348611128380772
+        },
+        "contact_transfer_W_m2": 2.376053495930981,
+        "contact_transfer_relative_error": 0.005068450608515129
+      }
+    },
+    {
+      "solver": "FVM",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.0006939319625361984,
+        "jump_K": 0.007110416506062034,
+        "heat_change_J_m2": 3.973911360841825e-06,
+        "max_trace_error_K": 0.001836622631214535,
+        "max_flux_error_W_m2": 0.008086174745069119,
+        "max_cumulative_heat_error_J_m2": 7.526957190918254e-05,
+        "max_west_wall_heat_error_J_m2": 3.669146573166693e-05,
+        "max_east_wall_heat_error_J_m2": 4.066537709264406e-05,
+        "max_left_storage_change_error_J_m2": 0.0001119610376409258,
+        "max_right_storage_change_error_J_m2": 0.00011593494900175028,
+        "contact_transfer_relative": 0.0012641533856216913
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.4286098095167645,
+        "right_W_m2": 2.4163355110388096,
+        "left_relative_error": 0.01693860209284681,
+        "right_relative_error": 0.011798950640016015,
+        "native_history": {
+          "final_transfer_W_m2": 2.3851387578482908,
+          "max_trace_error_K": 0.001836622631214535,
+          "max_flux_error_W_m2": 0.008086174745069119,
+          "max_cumulative_heat_error_J_m2": 7.526957190918254e-05,
+          "wall_heat_relative_error": 0.0006103209615121722,
+          "max_west_wall_heat_error_J_m2": 3.669146573166693e-05,
+          "max_east_wall_heat_error_J_m2": 4.066537709264406e-05,
+          "layer_balance_residual_J_m2": 3.0357660829594124e-17,
+          "max_left_storage_change_error_J_m2": 0.0001119610376409258,
+          "max_right_storage_change_error_J_m2": 0.00011593494900175028,
+          "layer_storage_relative_error": 0.0010909364495183711
+        },
+        "contact_transfer_W_m2": 2.3851387578482908,
+        "contact_transfer_relative_error": 0.0012641533856216913
+      }
+    },
+    {
+      "solver": "FVM",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.00017539428194557338,
+        "jump_K": 0.0017231493316547386,
+        "heat_change_J_m2": 9.952955696522492e-07,
+        "max_trace_error_K": 0.00046892331088832506,
+        "max_flux_error_W_m2": 0.0020612376343187577,
+        "max_cumulative_heat_error_J_m2": 1.8841709006157947e-05,
+        "max_west_wall_heat_error_J_m2": 9.17289251167741e-06,
+        "max_east_wall_heat_error_J_m2": 1.0168188080431073e-05,
+        "max_left_storage_change_error_J_m2": 2.8014601517370452e-05,
+        "max_right_storage_change_error_J_m2": 2.9009897087012293e-05,
+        "contact_transfer_relative": 0.0003158441731244688
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3993521329038288,
+        "right_W_m2": 2.3964440062486005,
+        "left_relative_error": 0.004687453045086221,
+        "right_relative_error": 0.0034697250082942332,
+        "native_history": {
+          "final_transfer_W_m2": 2.387403469848785,
+          "max_trace_error_K": 0.00046892331088832506,
+          "max_flux_error_W_m2": 0.0020612376343187577,
+          "max_cumulative_heat_error_J_m2": 1.8841709006157947e-05,
+          "wall_heat_relative_error": 0.00015258067416868006,
+          "max_west_wall_heat_error_J_m2": 9.17289251167741e-06,
+          "max_east_wall_heat_error_J_m2": 1.0168188080431073e-05,
+          "layer_balance_residual_J_m2": 5.160802341031001e-17,
+          "max_left_storage_change_error_J_m2": 2.8014601517370452e-05,
+          "max_right_storage_change_error_J_m2": 2.9009897087012293e-05,
+          "layer_storage_relative_error": 0.0002729712992840335
+        },
+        "contact_transfer_W_m2": 2.387403469848785,
+        "contact_transfer_relative_error": 0.0003158441731244688
+      }
+    },
+    {
+      "solver": "FVM",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 4.4072599126088186e-05,
+        "jump_K": 0.0004235864600633521,
+        "heat_change_J_m2": 2.4893894187000276e-07,
+        "max_trace_error_K": 0.00011849880286629588,
+        "max_flux_error_W_m2": 0.0005204557274565147,
+        "max_cumulative_heat_error_J_m2": 4.71194750916587e-06,
+        "max_west_wall_heat_error_J_m2": 2.2932253315732787e-06,
+        "max_east_wall_heat_error_J_m2": 2.5421642707024183e-06,
+        "max_left_storage_change_error_J_m2": 7.00517283903912e-06,
+        "max_right_storage_change_error_J_m2": 7.254111780902184e-06,
+        "contact_transfer_relative": 7.894877058578498e-05
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3910840078097237,
+        "right_W_m2": 2.3903798503444023,
+        "left_relative_error": 0.0012253178176899748,
+        "right_relative_error": 0.000930463985826524,
+        "native_history": {
+          "final_transfer_W_m2": 2.3879692134416146,
+          "max_trace_error_K": 0.00011849880286629588,
+          "max_flux_error_W_m2": 0.0005204557274565147,
+          "max_cumulative_heat_error_J_m2": 4.71194750916587e-06,
+          "wall_heat_relative_error": 3.8145205197456366e-05,
+          "max_west_wall_heat_error_J_m2": 2.2932253315732787e-06,
+          "max_east_wall_heat_error_J_m2": 2.5421642707024183e-06,
+          "layer_balance_residual_J_m2": 6.526897078362737e-17,
+          "max_left_storage_change_error_J_m2": 7.00517283903912e-06,
+          "max_right_storage_change_error_J_m2": 7.254111780902184e-06,
+          "layer_storage_relative_error": 6.825765950645644e-05
+        },
+        "contact_transfer_W_m2": 2.3879692134416146,
+        "contact_transfer_relative_error": 7.894877058578498e-05
+      }
+    },
+    {
+      "solver": "DEM",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.002411469420293022,
+        "jump_K": 0.0026854178100607085,
+        "heat_change_J_m2": 9.46455183724465e-05,
+        "max_trace_error_K": 0.0024915361222972443,
+        "max_flux_error_W_m2": 0.009040803054585211,
+        "max_cumulative_heat_error_J_m2": 0.00011683942550655413,
+        "max_west_wall_heat_error_J_m2": 0.0007975719362554104,
+        "max_east_wall_heat_error_J_m2": 0.0008922174546278222,
+        "max_left_storage_change_error_J_m2": 0.0009144113617620686,
+        "max_right_storage_change_error_J_m2": 0.0010090568801345012,
+        "contact_transfer_relative": 0.0035631847190642496
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.467459109527404,
+        "right_W_m2": 2.4426888596579754,
+        "left_relative_error": 0.03320607852742752,
+        "right_relative_error": 0.022833962275159214,
+        "native_history": {
+          "final_transfer_W_m2": 2.3796483083390534,
+          "max_trace_error_K": 0.0024915361222972443,
+          "max_flux_error_W_m2": 0.009040803054585211,
+          "max_cumulative_heat_error_J_m2": 0.00011683942550655413,
+          "wall_heat_relative_error": 0.013266705521398978,
+          "max_west_wall_heat_error_J_m2": 0.0007975719362554104,
+          "max_east_wall_heat_error_J_m2": 0.0008922174546278222,
+          "layer_balance_residual_J_m2": 4.85722573273506e-17,
+          "max_left_storage_change_error_J_m2": 0.0009144113617620686,
+          "max_right_storage_change_error_J_m2": 0.0010090568801345012,
+          "layer_storage_relative_error": 0.008909927108743802
+        },
+        "contact_transfer_W_m2": 2.3796483083390534,
+        "contact_transfer_relative_error": 0.0035631847190642496
+      }
+    },
+    {
+      "solver": "DEM",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.0006028878230991408,
+        "jump_K": 0.0006706595460771458,
+        "heat_change_J_m2": 2.3580578601200414e-05,
+        "max_trace_error_K": 0.0006259328054729618,
+        "max_flux_error_W_m2": 0.0022729015939266795,
+        "max_cumulative_heat_error_J_m2": 3.0098880703127717e-05,
+        "max_west_wall_heat_error_J_m2": 0.00019978967564047295,
+        "max_east_wall_heat_error_J_m2": 0.00022337025424173929,
+        "max_left_storage_change_error_J_m2": 0.00022988855634349659,
+        "max_right_storage_change_error_J_m2": 0.0002534691349446727,
+        "contact_transfer_relative": 0.0008898741333002169
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.4099953634006113,
+        "right_W_m2": 2.4041580896778108,
+        "left_relative_error": 0.00914412282412469,
+        "right_relative_error": 0.006699864814280421,
+        "native_history": {
+          "final_transfer_W_m2": 2.3860325957474675,
+          "max_trace_error_K": 0.0006259328054729618,
+          "max_flux_error_W_m2": 0.0022729015939266795,
+          "max_cumulative_heat_error_J_m2": 3.0098880703127717e-05,
+          "wall_heat_relative_error": 0.0033232748952806363,
+          "max_west_wall_heat_error_J_m2": 0.00019978967564047295,
+          "max_east_wall_heat_error_J_m2": 0.00022337025424173929,
+          "layer_balance_residual_J_m2": 3.686287386450715e-17,
+          "max_left_storage_change_error_J_m2": 0.00022988855634349659,
+          "max_right_storage_change_error_J_m2": 0.0002534691349446727,
+          "layer_storage_relative_error": 0.0022400096562753186
+        },
+        "contact_transfer_W_m2": 2.3860325957474675,
+        "contact_transfer_relative_error": 0.0008898741333002169
+      }
+    },
+    {
+      "solver": "DEM",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.00015071218039908185,
+        "jump_K": 0.0001676116342573808,
+        "heat_change_J_m2": 5.889948827567104e-06,
+        "max_trace_error_K": 0.00015665656521679505,
+        "max_flux_error_W_m2": 0.0005689646554003502,
+        "max_cumulative_heat_error_J_m2": 7.579925464823445e-06,
+        "max_west_wall_heat_error_J_m2": 4.997225508279052e-05,
+        "max_east_wall_heat_error_J_m2": 5.5862203909073926e-05,
+        "max_left_storage_change_error_J_m2": 5.755218054732947e-05,
+        "max_right_storage_change_error_J_m2": 6.344212937489657e-05,
+        "contact_transfer_relative": 0.00022239787480582418
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.393860643250008,
+        "right_W_m2": 2.3924508074114854,
+        "left_relative_error": 0.0023879861689826143,
+        "right_relative_error": 0.0017976416512304194,
+        "native_history": {
+          "final_transfer_W_m2": 2.3876266343508434,
+          "max_trace_error_K": 0.00015665656521679505,
+          "max_flux_error_W_m2": 0.0005689646554003502,
+          "max_cumulative_heat_error_J_m2": 7.579925464823445e-06,
+          "wall_heat_relative_error": 0.0008312318454135149,
+          "max_west_wall_heat_error_J_m2": 4.997225508279052e-05,
+          "max_east_wall_heat_error_J_m2": 5.5862203909073926e-05,
+          "layer_balance_residual_J_m2": 5.0523821237824507e-17,
+          "max_left_storage_change_error_J_m2": 5.755218054732947e-05,
+          "max_right_storage_change_error_J_m2": 6.344212937489657e-05,
+          "layer_storage_relative_error": 0.0005607823295609884
+        },
+        "contact_transfer_W_m2": 2.3876266343508434,
+        "contact_transfer_relative_error": 0.00022239787480582418
+      }
+    },
+    {
+      "solver": "DEM",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 3.76772816214066e-05,
+        "jump_K": 4.189944574839455e-05,
+        "heat_change_J_m2": 1.4721600813463742e-06,
+        "max_trace_error_K": 3.9174563056465495e-05,
+        "max_flux_error_W_m2": 0.00014228342451705345,
+        "max_cumulative_heat_error_J_m2": 1.8984258994825254e-06,
+        "max_west_wall_heat_error_J_m2": 1.2494616598135444e-05,
+        "max_east_wall_heat_error_J_m2": 1.3966776676033188e-05,
+        "max_left_storage_change_error_J_m2": 1.4393042496008146e-05,
+        "max_right_storage_change_error_J_m2": 1.586520257729207e-05,
+        "contact_transfer_relative": 5.559487401496366e-05
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.389613548516337,
+        "right_W_m2": 2.389267449485061,
+        "left_relative_error": 0.0006095882705263733,
+        "right_relative_error": 0.00046466525173904927,
+        "native_history": {
+          "final_transfer_W_m2": 2.3880249862308327,
+          "max_trace_error_K": 3.9174563056465495e-05,
+          "max_flux_error_W_m2": 0.00014228342451705345,
+          "max_cumulative_heat_error_J_m2": 1.8984258994825254e-06,
+          "wall_heat_relative_error": 0.0002078337908784743,
+          "max_west_wall_heat_error_J_m2": 1.2494616598135444e-05,
+          "max_east_wall_heat_error_J_m2": 1.3966776676033188e-05,
+          "layer_balance_residual_J_m2": 7.43762690325056e-17,
+          "max_left_storage_change_error_J_m2": 1.4393042496008146e-05,
+          "max_right_storage_change_error_J_m2": 1.586520257729207e-05,
+          "layer_storage_relative_error": 0.00014024427612684568
+        },
+        "contact_transfer_W_m2": 2.3880249862308327,
+        "contact_transfer_relative_error": 5.559487401496366e-05
+      }
+    },
+    {
+      "solver": "SPH",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.005509624524751677,
+        "jump_K": 0.035729334757402365,
+        "heat_change_J_m2": 4.865864220145871e-05,
+        "max_midpoint_flux_error_W_m2": 0.05470092179710351,
+        "max_cumulative_heat_error_J_m2": 0.0005066416541297247,
+        "max_west_wall_heat_error_J_m2": 0.0003875974949863678,
+        "max_east_wall_heat_error_J_m2": 0.00043625613718775713,
+        "max_left_storage_change_error_J_m2": 0.0008942391491160856,
+        "max_right_storage_change_error_J_m2": 0.0009428977913175374,
+        "contact_transfer_relative": 0.00832426428038402
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.437531085392905,
+        "right_W_m2": 2.3120065810047876,
+        "left_relative_error": 0.020674232980450125,
+        "right_relative_error": 0.03188699506064441,
+        "left_gradient_truncation_W_m2": 0.12799144088428438,
+        "left_temperature_field_contribution_W_m2": -0.07861811105176031,
+        "right_gradient_truncation_W_m2": 0.07719047136236146,
+        "right_temperature_field_contribution_W_m2": -0.15334164591795485,
+        "native_history": {
+          "final_transfer_W_m2": 2.3682780992598476,
+          "max_midpoint_flux_error_W_m2": 0.05470092179710351,
+          "max_cumulative_heat_error_J_m2": 0.0005066416541297247,
+          "wall_heat_relative_error": 0.0064472451863819905,
+          "max_west_wall_heat_error_J_m2": 0.0003875974949863678,
+          "max_east_wall_heat_error_J_m2": 0.00043625613718775713,
+          "layer_balance_residual_J_m2": 1.5612511283791264e-17,
+          "max_left_storage_change_error_J_m2": 0.0008942391491160856,
+          "max_right_storage_change_error_J_m2": 0.0009428977913175374,
+          "layer_storage_relative_error": 0.008713371212990885
+        },
+        "contact_transfer_W_m2": 2.3682780992598476,
+        "contact_transfer_relative_error": 0.00832426428038402
+      }
+    },
+    {
+      "solver": "SPH",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.0014731293501006881,
+        "jump_K": 0.008679817228859688,
+        "heat_change_J_m2": 1.15799972979988e-05,
+        "max_midpoint_flux_error_W_m2": 0.014561337528957274,
+        "max_cumulative_heat_error_J_m2": 0.00012242082421128064,
+        "max_west_wall_heat_error_J_m2": 9.68764125630836e-05,
+        "max_east_wall_heat_error_J_m2": 0.0001084564098610824,
+        "max_left_storage_change_error_J_m2": 0.00021929723677441282,
+        "max_right_storage_change_error_J_m2": 0.00023087723407247407,
+        "contact_transfer_relative": 0.0020311735849838364
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3870977199673646,
+        "right_W_m2": 2.3436936868644977,
+        "left_relative_error": 0.00044387167914194947,
+        "right_relative_error": 0.018618564285527994,
+        "left_gradient_truncation_W_m2": 0.04135475926645871,
+        "left_temperature_field_contribution_W_m2": -0.04241479485947508,
+        "right_gradient_truncation_W_m2": 0.02954747582966366,
+        "right_temperature_field_contribution_W_m2": -0.07401154452554692,
+        "native_history": {
+          "final_transfer_W_m2": 2.3833069926105126,
+          "max_midpoint_flux_error_W_m2": 0.014561337528957274,
+          "max_cumulative_heat_error_J_m2": 0.00012242082421128064,
+          "wall_heat_relative_error": 0.0016114293633225465,
+          "max_west_wall_heat_error_J_m2": 9.68764125630836e-05,
+          "max_east_wall_heat_error_J_m2": 0.0001084564098610824,
+          "layer_balance_residual_J_m2": 1.1275702593849246e-17,
+          "max_left_storage_change_error_J_m2": 0.00021929723677441282,
+          "max_right_storage_change_error_J_m2": 0.00023087723407247407,
+          "layer_storage_relative_error": 0.0021368089642321863
+        },
+        "contact_transfer_W_m2": 2.3833069926105126,
+        "contact_transfer_relative_error": 0.0020311735849838364
+      }
+    },
+    {
+      "solver": "SPH",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.0003794109690672398,
+        "jump_K": 0.0021311227371666464,
+        "heat_change_J_m2": 2.8358478666168363e-06,
+        "max_midpoint_flux_error_W_m2": 0.0037572863899693054,
+        "max_cumulative_heat_error_J_m2": 2.9806864064840788e-05,
+        "max_west_wall_heat_error_J_m2": 2.4208700253422477e-05,
+        "max_east_wall_heat_error_J_m2": 2.7044548120289114e-05,
+        "max_left_storage_change_error_J_m2": 5.401556431816612e-05,
+        "max_right_storage_change_error_J_m2": 5.685141218481071e-05,
+        "contact_transfer_relative": 0.0005032477576701888
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3773146252356554,
+        "right_W_m2": 2.3602136041846506,
+        "left_relative_error": 0.004540374395066382,
+        "right_relative_error": 0.01170113293841979,
+        "left_gradient_truncation_W_m2": 0.011412380050463078,
+        "left_temperature_field_contribution_W_m2": -0.022255510375188692,
+        "right_gradient_truncation_W_m2": 0.008618247297410342,
+        "right_temperature_field_contribution_W_m2": -0.036562398673140706,
+        "native_history": {
+          "final_transfer_W_m2": 2.3869559205249327,
+          "max_midpoint_flux_error_W_m2": 0.0037572863899693054,
+          "max_cumulative_heat_error_J_m2": 2.9806864064840788e-05,
+          "wall_heat_relative_error": 0.00040268430058592615,
+          "max_west_wall_heat_error_J_m2": 2.4208700253422477e-05,
+          "max_east_wall_heat_error_J_m2": 2.7044548120289114e-05,
+          "layer_balance_residual_J_m2": 1.1058862159352145e-17,
+          "max_left_storage_change_error_J_m2": 5.401556431816612e-05,
+          "max_right_storage_change_error_J_m2": 5.685141218481071e-05,
+          "layer_storage_relative_error": 0.000526321916959898
+        },
+        "contact_transfer_W_m2": 2.3869559205249327,
+        "contact_transfer_relative_error": 0.0005032477576701888
+      }
+    },
+    {
+      "solver": "SPH",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 9.622882347115613e-05,
+        "jump_K": 0.0005276328572006994,
+        "heat_change_J_m2": 7.022985652402336e-07,
+        "max_midpoint_flux_error_W_m2": 0.0009544750938883517,
+        "max_cumulative_heat_error_J_m2": 7.33402652654952e-06,
+        "max_west_wall_heat_error_J_m2": 6.050291002514252e-06,
+        "max_east_wall_heat_error_J_m2": 6.752589567754486e-06,
+        "max_left_storage_change_error_J_m2": 1.3384317529271939e-05,
+        "max_right_storage_change_error_J_m2": 1.4086616094532989e-05,
+        "contact_transfer_relative": 0.00012535427736193316
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3796970557190207,
+        "right_W_m2": 2.3722556149431284,
+        "left_relative_error": 0.003542772591827781,
+        "right_relative_error": 0.006658747974344403,
+        "left_gradient_truncation_W_m2": 0.0029801418867139162,
+        "left_temperature_field_contribution_W_m2": -0.011440841728074247,
+        "right_gradient_truncation_W_m2": 0.002304335144903469,
+        "right_temperature_field_contribution_W_m2": -0.01820647576215606,
+        "native_history": {
+          "final_transfer_W_m2": 2.3878583897707064,
+          "max_midpoint_flux_error_W_m2": 0.0009544750938883517,
+          "max_cumulative_heat_error_J_m2": 7.33402652654952e-06,
+          "wall_heat_relative_error": 0.00010063973592900083,
+          "max_west_wall_heat_error_J_m2": 6.050291002514252e-06,
+          "max_east_wall_heat_error_J_m2": 6.752589567754486e-06,
+          "layer_balance_residual_J_m2": 8.185726402265558e-18,
+          "max_left_storage_change_error_J_m2": 1.3384317529271939e-05,
+          "max_right_storage_change_error_J_m2": 1.4086616094532989e-05,
+          "layer_storage_relative_error": 0.00013041536727659866
+        },
+        "contact_transfer_W_m2": 2.3878583897707064,
+        "contact_transfer_relative_error": 0.00012535427736193316
+      }
+    },
+    {
+      "solver": "DG",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.001701035484914959,
+        "jump_K": 0.003421066204919554,
+        "heat_change_J_m2": 4.252709043933711e-05,
+        "max_trace_error_K": 0.005666946134094131,
+        "max_flux_error_W_m2": 0.024524491777958346,
+        "max_cumulative_heat_error_J_m2": 0.0002456447216463292,
+        "max_west_wall_heat_error_J_m2": 0.00037326692764896863,
+        "max_east_wall_heat_error_J_m2": 0.00041579401808830574,
+        "max_left_storage_change_error_J_m2": 0.0006189116492944513,
+        "max_right_storage_change_error_J_m2": 0.0006614387397337884,
+        "contact_transfer_relative": 0.0045392902283616365
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.5005024158342053,
+        "right_W_m2": 2.4556630771201426,
+        "left_relative_error": 0.04704239492229978,
+        "right_relative_error": 0.028266692768762036,
+        "native_history": {
+          "final_transfer_W_m2": 2.3989982967239825,
+          "max_trace_error_K": 0.005666946134094131,
+          "max_flux_error_W_m2": 0.024524491777958346,
+          "max_cumulative_heat_error_J_m2": 0.0002456447216463292,
+          "wall_heat_relative_error": 0.006208872435063204,
+          "max_west_wall_heat_error_J_m2": 0.00037326692764896863,
+          "max_east_wall_heat_error_J_m2": 0.00041579401808830574,
+          "layer_balance_residual_J_m2": 7.719519468096792e-16,
+          "max_left_storage_change_error_J_m2": 0.0006189116492944513,
+          "max_right_storage_change_error_J_m2": 0.0006614387397337884,
+          "layer_storage_relative_error": 0.006030609321541698
+        },
+        "contact_transfer_W_m2": 2.3989982967239825,
+        "contact_transfer_relative_error": 0.0045392902283616365
+      }
+    },
+    {
+      "solver": "DG",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.0004245377528517835,
+        "jump_K": 0.0008548618940621422,
+        "heat_change_J_m2": 1.0749546070720761e-05,
+        "max_trace_error_K": 0.0013502937387985803,
+        "max_flux_error_W_m2": 0.005881726266943499,
+        "max_cumulative_heat_error_J_m2": 6.101127995945116e-05,
+        "max_west_wall_heat_error_J_m2": 9.21626615502033e-05,
+        "max_east_wall_heat_error_J_m2": 0.00010291220761952935,
+        "max_left_storage_change_error_J_m2": 0.00015317394150404784,
+        "max_right_storage_change_error_J_m2": 0.0001639234875747686,
+        "contact_transfer_relative": 0.0011342856319866979
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.425735446612606,
+        "right_W_m2": 2.415318719557874,
+        "left_relative_error": 0.01573501204630734,
+        "right_relative_error": 0.011373186689302095,
+        "native_history": {
+          "final_transfer_W_m2": 2.390866608589431,
+          "max_trace_error_K": 0.0013502937387985803,
+          "max_flux_error_W_m2": 0.005881726266943499,
+          "max_cumulative_heat_error_J_m2": 6.101127995945116e-05,
+          "wall_heat_relative_error": 0.0015330214558393863,
+          "max_west_wall_heat_error_J_m2": 9.21626615502033e-05,
+          "max_east_wall_heat_error_J_m2": 0.00010291220761952935,
+          "layer_balance_residual_J_m2": 2.1224341728576235e-15,
+          "max_left_storage_change_error_J_m2": 0.00015317394150404784,
+          "max_right_storage_change_error_J_m2": 0.0001639234875747686,
+          "layer_storage_relative_error": 0.0014925106039038569
+        },
+        "contact_transfer_W_m2": 2.390866608589431,
+        "contact_transfer_relative_error": 0.0011342856319866979
+      }
+    },
+    {
+      "solver": "DG",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.00010596250071848168,
+        "jump_K": 0.00021369005018723186,
+        "heat_change_J_m2": 2.694637783576953e-06,
+        "max_trace_error_K": 0.00032870053033906554,
+        "max_flux_error_W_m2": 0.0014369348604859056,
+        "max_cumulative_heat_error_J_m2": 1.522778902574018e-05,
+        "max_west_wall_heat_error_J_m2": 2.296909820049403e-05,
+        "max_east_wall_heat_error_J_m2": 2.5663735906025775e-05,
+        "max_left_storage_change_error_J_m2": 3.819688716565073e-05,
+        "max_right_storage_change_error_J_m2": 4.0891524949265845e-05,
+        "contact_transfer_relative": 0.000283537674692802
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.3986377549218787,
+        "right_W_m2": 2.396183393492379,
+        "left_relative_error": 0.00438831954760821,
+        "right_relative_error": 0.003360597897400952,
+        "native_history": {
+          "final_transfer_W_m2": 2.3888348882571924,
+          "max_trace_error_K": 0.00032870053033906554,
+          "max_flux_error_W_m2": 0.0014369348604859056,
+          "max_cumulative_heat_error_J_m2": 1.522778902574018e-05,
+          "wall_heat_relative_error": 0.0003820649248878112,
+          "max_west_wall_heat_error_J_m2": 2.296909820049403e-05,
+          "max_east_wall_heat_error_J_m2": 2.5663735906025775e-05,
+          "layer_balance_residual_J_m2": 2.0322285521068295e-15,
+          "max_left_storage_change_error_J_m2": 3.819688716565073e-05,
+          "max_right_storage_change_error_J_m2": 4.0891524949265845e-05,
+          "layer_storage_relative_error": 0.0003721864082824186
+        },
+        "contact_transfer_W_m2": 2.3888348882571924,
+        "contact_transfer_relative_error": 0.000283537674692802
+      }
+    },
+    {
+      "solver": "DG",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 2.648553851591906e-05,
+        "jump_K": 5.342095134208691e-05,
+        "heat_change_J_m2": 6.741093977712109e-07,
+        "max_trace_error_K": 8.103199721598564e-05,
+        "max_flux_error_W_m2": 0.0003549067696098085,
+        "max_cumulative_heat_error_J_m2": 3.805379097651662e-06,
+        "max_west_wall_heat_error_J_m2": 5.737813578154949e-06,
+        "max_east_wall_heat_error_J_m2": 6.411922784596569e-06,
+        "max_left_storage_change_error_J_m2": 9.543192570529713e-06,
+        "max_right_storage_change_error_J_m2": 1.0217301968318271e-05,
+        "contact_transfer_relative": 7.088234716667863e-05
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.390905650843507,
+        "right_W_m2": 2.390314242203374,
+        "left_relative_error": 0.0011506339046187808,
+        "right_relative_error": 0.0009029917047866931,
+        "native_history": {
+          "final_transfer_W_m2": 2.3883270337874993,
+          "max_trace_error_K": 8.103199721598564e-05,
+          "max_flux_error_W_m2": 0.0003549067696098085,
+          "max_cumulative_heat_error_J_m2": 3.805379097651662e-06,
+          "wall_heat_relative_error": 9.544202800747668e-05,
+          "max_west_wall_heat_error_J_m2": 5.737813578154949e-06,
+          "max_east_wall_heat_error_J_m2": 6.411922784596569e-06,
+          "layer_balance_residual_J_m2": 7.939829349545846e-15,
+          "max_left_storage_change_error_J_m2": 9.543192570529713e-06,
+          "max_right_storage_change_error_J_m2": 1.0217301968318271e-05,
+          "layer_storage_relative_error": 9.298785398321621e-05
+        },
+        "contact_transfer_W_m2": 2.3883270337874993,
+        "contact_transfer_relative_error": 7.088234716667863e-05
+      }
+    },
+    {
+      "solver": "LBM",
+      "cells": 16,
+      "errors": {
+        "temperature_K": 0.002170528138193961,
+        "jump_K": 0.026781505862696786,
+        "heat_change_J_m2": 0.0003601318476475629,
+        "max_step_mean_flux_error_W_m2": 0.030661601523858106,
+        "max_cumulative_heat_error_J_m2": 0.0003315134366014341,
+        "max_west_wall_heat_error_J_m2": 8.234470286042073e-05,
+        "max_east_wall_heat_error_J_m2": 0.0004424765505081224,
+        "max_left_storage_change_error_J_m2": 0.0004138581394618618,
+        "max_right_storage_change_error_J_m2": 0.0007739899871094247,
+        "contact_transfer_relative": 0.00634731004878597
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.4950052859628933,
+        "right_W_m2": 2.458393847567251,
+        "left_relative_error": 0.04474056630209522,
+        "right_relative_error": 0.029410155942729777,
+        "native_history": {
+          "max_step_mean_flux_error_W_m2": 0.030661601523858106,
+          "max_cumulative_heat_error_J_m2": 0.0003315134366014341,
+          "final_transfer_W_m2": 2.3729993778404266,
+          "wall_heat_relative_error": 0.005204373860910163,
+          "max_west_wall_heat_error_J_m2": 8.234470286042073e-05,
+          "max_east_wall_heat_error_J_m2": 0.0004424765505081224,
+          "layer_balance_residual_J_m2": 3.8163916471489756e-17,
+          "max_left_storage_change_error_J_m2": 0.0004138581394618618,
+          "max_right_storage_change_error_J_m2": 0.0007739899871094247,
+          "layer_storage_relative_error": 0.00606907229003471
+        },
+        "contact_transfer_W_m2": 2.3729993778404266,
+        "contact_transfer_relative_error": 0.00634731004878597,
+        "meets_total_storage_target": false
+      }
+    },
+    {
+      "solver": "LBM",
+      "cells": 32,
+      "errors": {
+        "temperature_K": 0.0006006023595372945,
+        "jump_K": 0.006359266682628872,
+        "heat_change_J_m2": 9.400577326453344e-05,
+        "max_step_mean_flux_error_W_m2": 0.008425826770984024,
+        "max_cumulative_heat_error_J_m2": 8.577350812440099e-05,
+        "max_west_wall_heat_error_J_m2": 2.256313235794033e-05,
+        "max_east_wall_heat_error_J_m2": 0.00011656890562233846,
+        "max_left_storage_change_error_J_m2": 0.00010833664048225111,
+        "max_right_storage_change_error_J_m2": 0.00020234241374678108,
+        "contact_transfer_relative": 0.0016172258686802943
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.424438800802463,
+        "right_W_m2": 2.4160382156354814,
+        "left_relative_error": 0.015192063906837028,
+        "right_relative_error": 0.011674463301340143,
+        "native_history": {
+          "max_step_mean_flux_error_W_m2": 0.008425826770984024,
+          "max_cumulative_heat_error_J_m2": 8.577350812440099e-05,
+          "final_transfer_W_m2": 2.3842955650595994,
+          "wall_heat_relative_error": 0.001371074161374492,
+          "max_west_wall_heat_error_J_m2": 2.256313235794033e-05,
+          "max_east_wall_heat_error_J_m2": 0.00011656890562233846,
+          "layer_balance_residual_J_m2": 4.0115480381963664e-17,
+          "max_left_storage_change_error_J_m2": 0.00010833664048225111,
+          "max_right_storage_change_error_J_m2": 0.00020234241374678108,
+          "layer_storage_relative_error": 0.001586623544001625
+        },
+        "contact_transfer_W_m2": 2.3842955650595994,
+        "contact_transfer_relative_error": 0.0016172258686802943,
+        "meets_total_storage_target": false
+      }
+    },
+    {
+      "solver": "LBM",
+      "cells": 64,
+      "errors": {
+        "temperature_K": 0.00015565925323068885,
+        "jump_K": 0.0015368394530042018,
+        "heat_change_J_m2": 2.3649388759545975e-05,
+        "max_step_mean_flux_error_W_m2": 0.0021888311107334246,
+        "max_cumulative_heat_error_J_m2": 2.1478826204755774e-05,
+        "max_west_wall_heat_error_J_m2": 5.629750963076496e-06,
+        "max_east_wall_heat_error_J_m2": 2.9279139722546144e-05,
+        "max_left_storage_change_error_J_m2": 2.710857716783921e-05,
+        "max_right_storage_change_error_J_m2": 5.0757965927406e-05,
+        "contact_transfer_relative": 0.0004033306976440887
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.398325186563113,
+        "right_W_m2": 2.396364078391713,
+        "left_relative_error": 0.004257436921434099,
+        "right_relative_error": 0.003436256592440401,
+        "native_history": {
+          "max_step_mean_flux_error_W_m2": 0.0021888311107334246,
+          "max_cumulative_heat_error_J_m2": 2.1478826204755774e-05,
+          "final_transfer_W_m2": 2.3871945382267468,
+          "wall_heat_relative_error": 0.00034437890384692466,
+          "max_west_wall_heat_error_J_m2": 5.629750963076496e-06,
+          "max_east_wall_heat_error_J_m2": 2.9279139722546144e-05,
+          "layer_balance_residual_J_m2": 2.528901567322439e-17,
+          "max_left_storage_change_error_J_m2": 2.710857716783921e-05,
+          "max_right_storage_change_error_J_m2": 5.0757965927406e-05,
+          "layer_storage_relative_error": 0.0003980074285702534
+        },
+        "contact_transfer_W_m2": 2.3871945382267468,
+        "contact_transfer_relative_error": 0.0004033306976440887,
+        "meets_total_storage_target": false
+      }
+    },
+    {
+      "solver": "LBM",
+      "cells": 128,
+      "errors": {
+        "temperature_K": 3.965533777294805e-05,
+        "jump_K": 0.00037717406735382486,
+        "heat_change_J_m2": 5.928438676409964e-06,
+        "max_step_mean_flux_error_W_m2": 0.0005581992614112075,
+        "max_cumulative_heat_error_J_m2": 5.381396641107594e-06,
+        "max_west_wall_heat_error_J_m2": 1.4154541902455797e-06,
+        "max_east_wall_heat_error_J_m2": 7.34389286667636e-06,
+        "max_left_storage_change_error_J_m2": 6.796850831172763e-06,
+        "max_right_storage_change_error_J_m2": 1.2725289507409254e-05,
+        "contact_transfer_relative": 0.00010094862966580909
+      },
+      "passed": true,
+      "interface_flux_audit": {
+        "left_W_m2": 2.390828410880033,
+        "right_W_m2": 2.39035956193311,
+        "left_relative_error": 0.0011182909979183808,
+        "right_relative_error": 0.0009219685624211049,
+        "native_history": {
+          "max_step_mean_flux_error_W_m2": 0.0005581992614112075,
+          "max_cumulative_heat_error_J_m2": 5.381396641107594e-06,
+          "final_transfer_W_m2": 2.3879166743075313,
+          "wall_heat_relative_error": 8.637828158071724e-05,
+          "max_west_wall_heat_error_J_m2": 1.4154541902455797e-06,
+          "max_east_wall_heat_error_J_m2": 7.34389286667636e-06,
+          "layer_balance_residual_J_m2": 2.3310346708438345e-17,
+          "max_left_storage_change_error_J_m2": 6.796850831172763e-06,
+          "max_right_storage_change_error_J_m2": 1.2725289507409254e-05,
+          "layer_storage_relative_error": 9.978255948828995e-05
+        },
+        "contact_transfer_W_m2": 2.3879166743075313,
+        "contact_transfer_relative_error": 0.00010094862966580909,
+        "meets_total_storage_target": true
+      }
+    }
+  ],
+  "command": "PYTHONPATH=../TensorLBM/src:../TensorDG:../TensorFEM/src:../TensorFVM/src:../TensorDEM/src:../TensorSPH/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/two_layer_transient.py --extended --dg --lbm"
+}
