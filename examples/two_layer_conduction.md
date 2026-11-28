@@ -590,3 +590,17 @@ between successive lattice states, with time derivative factor
 the same continuum cell and face averages used for FVM. All 24 comparisons
 pass. The largest 128-cell LBM temperature, wall flux and interior flux
 errors over the two modes were 2.032e-5 K, 1.754e-4 W/m² and 2.396e-4 W/m².
+
+### Internal section heat reversal in a homogeneous plate
+
+Run `python examples/fvm_sph_section_reversal.py` from TensorPhysics with sibling
+TensorFVM and TensorSPH checkouts, or supply their paths via `--fvm-root` and
+`--sph-root`. The command runs both solver benchmarks using the current Python
+interpreter (NumPy, SciPy and PyTorch required) and emits a JSON comparison.
+The unit plate has fixed temperatures at its west and east walls and periodic
+transverse boundaries. At three eighths of its length the width-integrated
+power changes from leftward to rightward. Each directional heat is a positive
+magnitude in joules. The report compares both magnitudes to the analytic
+integral on three grids and records the time-step counts and source revisions.
+FVM reports the maximum subdomain balance residual over time, while SPH reports
+the residual at the final time.
