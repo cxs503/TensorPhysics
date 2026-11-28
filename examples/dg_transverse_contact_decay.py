@@ -1,4 +1,4 @@
-"""Verify DG and optional FVM four-face heat balances for a decaying mode with counterflow across a contact."""
+"""Verify DG, optional FVM and LBM four-face heat balances for a decaying mode with counterflow across a contact."""
 import argparse
 import json
 import math
@@ -53,7 +53,64 @@ def fvm_solution(time, k, contact, initial):
     return torch.from_numpy(history).transpose(1, 2), zip(hx.transpose(1, 2), hy.transpose(1, 2))
 
 
-def measure(nx, solver="DG"):
+def lbm_solution(time, nx, substep_factor):
+    from tensorlbm import thermal_common as lbm
+
+    # Use square lattice cells and combine adjacent y rows for comparison
+    # with the shared rectangular reporting grid.
+    dx = 1/nx
+    edges = torch.linspace(0, 1, nx+1, dtype=time.dtype)
+    centers = (edges[:-1]+edges[1:])/2
+    transverse = torch.sin(TRANSVERSE*edges).diff()/(TRANSVERSE*dx)
+    axial = axial_mode(centers)*math.sin(AXIAL*dx/2)/(AXIAL*dx/2)
+    field = (transverse[:, None]*axial)[None, ...]
+    capacity = torch.where(centers < .5, torch.ones_like(centers), 4.)
+    zero = torch.zeros_like(field)
+    substeps = substep_factor*math.ceil(8*float(time[1]-time[0])/dx**2)
+    dt = float(time[-1]) / ((len(time)-1)*substeps)
+    units = dict(dt=dt, spacing=dx)
+    # Both materials have unit diffusivity. Initialize one-sided cell-mean
+    # gradients to avoid differencing the temperature jump at the contact.
+    tau = .5+4*dt/dx**2
+    gx = torch.where(centers < .5, AXIAL*torch.cos(AXIAL*centers),
+                     .25*AXIAL*torch.cos(AXIAL*(1-centers))) * math.sin(AXIAL*dx/2)/(AXIAL*dx/2)
+    gy = torch.cos(TRANSVERSE*edges).diff()/dx
+    gradient = torch.stack(((transverse[:, None]*gx)[None], (gy[:, None]*axial)[None], zero))
+    g = lbm.thermal_gradient_initialization_3d(field, zero, zero, zero, gradient, tau_T=tau, spacing=dx)
+
+    def grouped(value):
+        return value[0].reshape(nx//2, 2, nx).mean(1).T
+
+    cells = [grouped(field)]
+    face_heats = []
+    max_native_balance = 0.
+    for _ in range(len(time)-1):
+        hx = time.new_zeros(nx+1, nx//2)
+        hy = time.new_zeros(nx, nx//2+1)
+        for _ in range(substeps):
+            post = lbm.thermal_collide_bgk_3d(g, field, zero, zero, zero, tau)
+            g, _ = lbm.thermal_contact_plane_3d(lbm.thermal_stream_3d(post), "x", nx//2, RESISTANCE,
+                                                volumetric_heat_capacity=(1., 4.), **units)
+            g, (west, east) = lbm.thermal_temperature_wall_pair_3d(
+                g, "x", (0., 0.), volumetric_heat_capacity=(1., 4.), **units)
+            g = lbm.thermal_flux_wall_pair_3d(g, "y", (0., 0.), **units)
+            fx, fy, _ = lbm.thermal_link_fluxes_3d(post, streamed=g, volumetric_heat_capacity=capacity, **units)
+            x_faces = torch.cat((west[..., None], fx, -east[..., None]), dim=-1)[0]
+            hx += dt*dx*x_faces.reshape(nx//2, 2, nx+1).sum(1).T
+            y_faces = torch.nn.functional.pad(fy[0], (0, 0, 1, 1))  # prescribed zero inward heat
+            hy += dt*dx*y_faces[::2].T
+            updated = lbm.thermal_macroscopic_3d(g)
+            storage = capacity*dx**2*(updated-field)[0]
+            residual = storage + dt*dx*(x_faces.diff(dim=1)+y_faces.diff(dim=0))
+            max_native_balance = max(max_native_balance, float(residual.abs().max()))
+            field = updated
+        cells.append(grouped(field))
+        face_heats.append((hx, hy))
+    return torch.stack(cells), face_heats, dict(lattice_nx=nx, lattice_ny=nx, substeps_per_output=substeps,
+                                               relaxation_time=tau, native_cell_balance_J=max_native_balance)
+
+
+def measure(nx, solver="DG", substep_factor=2):
     ny = nx//2
     dx, dy = 1/nx, 1/ny
     x = torch.linspace(0, 1, nx+1, dtype=torch.float64)
@@ -69,7 +126,10 @@ def measure(nx, solver="DG"):
     initial = axial_mean[:, None]*transverse_mean
     flux_x = -AXIAL*torch.cos(AXIAL*torch.minimum(x, 1-x))[:, None]*transverse_mean
     flux_y = TRANSVERSE*k[:, :1]*axial_mean[:, None]*torch.sin(TRANSVERSE*y)
-    if solver == "FVM":
+    diagnostics = {}
+    if solver == "LBM":
+        cells, face_heats, diagnostics = lbm_solution(time, nx, substep_factor)
+    elif solver == "FVM":
         cells, face_heats = fvm_solution(time, k, contact, initial)
     else:
         cells, face_heats = dg_solution(time, k, contact)
@@ -92,19 +152,21 @@ def measure(nx, solver="DG"):
         max_contact = max(max_contact, float(error_x[nx//2].max()))
     return dict(nx=nx, ny=ny, temperature_error_K=float((cells-exact).abs().max()),
                 x_face_heat_error_J_m2=max_x, y_face_heat_error_J_m2=max_y,
-                contact_heat_error_J_m2=max_contact, cell_balance_residual_J=max_balance)
+                contact_heat_error_J_m2=max_contact, cell_balance_residual_J=max_balance, **diagnostics)
 
 
-def refinement(solver):
+def refinement(solver, substep_factor=2):
     rows = []
     metrics = ("temperature_error_K", "x_face_heat_error_J_m2", "y_face_heat_error_J_m2",
                "contact_heat_error_J_m2")
     for n in (8, 16, 32, 64):
-        row = measure(n, solver)
+        row = measure(n, solver, substep_factor)
         orders = {key: math.log2(rows[-1][key]/row[key]) for key in metrics} if rows else {}
         row["passed"] = (row["cell_balance_residual_J"] < 1e-12 and
                          all(math.isfinite(row[key]) for key in metrics) and
                          all(order > 1.5 for order in orders.values()))
+        if solver == "LBM":
+            row["passed"] &= row["native_cell_balance_J"] < 1e-12
         if n == 64:
             row["passed"] &= row["temperature_error_K"] < 3e-4 and max(row[key] for key in metrics[1:]) < 5e-5
         row["orders"] = orders
@@ -115,19 +177,28 @@ def refinement(solver):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--with-fvm", action="store_true", help="run the same continuum checks with TensorFVM")
+    parser.add_argument("--with-lbm", action="store_true", help="include TensorLBM with square lattice cells")
     args = parser.parse_args()
+    sensitivity = {}
     sources = [__file__, poisson_2d_bc.__file__, transient_diffusion_2d.__file__]
     path = "../TensorDG"
     rows = refinement("DG")
+    if args.with_fvm or args.with_lbm:
+        rows = [dict(solver="DG", **row) for row in rows]
     if args.with_fvm:
         from tensorfvm.cht import energy
-        rows = [dict(solver="DG", **row) for row in rows]
         rows.extend(dict(solver="FVM", **row) for row in refinement("FVM"))
         sources.append(energy.__file__)
         path += ":../TensorFVM/src"
+    if args.with_lbm:
+        from tensorlbm import thermal_common
+        rows.extend(dict(solver="LBM", **row) for row in refinement("LBM"))
+        sensitivity["lbm_double_time_step"] = refinement("LBM", substep_factor=1)
+        sources.append(thermal_common.__file__)
+        path += ":../TensorLBM/src"
     passed = all(row["passed"] for row in rows)
-    print(json.dumps(dict(passed=passed, runs=rows, contact_resistance_m2_K_W=RESISTANCE,
+    print(json.dumps(dict(passed=passed, runs=rows, contact_resistance_m2_K_W=RESISTANCE, **sensitivity,
                           sources=[provenance(f) for f in sources],
-                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "")),
+                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "")),
                      indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

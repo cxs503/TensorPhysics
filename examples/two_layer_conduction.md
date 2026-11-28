@@ -158,6 +158,16 @@ cell averages, Crank–Nicolson stepping, and its integrated face heats.
 For a 64×32 mesh, the maximum cumulative contact heat errors are
 1.50e-5 J/m² for DG and 3.11e-5 J/m² for FVM.
 
+Include `../TensorLBM/src` in `PYTHONPATH` and pass `--with-lbm` for
+D3Q7. It uses square cells on an nx×nx lattice, then combines pairs of
+adjacent rows to match the nx×(nx/2) measurement grid. Axial face heats
+sum over both rows and transverse face heats use their outer edges.
+Every lattice substep also checks the four-face balance of every native
+cell. The primary run uses relaxation time 0.74. The report separately
+records the double-time-step sensitivity run at 0.98. Its first temperature
+refinement gives order 1.13, below the 1.5 acceptance threshold. The primary
+run gives 1.91 for that refinement.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
