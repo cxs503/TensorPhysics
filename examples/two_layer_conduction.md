@@ -95,6 +95,17 @@ its storage change against wall and contact transfer within 1e-12 J/m²
 per step. At 128 cells the larger of the two wall errors was 1.15e-6 J/m²
 for FEM, 2.54e-6 for FVM, 1.40e-5 for DEM and 6.75e-6 for SPH.
 
+The benchmark independently integrates the analytic temperature perturbation
+over each half slab, weighted by its volumetric heat capacity. At 0.015 s
+the exact left and right storage changes are −0.10262838 and +0.12753020
+J/m². The net gain of 0.02490182 J/m² masks the opposing changes. The
+measured histories accumulate each layer's capacity-weighted temperature
+increments. Each layer's maximum absolute error must fall more than threefold
+on refinement and, from 64 cells onward, remain below 0.1% of the magnitude
+of its own final analytic change. At 128 cells the largest relative error
+over both layers was 0.00168% for FEM, 0.00683% for FVM, 0.0140% for DEM
+and 0.0130% for SPH.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics

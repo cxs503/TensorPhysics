@@ -19,7 +19,8 @@ JUMP = math.sin(A/2) + AMPLITUDE * math.sin(B/2)
 RESISTANCE = JUMP / (-A * math.cos(A/2))
 END = .015
 DECAY = math.exp(-A**2 * END)
-INITIAL_HEAT = (1 - math.cos(A/2))/A - CAPACITY * AMPLITUDE * (1 - math.cos(B/2))/B
+INITIAL_LAYER_HEAT = ((1 - math.cos(A/2))/A, -CAPACITY * AMPLITUDE * (1 - math.cos(B/2))/B)
+INITIAL_HEAT = sum(INITIAL_LAYER_HEAT)
 
 
 def mode(x_left, x_right):
@@ -36,10 +37,16 @@ def wall_heat_errors(time, wall_heat):
             "max_east_wall_heat_error_J_m2": float(error[1])}
 
 
-def layer_balance(left_storage, right_storage, wall_heat, contact_heat):
+def layer_storage_audit(time, left_storage, right_storage, wall_heat, contact_heat):
     left = left_storage - (wall_heat[:, 0] - contact_heat)
     right = right_storage - (wall_heat[:, 1] + contact_heat)
-    return float(torch.maximum(left.abs().max(), right.abs().max()))
+    exact = torch.expm1(-A**2 * time[1:, None]) * time.new_tensor(INITIAL_LAYER_HEAT)
+    measured = torch.stack((left_storage, right_storage), dim=1).cumsum(dim=0)
+    error = (measured - exact).abs().amax(dim=0)
+    return {"layer_balance_residual_J_m2": float(torch.maximum(left.abs().max(), right.abs().max())),
+            "max_left_storage_change_error_J_m2": float(error[0]),
+            "max_right_storage_change_error_J_m2": float(error[1]),
+            "layer_storage_relative_error": float((error/exact[-1].abs()).max())}
 
 
 def fem(n):
@@ -66,9 +73,9 @@ def fem(n):
     wall_heat = result.nodal_reaction_heat_steps()[:, [0, -1]]
     change = history.diff(dim=0)
     audit.update(wall_heat_errors(time, wall_heat))
-    audit["layer_balance_residual_J_m2"] = layer_balance(
-        torch.trapezoid(change[:, :mid+1], x[:mid+1]),
-        CAPACITY * torch.trapezoid(change[:, mid+1:], x[mid:]), wall_heat, interval_heat)
+    audit.update(layer_storage_audit(
+        time, torch.trapezoid(change[:, :mid+1], x[:mid+1]),
+        CAPACITY * torch.trapezoid(change[:, mid+1:], x[mid:]), wall_heat, interval_heat))
     return final, initial, final[mid] - final[mid+1], heat, audit
 
 
@@ -96,8 +103,8 @@ def dem(n):
     # stay at zero, so their assigned half-cell capacities store no heat.
     wall_heat = torch.stack((heat[:, 0], -heat[:, -1]), dim=1)
     audit.update(wall_heat_errors(time, wall_heat))
-    audit["layer_balance_residual_J_m2"] = layer_balance(
-        storage[:, :mid+1].sum(dim=1), storage[:, mid+1:].sum(dim=1), wall_heat, heat[:, mid])
+    audit.update(layer_storage_audit(
+        time, storage[:, :mid+1].sum(dim=1), storage[:, mid+1:].sum(dim=1), wall_heat, heat[:, mid]))
     final = field[-1]
     return final, initial, left[-1]-right[-1], (capacity * (final-initial)).sum(), audit
 
@@ -137,8 +144,8 @@ def fvm(n):
     field = torch.from_numpy(history[:, 0])
     storage = dx * cp * field.diff(dim=0)
     audit.update(wall_heat_errors(time, wall_heat))
-    audit["layer_balance_residual_J_m2"] = layer_balance(
-        storage[:, :n//2].sum(dim=1), storage[:, n//2:].sum(dim=1), wall_heat, interval_heat)
+    audit.update(layer_storage_audit(
+        time, storage[:, :n//2].sum(dim=1), storage[:, n//2:].sum(dim=1), wall_heat, interval_heat))
     final = field[-1]
     return (*cell_result(final, initial, cp, dx), audit)
 
@@ -174,9 +181,11 @@ def particles(n):
     steps = math.ceil(END * (4/CAPACITY) / (.16 * dx**2))
     dt = END / steps
     wall_history = initial.new_empty(steps, 2)
+    storage_history = initial.new_empty(steps, 2)
+    contact_heat = initial.new_empty(steps)
     cumulative_heat = 0.
     flux0 = -A*math.cos(A/2)
-    max_flux_error = max_heat_error = max_balance_error = 0.
+    max_flux_error = max_heat_error = 0.
     for step in range(steps):
         rate = sph.stencil_rhs_2d(field, offsets, specific_heat=cp, x_wall_temperatures=walls,
                                   dx=dx, **options)
@@ -193,17 +202,17 @@ def particles(n):
         storage = dx * cp * (updated-field)[0]
         wall_heat = dt * wall_power / (dx * factor)
         wall_history[step] = wall_heat
-        left = storage[:mid].sum() - (wall_heat[0] - dt * flux)
-        right = storage[mid:].sum() - (wall_heat[1] + dt * flux)
-        if not all(math.isfinite(value) for value in (flux, cumulative_heat, left, right)):
+        storage_history[step] = torch.stack((storage[:mid].sum(), storage[mid:].sum()))
+        contact_heat[step] = dt * flux
+        if not math.isfinite(flux):
             raise ArithmeticError(f"nonfinite SPH transfer at step {step + 1}")
-        max_balance_error = max(max_balance_error, float(left.abs()), float(right.abs()))
         field = updated
     audit = {"final_transfer_W_m2": float(interface_flux(field)),
              "max_midpoint_flux_error_W_m2": max_flux_error,
-             "max_cumulative_heat_error_J_m2": max_heat_error,
-             "layer_balance_residual_J_m2": max_balance_error}
-    audit.update(wall_heat_errors(torch.linspace(0, END, steps+1, dtype=initial.dtype), wall_history))
+             "max_cumulative_heat_error_J_m2": max_heat_error}
+    time = torch.linspace(0, END, steps+1, dtype=initial.dtype)
+    audit.update(wall_heat_errors(time, wall_history))
+    audit.update(layer_storage_audit(time, storage_history[:, 0], storage_history[:, 1], wall_history, contact_heat))
     return (*cell_result(field[0], initial, cp, dx), audit)
 
 
@@ -253,6 +262,7 @@ def main(extended=False):
                               (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", 1e-5),
                                ("contact_transfer_relative", .001)))
                 passed &= native["wall_heat_relative_error"] < .001
+                passed &= native["layer_storage_relative_error"] < .001
                 if name == "SPH":
                     # Apply the finest-grid limits with second-order mesh scaling.
                     scale = (128/n)**2
@@ -267,6 +277,7 @@ def main(extended=False):
             previous = errors
     print(json.dumps({"sources": [provenance(f) for f in (__file__, thermal.__file__, energy.__file__, contact_chain.__file__, sph.__file__)],
                       "time_s": END, "analytic_interface_flux_W_m2": exact_flux, "analytic_jump_K": DECAY * JUMP,
+                      "analytic_layer_heat_changes_J_m2": [(DECAY - 1)*value for value in INITIAL_LAYER_HEAT],
                       "analytic_heat_change_J_m2": (DECAY - 1) * INITIAL_HEAT, "runs": runs}, indent=2))
     return 0 if all(run["passed"] for run in runs) else 1
 
