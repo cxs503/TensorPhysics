@@ -1,0 +1,961 @@
+{
+  "passed": true,
+  "runs": [
+    {
+      "solver": "DG",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.012684042684344254,
+      "x_face_heat_error_J_m2": 0.0011394149157494399,
+      "y_face_heat_error_J_m2": 0.0027336793267260726,
+      "contact_heat_error_J_m2": 0.0007827240945765465,
+      "cell_balance_residual_J": 2.8915671940188403e-16,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02069830224510183,
+          -0.0206983022451018
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.00027673475753657584,
+        "max_net_heat_J": 2.7755575615628914e-17,
+        "max_relative_to_final_heat": 0.01354238106792549,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "DG",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.003304821108672973,
+      "x_face_heat_error_J_m2": 0.0003263600085552376,
+      "y_face_heat_error_J_m2": 0.0005927817614375733,
+      "contact_heat_error_J_m2": 0.000229356221164434,
+      "cell_balance_residual_J": 1.9168694409543718e-16,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020507856197903282,
+          -0.0205078561979035
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 7.491708608434525e-05,
+        "max_net_heat_J": 2.185751579730777e-16,
+        "max_relative_to_final_heat": 0.0036661666112493595,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9403705522376367,
+        "x_face_heat_error_J_m2": 1.8037570088023267,
+        "y_face_heat_error_J_m2": 2.2052710530888477,
+        "contact_heat_error_J_m2": 1.7709138157265423
+      }
+    },
+    {
+      "solver": "DG",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0008341508035125123,
+      "x_face_heat_error_J_m2": 8.430827177755007e-05,
+      "y_face_heat_error_J_m2": 0.0001426737175996562,
+      "contact_heat_error_J_m2": 5.952852184434865e-05,
+      "cell_balance_residual_J": 1.1509653093880884e-16,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02045341734144462,
+          -0.020453417341444496
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.90708210270861e-05,
+        "max_net_heat_J": 1.249000902703301e-16,
+        "max_relative_to_final_heat": 0.0009332558292496798,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9861920474880275,
+        "x_face_heat_error_J_m2": 1.952718192382507,
+        "y_face_heat_error_J_m2": 2.0547814642084457,
+        "contact_heat_error_J_m2": 1.9459370639875204
+      }
+    },
+    {
+      "solver": "DG",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.00020903166609309576,
+      "x_face_heat_error_J_m2": 2.1249382729987554e-05,
+      "y_face_heat_error_J_m2": 3.532702499322443e-05,
+      "contact_heat_error_J_m2": 1.5020202925271342e-05,
+      "cell_balance_residual_J": 6.606856988583543e-17,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020439419092620786,
+          -0.02043941909261999
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 4.788767962761453e-06,
+        "max_net_heat_J": 7.979727989493313e-16,
+        "max_relative_to_final_heat": 0.0002343446886646231,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9965867156223969,
+        "x_face_heat_error_J_m2": 1.9882532527008359,
+        "y_face_heat_error_J_m2": 2.013875430346152,
+        "contact_heat_error_J_m2": 1.986676767161696
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.01344518486048396,
+      "x_face_heat_error_J_m2": 0.0017701799666455381,
+      "y_face_heat_error_J_m2": 0.002032870374515848,
+      "contact_heat_error_J_m2": 0.0017701799666455381,
+      "cell_balance_residual_J": 1.431146867680866e-17,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.019808866300786005,
+          -0.01980886630078602
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0006258531291678179,
+        "max_net_heat_J": 1.3877787807814457e-17,
+        "max_relative_to_final_heat": 0.0306269499472757,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "FVM",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0037388982280023297,
+      "x_face_heat_error_J_m2": 0.00048374013750271394,
+      "y_face_heat_error_J_m2": 0.0005083823690843689,
+      "contact_heat_error_J_m2": 0.00048374013750271394,
+      "cell_balance_residual_J": 5.692061405548898e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02027671019288251,
+          -0.02027671019288251
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0001580092370713146,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.007732390826942303,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.846404484246746,
+        "x_face_heat_error_J_m2": 1.8715918874217696,
+        "y_face_heat_error_J_m2": 1.999532321968962,
+        "contact_heat_error_J_m2": 1.8715918874217696
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0009583439292301099,
+      "x_face_heat_error_J_m2": 0.0001236045384831741,
+      "y_face_heat_error_J_m2": 0.00012874171540960822,
+      "contact_heat_error_J_m2": 0.0001236045384831741,
+      "cell_balance_residual_J": 2.8053731213062427e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02039512093231766,
+          -0.020395120932317667
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 3.9598497636163243e-05,
+        "max_net_heat_J": 1.0408340855860843e-17,
+        "max_relative_to_final_heat": 0.0019378048116539628,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9639977953526082,
+        "x_face_heat_error_J_m2": 1.9685005311189878,
+        "y_face_heat_error_J_m2": 1.9814344007627853,
+        "contact_heat_error_J_m2": 1.9685005311189878
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.0002409188454949307,
+      "x_face_heat_error_J_m2": 3.106948052891689e-05,
+      "y_face_heat_error_J_m2": 3.228833163220618e-05,
+      "contact_heat_error_J_m2": 3.106948052891689e-05,
+      "cell_balance_residual_J": 1.2798667833012478e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02042481380259864,
+          -0.020424813802598633
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 9.905627355189656e-06,
+        "max_net_heat_J": 1.0408340855860843e-17,
+        "max_relative_to_final_heat": 0.0004847449650162405,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9919962508956683,
+        "x_face_heat_error_J_m2": 1.9921616913547606,
+        "y_face_heat_error_J_m2": 1.995394794562659,
+        "contact_heat_error_J_m2": 1.9921616913547606
+      }
+    },
+    {
+      "solver": "LBM",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.004504270386643527,
+      "x_face_heat_error_J_m2": 0.0012762813884702462,
+      "y_face_heat_error_J_m2": 0.0003325256634493512,
+      "contact_heat_error_J_m2": 0.0007104666604469123,
+      "cell_balance_residual_J": 7.26415455565288e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020685907326658308,
+          -0.020685907326658308
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0002511878967044849,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.012292211672663643,
+        "correct_directions": true
+      },
+      "lattice_nx": 8,
+      "lattice_ny": 8,
+      "substeps_per_output": 4,
+      "relaxation_time": 0.74,
+      "native_cell_balance_J": 2.6020852139652106e-18,
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "LBM",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0011973095464338224,
+      "x_face_heat_error_J_m2": 0.0003375000661904326,
+      "y_face_heat_error_J_m2": 8.343910676721078e-05,
+      "contact_heat_error_J_m2": 0.0001911871389771863,
+      "cell_balance_residual_J": 4.553649124439119e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02049716893874089,
+          -0.020497168938740887
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 6.244950878706718e-05,
+        "max_net_heat_J": 1.0408340855860843e-17,
+        "max_relative_to_final_heat": 0.003056049240173409,
+        "correct_directions": true
+      },
+      "lattice_nx": 16,
+      "lattice_ny": 16,
+      "substeps_per_output": 8,
+      "relaxation_time": 0.74,
+      "native_cell_balance_J": 1.0842021724855044e-18,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9114972458134531,
+        "x_face_heat_error_J_m2": 1.9189867525184605,
+        "y_face_heat_error_J_m2": 1.99467006958404,
+        "contact_heat_error_J_m2": 1.8937814732400895
+      }
+    },
+    {
+      "solver": "LBM",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.00030697000865598234,
+      "x_face_heat_error_J_m2": 8.552804935808844e-05,
+      "y_face_heat_error_J_m2": 2.112256171142579e-05,
+      "contact_heat_error_J_m2": 4.866252118342074e-05,
+      "cell_balance_residual_J": 1.9922214919421144e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020450309170862196,
+          -0.020450309170862192
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.558974090837273e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.0007629045733566971,
+        "correct_directions": true
+      },
+      "lattice_nx": 32,
+      "lattice_ny": 32,
+      "substeps_per_output": 16,
+      "relaxation_time": 0.74,
+      "native_cell_balance_J": 3.119198828263961e-19,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.963626573150315,
+        "x_face_heat_error_J_m2": 1.9804182432276716,
+        "y_face_heat_error_J_m2": 1.981938900475963,
+        "contact_heat_error_J_m2": 1.9741025048047487
+      }
+    },
+    {
+      "solver": "LBM",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 7.720127621346773e-05,
+      "x_face_heat_error_J_m2": 2.1454089501563023e-05,
+      "y_face_heat_error_J_m2": 5.297768543216508e-06,
+      "contact_heat_error_J_m2": 1.2220013356711856e-05,
+      "cell_balance_residual_J": 8.165397611531455e-19,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02043861543646976,
+          -0.020438615436469753
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 3.896006515936856e-06,
+        "max_net_heat_J": 1.0408340855860843e-17,
+        "max_relative_to_final_heat": 0.00019065622747068274,
+        "correct_directions": true
+      },
+      "lattice_nx": 64,
+      "lattice_ny": 64,
+      "substeps_per_output": 32,
+      "relaxation_time": 0.74,
+      "native_cell_balance_J": 8.134163271601453e-20,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.991401107437281,
+        "x_face_heat_error_J_m2": 1.9951449614738859,
+        "y_face_heat_error_J_m2": 1.995328093524887,
+        "contact_heat_error_J_m2": 1.9935652055451893
+      }
+    },
+    {
+      "solver": "SPH",
+      "nx": 8,
+      "ny": 4,
+      "particle_nx": 8,
+      "particle_ny": 8,
+      "substeps_per_output": 2,
+      "temperature_error_K": 0.01909265299961943,
+      "contact_heat_error_J_m2": 0.0029568516014840673,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.019389314520767982,
+          -0.01938931452076798
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0010454049091858444,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.05115827074451821,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {}
+    },
+    {
+      "solver": "SPH",
+      "nx": 16,
+      "ny": 8,
+      "particle_nx": 16,
+      "particle_ny": 16,
+      "substeps_per_output": 3,
+      "temperature_error_K": 0.005462987024470345,
+      "contact_heat_error_J_m2": 0.0008320092821525876,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020162951301330334,
+          -0.020162951301330327
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0002717681286234959,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.013299332518611928,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {
+        "temperature_error_K": 1.8052556833460185,
+        "contact_heat_error_J_m2": 1.8293903105527587
+      }
+    },
+    {
+      "solver": "SPH",
+      "nx": 32,
+      "ny": 16,
+      "particle_nx": 32,
+      "particle_ny": 32,
+      "substeps_per_output": 6,
+      "temperature_error_K": 0.0014429285920408708,
+      "contact_heat_error_J_m2": 0.00021444235518350285,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02036601972686012,
+          -0.02036601972686012
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 6.869970309370324e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.003361910758265717,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {
+        "temperature_error_K": 1.920690091197617,
+        "contact_heat_error_J_m2": 1.956009738436024
+      }
+    },
+    {
+      "solver": "SPH",
+      "nx": 64,
+      "ny": 32,
+      "particle_nx": 64,
+      "particle_ny": 64,
+      "substeps_per_output": 12,
+      "temperature_error_K": 0.0003686226646967272,
+      "contact_heat_error_J_m2": 5.402973582500914e-05,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020417493572936866,
+          -0.020417493572936866
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.7225857016956586e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.0008429700772747782,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {
+        "temperature_error_K": 1.9687832225470565,
+        "contact_heat_error_J_m2": 1.9887643520430218
+      }
+    },
+    {
+      "solver": "SPH",
+      "nx": 128,
+      "ny": 64,
+      "particle_nx": 128,
+      "particle_ny": 128,
+      "substeps_per_output": 24,
+      "temperature_error_K": 9.308904897004089e-05,
+      "contact_heat_error_J_m2": 1.353164399532647e-05,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02043041044363389,
+          -0.020430410443633883
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 4.308986319940394e-06,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.00021086593993672128,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": true,
+      "orders": {
+        "temperature_error_K": 1.9854614138312974,
+        "contact_heat_error_J_m2": 1.9974165012055254
+      }
+    },
+    {
+      "solver": "FEM",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.012953194522207279,
+      "contact_heat_error_J_m2": 0.0007998933019447083,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020704355176698087,
+          -0.020704355176698087
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.00028280498901539844,
+        "max_net_heat_J": 1.734723475976807e-18,
+        "max_relative_to_final_heat": 0.01383943586721599,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {}
+    },
+    {
+      "solver": "FEM",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0033646045427241367,
+      "contact_heat_error_J_m2": 0.00023476353079952827,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020509657497153905,
+          -0.0205096574971539
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 7.66833337115698e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.003752600273002284,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {
+        "temperature_error_K": 1.9447990864399918,
+        "contact_heat_error_J_m2": 1.7685992599690945
+      }
+    },
+    {
+      "solver": "FEM",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0008485704337319322,
+      "contact_heat_error_J_m2": 6.0956141086032645e-05,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020453883027677436,
+          -0.020453883027677436
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.9528179453009303e-05,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.0009556372682261697,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": false,
+      "orders": {
+        "temperature_error_K": 1.987330630694114,
+        "contact_heat_error_J_m2": 1.945364832251625
+      }
+    },
+    {
+      "solver": "FEM",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.00021260423097108072,
+      "contact_heat_error_J_m2": 1.5381543263186248e-05,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020439536526253774,
+          -0.020439536526253764
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 4.903971135651608e-06,
+        "max_net_heat_J": 1.734723475976807e-17,
+        "max_relative_to_final_heat": 0.00023998230817219934,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": true,
+      "orders": {
+        "temperature_error_K": 1.996864104699997,
+        "contact_heat_error_J_m2": 1.986571314644224
+      }
+    },
+    {
+      "solver": "FEM",
+      "nx": 128,
+      "ny": 64,
+      "temperature_error_K": 5.317971513629782e-05,
+      "contact_heat_error_J_m2": 3.854299329558719e-06,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020435925331742422,
+          -0.020435925331742457
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.2273544211585663e-06,
+        "max_net_heat_J": 3.8163916471489756e-17,
+        "max_relative_to_final_heat": 6.006221056108426e-05,
+        "correct_directions": true
+      },
+      "passed": true,
+      "meets_temperature_and_contact_targets": true,
+      "orders": {
+        "temperature_error_K": 1.9992223534277291,
+        "contact_heat_error_J_m2": 1.9966597367026502
+      }
+    },
+    {
+      "solver": "DEM",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.01344518486048385,
+      "x_face_heat_error_J_m2": 0.0017701799666454965,
+      "y_face_heat_error_J_m2": 0.002032870374515848,
+      "contact_heat_error_J_m2": 0.0017701799666454965,
+      "cell_balance_residual_J": 2.710505431213761e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.019808866300786022,
+          -0.01980886630078602
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.0006258531291678041,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.03062694994727502,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "DEM",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0037388982280024963,
+      "x_face_heat_error_J_m2": 0.0004837401375026931,
+      "y_face_heat_error_J_m2": 0.0005083823690843411,
+      "contact_heat_error_J_m2": 0.0004837401375026931,
+      "cell_balance_residual_J": 9.215718466126788e-19,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020276710192882515,
+          -0.020276710192882515
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.00015800923707130765,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.007732390826941963,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.8464044842466698,
+        "x_face_heat_error_J_m2": 1.8715918874217978,
+        "y_face_heat_error_J_m2": 1.9995323219690408,
+        "contact_heat_error_J_m2": 1.8715918874217978
+      }
+    },
+    {
+      "solver": "DEM",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0009583439292313312,
+      "x_face_heat_error_J_m2": 0.00012360453848307695,
+      "y_face_heat_error_J_m2": 0.00012874171540952495,
+      "contact_heat_error_J_m2": 0.00012360453848307695,
+      "cell_balance_residual_J": 3.2864878353466853e-19,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020395120932317694,
+          -0.02039512093231769
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 3.959849763613202e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.001937804811652435,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.963997795350834,
+        "x_face_heat_error_J_m2": 1.9685005311200594,
+        "y_face_heat_error_J_m2": 1.9814344007636397,
+        "contact_heat_error_J_m2": 1.9685005311200594
+      }
+    },
+    {
+      "solver": "DEM",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.00024091884549509723,
+      "x_face_heat_error_J_m2": 3.106948052891689e-05,
+      "y_face_heat_error_J_m2": 3.228833163225475e-05,
+      "contact_heat_error_J_m2": 3.106948052891689e-05,
+      "cell_balance_residual_J": 1.4653669987499396e-19,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020424813802598616,
+          -0.020424813802598613
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 9.905627355210472e-06,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.0004847449650172592,
+        "correct_directions": true
+      },
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9919962508965097,
+        "x_face_heat_error_J_m2": 1.9921616913536266,
+        "y_face_heat_error_J_m2": 1.9953947945595556,
+        "contact_heat_error_J_m2": 1.9921616913536266
+      }
+    }
+  ],
+  "contact_resistance_m2_K_W": 0.26525823848649227,
+  "lbm_double_time_step": [
+    {
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.0014247879499935112,
+      "x_face_heat_error_J_m2": 0.0008498883301603852,
+      "y_face_heat_error_J_m2": 0.0009916069263341404,
+      "contact_heat_error_J_m2": 0.0008498883301603852,
+      "cell_balance_residual_J": 6.613633252161577e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020134238529199964,
+          -0.02013423852919996
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 0.00030048090075386266,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.01470442996703976,
+        "correct_directions": true
+      },
+      "lattice_nx": 8,
+      "lattice_ny": 8,
+      "substeps_per_output": 2,
+      "relaxation_time": 0.98,
+      "native_cell_balance_J": 2.168404344971009e-18,
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0006504831856826154,
+      "x_face_heat_error_J_m2": 0.00023167494681178985,
+      "y_face_heat_error_J_m2": 0.00025166101189575546,
+      "contact_heat_error_J_m2": 0.00023167494681178985,
+      "cell_balance_residual_J": 2.6291902682773483e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.02035904495360533,
+          -0.020359044953605323
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 7.567447634850011e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.0037032305047249242,
+        "correct_directions": true
+      },
+      "lattice_nx": 16,
+      "lattice_ny": 16,
+      "substeps_per_output": 4,
+      "relaxation_time": 0.98,
+      "native_cell_balance_J": 9.75781955236954e-19,
+      "passed": false,
+      "orders": {
+        "temperature_error_K": 1.131163549786352,
+        "x_face_heat_error_J_m2": 1.8751712524175006,
+        "y_face_heat_error_J_m2": 1.9782866216047068,
+        "contact_heat_error_J_m2": 1.8751712524175006
+      }
+    },
+    {
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.00020692571552705097,
+      "x_face_heat_error_J_m2": 5.916757355815816e-05,
+      "y_face_heat_error_J_m2": 6.340880508888536e-05,
+      "contact_heat_error_J_m2": 5.916757355815816e-05,
+      "cell_balance_residual_J": 1.395910297075087e-18,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020415764243919148,
+          -0.020415764243919145
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 1.89551860346783e-05,
+        "max_net_heat_J": 6.938893903907228e-18,
+        "max_relative_to_final_heat": 0.0009275970780833536,
+        "correct_directions": true
+      },
+      "lattice_nx": 32,
+      "lattice_ny": 32,
+      "substeps_per_output": 8,
+      "relaxation_time": 0.98,
+      "native_cell_balance_J": 2.583450489125616e-19,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.652398819144273,
+        "x_face_heat_error_J_m2": 1.9692234034848457,
+        "y_face_heat_error_J_m2": 1.9887266317642898,
+        "contact_heat_error_J_m2": 1.9692234034848457
+      }
+    },
+    {
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 5.759904423152662e-05,
+      "x_face_heat_error_J_m2": 1.4870726861834771e-05,
+      "y_face_heat_error_J_m2": 1.591498214564141e-05,
+      "contact_heat_error_J_m2": 1.4870726861834771e-05,
+      "cell_balance_residual_J": 4.3029273720518457e-19,
+      "counterflow": {
+        "final_lower_upper_J": [
+          0.020429978318216954,
+          -0.020429978318216954
+        ],
+        "exact_final_lower_upper_J": [
+          0.020434719429953823,
+          -0.020434719429953823
+        ],
+        "max_half_heat_error_J": 4.741111736868836e-06,
+        "max_net_heat_J": 3.469446951953614e-18,
+        "max_relative_to_final_heat": 0.0002320125682723675,
+        "correct_directions": true
+      },
+      "lattice_nx": 64,
+      "lattice_ny": 64,
+      "substeps_per_output": 16,
+      "relaxation_time": 0.98,
+      "native_cell_balance_J": 7.456536913798013e-20,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.8449961684561051,
+        "x_face_heat_error_J_m2": 1.9923315656980836,
+        "y_face_heat_error_J_m2": 1.994297651669517,
+        "contact_heat_error_J_m2": 1.9923315656980836
+      }
+    }
+  ],
+  "sources": [
+    {
+      "commit": "9f618e4760f78a42f1fd3d871aca8edb76e6c21e",
+      "file": "dg_transverse_contact_decay.py",
+      "source_sha256": "06e27c05cbc656b135f3f55036b7d4085ede269fd06ad8a313ce92ed265d27ef"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "poisson_2d_bc.py",
+      "source_sha256": "cca311eedf8523d8dd24e1f9b30dc2e8386bef39f437696bd572d7fa9b51fa3a"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "transient_diffusion_2d.py",
+      "source_sha256": "c009fac23474084fa1bb98a586a1b572b153bbf8c3312394c8dd74a792c007d7"
+    },
+    {
+      "commit": "e90849f6fbf62fa1792c6db15af22c30735e028c",
+      "file": "energy.py",
+      "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+    },
+    {
+      "commit": "7838511b8b3a54ee08dfa5824fd39a035606c9e1",
+      "file": "thermal_common.py",
+      "source_sha256": "2d1a274ed89c3563eabe98704af811da695601fd540ab4d1de1d41c5710b9e85"
+    },
+    {
+      "commit": "9de848f1f401b400e596bd2c000dba9c1600e2cc",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "ba188f6ac6d10a008791afd3bcc284bdb60d5c33a4f47432ea3a5712a88c39f4"
+    },
+    {
+      "commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+      "file": "thermal.py",
+      "source_sha256": "debf2a43b9f05cce04adff833d257281872b2f2173442ec5a44a9c1f1ff36d75"
+    },
+    {
+      "commit": "d0a524c3ffdccda1583c26bf0c06f8d42b795e69",
+      "file": "contact_chain.py",
+      "source_sha256": "1099eb827639836252dc385914df5616d674d7e15aba379e80f998d4a0c2ad7b"
+    }
+  ],
+  "command": "PYTHONPATH=../TensorDG:../TensorFVM/src:../TensorLBM/src:../TensorSPH/src:../TensorFEM/src:../TensorDEM/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py --with-fvm --with-lbm --with-sph --with-fem --with-dem"
+}
