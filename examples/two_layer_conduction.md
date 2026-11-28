@@ -142,6 +142,16 @@ populations after applying the material contact. The per-step column balance
 limit is 1e-12 J/m². The maximum accumulated face error must decrease more
 than threefold per refinement and stay below 1e-4 J/m² from 64 cells onward.
 
+Run `PYTHONPATH=../TensorDG OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py`
+for a two-dimensional check of each DG cell. The axial temperature mode is
+sin(3πx/2) in the left half and −sin(3π(1−x)/2)/4 in the right. Both
+conductivity and volumetric capacity increase fourfold on the right. The mode
+is multiplied by cos(πy) and decays at rate (3π/2)²+π². The upper and lower
+halves therefore transfer heat in opposite directions across the contact.
+The check compares cumulative face heat per unit area to the space- and
+time-integrated Fourier solution and balances the four signed face heats
+against the storage change of each unit-depth cell at every step.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
