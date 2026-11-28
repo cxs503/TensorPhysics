@@ -1,0 +1,1233 @@
+{
+  "command": "python examples/fvm_sph_contact_jumps.py --dem-root --lbm-root --insulated",
+  "runs": [
+    {
+      "n": 8,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        -1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -0.9999999999995453,
+            -1.4551915228366852e-13
+          ],
+          "max_row_error_K": [
+            4.547473508864641e-13,
+            1.4551915228366852e-13
+          ],
+          "subtracted_first_row_K": [
+            -0.9999999999995453,
+            -1.7053025658242404e-13
+          ],
+          "max_flux_error_W_m2": 5.820766091346741e-13
+        },
+        "sph": {
+          "first_row_jump_K": [
+            -1.0,
+            -8.4730161374912455e-16
+          ],
+          "max_row_error_K": [
+            0.0,
+            8.4730161374912455e-16
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 3.3892064549964982e-15
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            -1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        4.547473508864641e-13,
+        1.446718506699194e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        4.547473508864641e-13,
+        1.4551915228366852e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        8.4730161374912455e-16
+      ],
+      "lbm_fvm_max_difference_K": [
+        4.547473508864641e-13,
+        1.4551915228366852e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        8.4730161374912455e-16
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 8,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            1.0000000000004547,
+            -1.4551915228366852e-13
+          ],
+          "max_row_error_K": [
+            4.547473508864641e-13,
+            1.4551915228366852e-13
+          ],
+          "subtracted_first_row_K": [
+            1.0000000000004547,
+            -1.7053025658242404e-13
+          ],
+          "max_flux_error_W_m2": 5.820766091346741e-13
+        },
+        "sph": {
+          "first_row_jump_K": [
+            1.0,
+            8.4730161374912455e-16
+          ],
+          "max_row_error_K": [
+            0.0,
+            8.4730161374912455e-16
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 3.3892064549964982e-15
+        },
+        "dem": {
+          "first_row_jump_K": [
+            1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        4.547473508864641e-13,
+        1.4636645389741764e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        4.547473508864641e-13,
+        1.4551915228366852e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        8.4730161374912455e-16
+      ],
+      "lbm_fvm_max_difference_K": [
+        4.547473508864641e-13,
+        1.4551915228366852e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        8.4730161374912455e-16
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 8,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        -1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -6.996113090560987e-14,
+            -0.9999999999997158
+          ],
+          "max_row_error_K": [
+            6.996113090560987e-14,
+            3.979039320256561e-13
+          ],
+          "subtracted_first_row_K": [
+            -5.684341886080802e-14,
+            -0.9999999999997158
+          ],
+          "max_flux_error_W_m2": 2.7984452362243947e-13
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        6.996113090560987e-14,
+        3.979039320256561e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        6.996113090560987e-14,
+        3.979039320256561e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        6.996113090560987e-14,
+        3.979039320256561e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 8,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -6.996113090560987e-14,
+            1.000000000000341
+          ],
+          "max_row_error_K": [
+            1.049416963584148e-13,
+            4.547473508864641e-13
+          ],
+          "subtracted_first_row_K": [
+            -5.684341886080802e-14,
+            1.000000000000341
+          ],
+          "max_flux_error_W_m2": 4.197667854336592e-13
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        1.049416963584148e-13,
+        4.547473508864641e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        1.049416963584148e-13,
+        4.547473508864641e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        1.049416963584148e-13,
+        4.547473508864641e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 16,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        -1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -0.9999999999994316,
+            -1.774623808337421e-13
+          ],
+          "max_row_error_K": [
+            5.684341886080801e-13,
+            2.661935712506132e-13
+          ],
+          "subtracted_first_row_K": [
+            -0.9999999999994316,
+            -1.7053025658242404e-13
+          ],
+          "max_flux_error_W_m2": 1.0647742850024527e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            -1.0,
+            -5.540209104591404e-15
+          ],
+          "max_row_error_K": [
+            0.0,
+            5.540209104591404e-15
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 2.2160836418365617e-14
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            -1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        5.684341886080801e-13,
+        2.6065336214602176e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        5.684341886080801e-13,
+        2.661935712506132e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        5.540209104591404e-15
+      ],
+      "lbm_fvm_max_difference_K": [
+        5.684341886080801e-13,
+        2.661935712506132e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        5.540209104591404e-15
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 16,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            1.0000000000005684,
+            -1.774623808337421e-13
+          ],
+          "max_row_error_K": [
+            6.252776074688882e-13,
+            2.661935712506132e-13
+          ],
+          "subtracted_first_row_K": [
+            1.0000000000005684,
+            -1.7053025658242404e-13
+          ],
+          "max_flux_error_W_m2": 1.0647742850024527e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            1.0,
+            5.540209104591404e-15
+          ],
+          "max_row_error_K": [
+            0.0,
+            5.540209104591404e-15
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 2.2160836418365617e-14
+        },
+        "dem": {
+          "first_row_jump_K": [
+            1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        6.252776074688882e-13,
+        2.717337803552046e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        6.252776074688882e-13,
+        2.661935712506132e-13
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        5.540209104591404e-15
+      ],
+      "lbm_fvm_max_difference_K": [
+        6.252776074688882e-13,
+        2.661935712506132e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        5.540209104591404e-15
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 16,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        -1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -2.598556290779795e-13,
+            -0.9999999999989768
+          ],
+          "max_row_error_K": [
+            2.598556290779795e-13,
+            1.0231815394945443e-12
+          ],
+          "subtracted_first_row_K": [
+            -2.8421709430404007e-13,
+            -0.9999999999989768
+          ],
+          "max_flux_error_W_m2": 1.039422516311918e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            0.0,
+            -1.0000000000001705
+          ],
+          "max_row_error_K": [
+            0.0,
+            1.7053025658242404e-13
+          ],
+          "subtracted_first_row_K": [
+            5.684341886080802e-14,
+            -1.0000000000001705
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        2.598556290779795e-13,
+        1.0231815394945443e-12
+      ],
+      "dem_fvm_max_difference_K": [
+        2.598556290779795e-13,
+        1.0231815394945443e-12
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        2.598556290779795e-13,
+        1.1937117960769683e-12
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        1.7053025658242404e-13
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        1.7053025658242404e-13
+      ]
+    },
+    {
+      "n": 16,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -2.165463575649829e-13,
+            1.0000000000010232
+          ],
+          "max_row_error_K": [
+            2.165463575649829e-13,
+            1.0800249583553523e-12
+          ],
+          "subtracted_first_row_K": [
+            -2.2737367544323206e-13,
+            1.0000000000010232
+          ],
+          "max_flux_error_W_m2": 8.661854302599316e-13
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            0.0,
+            1.0000000000001705
+          ],
+          "max_row_error_K": [
+            0.0,
+            1.7053025658242404e-13
+          ],
+          "subtracted_first_row_K": [
+            -5.684341886080802e-14,
+            1.0000000000001705
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        2.165463575649829e-13,
+        1.0800249583553523e-12
+      ],
+      "dem_fvm_max_difference_K": [
+        2.165463575649829e-13,
+        1.0800249583553523e-12
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        2.165463575649829e-13,
+        9.094947017729282e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        0.0,
+        1.7053025658242404e-13
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        1.7053025658242404e-13
+      ]
+    },
+    {
+      "n": 32,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        -1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -0.9999999999973284,
+            -3.4884728287180807e-13
+          ],
+          "max_row_error_K": [
+            2.6716406864579767e-12,
+            3.986826089963521e-13
+          ],
+          "subtracted_first_row_K": [
+            -0.9999999999973284,
+            -3.410605131648481e-13
+          ],
+          "max_flux_error_W_m2": 1.5947304359854083e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            -0.9999999999998863,
+            -2.2880448605744088e-14
+          ],
+          "max_row_error_K": [
+            1.1368683772161603e-13,
+            2.2880448605744088e-14
+          ],
+          "subtracted_first_row_K": [
+            -0.9999999999998863,
+            -5.684341886080802e-14
+          ],
+          "max_flux_error_W_m2": 9.152179442297635e-14
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            -1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            -1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        2.5579538487363607e-12,
+        3.75802160390608e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        2.6716406864579767e-12,
+        3.986826089963521e-13
+      ],
+      "dem_sph_max_difference_K": [
+        1.1368683772161603e-13,
+        2.2880448605744088e-14
+      ],
+      "lbm_fvm_max_difference_K": [
+        2.6716406864579767e-12,
+        3.986826089963521e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        1.1368683772161603e-13,
+        2.2880448605744088e-14
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 32,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        "infinity",
+        0.25
+      ],
+      "reference_jump_K": [
+        1.0,
+        0.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            1.0000000000026148,
+            -3.4884728287180807e-13
+          ],
+          "max_row_error_K": [
+            2.6716406864579767e-12,
+            3.986826089963521e-13
+          ],
+          "subtracted_first_row_K": [
+            1.0000000000026148,
+            -3.410605131648481e-13
+          ],
+          "max_flux_error_W_m2": 1.5947304359854083e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.9999999999998863,
+            2.2880448605744088e-14
+          ],
+          "max_row_error_K": [
+            1.1368683772161603e-13,
+            2.2880448605744088e-14
+          ],
+          "subtracted_first_row_K": [
+            0.9999999999998863,
+            5.684341886080802e-14
+          ],
+          "max_flux_error_W_m2": 9.152179442297635e-14
+        },
+        "dem": {
+          "first_row_jump_K": [
+            1.0,
+            -0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            1.0,
+            0.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            1.0,
+            0.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        }
+      },
+      "max_solver_difference_K": [
+        2.7853275241795927e-12,
+        4.2156305760209615e-13
+      ],
+      "dem_fvm_max_difference_K": [
+        2.6716406864579767e-12,
+        3.986826089963521e-13
+      ],
+      "dem_sph_max_difference_K": [
+        1.1368683772161603e-13,
+        2.2880448605744088e-14
+      ],
+      "lbm_fvm_max_difference_K": [
+        2.6716406864579767e-12,
+        3.986826089963521e-13
+      ],
+      "lbm_sph_max_difference_K": [
+        1.1368683772161603e-13,
+        2.2880448605744088e-14
+      ],
+      "lbm_dem_max_difference_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "n": 32,
+      "rows": 4,
+      "west_K": 299.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        -1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -7.374281365726446e-13,
+            -0.999999999996362
+          ],
+          "max_row_error_K": [
+            8.357518881156638e-13,
+            3.694822225952521e-12
+          ],
+          "subtracted_first_row_K": [
+            -7.389644451905042e-13,
+            -0.999999999996362
+          ],
+          "max_flux_error_W_m2": 3.3430075524626553e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            -1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            -1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            5.3499688339584013e-14,
+            -1.0000000000005116
+          ],
+          "max_row_error_K": [
+            5.3499688339584013e-14,
+            5.115907697472721e-13
+          ],
+          "subtracted_first_row_K": [
+            1.1368683772161603e-13,
+            -1.0000000000005116
+          ],
+          "max_flux_error_W_m2": 2.1399875335833605e-13
+        }
+      },
+      "max_solver_difference_K": [
+        8.357518881156638e-13,
+        3.694822225952521e-12
+      ],
+      "dem_fvm_max_difference_K": [
+        8.357518881156638e-13,
+        3.694822225952521e-12
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        8.892515764552479e-13,
+        4.206412995699793e-12
+      ],
+      "lbm_sph_max_difference_K": [
+        5.3499688339584013e-14,
+        5.115907697472721e-13
+      ],
+      "lbm_dem_max_difference_K": [
+        5.3499688339584013e-14,
+        5.115907697472721e-13
+      ]
+    },
+    {
+      "n": 32,
+      "rows": 4,
+      "west_K": 301.0,
+      "east_K": 300.0,
+      "resistance_m2_K_W": [
+        0.25,
+        "infinity"
+      ],
+      "reference_jump_K": [
+        0.0,
+        1.0
+      ],
+      "solvers": {
+        "fvm": {
+          "first_row_jump_K": [
+            -6.882662608011349e-13,
+            1.0000000000035243
+          ],
+          "max_row_error_K": [
+            8.849137638871735e-13,
+            3.581135388230905e-12
+          ],
+          "subtracted_first_row_K": [
+            -6.821210263296962e-13,
+            1.0000000000035243
+          ],
+          "max_flux_error_W_m2": 3.539655055548694e-12
+        },
+        "sph": {
+          "first_row_jump_K": [
+            0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "dem": {
+          "first_row_jump_K": [
+            -0.0,
+            1.0
+          ],
+          "max_row_error_K": [
+            0.0,
+            0.0
+          ],
+          "subtracted_first_row_K": [
+            0.0,
+            1.0
+          ],
+          "max_flux_error_W_m2": 0.0
+        },
+        "lbm": {
+          "first_row_jump_K": [
+            -5.3499688339584013e-14,
+            1.0000000000005116
+          ],
+          "max_row_error_K": [
+            5.3499688339584013e-14,
+            5.115907697472721e-13
+          ],
+          "subtracted_first_row_K": [
+            -1.1368683772161603e-13,
+            1.0000000000005116
+          ],
+          "max_flux_error_W_m2": 2.1399875335833605e-13
+        }
+      },
+      "max_solver_difference_K": [
+        8.849137638871735e-13,
+        3.581135388230905e-12
+      ],
+      "dem_fvm_max_difference_K": [
+        8.849137638871735e-13,
+        3.581135388230905e-12
+      ],
+      "dem_sph_max_difference_K": [
+        0.0,
+        0.0
+      ],
+      "lbm_fvm_max_difference_K": [
+        8.314140755475894e-13,
+        3.069544618483633e-12
+      ],
+      "lbm_sph_max_difference_K": [
+        5.3499688339584013e-14,
+        5.115907697472721e-13
+      ],
+      "lbm_dem_max_difference_K": [
+        5.3499688339584013e-14,
+        5.115907697472721e-13
+      ]
+    }
+  ],
+  "versions": {
+    "physics": {
+      "commit": "5473f44f5a171b3eb37c97d8a240ef332bf8c437",
+      "file": "fvm_sph_contact_jumps.py",
+      "source_sha256": "bc248a409d27a414ca906ff8dee35e7611f50a8d30114f2a8ec7abda9bfcc8e2"
+    },
+    "fvm": {
+      "commit": "8472272ecf26dab65f0221dfec27f61c0cbf4031",
+      "file": "energy.py",
+      "source_sha256": "37d51b01a9f5c7a8e60879ca544bd537659336f793ef617e5bf9314a8aa6916d"
+    },
+    "sph": {
+      "commit": "31154deaa68b8848432a74c08e173b7de2507464",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "66c3b4e2114c2bb2510a85a12be5897144b86ad4ffd1f49a60fddeffbd0883e7"
+    },
+    "dem": {
+      "commit": "f8f2b604add555575cb9bf10469f979921c1e195",
+      "file": "contact_chain.py",
+      "source_sha256": "9347d8828438d64f4defae67acb3d18669c129eedf2c0c01c902bc1e9e405d83"
+    },
+    "lbm": {
+      "commit": "09a8dab76be5d7db63508e68592645c01b576363",
+      "file": "thermal_common.py",
+      "source_sha256": "eb977128be2f05fbb17c0de2fd3eae920c51fe5831fdd8fb4e36b8360fd11415"
+    }
+  },
+  "passed": true
+}
