@@ -152,6 +152,12 @@ The check compares cumulative face heat per unit area to the space- and
 time-integrated Fourier solution and balances the four signed face heats
 against the storage change of each unit-depth cell at every step.
 
+Include `../TensorFVM/src` in `PYTHONPATH` and pass `--with-fvm` to
+verify both DG and FVM on the same four grids. FVM uses exact initial
+cell averages, Crank–Nicolson stepping, and its integrated face heats.
+For a 64×32 mesh, the maximum cumulative contact heat errors are
+1.50e-5 J/m² for DG and 3.11e-5 J/m² for FVM.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
