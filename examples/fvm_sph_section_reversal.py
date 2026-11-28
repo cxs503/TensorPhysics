@@ -10,10 +10,10 @@ import sys
 from conduction_provenance import provenance
 
 
-def run_case(root, script, source, *options):
+def run_case(root, script, source, *options, package_root="src"):
     root = root.resolve()
     command = [sys.executable, script, *options]
-    env = dict(os.environ, PYTHONPATH=str(root/"src"), OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    env = dict(os.environ, PYTHONPATH=str(root/package_root), OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     output = subprocess.check_output(command, cwd=root, env=env, text=True)
     return json.loads(output), dict(driver=provenance(root/script), solver=provenance(root/source))
 
@@ -22,7 +22,7 @@ def directional_difference(first, second):
     return [abs(a-b) for a, b in zip(first, second, strict=True)]
 
 
-def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None):
+def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None):
     fvm, fvm_version = run_case(fvm_root, "benchmarks/plate_section_reversal.py",
                                 "src/tensorfvm/cht/energy.py")
     sph, sph_version = run_case(sph_root, "benchmarks/case_conduction_2d/transient_wall_counterflow.py",
@@ -45,6 +45,11 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None):
         dem, versions["dem"] = run_case(dem_root, "examples/thermal_section_reversal.py",
                                         "src/tensordem/thermal/contact_chain.py")
         dem_rows = {row["n"]: row for row in dem}
+    if dg_root is not None:
+        dg, versions["dg"] = run_case(dg_root, "benchmarks/plate_section_reversal.py",
+                                      "tensordg/transient_diffusion_2d.py", package_root=".")
+        versions["dg"]["face_power"] = provenance(dg_root/"tensordg/poisson_2d_bc.py")
+        dg_rows = {row["n"]: row for row in dg}
     comparisons = []
     for n in (16, 32, 64):
         fv, sp = fvm_rows[n], sph_rows[n]
@@ -78,6 +83,16 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None):
                        dem_left_storage_residual_J=lattice["left_storage_residual_J"])
             if fem_root is not None:
                 row["dem_fem_difference_J"] = directional_difference(particle_heat, row["fem_left_right_J"])
+        if dg_root is not None:
+            sipg = dg_rows[n]
+            dg_heat = sipg["left_right_heat_J"]
+            row.update(dg_steps=sipg["steps"], dg_left_right_J=dg_heat,
+                       dg_error_J=directional_difference(dg_heat, reference),
+                       dg_reversal_s=sipg["reversal_s"], dg_reversal_error_s=abs(sipg["reversal_s"]-reversal),
+                       dg_subdomain_balance_J=sipg["subdomain_balance_J"])
+            for other in ("fvm", "sph", "fem", "dem"):
+                if other in versions:
+                    row[f"dg_{other}_difference_J"] = directional_difference(dg_heat, row[f"{other}_left_right_J"])
         comparisons.append(row)
     passed = all(row[key] < 1e-12 for row in comparisons for key in ("fvm_balance_J", "sph_balance_J"))
     for key in ("fvm_error_J", "sph_error_J"):
@@ -108,6 +123,12 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None):
             passed &= max(row["dem_fvm_difference_J"]) < 1e-12
             passed &= max(row["dem_section_net_mismatch_J"], row["dem_left_storage_residual_J"]) < 1e-12
         passed &= max(comparisons[-1]["dem_error_J"]) < 3e-5
+    if dg_root is not None:
+        command += " --dg-root"
+        case += "; SIPG uses adiabatic transverse walls for the same cosine mode"
+        passed &= max(comparisons[-1]["dg_error_J"]) < 5e-7
+        passed &= comparisons[-1]["dg_reversal_error_s"] < 5e-7
+        passed &= max(row["dg_subdomain_balance_J"] for row in comparisons) < 1e-12
     return dict(command=command, case=case, analytic_reversal_s=reversal,
                 analytic_left_right_J=reference, versions=versions, runs=comparisons, passed=passed)
 
@@ -121,7 +142,9 @@ if __name__ == "__main__":
                         help="include the Q4 benchmark, optionally specifying its checkout")
     parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
                         help="include the fixed particle lattice, optionally specifying its checkout")
+    parser.add_argument("--dg-root", type=Path, nargs="?", const=siblings/"TensorDG",
+                        help="include the quadratic SIPG benchmark, optionally specifying its checkout")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root, args.dem_root)
+    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root, args.dem_root, args.dg_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)

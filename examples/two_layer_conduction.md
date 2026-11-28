@@ -618,3 +618,9 @@ capacities and time steps match the finite-volume discretization. The runner
 compares their two directional heats on every grid and checks the particle
 network's left-subdomain storage budget and section heat against the signed
 link totals. The shared continuum solution provides the accuracy reference.
+
+Add `--dg-root` to include the TensorDG quadratic SIPG solve. Its two-stage
+SDIRK time integrator supplies the interval-mean numerical face power. Within
+each interval an affine power with that mean and the computed endpoint power
+estimates directional heat and the reversal time. As for Q4, the transverse
+cosine satisfies the solver's adiabatic boundary conditions.
