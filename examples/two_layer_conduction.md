@@ -631,3 +631,12 @@ heat against the continuum integral and reports the lattice step count,
 relaxation time and subdomain storage residual. To run all six with sibling
 checkouts, use
 `python examples/fvm_sph_section_reversal.py --fem-root --dem-root --dg-root --lbm-root`.
+
+### Two reversals at the same section
+
+Run `python examples/fvm_lbm_double_section_reversal.py` with sibling TensorFVM
+and TensorLBM checkouts, or supply `--fvm-root` and `--lbm-root`. Two axial
+modes place analytical zeros at 3 and 15 ms. The command advances both solvers
+to 25 ms, compares all three signed energies to independent quadrature of the
+width-integrated power, and reports differences on 16, 32 and 64 cells per axis.
+Positive energy crosses toward increasing x.
