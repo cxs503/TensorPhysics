@@ -26,7 +26,7 @@ def reference_heat(first, second, end):
     return [quad(power, a, b, epsabs=1e-15)[0] for a, b in zip(edges, edges[1:])]
 
 
-def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None):
+def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None, fem_root=None):
     roots = [.003, .015]
     reference = reference_heat(*roots, .025)
     versions = dict(physics=provenance(__file__))
@@ -48,6 +48,9 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None):
     if dg_root is not None:
         solvers.append(("dg", dg_root, "tensordg/transient_diffusion_2d.py", "subdomain_balance_J",
                         plate, paired_options, grids))
+    if fem_root is not None:
+        solvers.append(("fem", fem_root, "src/tensorfem/thermal.py", "subdomain_balance_J",
+                        "examples/thermal_section_reversal.py", paired_options, (*grids, 128)))
     for name, root, source, balance_key, script, options, sizes in solvers:
         runs, versions[name] = run_case(root, script, source, *options,
                                         package_root="." if name == "dg" else "src")
@@ -75,6 +78,11 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None):
                 row["split_step_residual_J"] = run["split_step_residual_J"]
                 row["storage_history_error_J"] = run["storage_history_error_J"]
                 passed &= row["split_step_residual_J"] < 1e-12
+            if name == "fem":
+                for key in ("weak_section_mismatch_J", "split_step_residual_J"):
+                    row[key] = run[key]
+                    passed &= row[key] < 1e-12
+                row["weak_section_history_error_J"] = run["weak_section_history_error_J"]
             rows.append(row)
             if run["n"] in comparisons:
                 comparisons[run["n"]][name] = row
@@ -102,6 +110,8 @@ def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None, dg_root=None):
         command += " --dem-root"
     if dg_root is not None:
         command += " --dg-root"
+    if fem_root is not None:
+        command += " --fem-root"
     return dict(command=command, **({"additional_refinement": extra} if extra else {}),
                 section_x_m=3/8, end_s=.025, reference_reversal_times_s=roots,
                 reference_signed_lobe_heat_J=reference, versions=versions,
@@ -119,7 +129,9 @@ if __name__ == "__main__":
                         help="include signed heat from the fixed particle network")
     parser.add_argument("--dg-root", type=Path, nargs="?", const=siblings/"TensorDG",
                         help="include the quadratic SIPG benchmark")
+    parser.add_argument("--fem-root", type=Path, nargs="?", const=siblings/"TensorFEM",
+                        help="include Q4 directional heat and both weak-form traces")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root, args.dem_root, args.dg_root)
+    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root, args.dem_root, args.dg_root, args.fem_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)

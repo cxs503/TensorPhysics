@@ -658,3 +658,10 @@ SDIRK2 mean face power and its endpoint value determine the two partial
 heats during each crossing step. The transverse cosine satisfies the
 adiabatic transverse walls used by DG and the periodic conditions used by the
 other solvers. The JSON report includes the DG split-step energy residual.
+
+For all six solvers use
+`python examples/fvm_lbm_double_section_reversal.py --sph-root --dem-root --dg-root --fem-root`.
+Q4 reconstructs section power from four adjacent element columns on the
+uniform mesh. The nodal weak form independently checks energy transfer and
+storage in each subdomain. The transverse cosine satisfies Q4's adiabatic
+walls. FEM and SPH also report their 128-cell refinements.
