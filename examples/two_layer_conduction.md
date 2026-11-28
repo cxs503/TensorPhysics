@@ -168,6 +168,16 @@ records the double-time-step sensitivity run at 0.98. Its first temperature
 refinement gives order 1.13, below the 1.5 acceptance threshold. The primary
 run gives 1.91 for that refinement.
 
+Add `../TensorSPH/src` to `PYTHONPATH` and pass `--with-sph` to compare
+SPH temperature and signed contact heat at the same output times. The
+explicit midpoint update uses square particle spacing, smoothing length
+1.3 times the spacing, and separates normal and tangential transport on
+oblique links crossing the contact. The measurement averages adjacent pairs
+of physical rows, with insulated transverse walls imposed by even reflection.
+SPH reports its temperature and contact-heat precision flags on every grid
+and includes a 128×64 reporting grid to check the 3e-4 K and 5e-5 J/m²
+targets. The four-face cell balance applies to the DG, FVM and LBM runs.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics

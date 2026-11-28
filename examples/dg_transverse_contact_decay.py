@@ -1,4 +1,4 @@
-"""Verify DG, optional FVM and LBM four-face heat balances for a decaying mode with counterflow across a contact."""
+"""Verify DG, FVM, LBM and SPH heat transfer for a decaying mode with counterflow across a contact."""
 import argparse
 import json
 import math
@@ -110,6 +110,46 @@ def lbm_solution(time, nx, substep_factor):
                                                relaxation_time=tau, native_cell_balance_J=max_native_balance)
 
 
+def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
+    from tensorsph import heat_conduction_2d as sph
+
+    nx, ny = initial.shape
+    dx = 1/nx
+    edges = torch.linspace(0, 1, nx+1, dtype=time.dtype)
+    transverse = torch.sin(TRANSVERSE*edges).diff()/(TRANSVERSE*dx)
+    physical = transverse[:, None]*axial_mean
+    # Even continuation supplies both insulated boundaries on the periodic y stencil.
+    field = torch.cat((physical, physical.flip((0,))))
+    material = k[:, 0]
+    offsets = sph.lattice_offsets(dx, 1.3*dx)
+    factor = sph.lattice_diffusion_factor_2d(1.3, dx, mode="moment")
+    options = dict(conductivity=material, layered_x=True, contact_resistance_x=contact[:, 0],
+                   split_interface_links=True, x_wall_temperatures=(0., 0.), dx=dx)
+    substeps = math.ceil(float(time[1])/(.16*dx**2))
+    dt = float(time[-1])/((len(time)-1)*substeps)
+    heat = time.new_zeros(nx)
+    max_temperature = max_contact = 0.
+    for end in time[1:]:
+        for _ in range(substeps):
+            rate = sph.stencil_rhs_2d(field, offsets, specific_heat=material, **options)
+            midpoint = field + (.5*dt/factor)*rate
+            rate = sph.stencil_rhs_2d(midpoint, offsets, specific_heat=material, **options)
+            field = field + (dt/factor)*rate
+            power = sph.stencil_x_face_power_2d(midpoint, offsets, face=nx//2, power_by_row=True, **options)
+            heat += (dt/(factor*dx))*power[:nx]
+        temperature = field[:nx].reshape(ny, 2, nx).mean(1).T
+        exact_temperature = torch.exp(-RATE*end)*initial
+        exact_heat = -torch.expm1(-RATE*end)*contact_flux/RATE
+        errors = ((temperature-exact_temperature).abs().max(),
+                  (heat.reshape(ny, 2).mean(1)-exact_heat).abs().max())
+        if not all(torch.isfinite(value) for value in errors):
+            raise ArithmeticError("nonfinite SPH temperature or row heat")
+        max_temperature = max(max_temperature, float(errors[0]))
+        max_contact = max(max_contact, float(errors[1]))
+    return dict(nx=nx, ny=ny, particle_nx=nx, particle_ny=nx, substeps_per_output=substeps,
+                temperature_error_K=max_temperature, contact_heat_error_J_m2=max_contact)
+
+
 def measure(nx, solver="DG", substep_factor=2):
     ny = nx//2
     dx, dy = 1/nx, 1/ny
@@ -126,6 +166,8 @@ def measure(nx, solver="DG", substep_factor=2):
     initial = axial_mean[:, None]*transverse_mean
     flux_x = -AXIAL*torch.cos(AXIAL*torch.minimum(x, 1-x))[:, None]*transverse_mean
     flux_y = TRANSVERSE*k[:, :1]*axial_mean[:, None]*torch.sin(TRANSVERSE*y)
+    if solver == "SPH":
+        return sph_contact(time, k, contact, initial, axial_mean, flux_x[nx//2])
     diagnostics = {}
     if solver == "LBM":
         cells, face_heats, diagnostics = lbm_solution(time, nx, substep_factor)
@@ -159,16 +201,23 @@ def refinement(solver, substep_factor=2):
     rows = []
     metrics = ("temperature_error_K", "x_face_heat_error_J_m2", "y_face_heat_error_J_m2",
                "contact_heat_error_J_m2")
-    for n in (8, 16, 32, 64):
+    grids = (8, 16, 32, 64, 128) if solver == "SPH" else (8, 16, 32, 64)
+    if solver == "SPH":
+        metrics = ("temperature_error_K", "contact_heat_error_J_m2")
+    for n in grids:
         row = measure(n, solver, substep_factor)
         orders = {key: math.log2(rows[-1][key]/row[key]) for key in metrics} if rows else {}
-        row["passed"] = (row["cell_balance_residual_J"] < 1e-12 and
-                         all(math.isfinite(row[key]) for key in metrics) and
+        row["passed"] = (all(math.isfinite(row[key]) for key in metrics) and
                          all(order > 1.5 for order in orders.values()))
+        if solver != "SPH":
+            row["passed"] &= row["cell_balance_residual_J"] < 1e-12
         if solver == "LBM":
             row["passed"] &= row["native_cell_balance_J"] < 1e-12
-        if n == 64:
-            row["passed"] &= row["temperature_error_K"] < 3e-4 and max(row[key] for key in metrics[1:]) < 5e-5
+        target_met = row["temperature_error_K"] < 3e-4 and max(row[key] for key in metrics[1:]) < 5e-5
+        if solver == "SPH":
+            row["meets_temperature_and_contact_targets"] = target_met
+        if n == grids[-1]:
+            row["passed"] &= target_met
         row["orders"] = orders
         rows.append(row)
     return rows
@@ -178,12 +227,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--with-fvm", action="store_true", help="run the same continuum checks with TensorFVM")
     parser.add_argument("--with-lbm", action="store_true", help="include TensorLBM with square lattice cells")
+    parser.add_argument("--with-sph", action="store_true", help="verify SPH temperature and row contact heat")
     args = parser.parse_args()
     sensitivity = {}
     sources = [__file__, poisson_2d_bc.__file__, transient_diffusion_2d.__file__]
     path = "../TensorDG"
     rows = refinement("DG")
-    if args.with_fvm or args.with_lbm:
+    if args.with_fvm or args.with_lbm or args.with_sph:
         rows = [dict(solver="DG", **row) for row in rows]
     if args.with_fvm:
         from tensorfvm.cht import energy
@@ -196,9 +246,14 @@ if __name__ == "__main__":
         sensitivity["lbm_double_time_step"] = refinement("LBM", substep_factor=1)
         sources.append(thermal_common.__file__)
         path += ":../TensorLBM/src"
+    if args.with_sph:
+        from tensorsph import heat_conduction_2d
+        rows.extend(dict(solver="SPH", **row) for row in refinement("SPH"))
+        sources.append(heat_conduction_2d.__file__)
+        path += ":../TensorSPH/src"
     passed = all(row["passed"] for row in rows)
     print(json.dumps(dict(passed=passed, runs=rows, contact_resistance_m2_K_W=RESISTANCE, **sensitivity,
                           sources=[provenance(f) for f in sources],
-                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "")),
+                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "") + (" --with-sph" if args.with_sph else "")),
                      indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)
