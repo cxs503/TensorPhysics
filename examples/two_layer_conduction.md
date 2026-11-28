@@ -645,3 +645,10 @@ Add `--sph-root` to include TensorSPH. Pairwise heat and timing differences
 use the three common grids. The report also gives the 128-cell SPH refinement.
 The same finest-grid tolerances apply to each solver (40 µJ for the largest
 of the three interval errors and 20 µs for the largest reversal-time error).
+
+Add `--dem-root` to include the fixed square particle network. Its link
+resistances, capacities and time steps match the finite-volume discretization
+in this case. Each grid checks the three interval energies and both reversal
+times against FVM and checks the sum of the interval energies against the
+integrated link heat. To include all four solvers, run
+`python examples/fvm_lbm_double_section_reversal.py --sph-root --dem-root`.

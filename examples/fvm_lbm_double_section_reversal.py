@@ -26,7 +26,7 @@ def reference_heat(first, second, end):
     return [quad(power, a, b, epsabs=1e-15)[0] for a, b in zip(edges, edges[1:])]
 
 
-def evaluate(fvm_root, lbm_root, sph_root=None):
+def evaluate(fvm_root, lbm_root, sph_root=None, dem_root=None):
     roots = [.003, .015]
     reference = reference_heat(*roots, .025)
     versions = dict(physics=provenance(__file__))
@@ -42,6 +42,9 @@ def evaluate(fvm_root, lbm_root, sph_root=None):
     if sph_root is not None:
         solvers.append(("sph", sph_root, "src/tensorsph/heat_conduction_2d.py", "subdomain_balance_J",
                         "benchmarks/case_conduction_2d/double_section_reversal.py", (), (*grids, 128)))
+    if dem_root is not None:
+        solvers.append(("dem", dem_root, "src/tensordem/thermal/contact_chain.py", "subdomain_balance_J",
+                        "examples/thermal_section_reversal.py", paired_options, grids))
     for name, root, source, balance_key, script, options, sizes in solvers:
         runs, versions[name] = run_case(root, script, source, *options)
         if name == "sph":
@@ -59,6 +62,9 @@ def evaluate(fvm_root, lbm_root, sph_root=None):
             row = dict(steps=run["steps"], reversal_times_s=times,
                 signed_lobe_heat_J=heats, time_errors_s=timing, heat_errors_J=errors,
                 subdomain_balance_J=run[balance_key])
+            if name == "dem":
+                row["lobe_sum_residual_J"] = run["lobe_sum_residual_J"]
+                passed &= row["lobe_sum_residual_J"] < 1e-12
             rows.append(row)
             if run["n"] in comparisons:
                 comparisons[run["n"]][name] = row
@@ -72,12 +78,18 @@ def evaluate(fvm_root, lbm_root, sph_root=None):
         for field, delta in (("signed_lobe_heat_J", "solver_heat_differences_J"),
                              ("reversal_times_s", "solver_time_differences_s")):
             row[delta] = directional_difference(row["fvm"][field], row["lbm"][field])
-            if sph_root is not None:
-                for other in ("fvm", "lbm"):
-                    row[f"sph_{other}_{delta}"] = directional_difference(row["sph"][field], row[other][field])
+            for i, (name, *_) in enumerate(solvers[2:], start=2):
+                for other, *_ in solvers[:i]:
+                    row[f"{name}_{other}_{delta}"] = directional_difference(row[name][field], row[other][field])
+        if dem_root is not None:
+            passed &= row["dem"]["steps"] == row["fvm"]["steps"]
+            passed &= max(row["dem_fvm_solver_heat_differences_J"]) < 1e-12
+            passed &= max(row["dem_fvm_solver_time_differences_s"]) < 1e-12
     command = "python examples/fvm_lbm_double_section_reversal.py"
     if sph_root is not None:
         command += " --sph-root"
+    if dem_root is not None:
+        command += " --dem-root"
     return dict(command=command, **({"additional_refinement": extra} if extra else {}),
                 section_x_m=3/8, end_s=.025, reference_reversal_times_s=roots,
                 reference_signed_lobe_heat_J=reference, versions=versions,
@@ -91,7 +103,9 @@ if __name__ == "__main__":
     parser.add_argument("--lbm-root", type=Path, default=siblings/"TensorLBM")
     parser.add_argument("--sph-root", type=Path, nargs="?", const=siblings/"TensorSPH",
                         help="include the SPH fixed-temperature benchmark and its finer grid")
+    parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
+                        help="include signed heat from the fixed particle network")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root)
+    result = evaluate(args.fvm_root, args.lbm_root, args.sph_root, args.dem_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)
