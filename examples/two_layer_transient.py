@@ -63,10 +63,21 @@ def dem(n):
     capacity[mid+1:] *= CAPACITY
     capacity[[0, mid, mid+1, n+1]] *= .5
     time = torch.linspace(0, END, n+1, dtype=x.dtype)
-    history = contact_chain.transient_contact_temperatures(
-        resistance, capacity, time, initial, t_left=0., t_right=0.)
-    final = torch.from_numpy(history[-1])
-    return final, initial, final[mid]-final[mid+1], (capacity * (final-initial)).sum()
+    history, link_heat = contact_chain.transient_contact_temperatures(
+        resistance, capacity, time, initial, t_left=0., t_right=0., return_link_heat=True)
+    field = torch.from_numpy(history)
+    heat = torch.from_numpy(link_heat)
+    left, right = field[:, mid], field[:, mid+1]
+    audit = native_contact_history(time, left, right, (left-right)/RESISTANCE, heat[:, mid])
+    storage = field.diff(dim=0) * capacity
+    # Positive link heat flows to the right. Both prescribed end nodes
+    # stay at zero, so their assigned half-cell capacities store no heat.
+    left_residual = storage[:, :mid+1].sum(dim=1) - (heat[:, 0]-heat[:, mid])
+    right_residual = storage[:, mid+1:].sum(dim=1) - (heat[:, mid]-heat[:, -1])
+    audit["layer_balance_residual_J_m2"] = float(torch.maximum(
+        left_residual.abs().max(), right_residual.abs().max()))
+    final = field[-1]
+    return final, initial, left[-1]-right[-1], (capacity * (final-initial)).sum(), audit
 
 
 def cell_data(n):
@@ -133,7 +144,7 @@ def particles(n):
     for _ in range(steps):
         field = field + dt * rhs(field + .5 * dt * rhs(field))
     final = field[0]
-    return cell_result(final, initial, cp, dx)
+    return (*cell_result(final, initial, cp, dx), None)
 
 
 def interface_fluxes(field, n, *, node_centred):
@@ -153,7 +164,7 @@ def main(extended=False):
     for name, solve in (("FEM", fem), ("FVM", fvm), ("DEM", dem), ("SPH", particles)):
         previous = None
         for n in ((16, 32, 64, 128) if extended else (16, 32, 64)):
-            final, initial, jump, heat, *native = solve(n)
+            final, initial, jump, heat, native = solve(n)
             errors = {"temperature_K": float((final - DECAY * initial).abs().max()),
                       "jump_K": abs(float(jump) - DECAY * JUMP),
                       "heat_change_J_m2": abs(float(heat) - (DECAY - 1) * INITIAL_HEAT)}
@@ -172,17 +183,16 @@ def main(extended=False):
                                                            reference_gradients):
                     audit[f"{side}_gradient_truncation_W_m2"] = reference_gradient - exact_flux
                     audit[f"{side}_temperature_field_contribution_W_m2"] = value - reference_gradient
-            elif native:
-                audit["native_history"] = native[0]
-                flux = native[0]["final_transfer_W_m2"]
-                errors.update({k: v for k, v in native[0].items() if k.startswith("max_")})
             else:
-                # DEM has coincident contact nodes on the unit-area chain.
-                flux = float(jump) / RESISTANCE
+                audit["native_history"] = native
+                flux = native["final_transfer_W_m2"]
+                errors.update({k: v for k, v in native.items() if k.startswith("max_")})
             audit["contact_transfer_W_m2"] = flux
             audit["contact_transfer_relative_error"] = abs(flux / exact_flux - 1)
             errors["contact_transfer_relative"] = audit["contact_transfer_relative_error"]
             passed = all(math.isfinite(v) for v in errors.values())
+            if name == "DEM":
+                passed &= native["layer_balance_residual_J_m2"] < 1e-12
             if previous:
                 passed &= all(v < previous[k]/3 for k, v in errors.items())
             if n >= 64:

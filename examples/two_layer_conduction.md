@@ -59,7 +59,7 @@ checks absolute tolerances on the finest grid.
 
 At 64 cells, FVM maximum temperature, interface-jump and stored-heat change
 errors were 0.0001754 K, 0.001723 K and 9.953e-7 J/m², respectively.
-FEM and FVM also compare both native interface temperatures and signed
+FEM, FVM and DEM also compare both native interface temperatures and signed
 contact flux at every output time with the analytic decaying mode. At each
 step they sum the solver's interval heat and compare with the exact integral
 q(0)(1 − exp(−A²t))/A² per unit area, with A = 3π/2. Each maximum error must
@@ -75,7 +75,13 @@ the contact, and prescribed link resistances. Each bulk segment assigns half
 its heat capacity to each end. On 64 segments the maximum temperature,
 interface-jump and stored-heat errors were 0.0001507 K, 0.0001676 K and
 5.890e−6 J/m². The contact network comparison verifies heat transport for
-these specified links; it does not infer real grain contact areas.
+these specified links. For each step, the solver returns signed link heat
+from its Crank–Nicolson update. On each side of the contact the benchmark
+compares the nodal storage change to the incoming minus outgoing link heat.
+The fixed end nodes have zero storage change. The largest absolute residual
+across both layers and all four grids was 7.44e-17 J/m² (limit 1e-12 J/m²).
+The 128-segment maximum error in cumulative heat through the contact was
+1.90e-6 J/m² relative to the integral of the decaying sine mode.
 
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
