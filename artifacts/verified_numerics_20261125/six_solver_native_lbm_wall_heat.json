@@ -1,0 +1,74 @@
+{
+  "command": "PYTHONPATH=../TensorLBM/src:../TensorDG:../TensorFEM/src:../TensorFVM/src:../TensorDEM/src:../TensorSPH/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/two_layer_transient.py --extended --dg --lbm",
+  "sources": [
+    {
+      "commit": "f8db676c76f37d02496b30e5a9a7bbee81bc29bf",
+      "file": "two_layer_transient.py",
+      "source_sha256": "e1a51395d1ac2f56cdd6c39b19e2767a04513231b8528601ea081613ac750a42"
+    },
+    {
+      "commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+      "file": "thermal.py",
+      "source_sha256": "debf2a43b9f05cce04adff833d257281872b2f2173442ec5a44a9c1f1ff36d75"
+    },
+    {
+      "commit": "e90849f6fbf62fa1792c6db15af22c30735e028c",
+      "file": "energy.py",
+      "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+    },
+    {
+      "commit": "89f2d7ab572d797f5febd66cebc633cef5e52723",
+      "file": "contact_chain.py",
+      "source_sha256": "6f9fcd7d8a5155c27dc9319dc18b0838553726baf498bb733ce8bf056e7e45ec"
+    },
+    {
+      "commit": "0c757cd91c4b5e0072d0b4ad23e403c72290af9a",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "36081b621ba63c59c62073e37274932b01d6cc00a6e53027ef7b9aa8174cce02"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "poisson_2d_bc.py",
+      "source_sha256": "cca311eedf8523d8dd24e1f9b30dc2e8386bef39f437696bd572d7fa9b51fa3a"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "transient_diffusion_2d.py",
+      "source_sha256": "c009fac23474084fa1bb98a586a1b572b153bbf8c3312394c8dd74a792c007d7"
+    },
+    {
+      "commit": "61c2eee5b661d43f058df2c9e5cd5d9ee217a98e",
+      "file": "thermal_common.py",
+      "source_sha256": "5ee92e21aacf08048fe3b07a636c83e1cdf2b1775762aa25ac3aac00609a6b1c"
+    }
+  ],
+  "passed": 24,
+  "previous_archive": "six_solver_transient_contact.json",
+  "unchanged_non_lbm_rows": 20,
+  "lbm": [
+    {
+      "cells": 16,
+      "max_west_wall_heat_error_J_m2": 8.234470286042073e-05,
+      "max_east_wall_heat_error_J_m2": 0.0004424765505081224,
+      "layer_balance_residual_J_m2": 3.8163916471489756e-17
+    },
+    {
+      "cells": 32,
+      "max_west_wall_heat_error_J_m2": 2.256313235794033e-05,
+      "max_east_wall_heat_error_J_m2": 0.00011656890562236621,
+      "layer_balance_residual_J_m2": 4.0332320816460765e-17
+    },
+    {
+      "cells": 64,
+      "max_west_wall_heat_error_J_m2": 5.629750963076496e-06,
+      "max_east_wall_heat_error_J_m2": 2.927913972256002e-05,
+      "layer_balance_residual_J_m2": 2.528901567322439e-17
+    },
+    {
+      "cells": 128,
+      "max_west_wall_heat_error_J_m2": 1.4154541902455797e-06,
+      "max_east_wall_heat_error_J_m2": 7.34389286667636e-06,
+      "layer_balance_residual_J_m2": 2.3310346708438345e-17
+    }
+  ]
+}
