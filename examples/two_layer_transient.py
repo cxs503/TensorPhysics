@@ -133,18 +133,46 @@ def particles(n):
     offsets = sph.lattice_offsets(dx, 1.3 * dx)
     factor = sph.lattice_diffusion_factor_2d(1.3, dx, mode="moment")
 
-    def rhs(field):
-        return sph.stencil_rhs_2d(field, offsets, conductivity=k, specific_heat=cp,
-                                  x_wall_temperatures=(0., 0.), layered_x=True, dx=dx,
-                                  contact_resistance_x=faces[0]) / factor
+    options = dict(conductivity=k, layered_x=True, contact_resistance_x=faces[0])
+    walls = (0., 0.)
+    mid = n // 2
+
+    def interface_flux(field):
+        power = sph.stencil_x_face_power_2d(field, offsets, dx, mid, walls, **options)
+        return power / (dx * factor)
 
     field = initial[None, :]
     steps = math.ceil(END * (4/CAPACITY) / (.16 * dx**2))
     dt = END / steps
-    for _ in range(steps):
-        field = field + dt * rhs(field + .5 * dt * rhs(field))
-    final = field[0]
-    return (*cell_result(final, initial, cp, dx), None)
+    cumulative_heat = 0.
+    flux0 = -A*math.cos(A/2)
+    max_flux_error = max_heat_error = max_balance_error = 0.
+    for step in range(steps):
+        rate = sph.stencil_rhs_2d(field, offsets, specific_heat=cp, x_wall_temperatures=walls,
+                                  dx=dx, **options)
+        midpoint = field + (.5 * dt / factor) * rate
+        rate, wall_power = sph.stencil_rhs_with_wall_power_2d(
+            midpoint, offsets, dx, walls, specific_heat=cp, **options)
+        updated = field + (dt / factor) * rate
+        flux = float(interface_flux(midpoint))
+        cumulative_heat += dt * flux
+        exact_flux = flux0 * math.exp(-A**2 * (step + .5) * dt)
+        exact_heat = -flux0 * math.expm1(-A**2 * (step + 1) * dt) / A**2
+        max_flux_error = max(max_flux_error, abs(flux-exact_flux))
+        max_heat_error = max(max_heat_error, abs(cumulative_heat-exact_heat))
+        storage = dx * cp * (updated-field)[0]
+        wall_heat = dt * wall_power / (dx * factor)
+        left = storage[:mid].sum() - (wall_heat[0] - dt * flux)
+        right = storage[mid:].sum() - (wall_heat[1] + dt * flux)
+        if not all(math.isfinite(value) for value in (flux, cumulative_heat, left, right)):
+            raise ArithmeticError(f"nonfinite SPH transfer at step {step + 1}")
+        max_balance_error = max(max_balance_error, float(left.abs()), float(right.abs()))
+        field = updated
+    audit = {"final_transfer_W_m2": float(interface_flux(field)),
+             "max_midpoint_flux_error_W_m2": max_flux_error,
+             "max_cumulative_heat_error_J_m2": max_heat_error,
+             "layer_balance_residual_J_m2": max_balance_error}
+    return (*cell_result(field[0], initial, cp, dx), audit)
 
 
 def interface_fluxes(field, n, *, node_centred):
@@ -173,25 +201,19 @@ def main(extended=False):
                      "left_relative_error": abs(flux_left / exact_flux - 1),
                      "right_relative_error": abs(flux_right / exact_flux - 1)}
             if name == "SPH":
-                dx, _, k, _, faces = cell_data(n)
-                power = sph.stencil_x_face_power_2d(
-                    final[None, :], sph.lattice_offsets(dx, 1.3 * dx), dx, n//2,
-                    (0., 0.), conductivity=k, layered_x=True, contact_resistance_x=faces[0])
-                flux = float(power) / (dx * sph.lattice_diffusion_factor_2d(1.3, dx, mode="moment"))
                 reference_gradients = interface_fluxes(DECAY * initial, n, node_centred=False)
                 for side, value, reference_gradient in zip(("left", "right"), (flux_left, flux_right),
                                                            reference_gradients):
                     audit[f"{side}_gradient_truncation_W_m2"] = reference_gradient - exact_flux
                     audit[f"{side}_temperature_field_contribution_W_m2"] = value - reference_gradient
-            else:
-                audit["native_history"] = native
-                flux = native["final_transfer_W_m2"]
-                errors.update({k: v for k, v in native.items() if k.startswith("max_")})
+            audit["native_history"] = native
+            flux = native["final_transfer_W_m2"]
+            errors.update({k: v for k, v in native.items() if k.startswith("max_")})
             audit["contact_transfer_W_m2"] = flux
             audit["contact_transfer_relative_error"] = abs(flux / exact_flux - 1)
             errors["contact_transfer_relative"] = audit["contact_transfer_relative_error"]
             passed = all(math.isfinite(v) for v in errors.values())
-            if name == "DEM":
+            if "layer_balance_residual_J_m2" in native:
                 passed &= native["layer_balance_residual_J_m2"] < 1e-12
             if previous:
                 passed &= all(v < previous[k]/3 for k, v in errors.items())
@@ -199,7 +221,12 @@ def main(extended=False):
                 passed &= all(errors[k] < tol for k, tol in
                               (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", 1e-5),
                                ("contact_transfer_relative", .001)))
-                if native:
+                if name == "SPH":
+                    # Apply the finest-grid limits with second-order mesh scaling.
+                    scale = (128/n)**2
+                    passed &= (errors["max_midpoint_flux_error_W_m2"] < .003 * scale
+                               and errors["max_cumulative_heat_error_J_m2"] < .000025 * scale)
+                else:
                     passed &= (errors["max_trace_error_K"] < .0006
                                and errors["max_flux_error_W_m2"] < .003
                                and errors["max_cumulative_heat_error_J_m2"] < .000025)

@@ -104,6 +104,17 @@ internal plane once. At 128 cells the relative errors are 0.00355% (FEM),
 requires the relative error to decrease by a factor above three at each
 refinement and to be below 0.1% at 64 cells and finer.
 
+SPH integrates the signed pair power sampled at each explicit midpoint
+stage. The same stage supplies the update and the two inward wall powers.
+Each layer's change in stored heat must equal its net input within
+1e-12 J/m² at every step. The maximum midpoint flux error and maximum
+cumulative heat error must each drop by a factor above three on every
+refinement. At 128 particles the limits are 0.003 W/m² and 2.5e-5 J/m²,
+with four times those limits at 64 particles. Measured errors on the two
+grids were 0.00376 and 0.000954 W/m², and 2.98e-5 and 7.33e-6 J/m²,
+respectively. These fluxes are sampled at integration stages, whereas the
+FEM, FVM and DEM flux histories use step endpoints.
+
 For the SPH left gradient at 32 cells, applying the one-sided derivative to
 the analytic temperatures produces a signed flux error of +0.041355 W/m².
 Replacing those samples with the computed temperatures contributes
