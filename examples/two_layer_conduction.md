@@ -185,6 +185,17 @@ values are opposite because the transverse factor cos(πy) integrates to
 the net cancellation (1e-12 J tolerance), and the maximum error in either
 half against 0.1% of its final analytic heat on the finest mesh.
 
+Add `../TensorFEM/src` to `PYTHONPATH` and pass `--with-fem` to include
+Q4 finite elements in the transverse counterflow comparison. The two halves
+share physical interface coordinates with independent temperature degrees of
+freedom. Matching edges use consistent contact conductance equal to edge
+area divided by areal resistance. The initial sine/cosine field is projected
+onto the Q4 space with the prescribed zero end temperatures. Crank–Nicolson
+step heats are summed for each contact edge. Cell temperatures use the
+mean of the four nodal values, which integrates the bilinear field exactly
+on these rectangles. At 64×32 the maximum cell-mean temperature and
+row contact heat errors are 2.13e-4 K and 1.54e-5 J/m².
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics

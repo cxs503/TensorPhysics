@@ -1,4 +1,4 @@
-"""Verify DG, FVM, LBM and SPH heat transfer for a decaying mode with counterflow across a contact."""
+"""Verify DG, FVM, LBM, SPH and FEM heat transfer for a decaying mode with counterflow across a contact."""
 import argparse
 import json
 import math
@@ -171,6 +171,61 @@ def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
                 counterflow=counterflow_audit(time, half_heats))
 
 
+def project_linear_mode(grid, mode, fixed_end=None):
+    """L2 projection onto continuous line elements, with an optional zero end value."""
+    from numpy.polynomial.legendre import leggauss
+
+    points, weights = (grid.new_tensor(v) for v in leggauss(5))
+    basis = torch.stack(((1-points)/2, (1+points)/2))
+    locations = grid[:-1, None]*basis[0] + grid[1:, None]*basis[1]
+    loads = (mode(locations)*weights) @ basis.T * (grid.diff()[:, None]/2)
+    rhs = torch.zeros_like(grid)
+    rhs[:-1] += loads[:, 0]
+    rhs[1:] += loads[:, 1]
+    lengths = grid.diff()
+    diagonal = torch.zeros_like(grid)
+    diagonal[:-1] += lengths/3
+    diagonal[1:] += lengths/3
+    mass = torch.diag(diagonal) + torch.diag(lengths/6, 1) + torch.diag(lengths/6, -1)
+    if fixed_end is not None:
+        mass[fixed_end] = 0.
+        mass[fixed_end, fixed_end] = 1.
+        rhs[fixed_end] = 0.
+    return torch.linalg.solve(mass, rhs)
+
+
+def fem_contact(time, x, y, k, initial, contact_flux):
+    from tensorfem import thermal
+
+    nx, ny = initial.shape
+    mid = nx//2
+    # Each interface trace has its own nodal values at identical coordinates.
+    columns = torch.cat((x[:mid+1], x[mid:]))
+    nodes = torch.cartesian_prod(columns, y)
+    ids = torch.arange(len(nodes)).reshape(nx+2, ny+1)
+    lo = torch.cat((ids[:mid], ids[mid+1:-1]))
+    hi = torch.cat((ids[1:mid+1], ids[mid+2:]))
+    elements = torch.stack((lo[:, :-1], hi[:, :-1], hi[:, 1:], lo[:, 1:]), dim=-1).reshape(-1, 4)
+    pairs = ids[mid:mid+2].unfold(1, 2, 1).transpose(0, 1)
+    fixed = ids[[0, -1]].flatten()
+    model = thermal.ThermalModel(nodes, elements, k.flatten(), 1., k.flatten(), fixed,
+                                 time.new_zeros(len(fixed)), element_type="q4", contact_edge_pairs=pairs,
+                                 contact_edge_conductance=y.diff()/RESISTANCE)
+    # The Q4 mass projection separates on this rectangular, tensor-product mesh.
+    axial = torch.cat((project_linear_mode(x[:mid+1], lambda z: torch.sin(AXIAL*z), 0),
+                       project_linear_mode(x[mid:], lambda z: -.25*torch.sin(AXIAL*(1-z)), -1)))
+    nodal = axial[:, None]*project_linear_mode(y, lambda z: torch.cos(TRANSVERSE*z))
+    result = thermal.solve_transient_thermal(model, time, nodal.flatten(), theta=.5, sparse=True)
+    # The average of the four corner temperatures exactly integrates a Q4 on a rectangle.
+    cells = result.temperature[:, elements].mean(dim=-1).reshape(len(time), nx, ny)
+    exact = torch.exp(-RATE*time[:, None, None])*initial
+    heat = thermal.thermal_contact_edge_heat_steps(model, result).cumsum(dim=0)/y.diff()
+    exact_heat = (-torch.expm1(-RATE*time[1:, None])/RATE)*contact_flux
+    return dict(nx=nx, ny=ny, temperature_error_K=float((cells-exact).abs().max()),
+                contact_heat_error_J_m2=float((heat-exact_heat).abs().max()),
+                counterflow=counterflow_audit(time, [half_contact_heats(row) for row in heat]))
+
+
 def measure(nx, solver="DG", substep_factor=2):
     ny = nx//2
     dx, dy = 1/nx, 1/ny
@@ -187,6 +242,8 @@ def measure(nx, solver="DG", substep_factor=2):
     initial = axial_mean[:, None]*transverse_mean
     flux_x = -AXIAL*torch.cos(AXIAL*torch.minimum(x, 1-x))[:, None]*transverse_mean
     flux_y = TRANSVERSE*k[:, :1]*axial_mean[:, None]*torch.sin(TRANSVERSE*y)
+    if solver == "FEM":
+        return fem_contact(time, x, y, k, initial, flux_x[nx//2])
     if solver == "SPH":
         return sph_contact(time, k, contact, initial, axial_mean, flux_x[nx//2])
     diagnostics = {}
@@ -225,8 +282,8 @@ def refinement(solver, substep_factor=2):
     rows = []
     metrics = ("temperature_error_K", "x_face_heat_error_J_m2", "y_face_heat_error_J_m2",
                "contact_heat_error_J_m2")
-    grids = (8, 16, 32, 64, 128) if solver == "SPH" else (8, 16, 32, 64)
-    if solver == "SPH":
+    grids = (8, 16, 32, 64, 128) if solver in ("SPH", "FEM") else (8, 16, 32, 64)
+    if solver in ("SPH", "FEM"):
         metrics = ("temperature_error_K", "contact_heat_error_J_m2")
     for n in grids:
         row = measure(n, solver, substep_factor)
@@ -237,12 +294,12 @@ def refinement(solver, substep_factor=2):
         row["passed"] &= counterflow["correct_directions"] and counterflow["max_net_heat_J"] < 1e-12
         if rows:
             row["passed"] &= counterflow["max_half_heat_error_J"] < rows[-1]["counterflow"]["max_half_heat_error_J"]/2.5
-        if solver != "SPH":
+        if solver not in ("SPH", "FEM"):
             row["passed"] &= row["cell_balance_residual_J"] < 1e-12
         if solver == "LBM":
             row["passed"] &= row["native_cell_balance_J"] < 1e-12
         target_met = row["temperature_error_K"] < 3e-4 and max(row[key] for key in metrics[1:]) < 5e-5
-        if solver == "SPH":
+        if solver in ("SPH", "FEM"):
             row["meets_temperature_and_contact_targets"] = target_met
         if n == grids[-1]:
             row["passed"] &= target_met and counterflow["max_relative_to_final_heat"] < .001
@@ -256,12 +313,13 @@ if __name__ == "__main__":
     parser.add_argument("--with-fvm", action="store_true", help="run the same continuum checks with TensorFVM")
     parser.add_argument("--with-lbm", action="store_true", help="include TensorLBM with square lattice cells")
     parser.add_argument("--with-sph", action="store_true", help="verify SPH temperature and row contact heat")
+    parser.add_argument("--with-fem", action="store_true", help="verify Q4 cell averages and contact edge heat")
     args = parser.parse_args()
     sensitivity = {}
     sources = [__file__, poisson_2d_bc.__file__, transient_diffusion_2d.__file__]
     path = "../TensorDG"
     rows = refinement("DG")
-    if args.with_fvm or args.with_lbm or args.with_sph:
+    if args.with_fvm or args.with_lbm or args.with_sph or args.with_fem:
         rows = [dict(solver="DG", **row) for row in rows]
     if args.with_fvm:
         from tensorfvm.cht import energy
@@ -279,9 +337,14 @@ if __name__ == "__main__":
         rows.extend(dict(solver="SPH", **row) for row in refinement("SPH"))
         sources.append(heat_conduction_2d.__file__)
         path += ":../TensorSPH/src"
+    if args.with_fem:
+        from tensorfem import thermal
+        rows.extend(dict(solver="FEM", **row) for row in refinement("FEM"))
+        sources.append(thermal.__file__)
+        path += ":../TensorFEM/src"
     passed = all(row["passed"] for row in rows)
     print(json.dumps(dict(passed=passed, runs=rows, contact_resistance_m2_K_W=RESISTANCE, **sensitivity,
                           sources=[provenance(f) for f in sources],
-                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "") + (" --with-sph" if args.with_sph else "")),
+                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "") + (" --with-sph" if args.with_sph else "") + (" --with-fem" if args.with_fem else "")),
                      indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)
