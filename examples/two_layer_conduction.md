@@ -178,6 +178,13 @@ SPH reports its temperature and contact-heat precision flags on every grid
 and includes a 128×64 reporting grid to check the 3e-4 K and 5e-5 J/m²
 targets. The four-face cell balance applies to the DG, FVM and LBM runs.
 
+At each output time all four solvers integrate signed contact heat separately
+over the lower and upper halves of the unit-depth interface. The analytic
+values are opposite because the transverse factor cos(πy) integrates to
++1/π and −1/π on the respective halves. The benchmark checks both signs,
+the net cancellation (1e-12 J tolerance), and the maximum error in either
+half against 0.1% of its final analytic heat on the finest mesh.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics

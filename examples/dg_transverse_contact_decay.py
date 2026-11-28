@@ -110,6 +110,24 @@ def lbm_solution(time, nx, substep_factor):
                                                relaxation_time=tau, native_cell_balance_J=max_native_balance)
 
 
+def half_contact_heats(row_heat):
+    # Unit depth and a one-metre contact. Integrate signed density over each half.
+    lower, upper = row_heat.reshape(2, -1).sum(dim=1) / row_heat.numel()
+    return torch.stack((lower, upper))
+
+
+def counterflow_audit(time, half_heats):
+    measured = torch.stack(half_heats)
+    # Integral of cos(pi*y) is +1/pi below the midpoint and -1/pi above.
+    flux0 = -AXIAL*math.cos(AXIAL/2)
+    exact = (-torch.expm1(-RATE*time[1:])/RATE)[:, None] * (flux0/TRANSVERSE) * time.new_tensor([1., -1.])
+    error = (measured-exact).abs().amax(dim=0)
+    return dict(final_lower_upper_J=measured[-1].tolist(), exact_final_lower_upper_J=exact[-1].tolist(),
+                max_half_heat_error_J=float(error.max()), max_net_heat_J=float(measured.sum(dim=1).abs().max()),
+                max_relative_to_final_heat=float((error/exact[-1].abs()).max()),
+                correct_directions=bool(((measured[:, 0] > 0) & (measured[:, 1] < 0)).all()))
+
+
 def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
     from tensorsph import heat_conduction_2d as sph
 
@@ -128,6 +146,7 @@ def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
     substeps = math.ceil(float(time[1])/(.16*dx**2))
     dt = float(time[-1])/((len(time)-1)*substeps)
     heat = time.new_zeros(nx)
+    half_heats = []
     max_temperature = max_contact = 0.
     for end in time[1:]:
         for _ in range(substeps):
@@ -137,6 +156,7 @@ def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
             field = field + (dt/factor)*rate
             power = sph.stencil_x_face_power_2d(midpoint, offsets, face=nx//2, power_by_row=True, **options)
             heat += (dt/(factor*dx))*power[:nx]
+        half_heats.append(half_contact_heats(heat))
         temperature = field[:nx].reshape(ny, 2, nx).mean(1).T
         exact_temperature = torch.exp(-RATE*end)*initial
         exact_heat = -torch.expm1(-RATE*end)*contact_flux/RATE
@@ -147,7 +167,8 @@ def sph_contact(time, k, contact, initial, axial_mean, contact_flux):
         max_temperature = max(max_temperature, float(errors[0]))
         max_contact = max(max_contact, float(errors[1]))
     return dict(nx=nx, ny=ny, particle_nx=nx, particle_ny=nx, substeps_per_output=substeps,
-                temperature_error_K=max_temperature, contact_heat_error_J_m2=max_contact)
+                temperature_error_K=max_temperature, contact_heat_error_J_m2=max_contact,
+                counterflow=counterflow_audit(time, half_heats))
 
 
 def measure(nx, solver="DG", substep_factor=2):
@@ -178,6 +199,7 @@ def measure(nx, solver="DG", substep_factor=2):
     exact = torch.exp(-RATE*time[:, None, None])*initial
     heat_x = torch.zeros_like(flux_x)
     heat_y = torch.zeros_like(flux_y)
+    half_heats = []
     max_x = max_y = max_contact = max_balance = 0.
     for step, (hx, hy) in zip(range(len(time)-1), face_heats, strict=True):
         if not (torch.isfinite(hx).all() and torch.isfinite(hy).all()):
@@ -187,6 +209,7 @@ def measure(nx, solver="DG", substep_factor=2):
         max_balance = max(max_balance, float(balance.abs().max()))
         heat_x += hx/dy
         heat_y += hy/dx
+        half_heats.append(half_contact_heats(heat_x[nx//2]))
         integral = -math.expm1(-RATE*float(time[step+1]))/RATE
         error_x = (heat_x-integral*flux_x).abs()
         max_x = max(max_x, float(error_x.max()))
@@ -194,7 +217,8 @@ def measure(nx, solver="DG", substep_factor=2):
         max_contact = max(max_contact, float(error_x[nx//2].max()))
     return dict(nx=nx, ny=ny, temperature_error_K=float((cells-exact).abs().max()),
                 x_face_heat_error_J_m2=max_x, y_face_heat_error_J_m2=max_y,
-                contact_heat_error_J_m2=max_contact, cell_balance_residual_J=max_balance, **diagnostics)
+                contact_heat_error_J_m2=max_contact, cell_balance_residual_J=max_balance,
+                counterflow=counterflow_audit(time, half_heats), **diagnostics)
 
 
 def refinement(solver, substep_factor=2):
@@ -209,6 +233,10 @@ def refinement(solver, substep_factor=2):
         orders = {key: math.log2(rows[-1][key]/row[key]) for key in metrics} if rows else {}
         row["passed"] = (all(math.isfinite(row[key]) for key in metrics) and
                          all(order > 1.5 for order in orders.values()))
+        counterflow = row["counterflow"]
+        row["passed"] &= counterflow["correct_directions"] and counterflow["max_net_heat_J"] < 1e-12
+        if rows:
+            row["passed"] &= counterflow["max_half_heat_error_J"] < rows[-1]["counterflow"]["max_half_heat_error_J"]/2.5
         if solver != "SPH":
             row["passed"] &= row["cell_balance_residual_J"] < 1e-12
         if solver == "LBM":
@@ -217,7 +245,7 @@ def refinement(solver, substep_factor=2):
         if solver == "SPH":
             row["meets_temperature_and_contact_targets"] = target_met
         if n == grids[-1]:
-            row["passed"] &= target_met
+            row["passed"] &= target_met and counterflow["max_relative_to_final_heat"] < .001
         row["orders"] = orders
         rows.append(row)
     return rows
