@@ -49,6 +49,19 @@ def layer_storage_audit(time, left_storage, right_storage, wall_heat, contact_he
             "layer_storage_relative_error": float((error/exact[-1].abs()).max())}
 
 
+def axial_face_audit(time, storage, interior_heat, walls):
+    """Check the signed heat through each interior cut and storage in every column."""
+    n = storage.shape[1]
+    x = torch.arange(1, n, dtype=time.dtype)/n
+    flux = torch.where(x <= .5, -A*torch.cos(A*x), -4*AMPLITUDE*B*torch.cos(B*(1-x)))
+    integral = -torch.expm1(-A**2*time[1:])/A**2
+    error = (interior_heat.cumsum(dim=0) - integral[:, None]*flux).abs()
+    signed_faces = torch.cat((walls[:, :1], interior_heat, -walls[:, 1:]), dim=1)
+    residual = storage + signed_faces.diff(dim=1)
+    return {"max_interior_heat_error_J_m2": float(error.max()),
+            "column_balance_residual_J_m2": float(residual.abs().max())}
+
+
 def fem(n):
     mid = n // 2
     x = torch.linspace(0, 1, n + 1, dtype=torch.float64)
@@ -137,12 +150,14 @@ def fvm(n):
     cut = n//2 - 1
     left, right = (torch.from_numpy(t[:,0,cut]) for t in traces["x"])
     transfer = torch.from_numpy(power["x"][:,0,cut])
-    interval_heat = torch.from_numpy(heat["interior"]["x"][:,0,cut])
+    interior_heat = torch.from_numpy(heat["interior"]["x"][:, 0])
+    interval_heat = interior_heat[:, cut]
     audit = native_contact_history(time, left, right, transfer, interval_heat)
     wall_heat = torch.stack([torch.from_numpy(heat["wall"][side][:, 0])
                              for side in ("west", "east")], dim=1)
     field = torch.from_numpy(history[:, 0])
     storage = dx * cp * field.diff(dim=0)
+    audit.update(axial_face_audit(time, storage, interior_heat, wall_heat))
     audit.update(wall_heat_errors(time, wall_heat))
     audit.update(layer_storage_audit(
         time, storage[:, :n//2].sum(dim=1), storage[:, n//2:].sum(dim=1), wall_heat, interval_heat))
@@ -174,14 +189,16 @@ def dg(n):
     face_heats = []
     for dt, stage in zip(time.diff(), stage_means):
         power, _ = poisson_2d_bc.poisson_face_powers_2d(stage, **options)
-        face_heats.append(dt * power[[0, mid, n]].sum(dim=1))
-    west, contact, east = torch.stack(face_heats).T
+        face_heats.append(dt * power.sum(dim=1))
+    axial_heat = torch.stack(face_heats)
+    west, contact, east = axial_heat[:, [0, mid, n]].T
     walls = torch.stack((west, -east), dim=1)
     storage = dx * cp * cells.diff(dim=0)
     audit = native_contact_history(time, left, right, (left-right)/RESISTANCE, contact)
     audit.update(wall_heat_errors(time, walls))
     audit.update(layer_storage_audit(
         time, storage[:, :mid].sum(dim=1), storage[:, mid:].sum(dim=1), walls, contact))
+    audit.update(axial_face_audit(time, storage, axial_heat[:, 1:-1], walls))
     # Compare the constant modal coefficients to analytic cell averages.
     wave = samples.new_tensor([A, B]).repeat_interleave(mid)
     reference = samples * torch.sinc(wave * dx / (2*math.pi))
@@ -221,7 +238,8 @@ def lattice(n):
     tau = .5 + 4*(k/cp)*dt/dx**2
     g = lbm.thermal_gradient_initialization_3d(field, zero, zero, zero, gradient, tau_T=tau, spacing=dx)
     walls = initial.new_empty(steps, 2)
-    storage = initial.new_empty(steps, 2)
+    cell_storage = initial.new_empty(steps, n)
+    interior_heat = initial.new_empty(steps, n-1)
     flux = initial.new_empty(steps)
     for step in range(steps):
         post = lbm.thermal_collide_bgk_3d(g, field, zero, zero, zero, tau)
@@ -231,8 +249,9 @@ def lattice(n):
         g, (west, east) = lbm.thermal_temperature_wall_pair_3d(
             g, "x", (0., 0.), dt=dt, spacing=dx, volumetric_heat_capacity=(1., CAPACITY))
         updated = lbm.thermal_macroscopic_3d(g)
-        delta = dx * cp * (updated-field)[0, 0]
-        storage[step] = torch.stack((delta[:mid].sum(), delta[mid:].sum()))
+        cell_storage[step] = dx * cp * (updated-field)[0, 0]
+        fx, _, _ = lbm.thermal_link_fluxes_3d(post, streamed=g, dt=dt, spacing=dx, volumetric_heat_capacity=cp)
+        interior_heat[step] = dt * fx[0, 0]
         walls[step] = dt * torch.stack((west.squeeze(), east.squeeze()))
         flux[step] = crossing.squeeze()
         field = updated
@@ -244,7 +263,8 @@ def lattice(n):
              "max_cumulative_heat_error_J_m2": float((contact_heat.cumsum(0)-exact_heat).abs().max()),
              "final_transfer_W_m2": float(1.5*flux[-1]-.5*flux[-2])}
     audit.update(wall_heat_errors(time, walls))
-    audit.update(layer_storage_audit(time, storage[:, 0], storage[:, 1], walls, contact_heat))
+    audit.update(layer_storage_audit(time, cell_storage[:, :mid].sum(1), cell_storage[:, mid:].sum(1), walls, contact_heat))
+    audit.update(axial_face_audit(time, cell_storage, interior_heat, walls))
     return (*cell_result(field[0, 0], initial, cp, dx), audit)
 
 
@@ -349,6 +369,10 @@ def main(extended=False, include_dg=False, include_lbm=False):
             errors["contact_transfer_relative"] = audit["contact_transfer_relative_error"]
             passed = all(math.isfinite(v) for v in errors.values())
             passed &= native["layer_balance_residual_J_m2"] < 1e-12
+            if name in ("FVM", "DG", "LBM"):
+                passed &= native["column_balance_residual_J_m2"] < 1e-12
+                if n >= 64:
+                    passed &= errors["max_interior_heat_error_J_m2"] < 1e-4
             if previous:
                 passed &= all(v < previous[k]/3 for k, v in errors.items())
             if name == "LBM":

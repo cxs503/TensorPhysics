@@ -133,6 +133,15 @@ four times that at 64 cells. The report also indicates whether the fixed
 128 were 2.36e-5 and 5.93e-6 J/m². All refinement checks use the same
 threefold minimum error reduction as the other solvers.
 
+For FVM, DG and LBM the report integrates heat through every axial interior
+face at each output time and compares it with the time integral of the local
+Fourier flux of the sine mode. Each column independently checks storage
+against the difference of its two signed face heats, including the end walls.
+DG sums both transverse rows before the column check. LBM uses the actual
+populations after applying the material contact. The per-step column balance
+limit is 1e-12 J/m². The maximum accumulated face error must decrease more
+than threefold per refinement and stay below 1e-4 J/m² from 64 cells onward.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
