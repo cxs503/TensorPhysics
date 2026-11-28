@@ -39,10 +39,15 @@ def fem(n):
         contact_pairs=torch.tensor([[mid, mid+1]]), contact_conductance=1/RESISTANCE)
     initial = mode(x[:mid+1], x[mid:])
     time = torch.linspace(0, END, n+1, dtype=x.dtype)
-    final = thermal.solve_transient_thermal(model, time, initial, theta=.5).temperature[-1]
+    result = thermal.solve_transient_thermal(model, time, initial, theta=.5)
+    history = result.temperature
+    final = history[-1]
     delta = final - initial
     heat = torch.trapezoid(delta[:mid+1], x[:mid+1]) + CAPACITY * torch.trapezoid(delta[mid+1:], x[mid:])
-    return final, initial, final[mid] - final[mid+1], heat
+    transfer = thermal.thermal_contact_pair_power(model, history)[:, 0]
+    interval_heat = thermal.thermal_contact_pair_heat_steps(model, result)[:, 0]
+    audit = native_contact_history(time, history[:, mid], history[:, mid+1], transfer, interval_heat)
+    return final, initial, final[mid] - final[mid+1], heat, audit
 
 
 def dem(n):
@@ -86,10 +91,30 @@ def fvm(n):
     dx, initial, k, cp, faces = cell_data(n)
     bc = {s: {"type": "dirichlet", "values": 0.} for s in ("west", "east")}
     time = torch.linspace(0, END, n+1, dtype=initial.dtype)
-    result = energy.solve_transient_conduction(
-        initial.new_full((n,), dx), [1.], k, cp, bc, time, initial, contact_resistance_x=faces)
-    final = torch.from_numpy(result[-1, 0])
-    return cell_result(final, initial, cp, dx)
+    history, power, heat, traces = energy.solve_transient_conduction(
+        initial.new_full((n,), dx), [1.], k, cp, bc, time, initial, contact_resistance_x=faces,
+        return_interior_power=True, return_face_heat=True, return_interior_traces=True)
+    cut = n//2 - 1
+    left, right = (torch.from_numpy(t[:,0,cut]) for t in traces["x"])
+    transfer = torch.from_numpy(power["x"][:,0,cut])
+    interval_heat = torch.from_numpy(heat["interior"]["x"][:,0,cut])
+    audit = native_contact_history(time, left, right, transfer, interval_heat)
+    final = torch.from_numpy(history[-1, 0])
+    return (*cell_result(final, initial, cp, dx), audit)
+
+
+def native_contact_history(time, left, right, power, interval_heat):
+    decay = torch.exp(-A**2*time)
+    flux0 = -A*math.cos(A/2)
+    exact_heat = flux0*(-torch.expm1(-A**2*time[1:]))/A**2
+    trace_error = torch.maximum((left-math.sin(A/2)*decay).abs(),
+                                (right+AMPLITUDE*math.sin(B/2)*decay).abs())
+    return {
+        "final_transfer_W_m2": float(power[-1]),
+        "max_trace_error_K": float(trace_error.max()),
+        "max_flux_error_W_m2": float((power-flux0*decay).abs().max()),
+        "max_cumulative_heat_error_J_m2": float((interval_heat.cumsum(0)-exact_heat).abs().max()),
+    }
 
 
 def particles(n):
@@ -128,7 +153,7 @@ def main(extended=False):
     for name, solve in (("FEM", fem), ("FVM", fvm), ("DEM", dem), ("SPH", particles)):
         previous = None
         for n in ((16, 32, 64, 128) if extended else (16, 32, 64)):
-            final, initial, jump, heat = solve(n)
+            final, initial, jump, heat, *native = solve(n)
             errors = {"temperature_K": float((final - DECAY * initial).abs().max()),
                       "jump_K": abs(float(jump) - DECAY * JUMP),
                       "heat_change_J_m2": abs(float(heat) - (DECAY - 1) * INITIAL_HEAT)}
@@ -147,12 +172,12 @@ def main(extended=False):
                                                            reference_gradients):
                     audit[f"{side}_gradient_truncation_W_m2"] = reference_gradient - exact_flux
                     audit[f"{side}_temperature_field_contribution_W_m2"] = value - reference_gradient
-            elif name == "FVM":
-                # Two half cells (conductivities 1 and 4) in series with the contact.
-                resistance = RESISTANCE + (0.5 + 0.5/4) / n
-                flux = float(final[n//2-1] - final[n//2]) / resistance
+            elif native:
+                audit["native_history"] = native[0]
+                flux = native[0]["final_transfer_W_m2"]
+                errors.update({k: v for k, v in native[0].items() if k.startswith("max_")})
             else:
-                # FEM and DEM have separate, coincident nodes on the two contact faces.
+                # DEM has coincident contact nodes on the unit-area chain.
                 flux = float(jump) / RESISTANCE
             audit["contact_transfer_W_m2"] = flux
             audit["contact_transfer_relative_error"] = abs(flux / exact_flux - 1)
@@ -164,6 +189,10 @@ def main(extended=False):
                 passed &= all(errors[k] < tol for k, tol in
                               (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", 1e-5),
                                ("contact_transfer_relative", .001)))
+                if native:
+                    passed &= (errors["max_trace_error_K"] < .0006
+                               and errors["max_flux_error_W_m2"] < .003
+                               and errors["max_cumulative_heat_error_J_m2"] < .000025)
             runs.append({"solver": name, "cells": n, "errors": errors, "passed": passed,
                          "interface_flux_audit": audit})
             previous = errors

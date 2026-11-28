@@ -59,6 +59,14 @@ checks absolute tolerances on the finest grid.
 
 At 64 cells, FVM maximum temperature, interface-jump and stored-heat change
 errors were 0.0001754 K, 0.001723 K and 9.953e-7 J/m², respectively.
+FEM and FVM also compare both native interface temperatures and signed
+contact flux at every output time with the analytic decaying mode. At each
+step they sum the solver's interval heat and compare with the exact integral
+q(0)(1 − exp(−A²t))/A² per unit area, with A = 3π/2. Each maximum error must
+fall by a factor above three on refinement. From 64 cells onward the limits
+are 0.0006 K, 0.003 W/m² and 0.000025 J/m², respectively. The FVM jump
+reported above uses one-sided extrapolation from cell centres.
+
 The independent TensorFVM two-cell relaxation test refines time alone and
 verifies the Crank–Nicolson temporal order using an exact exponential.
 
