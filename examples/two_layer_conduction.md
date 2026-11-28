@@ -624,3 +624,10 @@ SDIRK time integrator supplies the interval-mean numerical face power. Within
 each interval an affine power with that mean and the computed endpoint power
 estimates directional heat and the reversal time. As for Q4, the transverse
 cosine satisfies the solver's adiabatic boundary conditions.
+
+Add `--lbm-root` to include periodic-y D3Q7 with fixed half-way temperature
+walls. The runner compares the directional totals of native streaming-step
+heat against the continuum integral and reports the lattice step count,
+relaxation time and subdomain storage residual. To run all six with sibling
+checkouts, use
+`python examples/fvm_sph_section_reversal.py --fem-root --dem-root --dg-root --lbm-root`.

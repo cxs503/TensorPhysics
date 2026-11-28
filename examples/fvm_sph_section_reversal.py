@@ -22,7 +22,7 @@ def directional_difference(first, second):
     return [abs(a-b) for a, b in zip(first, second, strict=True)]
 
 
-def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None):
+def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None, lbm_root=None):
     fvm, fvm_version = run_case(fvm_root, "benchmarks/plate_section_reversal.py",
                                 "src/tensorfvm/cht/energy.py")
     sph, sph_version = run_case(sph_root, "benchmarks/case_conduction_2d/transient_wall_counterflow.py",
@@ -50,6 +50,10 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None):
                                       "tensordg/transient_diffusion_2d.py", package_root=".")
         versions["dg"]["face_power"] = provenance(dg_root/"tensordg/poisson_2d_bc.py")
         dg_rows = {row["n"]: row for row in dg}
+    if lbm_root is not None:
+        lbm, versions["lbm"] = run_case(lbm_root, "benchmarks/plate_section_reversal.py",
+                                        "src/tensorlbm/thermal_common.py")
+        lbm_rows = {row["n"]: row for row in lbm}
     comparisons = []
     for n in (16, 32, 64):
         fv, sp = fvm_rows[n], sph_rows[n]
@@ -93,6 +97,17 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None):
             for other in ("fvm", "sph", "fem", "dem"):
                 if other in versions:
                     row[f"dg_{other}_difference_J"] = directional_difference(dg_heat, row[f"{other}_left_right_J"])
+        if lbm_root is not None:
+            lattice = lbm_rows[n]
+            heat = lattice["left_right_heat_J"]
+            row.update(lbm_steps=lattice["steps"], lbm_tau=lattice["tau"], lbm_left_right_J=heat,
+                       lbm_error_J=directional_difference(heat, reference),
+                       lbm_reversal_s=lattice["reversal_s"],
+                       lbm_reversal_error_s=abs(lattice["reversal_s"]-reversal),
+                       lbm_subdomain_balance_J=lattice["subdomain_balance_J"])
+            for other in ("fvm", "sph", "fem", "dem", "dg"):
+                if other in versions:
+                    row[f"lbm_{other}_difference_J"] = directional_difference(heat, row[f"{other}_left_right_J"])
         comparisons.append(row)
     passed = all(row[key] < 1e-12 for row in comparisons for key in ("fvm_balance_J", "sph_balance_J"))
     for key in ("fvm_error_J", "sph_error_J"):
@@ -129,6 +144,11 @@ def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None, dg_root=None):
         passed &= max(comparisons[-1]["dg_error_J"]) < 5e-7
         passed &= comparisons[-1]["dg_reversal_error_s"] < 5e-7
         passed &= max(row["dg_subdomain_balance_J"] for row in comparisons) < 1e-12
+    if lbm_root is not None:
+        command += " --lbm-root"
+        passed &= max(comparisons[-1]["lbm_error_J"]) < 5e-6
+        passed &= comparisons[-1]["lbm_reversal_error_s"] < 2e-6
+        passed &= max(row["lbm_subdomain_balance_J"] for row in comparisons) < 1e-12
     return dict(command=command, case=case, analytic_reversal_s=reversal,
                 analytic_left_right_J=reference, versions=versions, runs=comparisons, passed=passed)
 
@@ -144,7 +164,9 @@ if __name__ == "__main__":
                         help="include the fixed particle lattice, optionally specifying its checkout")
     parser.add_argument("--dg-root", type=Path, nargs="?", const=siblings/"TensorDG",
                         help="include the quadratic SIPG benchmark, optionally specifying its checkout")
+    parser.add_argument("--lbm-root", type=Path, nargs="?", const=siblings/"TensorLBM",
+                        help="include D3Q7 link heat, optionally specifying its checkout")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root, args.dem_root, args.dg_root)
+    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root, args.dem_root, args.dg_root, args.lbm_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)
