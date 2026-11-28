@@ -11,6 +11,7 @@ from conduction_provenance import provenance
 
 
 def run_case(root, script, source, *options):
+    root = root.resolve()
     command = [sys.executable, script, *options]
     env = dict(os.environ, PYTHONPATH=str(root/"src"), OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     output = subprocess.check_output(command, cwd=root, env=env, text=True)
