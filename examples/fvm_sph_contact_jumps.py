@@ -70,7 +70,29 @@ def lbm_contact_jumps(lbm, k, dx, ny, west, east, faces, resistances):
     return jump.numpy(), left-right, flux
 
 
-def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
+def fem_insulated_contacts(fem, k, dx, west, east, faces, resistances):
+    # The transversely uniform solution reduces to a unit-area LINE2 rod.
+    # Duplicate each material boundary so the two traces have independent DOFs.
+    n = len(k)
+    coordinates = np.insert(np.arange(n+1)*dx, faces, faces*dx)
+    left = np.arange(n) + np.searchsorted(faces, np.arange(n), side="right")
+    elements = np.column_stack((left, left+1))
+    pairs = np.column_stack((left[faces-1]+1, left[faces]))
+    model = fem.ThermalModel(
+        torch.from_numpy(coordinates[:, None]), torch.from_numpy(elements), torch.from_numpy(k), 1., 1.,
+        torch.tensor([0, len(coordinates)-1]), torch.tensor([west, east], dtype=torch.float64),
+        contact_pairs=torch.from_numpy(pairs), contact_conductance=torch.from_numpy(1/np.asarray(resistances)))
+    temperature = fem.solve_steady_thermal(model, sparse=True)
+    flux = fem.thermal_contact_pair_power(model, temperature).numpy()
+    jump = temperature[pairs[:, 0]]-temperature[pairs[:, 1]]
+    open_face = faces[np.isposinf(resistances)].item()
+    exact_field = np.where(np.arange(n) < open_face, west, east)
+    field_error = np.max(abs(temperature.numpy()[elements]-exact_field[:, None]))
+    np.testing.assert_allclose(field_error, 0., atol=2e-11)
+    return jump.numpy(), flux, float(field_error)
+
+
+def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None, fem=None):
     # The first and last materials occupy a quarter metre; the middle occupies half.
     dx, ny = 1/n, 4
     k = np.repeat([2., .5, 4.], [n//4, n//2, n//4])
@@ -142,6 +164,18 @@ def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
                               max_flux_error_W_m2=float(np.max(abs(flux-expected_flux))))
         for name, values, _ in samples:
             row[f"lbm_{name}_max_difference_K"] = np.max(abs(jump-values[:, contact_indices]), axis=0).tolist()
+    if fem is not None:
+        fem_jump, fem_flux, field_error = fem_insulated_contacts(
+            fem, k, dx, west, east, contact_indices+1, resistances)
+        np.testing.assert_array_equal(fem_flux[blocked[contact_indices]], 0.)
+        np.testing.assert_allclose(fem_flux, 0., rtol=0., atol=atol)
+        np.testing.assert_allclose(fem_jump, expected, rtol=0., atol=atol)
+        results["fem"] = dict(jump_K=fem_jump.tolist(), flux_W_m2=fem_flux.tolist(),
+                              jump_error_K=abs(fem_jump-expected).tolist(), max_field_error_K=field_error)
+        for name, values, _ in samples:
+            row[f"fem_{name}_max_difference_K"] = np.max(abs(fem_jump-values[:, contact_indices]), axis=0).tolist()
+        if lbm is not None:
+            row["fem_lbm_max_difference_K"] = np.max(abs(fem_jump-jump), axis=0).tolist()
     return row
 
 
@@ -155,8 +189,10 @@ if __name__ == "__main__":
     parser.add_argument("--lbm-root", type=Path, nargs="?", const=siblings/"TensorLBM",
                         help="also solve the D3Q7 streaming fixed point")
     parser.add_argument("--insulated", action="store_true", help="open one contact and retain finite resistance at the other")
+    parser.add_argument("--fem-insulated-root", type=Path, nargs="?", const=siblings/"TensorFEM",
+                        help="select insulated cases and include the transversely uniform LINE2 rod")
     args = parser.parse_args()
-    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root, args.lbm_root) if root is not None]
+    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root, args.lbm_root, args.fem_insulated_root) if root is not None]
     from tensorfvm.cht import energy
     from tensorsph import heat_conduction_2d as sph
 
@@ -175,10 +211,15 @@ if __name__ == "__main__":
         command += " --lbm-root"
 
     contacts = ((1e-15, 0.), (1e-15, .25), (.25, 1e-15))
-    if args.insulated:
+    fem = None
+    if args.fem_insulated_root is not None:
+        from tensorfem import thermal as fem
+        versions["fem"] = provenance(fem.__file__)
+        command += " --fem-insulated-root"
+    if args.insulated or fem is not None:
         contacts = ((np.inf, .25), (.25, np.inf))
         command += " --insulated"
 
-    runs = [measure(energy, sph, n, r, sign, dem=dem, lbm=lbm) for n in (8, 16, 32)
+    runs = [measure(energy, sph, n, r, sign, dem=dem, lbm=lbm, fem=fem) for n in (8, 16, 32)
             for r in contacts for sign in (-1., 1.)]
     print(json.dumps(dict(command=command, runs=runs, versions=versions, passed=True), indent=2, allow_nan=False))
