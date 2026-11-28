@@ -1,0 +1,155 @@
+{
+  "passed": true,
+  "runs": [
+    {
+      "solver": "DG",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.012684042684344254,
+      "x_face_heat_error_J_m2": 0.0011394149157494399,
+      "y_face_heat_error_J_m2": 0.0027336793267260726,
+      "contact_heat_error_J_m2": 0.0007827240945765465,
+      "cell_balance_residual_J": 2.8915671940188403e-16,
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "DG",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.003304821108672973,
+      "x_face_heat_error_J_m2": 0.0003263600085552376,
+      "y_face_heat_error_J_m2": 0.0005927817614375733,
+      "contact_heat_error_J_m2": 0.000229356221164434,
+      "cell_balance_residual_J": 1.9168694409543718e-16,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9403705522376367,
+        "x_face_heat_error_J_m2": 1.8037570088023267,
+        "y_face_heat_error_J_m2": 2.2052710530888477,
+        "contact_heat_error_J_m2": 1.7709138157265423
+      }
+    },
+    {
+      "solver": "DG",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0008341508035125123,
+      "x_face_heat_error_J_m2": 8.430827177755007e-05,
+      "y_face_heat_error_J_m2": 0.0001426737175996562,
+      "contact_heat_error_J_m2": 5.952852184434865e-05,
+      "cell_balance_residual_J": 1.1509653093880884e-16,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9861920474880275,
+        "x_face_heat_error_J_m2": 1.952718192382507,
+        "y_face_heat_error_J_m2": 2.0547814642084457,
+        "contact_heat_error_J_m2": 1.9459370639875204
+      }
+    },
+    {
+      "solver": "DG",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.00020903166609309576,
+      "x_face_heat_error_J_m2": 2.1249382729987554e-05,
+      "y_face_heat_error_J_m2": 3.532702499322443e-05,
+      "contact_heat_error_J_m2": 1.5020202925271342e-05,
+      "cell_balance_residual_J": 6.606856988583543e-17,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9965867156223969,
+        "x_face_heat_error_J_m2": 1.9882532527008359,
+        "y_face_heat_error_J_m2": 2.013875430346152,
+        "contact_heat_error_J_m2": 1.986676767161696
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 8,
+      "ny": 4,
+      "temperature_error_K": 0.01344518486048396,
+      "x_face_heat_error_J_m2": 0.0017701799666455381,
+      "y_face_heat_error_J_m2": 0.002032870374515848,
+      "contact_heat_error_J_m2": 0.0017701799666455381,
+      "cell_balance_residual_J": 1.431146867680866e-17,
+      "passed": true,
+      "orders": {}
+    },
+    {
+      "solver": "FVM",
+      "nx": 16,
+      "ny": 8,
+      "temperature_error_K": 0.0037388982280023297,
+      "x_face_heat_error_J_m2": 0.00048374013750271394,
+      "y_face_heat_error_J_m2": 0.0005083823690843689,
+      "contact_heat_error_J_m2": 0.00048374013750271394,
+      "cell_balance_residual_J": 5.692061405548898e-18,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.846404484246746,
+        "x_face_heat_error_J_m2": 1.8715918874217696,
+        "y_face_heat_error_J_m2": 1.999532321968962,
+        "contact_heat_error_J_m2": 1.8715918874217696
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 32,
+      "ny": 16,
+      "temperature_error_K": 0.0009583439292301099,
+      "x_face_heat_error_J_m2": 0.0001236045384831741,
+      "y_face_heat_error_J_m2": 0.00012874171540960822,
+      "contact_heat_error_J_m2": 0.0001236045384831741,
+      "cell_balance_residual_J": 2.8053731213062427e-18,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9639977953526082,
+        "x_face_heat_error_J_m2": 1.9685005311189878,
+        "y_face_heat_error_J_m2": 1.9814344007627853,
+        "contact_heat_error_J_m2": 1.9685005311189878
+      }
+    },
+    {
+      "solver": "FVM",
+      "nx": 64,
+      "ny": 32,
+      "temperature_error_K": 0.0002409188454949307,
+      "x_face_heat_error_J_m2": 3.106948052891689e-05,
+      "y_face_heat_error_J_m2": 3.228833163220618e-05,
+      "contact_heat_error_J_m2": 3.106948052891689e-05,
+      "cell_balance_residual_J": 1.2798667833012478e-18,
+      "passed": true,
+      "orders": {
+        "temperature_error_K": 1.9919962508956683,
+        "x_face_heat_error_J_m2": 1.9921616913547606,
+        "y_face_heat_error_J_m2": 1.995394794562659,
+        "contact_heat_error_J_m2": 1.9921616913547606
+      }
+    }
+  ],
+  "contact_resistance_m2_K_W": 0.26525823848649227,
+  "sources": [
+    {
+      "commit": "4f0c0fdf4d6665bf095229d5197ebd3382610099",
+      "file": "dg_transverse_contact_decay.py",
+      "source_sha256": "8f230dd1d3f45dcc6e47df56b44a3b135160285df39b2aabb2b21410b4f11ddf"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "poisson_2d_bc.py",
+      "source_sha256": "cca311eedf8523d8dd24e1f9b30dc2e8386bef39f437696bd572d7fa9b51fa3a"
+    },
+    {
+      "commit": "859524cc61f36ca37fa57d49bd811d287d94803d",
+      "file": "transient_diffusion_2d.py",
+      "source_sha256": "c009fac23474084fa1bb98a586a1b572b153bbf8c3312394c8dd74a792c007d7"
+    },
+    {
+      "commit": "e90849f6fbf62fa1792c6db15af22c30735e028c",
+      "file": "energy.py",
+      "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+    }
+  ],
+  "command": "PYTHONPATH=../TensorDG:../TensorFVM/src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py --with-fvm"
+}
