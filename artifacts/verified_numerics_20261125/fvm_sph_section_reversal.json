@@ -1,0 +1,124 @@
+{
+  "command": "python examples/fvm_sph_section_reversal.py",
+  "case": "periodic-y unit plate, x=3/8, t=0 to 0.012 s",
+  "analytic_reversal_s": 0.0031526054738387427,
+  "analytic_left_right_J": [
+    0.0016169468457037867,
+    0.005251311644735942
+  ],
+  "versions": {
+    "physics": {
+      "commit": "67c41f1ab9595dcc6d68af115870a51b78986a83",
+      "file": "fvm_sph_section_reversal.py",
+      "source_sha256": "f4d06d14824d29674ffb08d12c23ba110a862101b5bc65e1c3e756644fc37b18"
+    },
+    "fvm": {
+      "driver": {
+        "commit": "fd34d07f99ac24f7121c12464c9ef68ff10cc544",
+        "file": "plate_section_reversal.py",
+        "source_sha256": "ead3ed7f8e943737a0a401109bc4713bdc96e5629722ced2212680546d79feb9"
+      },
+      "solver": {
+        "commit": "fd34d07f99ac24f7121c12464c9ef68ff10cc544",
+        "file": "energy.py",
+        "source_sha256": "96148c459335b7c5863ba8d7cfa2defb341e551bcdd177bb6b99a0a2509e49a7"
+      }
+    },
+    "sph": {
+      "driver": {
+        "commit": "3a4ad251f0c5874c7326ad4e07bdc1241a7f52a1",
+        "file": "transient_wall_counterflow.py",
+        "source_sha256": "972710050821e499c45498f13dc0e3a9c86218db954e7dff68e803466f52744e"
+      },
+      "solver": {
+        "commit": "3a4ad251f0c5874c7326ad4e07bdc1241a7f52a1",
+        "file": "heat_conduction_2d.py",
+        "source_sha256": "ba188f6ac6d10a008791afd3bcc284bdb60d5c33a4f47432ea3a5712a88c39f4"
+      }
+    }
+  },
+  "runs": [
+    {
+      "n": 16,
+      "fvm_steps": 16,
+      "sph_steps": 20,
+      "fvm_left_right_J": [
+        0.001559400530425532,
+        0.0049673244434278304
+      ],
+      "sph_left_right_J": [
+        0.0013799024996058004,
+        0.004881622052756204
+      ],
+      "fvm_balance_J": 6.835894697521105e-17,
+      "sph_balance_J": 1.9081958235744878e-17,
+      "fvm_error_J": [
+        5.754631527825479e-05,
+        0.000283987201308112
+      ],
+      "sph_error_J": [
+        0.00023704434609798626,
+        0.0003696895919797381
+      ],
+      "solver_difference_J": [
+        0.00017949803081973147,
+        8.570239067162613e-05
+      ]
+    },
+    {
+      "n": 32,
+      "fvm_steps": 32,
+      "sph_steps": 77,
+      "fvm_left_right_J": [
+        0.0016034783486223224,
+        0.005180315630723461
+      ],
+      "sph_left_right_J": [
+        0.0015594443103425094,
+        0.005156142270228558
+      ],
+      "fvm_balance_J": 2.246466901389965e-16,
+      "sph_balance_J": 3.469446951953614e-18,
+      "fvm_error_J": [
+        1.3468497081464302e-05,
+        7.099601401248153e-05
+      ],
+      "sph_error_J": [
+        5.75025353612773e-05,
+        9.516937450738429e-05
+      ],
+      "solver_difference_J": [
+        4.4034038279813e-05,
+        2.4173360494902756e-05
+      ]
+    },
+    {
+      "n": 64,
+      "fvm_steps": 64,
+      "sph_steps": 308,
+      "fvm_left_right_J": [
+        0.0016136392856159645,
+        0.005233570996476113
+      ],
+      "sph_left_right_J": [
+        0.0016027468577987395,
+        0.005227415818786002
+      ],
+      "fvm_balance_J": 1.3511327473514356e-15,
+      "sph_balance_J": 1.0408340855860843e-17,
+      "fvm_error_J": [
+        3.3075600878221777e-06,
+        1.7740648259829093e-05
+      ],
+      "sph_error_J": [
+        1.419998790504716e-05,
+        2.3895825949940726e-05
+      ],
+      "solver_difference_J": [
+        1.0892427817224982e-05,
+        6.155177690111632e-06
+      ]
+    }
+  ],
+  "passed": true
+}
