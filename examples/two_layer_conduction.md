@@ -196,6 +196,16 @@ mean of the four nodal values, which integrates the bilinear field exactly
 on these rectangles. At 64×32 the maximum cell-mean temperature and
 row contact heat errors are 2.13e-4 K and 1.54e-5 J/m².
 
+Add `../TensorDEM/src` to `PYTHONPATH` and pass `--with-dem` for the fixed
+rectangular thermal contact network. Each particle has the capacity of its
+unit-depth cell. Axial links use both half-cell resistances plus the contact
+resistance where applicable. End reservoirs have fixed zero temperature and
+half-cell links. Transverse end rows are insulated. On this orthogonal grid
+these chosen resistances give the same discrete conductances as the FVM
+case. Both solvers are checked independently against the continuum mode.
+The DEM per-link heat histories also balance storage at every free particle.
+This benchmark prescribes the links and does not model evolving grain geometry.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics

@@ -1,4 +1,4 @@
-"""Verify DG, FVM, LBM, SPH and FEM heat transfer for a decaying mode with counterflow across a contact."""
+"""Verify DG, FVM, LBM, SPH, FEM and DEM heat transfer for a decaying mode with counterflow across a contact."""
 import argparse
 import json
 import math
@@ -51,6 +51,25 @@ def fvm_solution(time, k, contact, initial):
     hy = torch.cat((walls["south"][:, None, :], torch.from_numpy(heat["interior"]["y"]),
                     -walls["north"][:, None, :]), dim=1)
     return torch.from_numpy(history).transpose(1, 2), zip(hx.transpose(1, 2), hy.transpose(1, 2))
+
+
+def dem_solution(time, k, contact, initial):
+    from tensordem.thermal import transient_lattice_temperatures
+
+    nx, ny = k.shape
+    dx, dy = 1/nx, 1/ny
+    # Unit depth. End links connect each boundary reservoir to a particle
+    # half a column away. The contact adds areal resistance/area to its link.
+    rx = k.new_empty(nx+1, ny)
+    rx[0], rx[-1] = .5*dx/(dy*k[0]), .5*dx/(dy*k[-1])
+    rx[1:-1] = (.5*dx*(1/k[:-1]+1/k[1:]) + contact)/dy
+    ry = dy/(dx*torch.cat((k[:1], k, k[-1:]))[:, :-1])
+    padded = torch.nn.functional.pad(initial, (0, 0, 1, 1))
+    capacity = torch.nn.functional.pad(k*dx*dy, (0, 0, 1, 1))
+    states, heat = transient_lattice_temperatures((rx, ry), capacity, time, padded, return_link_heat=True)
+    hx = torch.from_numpy(heat["x"])
+    hy = torch.nn.functional.pad(torch.from_numpy(heat["y"][:, 1:-1]), (1, 1))
+    return torch.from_numpy(states[:, 1:-1]), zip(hx, hy)
 
 
 def lbm_solution(time, nx, substep_factor):
@@ -249,6 +268,8 @@ def measure(nx, solver="DG", substep_factor=2):
     diagnostics = {}
     if solver == "LBM":
         cells, face_heats, diagnostics = lbm_solution(time, nx, substep_factor)
+    elif solver == "DEM":
+        cells, face_heats = dem_solution(time, k, contact, initial)
     elif solver == "FVM":
         cells, face_heats = fvm_solution(time, k, contact, initial)
     else:
@@ -314,12 +335,13 @@ if __name__ == "__main__":
     parser.add_argument("--with-lbm", action="store_true", help="include TensorLBM with square lattice cells")
     parser.add_argument("--with-sph", action="store_true", help="verify SPH temperature and row contact heat")
     parser.add_argument("--with-fem", action="store_true", help="verify Q4 cell averages and contact edge heat")
+    parser.add_argument("--with-dem", action="store_true", help="include the fixed TensorDEM thermal link network")
     args = parser.parse_args()
     sensitivity = {}
     sources = [__file__, poisson_2d_bc.__file__, transient_diffusion_2d.__file__]
     path = "../TensorDG"
     rows = refinement("DG")
-    if args.with_fvm or args.with_lbm or args.with_sph or args.with_fem:
+    if args.with_fvm or args.with_lbm or args.with_sph or args.with_fem or args.with_dem:
         rows = [dict(solver="DG", **row) for row in rows]
     if args.with_fvm:
         from tensorfvm.cht import energy
@@ -342,9 +364,14 @@ if __name__ == "__main__":
         rows.extend(dict(solver="FEM", **row) for row in refinement("FEM"))
         sources.append(thermal.__file__)
         path += ":../TensorFEM/src"
+    if args.with_dem:
+        from tensordem.thermal import contact_chain
+        rows.extend(dict(solver="DEM", **row) for row in refinement("DEM"))
+        sources.append(contact_chain.__file__)
+        path += ":../TensorDEM/src"
     passed = all(row["passed"] for row in rows)
     print(json.dumps(dict(passed=passed, runs=rows, contact_resistance_m2_K_W=RESISTANCE, **sensitivity,
                           sources=[provenance(f) for f in sources],
-                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "") + (" --with-sph" if args.with_sph else "") + (" --with-fem" if args.with_fem else "")),
+                          command=f"PYTHONPATH={path} OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/dg_transverse_contact_decay.py" + (" --with-fvm" if args.with_fvm else "") + (" --with-lbm" if args.with_lbm else "") + (" --with-sph" if args.with_sph else "") + (" --with-fem" if args.with_fem else "") + (" --with-dem" if args.with_dem else "")),
                      indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)
