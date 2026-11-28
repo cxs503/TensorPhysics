@@ -1,0 +1,358 @@
+{
+  "command": "python examples/fvm_sph_insulated_wall_step.py --dem-root",
+  "runs": [
+    {
+      "n": 16,
+      "driven_wall": "west",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.016956407593424705,
+          "section_heat_error_J_m2": 0.002886118878302299,
+          "wall_heat_J_m2": [
+            0.10995179783118965,
+            0.22420905419243214,
+            0.3751305457024664
+          ],
+          "max_cell_balance_J_m2": 1.7780915628762273e-17,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.020218907236094652,
+          "section_heat_error_J_m2": 0.0035622760734449616,
+          "wall_heat_J_m2": [
+            0.10927564063604699,
+            0.22388467647119542,
+            0.37477642503184827
+          ],
+          "max_cell_balance_J_m2": 6.140921104957897e-16,
+          "max_isolated_heat_J_m2": 5.329070518200751e-17
+        },
+        "dem": {
+          "field_error_K": 0.01322871959984967,
+          "section_heat_error_J_m2": 0.002856025954252689,
+          "wall_heat_J_m2": [
+            0.10998189075523926,
+            0.22421272508201806,
+            0.3751317269836901
+          ],
+          "max_cell_balance_J_m2": 4.445228907190568e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 0.0007062501191922727,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 0.0006761571951426626,
+        "fvm_dem": 3.009292404961006e-05,
+        "sph_dem": 0.0007062501191922727
+      }
+    },
+    {
+      "n": 32,
+      "driven_wall": "west",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.004175236637409374,
+          "section_heat_error_J_m2": 0.0006986802787205398,
+          "wall_heat_J_m2": [
+            0.11213923643077141,
+            0.22526854816136013,
+            0.37578645217790246
+          ],
+          "max_cell_balance_J_m2": 1.214306433183765e-17,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.004724400821355834,
+          "section_heat_error_J_m2": 0.0008491723260787981,
+          "wall_heat_J_m2": [
+            0.11198874438341315,
+            0.22518991614448294,
+            0.3757038366179588
+          ],
+          "max_cell_balance_J_m2": 1.384309333829492e-15,
+          "max_isolated_heat_J_m2": 1.3322676295501878e-17
+        },
+        "dem": {
+          "field_error_K": 0.0031773691865733533,
+          "section_heat_error_J_m2": 0.0006916620694346481,
+          "wall_heat_J_m2": [
+            0.1121462546400573,
+            0.22526945179015093,
+            0.3757867473179375
+          ],
+          "max_cell_balance_J_m2": 2.8189256484623115e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 0.00015751025664414997,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 0.00015049204735825827,
+        "fvm_dem": 7.018209285891697e-06,
+        "sph_dem": 0.00015751025664414997
+      }
+    },
+    {
+      "n": 64,
+      "driven_wall": "west",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.0010382458390491567,
+          "section_heat_error_J_m2": 0.000173436312409056,
+          "wall_heat_J_m2": [
+            0.11266448039708289,
+            0.22553110442698815,
+            0.37594996364237776
+          ],
+          "max_cell_balance_J_m2": 7.535205098774256e-18,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.0011559346092021583,
+          "section_heat_error_J_m2": 0.0002102121331213208,
+          "wall_heat_J_m2": [
+            0.11262770457637063,
+            0.22551162129723862,
+            0.3759300528495022
+          ],
+          "max_cell_balance_J_m2": 2.92300905702092e-15,
+          "max_isolated_heat_J_m2": 1.7763568394002505e-17
+        },
+        "dem": {
+          "field_error_K": 0.0007831504810057455,
+          "section_heat_error_J_m2": 0.0001717066367908776,
+          "wall_heat_J_m2": [
+            0.11266621007270107,
+            0.22553132948473176,
+            0.3759500374163937
+          ],
+          "max_cell_balance_J_m2": 2.168404344971009e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 3.85054963304432e-05,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 3.677582071226482e-05,
+        "fvm_dem": 1.7296756181783834e-06,
+        "sph_dem": 3.85054963304432e-05
+      }
+    },
+    {
+      "n": 16,
+      "driven_wall": "east",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.01695640759342454,
+          "section_heat_error_J_m2": 0.002886118878302299,
+          "wall_heat_J_m2": [
+            0.10995179783118965,
+            0.22420905419243206,
+            0.3751305457024654
+          ],
+          "max_cell_balance_J_m2": 1.8648277366750676e-17,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.020218907236094985,
+          "section_heat_error_J_m2": 0.003562276073444906,
+          "wall_heat_J_m2": [
+            0.10927564063604704,
+            0.22388467647119553,
+            0.3747764250318491
+          ],
+          "max_cell_balance_J_m2": 8.673617379884035e-16,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "dem": {
+          "field_error_K": 0.013228719599849725,
+          "section_heat_error_J_m2": 0.002856025954252689,
+          "wall_heat_J_m2": [
+            0.10998189075523926,
+            0.22421272508201806,
+            0.37513172698368996
+          ],
+          "max_cell_balance_J_m2": 5.204170427930421e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 0.0007062501191922171,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 0.0006761571951426071,
+        "fvm_dem": 3.009292404961006e-05,
+        "sph_dem": 0.0007062501191922171
+      }
+    },
+    {
+      "n": 32,
+      "driven_wall": "east",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.004175236637409041,
+          "section_heat_error_J_m2": 0.000698680278720637,
+          "wall_heat_J_m2": [
+            0.11213923643077131,
+            0.22526854816135924,
+            0.37578645217790096
+          ],
+          "max_cell_balance_J_m2": 1.3552527156068805e-17,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.0047244008213550015,
+          "section_heat_error_J_m2": 0.0008491723260788814,
+          "wall_heat_J_m2": [
+            0.11198874438341307,
+            0.22518991614448303,
+            0.3757038366179599
+          ],
+          "max_cell_balance_J_m2": 2.085137618124122e-15,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "dem": {
+          "field_error_K": 0.0031773691865733533,
+          "section_heat_error_J_m2": 0.000691662069434662,
+          "wall_heat_J_m2": [
+            0.11214625464005729,
+            0.2252694517901509,
+            0.37578674731793743
+          ],
+          "max_cell_balance_J_m2": 3.469446951953614e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 0.00015751025664421936,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 0.0001504920473582444,
+        "fvm_dem": 7.018209285974963e-06,
+        "sph_dem": 0.00015751025664421936
+      }
+    },
+    {
+      "n": 64,
+      "driven_wall": "east",
+      "solvers": {
+        "fvm": {
+          "field_error_K": 0.0010382458390496563,
+          "section_heat_error_J_m2": 0.0001734363124088617,
+          "wall_heat_J_m2": [
+            0.11266448039708309,
+            0.22553110442698965,
+            0.3759499636423792
+          ],
+          "max_cell_balance_J_m2": 9.86623976961809e-18,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "sph": {
+          "field_error_K": 0.0011559346091994938,
+          "section_heat_error_J_m2": 0.0002102121331215845,
+          "wall_heat_J_m2": [
+            0.11262770457637036,
+            0.22551162129723878,
+            0.37593005284950254
+          ],
+          "max_cell_balance_J_m2": 2.8033131371785203e-15,
+          "max_isolated_heat_J_m2": 0.0
+        },
+        "dem": {
+          "field_error_K": 0.00078315048100569,
+          "section_heat_error_J_m2": 0.0001717066367908776,
+          "wall_heat_J_m2": [
+            0.11266621007270107,
+            0.22553132948473176,
+            0.3759500374163937
+          ],
+          "max_cell_balance_J_m2": 1.951563910473908e-18,
+          "max_isolated_heat_J_m2": 0.0
+        }
+      },
+      "sample_times_s": [
+        0.01,
+        0.04,
+        0.12
+      ],
+      "reference_wall_heat_J_m2": [
+        0.11283791670949195,
+        0.2256184237619699,
+        0.3760044262774726
+      ],
+      "max_cross_solver_section_difference_J_m2": 3.850549633070688e-05,
+      "pairwise_section_difference_J_m2": {
+        "fvm_sph": 3.6775820712722784e-05,
+        "fvm_dem": 1.7296756179840944e-06,
+        "sph_dem": 3.850549633070688e-05
+      }
+    }
+  ],
+  "versions": {
+    "physics": {
+      "commit": "e19584e86d1b71ab57ac0f8a669915f3451cba85",
+      "file": "fvm_sph_insulated_wall_step.py",
+      "source_sha256": "50bc718ae1e47cc6b973d6d655a2d62bb30638292d34afdfab00ad287b9c3c68"
+    },
+    "fvm": {
+      "commit": "0380c6018147aea206a1720eb13bfcfde2983dd6",
+      "file": "energy.py",
+      "source_sha256": "fbb742b3ca347b5fa10b0462530d45e904d1571743eafd3048590139613f0658"
+    },
+    "sph": {
+      "commit": "dc34ad523e8de1e47604f031380e97d37c6d3fd6",
+      "file": "heat_conduction_2d.py",
+      "source_sha256": "c8bb3802c6c980ec37a8f017d4de0410927a59f0ac474f1680312bcd6af3aeb5"
+    },
+    "dem": {
+      "commit": "f8f2b604add555575cb9bf10469f979921c1e195",
+      "file": "contact_chain.py",
+      "source_sha256": "9347d8828438d64f4defae67acb3d18669c129eedf2c0c01c902bc1e9e405d83"
+    }
+  },
+  "passed": true
+}
