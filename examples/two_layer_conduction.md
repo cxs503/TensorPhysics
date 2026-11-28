@@ -604,3 +604,10 @@ magnitude in joules. The report compares both magnitudes to the analytic
 integral on three grids and records the time-step counts and source revisions.
 FVM reports the maximum subdomain balance residual over time, while SPH reports
 the residual at the final time.
+
+Run `python examples/fvm_sph_section_reversal.py --fem-root` to include the
+sibling TensorFEM checkout, or give its path after the flag. Q4 uses adiabatic
+transverse walls. The chosen cosine mode satisfies those walls and the periodic
+conditions used by FVM and SPH. The report includes each pair's directional
+heat differences, the FEM and FVM reversal times, and the FEM cumulative heat
+mismatch between the two weak-form section traces.
