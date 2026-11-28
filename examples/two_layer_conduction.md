@@ -677,3 +677,9 @@ For each section the reference is the imposed wall difference divided by
 the total series resistance, multiplied by the local contact resistance.
 All four transverse rows are checked. The solution is uniform across the
 width, satisfying both the FVM insulated and SPH periodic side conditions.
+
+Add `--dem-root` to compare the two fields with a fixed four-row TensorDEM
+network. Each axial link includes the two half-cell resistances and the
+contact resistance over the row area. Only the latter contributes to the
+reported contact drop. The JSON includes the maximum DEM–FVM and DEM–SPH
+differences over rows at each material interface.
