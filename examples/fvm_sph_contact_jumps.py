@@ -27,7 +27,46 @@ def dem_contact_jumps(dem, k, r, dx, ny, west, east):
     return jump, left-right
 
 
-def measure(energy, sph, n, resistances, direction, *, dem=None):
+def lbm_contact_jumps(lbm, k, dx, ny, west, east, faces, resistances):
+    # Build the row-uniform steady fixed point of the public D3Q7 timestep.
+    # Unit-capacity materials and the same fixed walls are used by all solvers.
+    n = len(k)
+    dt = dx**2/16
+    tau = .5 + 4*torch.from_numpy(k)*dt/dx**2
+    units = dict(dt=dt, spacing=dx)
+
+    def step(g, walls):
+        zero = torch.zeros_like(g[0])
+        post = lbm.thermal_collide_bgk_3d(g, lbm.thermal_macroscopic_3d(g), zero, zero, zero, tau)
+        streamed = lbm.thermal_stream_3d(post)
+        fluxes, jumps = [], []
+        for face, resistance in zip(faces, resistances):
+            streamed, flux, jump = lbm.thermal_contact_plane_3d(
+                streamed, "x", int(face), resistance, return_temperature_jump=True, **units)
+            fluxes.append(flux[0])
+            jumps.append(jump[0])
+        updated, _ = lbm.thermal_temperature_wall_pair_3d(streamed, "x", walls, **units)
+        return updated, torch.stack(fluxes, dim=1), torch.stack(jumps, dim=1)
+
+    # With homogeneous walls the timestep is linear. Apply it to the basis
+    # to assemble I-S, then solve with the wall contribution as the RHS.
+    basis = torch.eye(7*n, dtype=torch.float64)
+    matrix = torch.stack([v - step(v.reshape(7, 1, 1, n), (0., 0.))[0].ravel() for v in basis], dim=1)
+    rhs = step(torch.zeros((7, 1, 1, n), dtype=torch.float64), (west-east, 0.))[0]
+    relative = torch.linalg.solve(matrix, rhs.ravel()).reshape_as(rhs)
+    datum = torch.full_like(rhs[0], east)
+    zero = torch.zeros_like(datum)
+    g = (relative + lbm.thermal_equilibrium_3d(datum, zero, zero, zero)).expand(-1, 1, ny, -1)
+    updated, flux, jump = step(g, (west, east))
+    torch.testing.assert_close(updated, g, rtol=0, atol=1e-12)
+    center = lbm.thermal_macroscopic_3d(g)[0].numpy()
+    flux = flux.numpy()
+    left = center[:, faces-1] - flux*(.5*dx/k[faces-1])
+    right = center[:, faces] + flux*(.5*dx/k[faces])
+    return jump.numpy(), left-right, flux
+
+
+def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
     # The first and last materials occupy a quarter metre; the middle occupies half.
     dx, ny = 1/n, 4
     k = np.repeat([2., .5, 4.], [n//4, n//2, n//4])
@@ -74,6 +113,16 @@ def measure(energy, sph, n, resistances, direction, *, dem=None):
         for name, values, _ in samples[:2]:
             delta = np.max(abs(particle[:, contact_indices]-values[:, contact_indices]), axis=0)
             row[f"dem_{name}_max_difference_K"] = delta.tolist()
+    if lbm is not None:
+        jump, subtraction, flux = lbm_contact_jumps(lbm, k, dx, ny, west, east, contact_indices+1, resistances)
+        np.testing.assert_allclose(flux, expected_flux, rtol=2e-10, atol=0.)
+        np.testing.assert_allclose(jump, np.broadcast_to(expected, jump.shape), rtol=2e-10, atol=0.)
+        results["lbm"] = dict(first_row_jump_K=jump[0].tolist(),
+                              max_row_error_K=np.max(abs(jump-expected), axis=0).tolist(),
+                              subtracted_first_row_K=subtraction[0].tolist(),
+                              max_flux_error_W_m2=float(np.max(abs(flux-expected_flux))))
+        for name, values, _ in samples:
+            row[f"lbm_{name}_max_difference_K"] = np.max(abs(jump-values[:, contact_indices]), axis=0).tolist()
     return row
 
 
@@ -84,8 +133,10 @@ if __name__ == "__main__":
     parser.add_argument("--sph-root", type=Path, default=siblings/"TensorSPH")
     parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
                         help="also run the periodic fixed-particle thermal network")
+    parser.add_argument("--lbm-root", type=Path, nargs="?", const=siblings/"TensorLBM",
+                        help="also solve the D3Q7 streaming fixed point")
     args = parser.parse_args()
-    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root) if root is not None]
+    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root, args.lbm_root) if root is not None]
     from tensorfvm.cht import energy
     from tensorsph import heat_conduction_2d as sph
 
@@ -97,6 +148,12 @@ if __name__ == "__main__":
         versions["dem"] = provenance(dem.__file__)
         command += " --dem-root"
 
-    runs = [measure(energy, sph, n, r, sign, dem=dem) for n in (8, 16, 32)
+    lbm = None
+    if args.lbm_root is not None:
+        from tensorlbm import thermal_common as lbm
+        versions["lbm"] = provenance(lbm.__file__)
+        command += " --lbm-root"
+
+    runs = [measure(energy, sph, n, r, sign, dem=dem, lbm=lbm) for n in (8, 16, 32)
             for r in ((1e-15, 0.), (1e-15, .25), (.25, 1e-15)) for sign in (-1., 1.)]
     print(json.dumps(dict(command=command, runs=runs, versions=versions, passed=True), indent=2, allow_nan=False))
