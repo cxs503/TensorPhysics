@@ -13,18 +13,22 @@ from conduction_provenance import provenance
 def dem_contact_jumps(dem, k, r, dx, ny, west, east):
     # Each row has unit depth and cross-sectional area dx. Reservoir links
     # terminate at the walls; internal links join adjacent particle centres.
+    blocked = np.isposinf(r)
+    finite_r = np.where(blocked, 0., r)
     links, _ = dem.cell_centered_slab_network(np.full(len(k), dx), k, 1.,
-                                              area=dx, contact_resistance=r)
+                                              area=dx, contact_resistance=finite_r)
+    links[1:-1] = np.where(blocked, np.inf, links[1:-1])
     rx = np.broadcast_to(links[:, None], (len(k)+1, ny))
     ry = np.broadcast_to((1/np.pad(k, (1, 1), mode="edge"))[:, None], (len(k)+2, ny))
     field = dem.lattice_network_temperatures(len(k)+2, ny, (rx, ry), west, east, periodic_y=True)
     center = field[1:-1].T
     power = -np.diff(center, axis=1)/links[1:-1]
-    jump = dem.slab_contact_temperature_jumps(power, r, area=dx)
+    jump = dem.slab_contact_temperature_jumps(power, finite_r, area=dx)
     half = .5/k  # half-cell K/W for square cells of unit depth
     left = center[:, :-1]-power*half[:-1]
     right = center[:, 1:]+power*half[1:]
-    return jump, left-right
+    subtraction = left-right
+    return np.where(blocked, subtraction, jump), subtraction, power/dx
 
 
 def lbm_contact_jumps(lbm, k, dx, ny, west, east, faces, resistances):
@@ -75,7 +79,12 @@ def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
     r[contact_indices] = resistances
     west, east = 300.+direction, 300.
     expected_flux = direction/(.25/2 + .5/.5 + .25/4 + sum(resistances))
-    expected = expected_flux*r[contact_indices]
+    blocked = np.isposinf(r)
+    insulated = blocked.any()
+    # Each disconnected portion is isothermal at its own prescribed wall.
+    all_jumps = np.where(blocked, direction, 0.) if insulated else expected_flux*r
+    expected = all_jumps[contact_indices]
+    atol = 2e-11 if insulated else 0.
 
     widths, heights = np.full(n, dx), np.full(ny, dx)
     contact = np.tile(r, (ny, 1))
@@ -83,31 +92,39 @@ def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
     _, info = energy.solve_steady_energy(widths, heights, np.tile(k, (ny, 1)),
         np.zeros((ny, n+1)), np.zeros((ny+1, n)), bc, contact_resistance_x=contact,
         return_interior_power=True, return_interior_traces=True)
+    trace_options = dict(interior_traces=info["interior_traces"]) if insulated else {}
     fv = energy.interior_contact_temperature_jumps(widths, heights, info["interior_power"],
-                                                  contact_resistance_x=contact)["x"]
+                                                  contact_resistance_x=contact, **trace_options)["x"]
     fv_left, fv_right = info["interior_traces"]["x"]
 
     temperature, flux = sph.solve_harmonic_layered_slab(
         torch.zeros((ny, n), dtype=torch.float64), dx, (west, east), 0.,
         conductivity=k, volumetric_heat_capacity=1., contact_resistance_x=r, return_x_flux="by_row")
-    sp = sph.layered_slab_contact_jumps(flux, r).numpy()
     sp_left, sp_right = sph.layered_slab_contact_temperatures(temperature, flux, dx, k)
+    trace_options = dict(contact_temperatures=(sp_left, sp_right)) if insulated else {}
+    sp = sph.layered_slab_contact_jumps(flux, r, **trace_options).numpy()
     # Real driving data at zero frequency must give real jumps on every row.
     np.testing.assert_array_equal(sp.imag, 0.)
 
     results = {}
     samples = [("fvm", fv, fv_left-fv_right), ("sph", sp.real, (sp_left-sp_right).real.numpy())]
+    fluxes = dict(fvm=info["interior_power"]["x"]/dx, sph=flux.numpy()[:, 1:-1])
     if dem is not None:
-        particle, subtraction = dem_contact_jumps(dem, k, r, dx, ny, west, east)
+        particle, subtraction, fluxes["dem"] = dem_contact_jumps(dem, k, r, dx, ny, west, east)
         samples.append(("dem", particle, subtraction))
     for name, values, subtraction in samples:
         error = np.max(abs(values[:, contact_indices]-expected), axis=0)
-        np.testing.assert_allclose(values, np.broadcast_to(expected_flux*r, values.shape), rtol=2e-10, atol=0.)
+        np.testing.assert_allclose(values, np.broadcast_to(all_jumps, values.shape), rtol=2e-10, atol=atol)
         results[name] = dict(first_row_jump_K=values[0, contact_indices].tolist(),
                              max_row_error_K=error.tolist(),
                              subtracted_first_row_K=subtraction[0, contact_indices].tolist())
+        if insulated:
+            face_flux = fluxes[name][:, contact_indices]
+            np.testing.assert_array_equal(fluxes[name][:, blocked], 0.)
+            np.testing.assert_allclose(face_flux, 0., rtol=0., atol=atol)
+            results[name]["max_flux_error_W_m2"] = float(np.max(abs(face_flux)))
     difference = np.max(abs(fv[:, contact_indices]-sp.real[:, contact_indices]), axis=0)
-    row = dict(n=n, rows=ny, west_K=west, east_K=east, resistance_m2_K_W=list(resistances),
+    row = dict(n=n, rows=ny, west_K=west, east_K=east, resistance_m2_K_W=["infinity" if np.isinf(v) else v for v in resistances],
                 reference_jump_K=expected.tolist(), solvers=results, max_solver_difference_K=difference.tolist())
     if dem is not None:
         for name, values, _ in samples[:2]:
@@ -115,8 +132,10 @@ def measure(energy, sph, n, resistances, direction, *, dem=None, lbm=None):
             row[f"dem_{name}_max_difference_K"] = delta.tolist()
     if lbm is not None:
         jump, subtraction, flux = lbm_contact_jumps(lbm, k, dx, ny, west, east, contact_indices+1, resistances)
-        np.testing.assert_allclose(flux, expected_flux, rtol=2e-10, atol=0.)
-        np.testing.assert_allclose(jump, np.broadcast_to(expected, jump.shape), rtol=2e-10, atol=0.)
+        if insulated:
+            np.testing.assert_array_equal(flux[:, blocked[contact_indices]], 0.)
+        np.testing.assert_allclose(flux, expected_flux, rtol=2e-10, atol=atol)
+        np.testing.assert_allclose(jump, np.broadcast_to(expected, jump.shape), rtol=2e-10, atol=atol)
         results["lbm"] = dict(first_row_jump_K=jump[0].tolist(),
                               max_row_error_K=np.max(abs(jump-expected), axis=0).tolist(),
                               subtracted_first_row_K=subtraction[0].tolist(),
@@ -135,6 +154,7 @@ if __name__ == "__main__":
                         help="also run the periodic fixed-particle thermal network")
     parser.add_argument("--lbm-root", type=Path, nargs="?", const=siblings/"TensorLBM",
                         help="also solve the D3Q7 streaming fixed point")
+    parser.add_argument("--insulated", action="store_true", help="open one contact and retain finite resistance at the other")
     args = parser.parse_args()
     sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root, args.lbm_root) if root is not None]
     from tensorfvm.cht import energy
@@ -154,6 +174,11 @@ if __name__ == "__main__":
         versions["lbm"] = provenance(lbm.__file__)
         command += " --lbm-root"
 
+    contacts = ((1e-15, 0.), (1e-15, .25), (.25, 1e-15))
+    if args.insulated:
+        contacts = ((np.inf, .25), (.25, np.inf))
+        command += " --insulated"
+
     runs = [measure(energy, sph, n, r, sign, dem=dem, lbm=lbm) for n in (8, 16, 32)
-            for r in ((1e-15, 0.), (1e-15, .25), (.25, 1e-15)) for sign in (-1., 1.)]
+            for r in contacts for sign in (-1., 1.)]
     print(json.dumps(dict(command=command, runs=runs, versions=versions, passed=True), indent=2, allow_nan=False))
