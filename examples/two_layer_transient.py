@@ -1,4 +1,4 @@
-"""Verify FEM, FVM, DEM and SPH against the same unequal-capacity, finite-contact mode."""
+"""Verify FEM, FVM, DEM, SPH and optional DG against the same unequal-capacity, finite-contact mode."""
 import argparse
 import json
 import math
@@ -150,6 +150,44 @@ def fvm(n):
     return (*cell_result(final, initial, cp, dx), audit)
 
 
+def dg(n):
+    from tensordg import poisson_2d_bc, transient_diffusion_2d
+
+    dx, samples, k, cp, contacts = cell_data(n)
+    mid = n // 2
+    time = torch.linspace(0, END, n+1, dtype=samples.dtype)
+    options = dict(bc=dict(left="dirichlet", right="dirichlet", bottom="neumann", top="neumann"),
+                   conductivity=k[:, None].repeat(1, 2),
+                   contact_resistance={"x": contacts.T.repeat(1, 2)})
+
+    def initial_temperature(x, y):
+        return torch.where(x < .5, torch.sin(A*x), -AMPLITUDE*torch.sin(B*(1-x)))
+
+    _, _, states, stage_means = transient_diffusion_2d.solve_transient_diffusion_2d(
+        initial_temperature, time, ncells=(n, 2), degree=1, capacity=cp[:, None].repeat(1, 2),
+        method="sdirk2", return_interval_means=True, **options)
+    # Average the two equal-width rows; the transverse linear mode integrates to zero.
+    x_modes = states[..., 0].mean(dim=2)
+    cells = x_modes[..., 0]
+    left = x_modes[:, mid-1].sum(dim=1)
+    right = x_modes[:, mid, 0] - x_modes[:, mid, 1]
+    face_heats = []
+    for dt, stage in zip(time.diff(), stage_means):
+        power, _ = poisson_2d_bc.poisson_face_powers_2d(stage, **options)
+        face_heats.append(dt * power[[0, mid, n]].sum(dim=1))
+    west, contact, east = torch.stack(face_heats).T
+    walls = torch.stack((west, -east), dim=1)
+    storage = dx * cp * cells.diff(dim=0)
+    audit = native_contact_history(time, left, right, (left-right)/RESISTANCE, contact)
+    audit.update(wall_heat_errors(time, walls))
+    audit.update(layer_storage_audit(
+        time, storage[:, :mid].sum(dim=1), storage[:, mid:].sum(dim=1), walls, contact))
+    # Compare the constant modal coefficients to analytic cell averages.
+    wave = samples.new_tensor([A, B]).repeat_interleave(mid)
+    reference = samples * torch.sinc(wave * dx / (2*math.pi))
+    return cells[-1], reference, left[-1]-right[-1], storage.sum(), audit
+
+
 def native_contact_history(time, left, right, power, interval_heat):
     decay = torch.exp(-A**2*time)
     flux0 = -A*math.cos(A/2)
@@ -227,10 +265,16 @@ def interface_fluxes(field, n, *, node_centred):
     return float(grad_left), float(-4 * grad_right)
 
 
-def main(extended=False):
+def main(extended=False, include_dg=False):
     runs = []
     exact_flux = -A * math.cos(A/2) * DECAY
-    for name, solve in (("FEM", fem), ("FVM", fvm), ("DEM", dem), ("SPH", particles)):
+    solvers = [("FEM", fem), ("FVM", fvm), ("DEM", dem), ("SPH", particles)]
+    sources = [__file__, thermal.__file__, energy.__file__, contact_chain.__file__, sph.__file__]
+    if include_dg:
+        from tensordg import poisson_2d_bc, transient_diffusion_2d
+        solvers.append(("DG", dg))
+        sources.extend((poisson_2d_bc.__file__, transient_diffusion_2d.__file__))
+    for name, solve in solvers:
         previous = None
         for n in ((16, 32, 64, 128) if extended else (16, 32, 64)):
             final, initial, jump, heat, native = solve(n)
@@ -275,7 +319,7 @@ def main(extended=False):
             runs.append({"solver": name, "cells": n, "errors": errors, "passed": passed,
                          "interface_flux_audit": audit})
             previous = errors
-    print(json.dumps({"sources": [provenance(f) for f in (__file__, thermal.__file__, energy.__file__, contact_chain.__file__, sph.__file__)],
+    print(json.dumps({"sources": [provenance(f) for f in sources],
                       "time_s": END, "analytic_interface_flux_W_m2": exact_flux, "analytic_jump_K": DECAY * JUMP,
                       "analytic_layer_heat_changes_J_m2": [(DECAY - 1)*value for value in INITIAL_LAYER_HEAT],
                       "analytic_heat_change_J_m2": (DECAY - 1) * INITIAL_HEAT, "runs": runs}, indent=2))
@@ -285,4 +329,6 @@ def main(extended=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extended", action="store_true", help="also run the 128-cell refinement")
-    raise SystemExit(main(parser.parse_args().extended))
+    parser.add_argument("--dg", action="store_true", help="also verify the TensorDG SIPG strip")
+    args = parser.parse_args()
+    raise SystemExit(main(args.extended, args.dg))

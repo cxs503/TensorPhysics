@@ -106,6 +106,18 @@ of its own final analytic change. At 128 cells the largest relative error
 over both layers was 0.00168% for FEM, 0.00683% for FVM, 0.0140% for DEM
 and 0.0130% for SPH.
 
+Add `../TensorDG` to `PYTHONPATH` and run
+`python examples/two_layer_transient.py --extended --dg` to include DG
+in the same four-grid campaign. The unit-width strip has two transverse
+cells, insulated lateral boundaries, degree-one SIPG elements and SDIRK2
+time integration. The final DG temperature comparison uses exact axial
+cell averages of the sine mode. Interface traces use the face values of
+the modal fields, averaged across the strip. For each step the benchmark
+integrates the numerical face powers of the stage-weighted field to check
+wall and contact heat against the same continuum integrals. At 128 axial
+cells the maximum contact heat error was 3.81e-6 J/m². The left and right
+storage-change errors were 9.54e-6 and 1.02e-5 J/m², respectively.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
