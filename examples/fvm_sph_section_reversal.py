@@ -22,7 +22,7 @@ def directional_difference(first, second):
     return [abs(a-b) for a, b in zip(first, second, strict=True)]
 
 
-def evaluate(fvm_root, sph_root, fem_root=None):
+def evaluate(fvm_root, sph_root, fem_root=None, dem_root=None):
     fvm, fvm_version = run_case(fvm_root, "benchmarks/plate_section_reversal.py",
                                 "src/tensorfvm/cht/energy.py")
     sph, sph_version = run_case(sph_root, "benchmarks/case_conduction_2d/transient_wall_counterflow.py",
@@ -41,6 +41,10 @@ def evaluate(fvm_root, sph_root, fem_root=None):
         fem, versions["fem"] = run_case(fem_root, "examples/thermal_section_reversal.py",
                                         "src/tensorfem/thermal.py")
         fem_rows = {row["n"]: row for row in fem}
+    if dem_root is not None:
+        dem, versions["dem"] = run_case(dem_root, "examples/thermal_section_reversal.py",
+                                        "src/tensordem/thermal/contact_chain.py")
+        dem_rows = {row["n"]: row for row in dem}
     comparisons = []
     for n in (16, 32, 64):
         fv, sp = fvm_rows[n], sph_rows[n]
@@ -63,6 +67,17 @@ def evaluate(fvm_root, sph_root, fem_root=None):
                        fem_reversal_s=fe["reversal_s"], fvm_reversal_s=fv["reversal_s"],
                        fem_reversal_error_s=abs(fe["reversal_s"]-reversal),
                        fvm_reversal_error_s=abs(fv["reversal_s"]-reversal))
+        if dem_root is not None:
+            lattice = dem_rows[n]
+            particle_heat = lattice["left_right_heat_J"]
+            row.update(dem_steps=lattice["steps"], dem_left_right_J=particle_heat,
+                       dem_error_J=directional_difference(particle_heat, reference),
+                       dem_fvm_difference_J=directional_difference(particle_heat, fv_heat),
+                       dem_sph_difference_J=directional_difference(particle_heat, sp_heat),
+                       dem_section_net_mismatch_J=lattice["section_net_mismatch_J"],
+                       dem_left_storage_residual_J=lattice["left_storage_residual_J"])
+            if fem_root is not None:
+                row["dem_fem_difference_J"] = directional_difference(particle_heat, row["fem_left_right_J"])
         comparisons.append(row)
     passed = all(row[key] < 1e-12 for row in comparisons for key in ("fvm_balance_J", "sph_balance_J"))
     for key in ("fvm_error_J", "sph_error_J"):
@@ -84,6 +99,15 @@ def evaluate(fvm_root, sph_root, fem_root=None):
                           zip(a["fem_error_J"], b["fem_error_J"]))
             for key in ("fem_reversal_error_s", "fvm_reversal_error_s"):
                 passed &= b[key] < a[key]/3.5
+    if dem_root is not None:
+        command += " --dem-root"
+        # Square-lattice link conductances, capacities and time steps coincide
+        # with the unit-material FVM discretization in this benchmark.
+        for row in comparisons:
+            passed &= row["dem_steps"] == row["fvm_steps"]
+            passed &= max(row["dem_fvm_difference_J"]) < 1e-12
+            passed &= max(row["dem_section_net_mismatch_J"], row["dem_left_storage_residual_J"]) < 1e-12
+        passed &= max(comparisons[-1]["dem_error_J"]) < 3e-5
     return dict(command=command, case=case, analytic_reversal_s=reversal,
                 analytic_left_right_J=reference, versions=versions, runs=comparisons, passed=passed)
 
@@ -95,7 +119,9 @@ if __name__ == "__main__":
     parser.add_argument("--sph-root", type=Path, default=siblings/"TensorSPH")
     parser.add_argument("--fem-root", type=Path, nargs="?", const=siblings/"TensorFEM",
                         help="include the Q4 benchmark, optionally specifying its checkout")
+    parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
+                        help="include the fixed particle lattice, optionally specifying its checkout")
     args = parser.parse_args()
-    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root)
+    result = evaluate(args.fvm_root.resolve(), args.sph_root.resolve(), args.fem_root, args.dem_root)
     print(json.dumps(result, indent=2, allow_nan=False))
     raise SystemExit(0 if result["passed"] else 1)

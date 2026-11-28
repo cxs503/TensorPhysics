@@ -611,3 +611,10 @@ transverse walls. The chosen cosine mode satisfies those walls and the periodic
 conditions used by FVM and SPH. The report includes each pair's directional
 heat differences, the FEM and FVM reversal times, and the FEM cumulative heat
 mismatch between the two weak-form section traces.
+
+Add `--dem-root` to run the fixed TensorDEM particle lattice using the sibling
+checkout, or pass its path. On this square grid the prescribed conductances,
+capacities and time steps match the finite-volume discretization. The runner
+compares their two directional heats on every grid and checks the particle
+network's left-subdomain storage budget and section heat against the signed
+link totals. The shared continuum solution provides the accuracy reference.
