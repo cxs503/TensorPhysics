@@ -1,6 +1,7 @@
-"""Compare two transient solvers with diffusion into a slab ending at an insulated contact."""
+"""Compare transient solvers with diffusion into a slab ending at an insulated contact."""
 import argparse
 import json
+from itertools import combinations
 from pathlib import Path
 import sys
 
@@ -24,7 +25,21 @@ def reference(n, sample_times):
     return point, mean, heat
 
 
-def measure(energy, sph, n, driven):
+def dem_wall_step(dem, k, dx, grid, driven):
+    # Unit cross section, centre particles and two pinned reservoir nodes.
+    n = len(k)
+    links, capacities = dem.cell_centered_slab_network(np.full(n, dx), k, k)
+    links[n//2] = np.inf
+    initial = np.zeros((n+2, 1))
+    initial[0 if driven == "west" else -1, 0] = 1.
+    history, heat = dem.transient_lattice_temperatures(
+        (links[:, None], 1.), capacities[:, None], grid, initial, return_link_heat=True)
+    axial_heat = heat["x"][:, :, 0]
+    np.testing.assert_array_equal(axial_heat[:, n//2], 0.)
+    return history[:, 1:-1, 0], axial_heat
+
+
+def measure(energy, sph, n, driven, dem=None):
     dx, mid = 1/n, n//2
     times = np.array([0., .01, .04, .12])
     steps = 12*n
@@ -45,11 +60,15 @@ def measure(energy, sph, n, driven):
         contact_resistance_x=contact, method="exponential", return_x_heat=True)
     point, mean, exact_heat = reference(n, times[1:])
     results = {}
-    sections = []
-    for name, field, heat, indices, exact in (
+    sections = {}
+    samples = [
         ("fvm", fv[:, 0], fv_heat, idx, mean),
         ("sph", sp.numpy(), sp_heat.numpy(), np.arange(1, len(times)), point),
-    ):
+    ]
+    if dem is not None:
+        particles, particle_heat = dem_wall_step(dem, k, dx, grid, driven)
+        samples.append(("dem", particles, particle_heat, idx, point))
+    for name, field, heat, indices, exact in samples:
         residual = np.max(abs(dx*k*np.diff(field, axis=0)+np.diff(heat, axis=1)))
         u = field[indices]
         q = heat.cumsum(axis=0)[indices-1]
@@ -59,14 +78,19 @@ def measure(energy, sph, n, driven):
         np.testing.assert_allclose(u[:, mid:], 0., rtol=0., atol=1e-13)
         np.testing.assert_allclose([residual, leakage], 0., rtol=0., atol=1e-12)
         q = q[:, :mid+1]
-        sections.append(q)
+        sections[name] = q
         results[name] = dict(field_error_K=float(np.max(abs(u[:, :mid]-exact))),
                              section_heat_error_J_m2=float(np.max(abs(q-exact_heat))),
                              wall_heat_J_m2=q[:, 0].tolist(),
                              max_cell_balance_J_m2=float(residual), max_isolated_heat_J_m2=float(leakage))
-    return dict(n=n, driven_wall=driven, solvers=results, sample_times_s=times[1:].tolist(),
+    differences = {f"{a}_{b}": float(np.max(abs(sections[a]-sections[b])))
+                   for a, b in combinations(sections, 2)}
+    row = dict(n=n, driven_wall=driven, solvers=results, sample_times_s=times[1:].tolist(),
                 reference_wall_heat_J_m2=exact_heat[:, 0].tolist(),
-                max_cross_solver_section_difference_J_m2=float(np.max(abs(sections[0]-sections[1]))))
+                max_cross_solver_section_difference_J_m2=max(differences.values()))
+    if dem is not None:
+        row["pairwise_section_difference_J_m2"] = differences
+    return row
 
 
 if __name__ == "__main__":
@@ -74,23 +98,32 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fvm-root", type=Path, default=siblings/"TensorFVM")
     parser.add_argument("--sph-root", type=Path, default=siblings/"TensorSPH")
+    parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
+                        help="also integrate the fixed-particle thermal network")
     args = parser.parse_args()
-    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root)]
+    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root) if root is not None]
     from tensorfvm.cht import energy
     from tensorsph import heat_conduction_2d as sph
+
+    versions = dict(physics=provenance(__file__), fvm=provenance(energy.__file__), sph=provenance(sph.__file__))
+    command = "python examples/fvm_sph_insulated_wall_step.py"
+    dem = None
+    if args.dem_root is not None:
+        from tensordem.thermal import contact_chain as dem
+        versions["dem"] = provenance(dem.__file__)
+        command += " --dem-root"
 
     runs = []
     for driven in ("west", "east"):
         previous = None
         for n in (16, 32, 64):
-            row = measure(energy, sph, n, driven)
+            row = measure(energy, sph, n, driven, dem)
             if previous:
                 assert previous["max_cross_solver_section_difference_J_m2"] > 3*row["max_cross_solver_section_difference_J_m2"]
-                for solver in ("fvm", "sph"):
+                for solver in row["solvers"]:
                     for metric in ("field_error_K", "section_heat_error_J_m2"):
                         assert previous["solvers"][solver][metric] > 3*row["solvers"][solver][metric]
             previous = row
             runs.append(row)
-    print(json.dumps(dict(command="python examples/fvm_sph_insulated_wall_step.py", runs=runs,
-        versions=dict(physics=provenance(__file__), fvm=provenance(energy.__file__), sph=provenance(sph.__file__)),
+    print(json.dumps(dict(command=command, runs=runs, versions=versions,
         passed=True), indent=2, allow_nan=False))
