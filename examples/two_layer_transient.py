@@ -26,6 +26,22 @@ def mode(x_left, x_right):
     return torch.cat((torch.sin(A*x_left), -AMPLITUDE*torch.sin(B*(1-x_right))))
 
 
+def wall_heat_errors(time, wall_heat):
+    # Inward Fourier flux at x=0 and x=1, integrated from t=0.
+    initial_flux = time.new_tensor([-A, 4*AMPLITUDE*B])
+    integral = -torch.expm1(-A**2 * time[1:]) / A**2
+    error = (wall_heat.cumsum(dim=0) - integral[:, None]*initial_flux).abs().amax(dim=0)
+    return {"wall_heat_relative_error": float((error / (integral[-1]*initial_flux).abs()).max()),
+            "max_west_wall_heat_error_J_m2": float(error[0]),
+            "max_east_wall_heat_error_J_m2": float(error[1])}
+
+
+def layer_balance(left_storage, right_storage, wall_heat, contact_heat):
+    left = left_storage - (wall_heat[:, 0] - contact_heat)
+    right = right_storage - (wall_heat[:, 1] + contact_heat)
+    return float(torch.maximum(left.abs().max(), right.abs().max()))
+
+
 def fem(n):
     mid = n // 2
     x = torch.linspace(0, 1, n + 1, dtype=torch.float64)
@@ -47,6 +63,12 @@ def fem(n):
     transfer = thermal.thermal_contact_pair_power(model, history)[:, 0]
     interval_heat = thermal.thermal_contact_pair_heat_steps(model, result)[:, 0]
     audit = native_contact_history(time, history[:, mid], history[:, mid+1], transfer, interval_heat)
+    wall_heat = result.nodal_reaction_heat_steps()[:, [0, -1]]
+    change = history.diff(dim=0)
+    audit.update(wall_heat_errors(time, wall_heat))
+    audit["layer_balance_residual_J_m2"] = layer_balance(
+        torch.trapezoid(change[:, :mid+1], x[:mid+1]),
+        CAPACITY * torch.trapezoid(change[:, mid+1:], x[mid:]), wall_heat, interval_heat)
     return final, initial, final[mid] - final[mid+1], heat, audit
 
 
@@ -72,10 +94,10 @@ def dem(n):
     storage = field.diff(dim=0) * capacity
     # Positive link heat flows to the right. Both prescribed end nodes
     # stay at zero, so their assigned half-cell capacities store no heat.
-    left_residual = storage[:, :mid+1].sum(dim=1) - (heat[:, 0]-heat[:, mid])
-    right_residual = storage[:, mid+1:].sum(dim=1) - (heat[:, mid]-heat[:, -1])
-    audit["layer_balance_residual_J_m2"] = float(torch.maximum(
-        left_residual.abs().max(), right_residual.abs().max()))
+    wall_heat = torch.stack((heat[:, 0], -heat[:, -1]), dim=1)
+    audit.update(wall_heat_errors(time, wall_heat))
+    audit["layer_balance_residual_J_m2"] = layer_balance(
+        storage[:, :mid+1].sum(dim=1), storage[:, mid+1:].sum(dim=1), wall_heat, heat[:, mid])
     final = field[-1]
     return final, initial, left[-1]-right[-1], (capacity * (final-initial)).sum(), audit
 
@@ -110,7 +132,14 @@ def fvm(n):
     transfer = torch.from_numpy(power["x"][:,0,cut])
     interval_heat = torch.from_numpy(heat["interior"]["x"][:,0,cut])
     audit = native_contact_history(time, left, right, transfer, interval_heat)
-    final = torch.from_numpy(history[-1, 0])
+    wall_heat = torch.stack([torch.from_numpy(heat["wall"][side][:, 0])
+                             for side in ("west", "east")], dim=1)
+    field = torch.from_numpy(history[:, 0])
+    storage = dx * cp * field.diff(dim=0)
+    audit.update(wall_heat_errors(time, wall_heat))
+    audit["layer_balance_residual_J_m2"] = layer_balance(
+        storage[:, :n//2].sum(dim=1), storage[:, n//2:].sum(dim=1), wall_heat, interval_heat)
+    final = field[-1]
     return (*cell_result(final, initial, cp, dx), audit)
 
 
@@ -144,6 +173,7 @@ def particles(n):
     field = initial[None, :]
     steps = math.ceil(END * (4/CAPACITY) / (.16 * dx**2))
     dt = END / steps
+    wall_history = initial.new_empty(steps, 2)
     cumulative_heat = 0.
     flux0 = -A*math.cos(A/2)
     max_flux_error = max_heat_error = max_balance_error = 0.
@@ -162,6 +192,7 @@ def particles(n):
         max_heat_error = max(max_heat_error, abs(cumulative_heat-exact_heat))
         storage = dx * cp * (updated-field)[0]
         wall_heat = dt * wall_power / (dx * factor)
+        wall_history[step] = wall_heat
         left = storage[:mid].sum() - (wall_heat[0] - dt * flux)
         right = storage[mid:].sum() - (wall_heat[1] + dt * flux)
         if not all(math.isfinite(value) for value in (flux, cumulative_heat, left, right)):
@@ -172,6 +203,7 @@ def particles(n):
              "max_midpoint_flux_error_W_m2": max_flux_error,
              "max_cumulative_heat_error_J_m2": max_heat_error,
              "layer_balance_residual_J_m2": max_balance_error}
+    audit.update(wall_heat_errors(torch.linspace(0, END, steps+1, dtype=initial.dtype), wall_history))
     return (*cell_result(field[0], initial, cp, dx), audit)
 
 
@@ -213,14 +245,14 @@ def main(extended=False):
             audit["contact_transfer_relative_error"] = abs(flux / exact_flux - 1)
             errors["contact_transfer_relative"] = audit["contact_transfer_relative_error"]
             passed = all(math.isfinite(v) for v in errors.values())
-            if "layer_balance_residual_J_m2" in native:
-                passed &= native["layer_balance_residual_J_m2"] < 1e-12
+            passed &= native["layer_balance_residual_J_m2"] < 1e-12
             if previous:
                 passed &= all(v < previous[k]/3 for k, v in errors.items())
             if n >= 64:
                 passed &= all(errors[k] < tol for k, tol in
                               (("temperature_K", .001), ("jump_K", .003), ("heat_change_J_m2", 1e-5),
                                ("contact_transfer_relative", .001)))
+                passed &= native["wall_heat_relative_error"] < .001
                 if name == "SPH":
                     # Apply the finest-grid limits with second-order mesh scaling.
                     scale = (128/n)**2

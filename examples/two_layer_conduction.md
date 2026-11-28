@@ -83,6 +83,18 @@ across both layers and all four grids was 7.44e-17 J/m² (limit 1e-12 J/m²).
 The 128-segment maximum error in cumulative heat through the contact was
 1.90e-6 J/m² relative to the integral of the decaying sine mode.
 
+All four methods check the cumulative inward heat on each fixed wall at every
+output time (every explicit step for SPH). The exact west and east inputs
+are −A and 4·AMPLITUDE·B times (1 − exp(−A²t))/A², respectively.
+FEM uses the prescribed-node reaction including the consistent-mass storage
+term, FVM uses boundary face heat, DEM uses the end links, and SPH uses
+midpoint wall powers. Each wall's maximum absolute error must decrease
+more than threefold per refinement and, from 64 cells onward, stay below
+0.1% of that wall's final analytic heat magnitude. Each layer also checks
+its storage change against wall and contact transfer within 1e-12 J/m²
+per step. At 128 cells the larger of the two wall errors was 1.15e-6 J/m²
+for FEM, 2.54e-6 for FVM, 1.40e-5 for DEM and 6.75e-6 for SPH.
+
 The transient report also reconstructs the left and right Fourier fluxes
 using independent three-point, one-sided temperature derivatives. It reports
 both relative errors against 2.38815776 W/m² at t=0.015 s. These diagnostics
