@@ -39,7 +39,37 @@ def dem_wall_step(dem, k, dx, grid, driven):
     return history[:, 1:-1, 0], axial_heat
 
 
-def measure(energy, sph, n, driven, dem=None):
+def lbm_wall_step(lbm, k, dx, times, driven):
+    import torch
+
+    n = len(k)
+    # Diffusive refinement keeps the lattice relaxation time fixed across grids.
+    dt = .16*dx**2
+    sample_steps = np.rint(times/dt).astype(int)
+    np.testing.assert_allclose(sample_steps*dt, times, rtol=1e-14, atol=0.)
+    # Conductivity equals volumetric capacity in each material (alpha=1 m²/s).
+    tau = .5 + 4*dt/dx**2
+    capacity = torch.from_numpy(k)
+    units = dict(dt=dt, spacing=dx, volumetric_heat_capacity=(float(k[0]), float(k[-1])))
+    walls = (float(driven == "west"), float(driven == "east"))
+    zero = torch.zeros((1, 1, n), dtype=torch.float64)
+    g = lbm.thermal_equilibrium_3d(zero, zero, zero, zero)
+    fields = np.zeros((sample_steps[-1]+1, n))
+    heats = np.empty((sample_steps[-1], n+1))
+    for i in range(sample_steps[-1]):
+        post = lbm.thermal_collide_bgk_3d(g, lbm.thermal_macroscopic_3d(g), zero, zero, zero, tau)
+        g, _ = lbm.thermal_contact_plane_3d(lbm.thermal_stream_3d(post), "x", n//2, np.inf, **units)
+        g, (west, east) = lbm.thermal_temperature_wall_pair_3d(g, "x", walls, **units)
+        axial, _, _ = lbm.thermal_link_fluxes_3d(post, streamed=g, dt=dt, spacing=dx,
+                                                 volumetric_heat_capacity=capacity)
+        fields[i+1] = lbm.thermal_macroscopic_3d(g).flatten().numpy()
+        heats[i, 1:-1] = dt*axial.flatten().numpy()
+        heats[i, 0], heats[i, -1] = dt*west.item(), -dt*east.item()
+    np.testing.assert_array_equal(heats[:, n//2], 0.)
+    return fields, heats, sample_steps[1:]
+
+
+def measure(energy, sph, n, driven, dem=None, lbm=None):
     dx, mid = 1/n, n//2
     times = np.array([0., .01, .04, .12])
     steps = 12*n
@@ -68,6 +98,9 @@ def measure(energy, sph, n, driven, dem=None):
     if dem is not None:
         particles, particle_heat = dem_wall_step(dem, k, dx, grid, driven)
         samples.append(("dem", particles, particle_heat, idx, point))
+    if lbm is not None:
+        lattice_field, lattice_heat, lattice_idx = lbm_wall_step(lbm, k, dx, times, driven)
+        samples.append(("lbm", lattice_field, lattice_heat, lattice_idx, point))
     for name, field, heat, indices, exact in samples:
         residual = np.max(abs(dx*k*np.diff(field, axis=0)+np.diff(heat, axis=1)))
         u = field[indices]
@@ -88,7 +121,7 @@ def measure(energy, sph, n, driven, dem=None):
     row = dict(n=n, driven_wall=driven, solvers=results, sample_times_s=times[1:].tolist(),
                 reference_wall_heat_J_m2=exact_heat[:, 0].tolist(),
                 max_cross_solver_section_difference_J_m2=max(differences.values()))
-    if dem is not None:
+    if dem is not None or lbm is not None:
         row["pairwise_section_difference_J_m2"] = differences
     return row
 
@@ -100,8 +133,10 @@ if __name__ == "__main__":
     parser.add_argument("--sph-root", type=Path, default=siblings/"TensorSPH")
     parser.add_argument("--dem-root", type=Path, nargs="?", const=siblings/"TensorDEM",
                         help="also integrate the fixed-particle thermal network")
+    parser.add_argument("--lbm-root", type=Path, nargs="?", const=siblings/"TensorLBM",
+                        help="also stream the D3Q7 thermal lattice and integrate its link fluxes")
     args = parser.parse_args()
-    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root) if root is not None]
+    sys.path[:0] = [str(root.resolve()/"src") for root in (args.fvm_root, args.sph_root, args.dem_root, args.lbm_root) if root is not None]
     from tensorfvm.cht import energy
     from tensorsph import heat_conduction_2d as sph
 
@@ -113,11 +148,17 @@ if __name__ == "__main__":
         versions["dem"] = provenance(dem.__file__)
         command += " --dem-root"
 
+    lbm = None
+    if args.lbm_root is not None:
+        from tensorlbm import thermal_common as lbm
+        versions["lbm"] = provenance(lbm.__file__)
+        command += " --lbm-root"
+
     runs = []
     for driven in ("west", "east"):
         previous = None
         for n in (16, 32, 64):
-            row = measure(energy, sph, n, driven, dem)
+            row = measure(energy, sph, n, driven, dem, lbm)
             if previous:
                 assert previous["max_cross_solver_section_difference_J_m2"] > 3*row["max_cross_solver_section_difference_J_m2"]
                 for solver in row["solvers"]:
