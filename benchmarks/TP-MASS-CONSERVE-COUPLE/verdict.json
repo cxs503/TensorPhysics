@@ -1,0 +1,49 @@
+{
+  "mission_id": 28997,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "relative_total_mass_drift",
+    "unit": "dimensionless",
+    "value": 0.0,
+    "source": "mass conservation law (exact invariant of the coupled two-reservoir system)",
+    "locator": "tests/test_coupling_conservation.py"
+  },
+  "got": {
+    "quantity": "relative_total_mass_drift",
+    "unit": "dimensionless",
+    "value": 5.2864379540551457e-14,
+    "steps": 1000,
+    "dt_s": 0.01,
+    "time_end_s": 9.999999999999831,
+    "state": "finished",
+    "m_initial": 100.0,
+    "m_final": 99.99999999999471,
+    "source_mass": 89.99999999999488,
+    "receiver_mass": 9.999999999999831,
+    "source_transferred": 9.999999999999831,
+    "receiver_received": 9.999999999999831,
+    "exchange_balance_abs": 0.0,
+    "field_version": 1000,
+    "max_relative_drift_over_run": 5.2864379540551457e-14,
+    "elapsed_s": 0.03584909439086914
+  },
+  "rel_error": {
+    "relative_total_mass_drift": 5.2864379540551457e-14,
+    "note": "ref=0.0 (exact invariant) makes the standard |got-ref|/|ref| formula degenerate (division by zero); the quantity is already a relative drift, so the meaningful gate is the absolute drift |got| = 5.286e-14 <= rel_tol 1e-9."
+  },
+  "tolerance": {
+    "rel_tol": 1e-09,
+    "quantity": "relative_total_mass_drift",
+    "pass_criterion": "|relative_total_mass_drift| <= 1e-9 (absolute drift of the already-normalised quantity, since ref is the exact zero)"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m28997 && PYTHONPATH=src python3 benchmarks/TP-MASS-CONSERVE-COUPLE/run.py --steps 1000 --dt 0.01",
+  "artifacts": [
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/case.json",
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/run.py",
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/verdict.json",
+    "runs/TP-MASS-CONSERVE-COUPLE_sweep.json",
+    "docs/m28997/TP-MASS-CONSERVE-COUPLE.md"
+  ],
+  "notes": "PASS: the coupled two-reservoir field-exchange layer (TensorPhysics orchestration: Simulation + CouplingManager + FieldStore) conserves total mass to floating-point round-off over a 1000-step run at dt=0.01. Measured relative_total_mass_drift = 5.286e-14 (max over run 5.286e-14), 7 orders of magnitude inside the 1e-9 gate; exchange_balance_abs = 0.0 (receiver increment is bit-for-bit the donor decrement); field_version = 1000 (one publication per step). Reference-value check: the spec locator 'tests/test_coupling_conservation.py' is the P189-N01 cross-solver interface-conservation gate (FVM-LBM cavity), not the two-reservoir coupling; the two-reservoir coupling conservation test that matches this benchmark's physics is tests/test_coupling.py::test_coupled_reservoir_transfers_mass_conservatively, which asserts total-mass conservation to abs=1e-12. The reference value 0.0 (exact invariant) is confirmed correct; no design-value correction needed. Sensitivity (runs/TP-MASS-CONSERVE-COUPLE_sweep.json): drift stays at round-off (<=1.7e-13) across steps 10..10000, dt 0.001..0.1, mass0 1..1e6, rate 0.1..1.0 -- the invariant is exact, not a tuned coincidence. No solver or orchestration modification was required (this is a verification benchmark, not a fix)."
+}
