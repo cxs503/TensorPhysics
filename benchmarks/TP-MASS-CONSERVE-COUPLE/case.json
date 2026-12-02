@@ -1,0 +1,27 @@
+{
+  "code": "TP-MASS-CONSERVE-COUPLE",
+  "title": "Two-reservoir coupling total-mass conservation (exact invariant)",
+  "physics": "Verify that the coupled two-reservoir field-exchange layer conserves total mass exactly over a multi-step run (conservation-law correctness of the orchestration layer).",
+  "params": {
+    "dt_s": 0.01,
+    "n_steps": 1000,
+    "reservoirs": 2,
+    "source_mass0": 100.0,
+    "transfer_rate_mass_per_s": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "mass conservation law (exact invariant of the coupled two-reservoir system)",
+      "locator": "tests/test_coupling_conservation.py",
+      "quantity": "relative_total_mass_drift"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-09,
+    "quantity": "relative_total_mass_drift"
+  },
+  "suggested_command": "python benchmarks/TP-MASS-CONSERVE-COUPLE/run.py --steps 1000 --dt 0.01",
+  "compute_estimate": "~1 min CPU"
+}

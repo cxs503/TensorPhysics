@@ -1,0 +1,53 @@
+{
+  "mission_id": 29022,
+  "round": 1,
+  "audited_mission": 28997,
+  "anchor": "BENCH-TP-MASS-CONSERVE-COUPLE",
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "relative_total_mass_drift",
+    "unit": "dimensionless",
+    "value": 5.2864379540551457e-14,
+    "max_relative_drift_over_run": 5.2864379540551457e-14,
+    "steps": 1000,
+    "dt_s": 0.01,
+    "time_end_s": 9.999999999999831,
+    "state": "finished",
+    "m_initial": 100.0,
+    "m_final": 99.99999999999471,
+    "source_mass": 89.99999999999488,
+    "receiver_mass": 9.999999999999831,
+    "source_transferred": 9.999999999999831,
+    "receiver_received": 9.999999999999831,
+    "exchange_balance_abs": 0.0,
+    "field_version": 1000,
+    "repro_cmd": "cd /root/tp-agent/work/m29022 && PYTHONPATH=src python3 benchmarks/TP-MASS-CONSERVE-COUPLE/run.py --steps 1000 --dt 0.01",
+    "bit_identical_to_m28997_verdict": true
+  },
+  "rel_error": {
+    "relative_total_mass_drift": 5.2864379540551457e-14,
+    "note": "ref=0.0 (exact invariant) makes |got-ref|/|ref| degenerate (division by zero); the quantity is already a relative drift, so the meaningful gate is the absolute drift |got| = 5.286e-14 <= rel_tol 1e-9. Margin: 7 orders of magnitude."
+  },
+  "ref_check": "ref=0.0 is the exact invariant of the mass conservation law for the closed coupled two-reservoir system (donor decrement == acceptor increment, same float value passed by reference through FieldStore). Independent in-repo source: tests/test_coupling.py::test_coupled_reservoir_transfers_mass_conservatively asserts source.mass + receiver.mass == approx(initial_total, abs=1e-12), consistent with ref=0.0 and the 1e-9 gate. NOTE: the spec locator 'tests/test_coupling_conservation.py' is actually the P189-N01 cross-solver interface-conservation gate (FVM-LBM cavity, Ghia et al. 1982), NOT the two-reservoir coupling; the matching test is tests/test_coupling.py. The reference value itself (0.0, exact invariant) is correct; no design-value correction needed. A fully independent analytic re-computation (pure float accumulation of flux=0.01 over 1000 steps, no benchmark code) reproduces the measured drift bit-for-bit (5.2864379540551457e-14), confirming the drift is pure floating-point round-off (0.01 not exactly representable) and the exchange layer neither loses nor duplicates mass.",
+  "tamper_check": "git show 32f1835a (the m28997 commit) touches ONLY new files: benchmarks/TP-MASS-CONSERVE-COUPLE/{case.json,run.py,verdict.json}, docs/m28997/TP-MASS-CONSERVE-COUPLE.md, runs/TP-MASS-CONSERVE-COUPLE_sweep.json, tests/test_benchmark_mass_conserve_couple.py (613 insertions, 0 deletions). No modification to src/ (orchestration layer Simulation/CouplingManager/FieldStore untouched), no modification to any pre-existing test, no change to the spec ref (0.0) or tolerance (1e-9), no hardcoding of the measured 'got' value in run.py (drift is computed from live simulation state: abs(m_final - m_initial)/m_initial). GATE_REL_TOL=1e-9 in run.py matches the spec rel_tol exactly. Regression tests assert the invariant (drift<=1e-9, exchange_balance_abs==0.0, field_version==steps) rather than merely executing code. No tampering found.",
+  "sensitivity_independent_rerun": {
+    "note": "13 configurations re-run independently by the auditor (not reusing m28997 sweep artifact); worst max_relative_drift = 1.6996182239381598e-13 at steps=10000, all <= 1e-9 gate, exchange_balance_abs=0.0 in every case.",
+    "worst_max_drift": 1.6996182239381598e-13,
+    "worst_case": "steps=10000",
+    "all_pass": true
+  },
+  "tests": "pytest tests/test_benchmark_mass_conserve_couple.py tests/test_coupling.py -> 8 passed",
+  "non_blocking_observations": [
+    "With dt=0.1 (1000 steps, end_time=100.0) the scheduler terminates in state LIMIT_REACHED instead of FINISHED due to float accumulation in the time-termination check (time + tolerance >= end_time); conservation still holds (drift 2.29e-14). The spec case (dt=0.01) terminates FINISHED cleanly. Not a conservation defect; noted for the scheduler owner.",
+    "Spec locator mismatch (test_coupling_conservation.py vs test_coupling.py) is a spec-metadata issue, not a result issue; the reference value is unaffected."
+  ],
+  "evidence": [
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/run.py (re-run, bit-identical to m28997 verdict)",
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/verdict.json (m28997, audited)",
+    "benchmarks/TP-MASS-CONSERVE-COUPLE/audit.json (this file)",
+    "runs/TP-MASS-CONSERVE-COUPLE_audit_sweep.json (auditor's independent 13-config sweep)",
+    "tests/test_benchmark_mass_conserve_couple.py (8 passed with tests/test_coupling.py)",
+    "docs/m29022/TP-MASS-CONSERVE-COUPLE-audit.md (full audit report)",
+    "git commit 32f1835a (m28997, tamper-checked: new files only)"
+  ]
+}
