@@ -1,0 +1,50 @@
+{
+  "code": "TP-ADFREEZE-SALINE",
+  "verdict": "PASS",
+  "ref": {
+    "unit": "dimensionless",
+    "value": 0.5,
+    "source": "Jordaan (2001) review, order-of-magnitude datum (saline ice retains about half the freshwater adfreeze strength at -10 degC)",
+    "locator": "src/tensorphysics/ice/references.py SALINE_TO_FRESH_RATIO",
+    "quantity": "saline_to_fresh_strength_ratio_at_-10C_S32"
+  },
+  "got": {
+    "saline_to_fresh_strength_ratio": 0.419181825142908
+  },
+  "rel_error": {
+    "saline_to_fresh_strength_ratio": 0.16163634971418395
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "saline_to_fresh_strength_ratio"
+  },
+  "detail": {
+    "inputs": {
+      "T_C": -10.0,
+      "salinity_gkg": 32.0,
+      "contact_time_s": 100000.0,
+      "roughness_um": 0.0
+    },
+    "saline": {
+      "tau_adfreeze_MPa": 0.28365595960253104,
+      "tau_reference_MPa": 0.5649423151266811,
+      "frozen_area_fraction": 0.9999999996117714,
+      "roughness_factor": 1.0,
+      "salinity_factor": 0.5020972090735462,
+      "undercooling_K": 8.17142857142857,
+      "freezing_point_C": -1.8285714285714285
+    },
+    "freshwater": {
+      "tau_adfreeze_MPa": 0.6766895475628665,
+      "tau_reference_MPa": 0.6766895475891462,
+      "frozen_area_fraction": 0.9999999999611642,
+      "roughness_factor": 1.0,
+      "salinity_factor": 1.0,
+      "undercooling_K": 10.0,
+      "freezing_point_C": 0.0
+    },
+    "brine_volume_fraction": 0.20519131796820725,
+    "seawater_freezing_point_C": -1.8285714285714285,
+    "ratio": 0.419181825142908
+  }
+}

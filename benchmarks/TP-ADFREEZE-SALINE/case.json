@@ -1,0 +1,26 @@
+{
+  "code": "TP-ADFREEZE-SALINE",
+  "title": "Salinity penalty on adfreeze strength (S=32 g/kg at -10 degC)",
+  "physics": "Predict the ratio of saline-ice to freshwater-ice adfreeze shear strength at -10 degC for a brine salinity of 32 g/kg.",
+  "params": {
+    "T_C": -10.0,
+    "roughness_um": 0.0,
+    "salinity_gkg": 32.0,
+    "contact_time_s": 100000.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Jordaan (2001) review, order-of-magnitude datum (saline ice retains about half the freshwater adfreeze strength at -10 degC)",
+      "locator": "src/tensorphysics/ice/references.py SALINE_TO_FRESH_RATIO",
+      "quantity": "saline_to_fresh_strength_ratio_at_-10C_S32"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "saline_to_fresh_strength_ratio"
+  },
+  "suggested_command": "python benchmarks/TP-ADFREEZE-SALINE/run.py --temp -10 --salinity 32 --contact-time 1e5",
+  "compute_estimate": "~1 min CPU"
+}
