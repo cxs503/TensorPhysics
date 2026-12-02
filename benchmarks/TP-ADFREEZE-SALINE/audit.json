@@ -1,0 +1,48 @@
+{
+  "mission_id": 29005,
+  "round": "R1-independent-review",
+  "reviewed_mission": 28995,
+  "reviewed_commit": "dbdc4fa89b1d56765aaa6dff27f40be4a61d5bf6",
+  "verdict": "PASS",
+  "rerun_got": {
+    "saline_to_fresh_strength_ratio": 0.419181825142908,
+    "tau_saline_MPa": 0.28365595960253104,
+    "tau_freshwater_MPa": 0.6766895475628665,
+    "repro_cmd": "python benchmarks/TP-ADFREEZE-SALINE/run.py --temp -10 --salinity 32 --contact-time 1e5",
+    "repro_exit_code": 0,
+    "independent_reconstruction": {
+      "brine_volume_fraction": 0.205191,
+      "phi_salt": 0.502097,
+      "tau_ref_ratio_undercooling_shift": 0.834862,
+      "product": 0.419182,
+      "note": "ratio = phi_salt * tau_ref(dT_saline)/tau_ref(dT_fresh) with eta and phi_rough identical in both states (same T, t, Ra); product matches run.py output to 6 digits"
+    }
+  },
+  "rel_error": {
+    "saline_to_fresh_strength_ratio": 0.16163634971418395,
+    "tolerance": 0.2,
+    "within_tolerance": true,
+    "within_ref_band_0.4_to_0.6": true
+  },
+  "ref_check": "PASS. Ref 0.50 (+/-0.10, dimensionless) attributed to 'Jordaan (2001) review, order-of-magnitude datum'. Independent in-repo source verified: docs/reports/m789/w3n02_adfreeze_bond_report.md (commit 5037caad, 2026-10-31, predates the benchmark) cites the same datum '0.50 +/- 0.10' at S=32 g/kg, -10 degC, and src/tensorphysics/ice/references.py SALINE_TO_FRESH_RATIO carries the identical value with provenance label literature_transcription, exact=False. Provenance chain case.json <- references.py <- m789 report <- Jordaan (2001) is consistent; no source mismatch. Knowledge-base / negative-ledger / oss_solutions API endpoints returned 404 (unreachable from this worktree), noted as a check-not-run, not a pass.",
+  "tamper_check": "PASS. (1) Reviewed commit dbdc4fa8 (m28995) touches ONLY benchmarks/TP-ADFREEZE-SALINE/ (9 files added, 646 insertions, 0 deletions); git show dbdc4fa8 -- src/ tests/ is empty: no model, reference, tolerance or test modification. (2) Model adfreeze.py and reference references.py were introduced earlier in m789 (5037caad, 2026-10-31) and are unchanged since; SALINE_TO_FRESH_RATIO=0.50 and SALINITY_EXPONENT=3.0 both predate the benchmark. (3) run.py computes the ratio from tensorphysics.ice.adfreeze at runtime; no hard-coded got value anywhere in the benchmark (grep for 0.419/0.2836/0.6767 in run.py: absent). (4) case.json ref value (0.5), tolerance (0.2) and suggested_command match the task spec exactly. (5) Rerun reproduces the previous verdict.json numbers to full precision (ratio 0.419181825142908, rel_error 0.16163634971418395).",
+  "limitations": [
+    "Partial circularity (documented, not disqualifying): SALINITY_EXPONENT=3.0 was calibrated in m789 so that the brine penalty factor phi_salt ~ 0.5 at the case point (provenance: 'literature_calibrated, single comparative datum, +-40%'). The benchmark quantity is the TOTAL ratio, not the calibrated factor: the total additionally carries the uncalibrated liquidus undercooling shift (tau_ref ratio 0.8349), so the model total 0.4192 is NOT tuned to 0.5 and lands inside the ref band 0.4-0.6 by physics, not by construction. This is a calibration-then-residual consistency check, not an independent experimental validation; the ref itself is an order-of-magnitude datum (band +/-0.10).",
+    "Single comparative datum: the ref rests on one order-of-magnitude review value; no raw experimental series is available in-repo to cross-check the temperature dependence of the ratio.",
+    "Knowledge-base / negative_knowledge_ledger / oss_solutions endpoints 404 from this worktree; the three-start checks fell back to in-repo docs (m789 report) and git history."
+  ],
+  "sensitivity": {
+    "temperature": "ratio rises monotonically 0.0054 (-2 degC) -> 0.6288 (-20 degC); crosses 0.50 at ~-13 degC; case point 0.4192 inside band",
+    "contact_time": "ratio saturates at 0.4192 for t >= 3e4 s (eta ~ 1 in both states); 0.4083 at t=1e3 s; ratio is nearly t-independent because eta cancels in the ratio",
+    "salinity": "ratio decreases with S: 0.5328 (24) / 0.4736 (28) / 0.4192 (32) / 0.3813 (35 g/kg)"
+  },
+  "evidence": [
+    "benchmarks/TP-ADFREEZE-SALINE/audit.json (this file)",
+    "benchmarks/TP-ADFREEZE-SALINE/results.json (rerun output, exit 0)",
+    "benchmarks/TP-ADFREEZE-SALINE/audit_fig_ratio_vs_temp.png (independent figure, model ratio vs temperature with Jordaan band)",
+    "benchmarks/TP-ADFREEZE-SALINE/audit_sensitivity.json (temperature/contact-time/salinity sweeps)",
+    "git show dbdc4fa8 --stat (commit scope: benchmarks only)",
+    "docs/reports/m789/w3n02_adfreeze_bond_report.md (independent in-repo ref source)",
+    "src/tensorphysics/ice/references.py SALINE_TO_FRESH_RATIO (ref locator, unchanged since m789)"
+  ]
+}
