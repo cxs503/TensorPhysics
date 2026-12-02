@@ -1,0 +1,20 @@
+{
+  "code": "TP-ADFREEZE-FRED84",
+  "title": "Ice-to-steel adfreeze shear strength vs Frederking (1984) four-temperature data",
+  "physics": "Predict the adfreeze (freeze-bond) shear strength of freshwater ice on polished steel as a function of temperature across the digitised Frederking range.",
+  "params": {
+    "T_C": [-2.0, -5.0, -10.0, -20.0],
+    "roughness_um": 0.0,
+    "salinity_gkg": 0.0,
+    "contact_time_s": 100000.0
+  },
+  "ref": [
+    {"unit": "MPa", "value": 0.15, "source": "Frederking (1984); Frederking & Barker (1979), digitised mid-range", "locator": "src/tensorphysics/ice/references.py FREDERKING_ADFREEZE[0]", "quantity": "adfreeze_shear_strength_at_-2C"},
+    {"unit": "MPa", "value": 0.35, "source": "Frederking (1984); Frederking & Barker (1979), digitised mid-range", "locator": "src/tensorphysics/ice/references.py FREDERKING_ADFREEZE[1]", "quantity": "adfreeze_shear_strength_at_-5C"},
+    {"unit": "MPa", "value": 0.7, "source": "Frederking (1984); Frederking & Barker (1979), digitised mid-range", "locator": "src/tensorphysics/ice/references.py FREDERKING_ADFREEZE[2]", "quantity": "adfreeze_shear_strength_at_-10C"},
+    {"unit": "MPa", "value": 1.2, "source": "Frederking (1984); Frederking & Barker (1979), digitised mid-range", "locator": "src/tensorphysics/ice/references.py FREDERKING_ADFREEZE[3]", "quantity": "adfreeze_shear_strength_at_-20C"}
+  ],
+  "tolerance": {"rel_tol": 0.15, "quantity": "adfreeze_shear_strength"},
+  "suggested_command": "python benchmarks/TP-ADFREEZE-FRED84/run.py --temps -2 -5 -10 -20 --contact-time 1e5 --salinity 0 --roughness 0",
+  "compute_estimate": "~1 min CPU"
+}

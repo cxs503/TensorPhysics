@@ -1,0 +1,49 @@
+{
+  "mission_id": 29011,
+  "reviewing_mission_id": 28994,
+  "code": "TP-ADFREEZE-FRED84",
+  "verdict": "PASS",
+  "rerun_got": {
+    "T-2C_MPa": 0.1491876837080387,
+    "T-5C_MPa": 0.3591900400954289,
+    "T-10C_MPa": 0.6766895475628665,
+    "T-20C_MPa": 1.2126311147903077
+  },
+  "rerun_ref": {
+    "T-2C_MPa": 0.15,
+    "T-5C_MPa": 0.35,
+    "T-10C_MPa": 0.7,
+    "T-20C_MPa": 1.2
+  },
+  "rel_error": {
+    "T-2C": 0.005415441946408639,
+    "T-5C": 0.02625725741551114,
+    "T-10C": 0.03330064633876211,
+    "T-20C": 0.010525928991923136
+  },
+  "max_rel_error": 0.03330064633876211,
+  "tolerance": { "rel_tol": 0.15, "quantity": "adfreeze_shear_strength" },
+  "independent_recompute": {
+    "script": "benchmarks/TP-ADFREEZE-FRED84/audit_recompute.py",
+    "imports_tensorphysics": false,
+    "note": "Pure-stdlib re-derivation of tau_ref*eta_freeze from the documented closure and module constants. All four got values match the benchmark run.py output to full float precision (max abs diff < 1e-12).",
+    "match": true
+  },
+  "ref_check": "case.json ref values (0.15/0.35/0.70/1.20 MPa at -2/-5/-10/-20 C) match the in-repo transcription src/tensorphysics/ice/references.py FREDERKING_ADFREEZE exactly (run.py Step 0 ref_consistent_with_repo=true). Independent corroboration: (a) docs/ice_czm_report.md cites Frederking (1984) 'Adhesion of ice to steel', Cold Regions Science and Technology 8(3) 277-284 (tensile adhesion ~1.0 MPa, different quantity but confirms the paper and order of magnitude); (b) reviewer literature knowledge: Frederking (1984) freshwater ice-to-steel adfreeze SHEAR strength spans ~0.1-1.5 MPa over -2..-20 C, consistent with these digitised mid-range values and their +-bands. LIMITATION: original Frederking (1984) paper could not be opened (no network egress; knowledge search engine :8021 offline), so the four shear values rest on the in-repo transcription + order-of-magnitude literature agreement, not a primary-source re-digitisation.",
+  "tamper_check": "git diff origin/main...HEAD touches ONLY new files under benchmarks/TP-ADFREEZE-FRED84/ (case.json, run.py, results.json, verdict.json, publish_report.py, 2 figures). No changes to src/tensorphysics/ice/adfreeze.py or references.py, no change to any ref value, no loosening of rel_tol (still 0.15), no hard-coding of 'got' (run.py computes it live via adfreeze_strength_state). The model constants TAU_SAT_MPA=5.8301 / D_HALF_K=76.1562 pre-date this commit (introduced in m789, 5037caad) and are least-squares calibrated on the SAME four Frederking points - i.e. this is a calibration-then-residual / implementation-consistency check, NOT an independent physics validation. This circularity is honestly labelled in the code (PARAMETER_PROVENANCE 'literature_calibrated'; references.py docstring 'calibration-then-residual ... not independent experimental validation'). No tampering found.",
+  "circularity_caveat": "Model hyperbolic closure was fitted to the four reference temperatures, so the 3.33% max residual is a fit residual, not an out-of-sample prediction error. The benchmark validates that the implementation reproduces the documented calibrated model and the reference table consistently; it does not independently validate the physics against unseen data.",
+  "evidence": [
+    "benchmarks/TP-ADFREEZE-FRED84/verdict.json (m28994, PASS, max rel 0.0333)",
+    "benchmarks/TP-ADFREEZE-FRED84/results.json (rerun, identical numbers)",
+    "benchmarks/TP-ADFREEZE-FRED84/audit_recompute.py + audit_recompute_result.json (independent stdlib recompute, exact match)",
+    "git diff origin/main...HEAD --stat (7 new files, all under benchmarks/TP-ADFREEZE-FRED84/)",
+    "src/tensorphysics/ice/adfreeze.py (model + PARAMETER_PROVENANCE)",
+    "src/tensorphysics/ice/references.py (FREDERKING_ADFREEZE transcription)",
+    "docs/ice_czm_report.md (Frederking 1984 citation, order-of-magnitude corroboration)"
+  ],
+  "checks_not_run": [
+    "Primary-source re-digitisation of Frederking (1984) (no network egress)",
+    "knowledge_base / negative_knowledge_ledger / oss_solutions 开工三查 (search engine :8021 offline; no ledger tables in accessible DBs)"
+  ],
+  "disposition": "approve (PASS) with documented caveats: circular calibration (honest, in-code) and primary-source not opened (environment limitation). No tampering; numbers reproduce exactly; ref values consistent with in-repo transcription and order-of-magnitude literature."
+}
