@@ -1,0 +1,141 @@
+{
+  "code": "TP-ADFREEZE-FRED84",
+  "mission_id": 28994,
+  "round": 1,
+  "params": {
+    "T_C": [
+      -2.0,
+      -5.0,
+      -10.0,
+      -20.0
+    ],
+    "roughness_um": 0.0,
+    "salinity_gkg": 0.0,
+    "contact_time_s": 100000.0
+  },
+  "ref_check_vs_repo": [
+    {
+      "quantity": "adfreeze_shear_strength_at_-2C",
+      "case_value_MPa": 0.15,
+      "repo_value_MPa": 0.15,
+      "consistent": true
+    },
+    {
+      "quantity": "adfreeze_shear_strength_at_-5C",
+      "case_value_MPa": 0.35,
+      "repo_value_MPa": 0.35,
+      "consistent": true
+    },
+    {
+      "quantity": "adfreeze_shear_strength_at_-10C",
+      "case_value_MPa": 0.7,
+      "repo_value_MPa": 0.7,
+      "consistent": true
+    },
+    {
+      "quantity": "adfreeze_shear_strength_at_-20C",
+      "case_value_MPa": 1.2,
+      "repo_value_MPa": 1.2,
+      "consistent": true
+    }
+  ],
+  "ref_consistent_with_repo": true,
+  "rows": [
+    {
+      "T_C": -2.0,
+      "ref_MPa": 0.15,
+      "got_MPa": 0.1491876837080387,
+      "rel_error": 0.005415441946408639,
+      "within_tol": true,
+      "decomposition": {
+        "tau_adfreeze_MPa": 0.1491876837080387,
+        "tau_reference_MPa": 0.14919097909059037,
+        "frozen_area_fraction": 0.9999779116500759,
+        "roughness_factor": 1.0,
+        "salinity_factor": 1.0,
+        "undercooling_K": 2.0,
+        "freezing_point_C": 0.0
+      }
+    },
+    {
+      "T_C": -5.0,
+      "ref_MPa": 0.35,
+      "got_MPa": 0.3591900400954289,
+      "rel_error": 0.02625725741551114,
+      "within_tol": true,
+      "decomposition": {
+        "tau_adfreeze_MPa": 0.3591900400954289,
+        "tau_reference_MPa": 0.3591900557197109,
+        "frozen_area_fraction": 0.9999999565013513,
+        "roughness_factor": 1.0,
+        "salinity_factor": 1.0,
+        "undercooling_K": 5.0,
+        "freezing_point_C": 0.0
+      }
+    },
+    {
+      "T_C": -10.0,
+      "ref_MPa": 0.7,
+      "got_MPa": 0.6766895475628665,
+      "rel_error": 0.03330064633876211,
+      "within_tol": true,
+      "decomposition": {
+        "tau_adfreeze_MPa": 0.6766895475628665,
+        "tau_reference_MPa": 0.6766895475891462,
+        "frozen_area_fraction": 0.9999999999611642,
+        "roughness_factor": 1.0,
+        "salinity_factor": 1.0,
+        "undercooling_K": 10.0,
+        "freezing_point_C": 0.0
+      }
+    },
+    {
+      "T_C": -20.0,
+      "ref_MPa": 1.2,
+      "got_MPa": 1.2126311147903077,
+      "rel_error": 0.010525928991923136,
+      "within_tol": true,
+      "decomposition": {
+        "tau_adfreeze_MPa": 1.2126311147903077,
+        "tau_reference_MPa": 1.21263111479031,
+        "frozen_area_fraction": 0.9999999999999981,
+        "roughness_factor": 1.0,
+        "salinity_factor": 1.0,
+        "undercooling_K": 20.0,
+        "freezing_point_C": 0.0
+      }
+    }
+  ],
+  "sensitivity": {
+    "contact_time_1e+04s": {
+      "T-2C": 0.14416248762677733,
+      "T-5C": 0.35750192551122145,
+      "T-10C": 0.6763442323481071,
+      "T-20C": 1.2126043297699176
+    },
+    "contact_time_1e+05s": {
+      "T-2C": 0.1491876837080387,
+      "T-5C": 0.3591900400954289,
+      "T-10C": 0.6766895475628665,
+      "T-20C": 1.2126311147903077
+    },
+    "roughness_2.5um": {
+      "T-2C": 0.1632116956535781,
+      "T-5C": 0.39295479391300986,
+      "T-10C": 0.7403000418246789,
+      "T-20C": 1.3266214443984325
+    },
+    "gap_2mm_at_-2C": 0.14919097909024825
+  },
+  "calibration": {
+    "TAU_SAT_MPA_module": 5.8301,
+    "D_HALF_K_module": 76.1562,
+    "TAU_SAT_MPA_refit": 5.83007806467891,
+    "D_HALF_K_refit": 76.15615483322206,
+    "rms_rel_error_refit": 0.022012857346008052,
+    "tau_ice_cap_MPa": 2.0
+  },
+  "verdict": "PASS",
+  "rel_tol": 0.15,
+  "max_rel_error": 0.03330064633876211
+}

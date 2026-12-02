@@ -1,0 +1,36 @@
+{
+  "mission_id": 28994,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "T-2C_MPa": 0.15,
+    "T-5C_MPa": 0.35,
+    "T-10C_MPa": 0.7,
+    "T-20C_MPa": 1.2
+  },
+  "got": {
+    "T-2C_MPa": 0.1491876837080387,
+    "T-5C_MPa": 0.3591900400954289,
+    "T-10C_MPa": 0.6766895475628665,
+    "T-20C_MPa": 1.2126311147903077
+  },
+  "rel_error": {
+    "T-2C": 0.005415441946408639,
+    "T-5C": 0.02625725741551114,
+    "T-10C": 0.03330064633876211,
+    "T-20C": 0.010525928991923136
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "adfreeze_shear_strength"
+  },
+  "repro_cmd": "python benchmarks/TP-ADFREEZE-FRED84/run.py --temps -2 -5 -10 -20 --contact-time 1e5 --salinity 0 --roughness 0",
+  "artifacts": [
+    "benchmarks/TP-ADFREEZE-FRED84/case.json",
+    "benchmarks/TP-ADFREEZE-FRED84/run.py",
+    "benchmarks/TP-ADFREEZE-FRED84/results.json",
+    "benchmarks/TP-ADFREEZE-FRED84/verdict.json",
+    "benchmarks/TP-ADFREEZE-FRED84/figures/adfreeze_vs_frederking.png"
+  ],
+  "notes": "Model = tensorphysics.ice.adfreeze (saturating closure tau_sat=5.8301, d_half=76.1562 K, cap 2.0 MPa), saturated contact t=1e+05 s, freshwater, polished steel. Reference values cross-checked against src/tensorphysics/ice/references.py FREDERKING_ADFREEZE: consistent=True. max rel_error = 0.0333 vs tol 0.15."
+}
