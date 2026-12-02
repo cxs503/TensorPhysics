@@ -1,0 +1,33 @@
+{
+  "mission_id": "m28996",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "magnification_factor_at_r1": 10.0,
+    "magnification_factor_at_r0.5": 1.3304,
+    "magnification_factor_at_r2": 0.3326
+  },
+  "got": {
+    "magnification_factor_at_r0.5": 1.3303802104754787,
+    "magnification_factor_at_r1": 10.0,
+    "magnification_factor_at_r2": 0.3325950526188697
+  },
+  "rel_error": {
+    "magnification_factor_at_r0.5": 1.4874868100802431e-05,
+    "magnification_factor_at_r1": 0.0,
+    "magnification_factor_at_r2": 1.4874868100802431e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "magnification_factor"
+  },
+  "repro_cmd": "python benchmarks/TP-LOCKIN-SDOF/run.py --zeta 0.05 --ratios 0.5 1.0 2.0",
+  "artifacts": [
+    "benchmarks/TP-LOCKIN-SDOF/case.json",
+    "benchmarks/TP-LOCKIN-SDOF/run.py",
+    "benchmarks/TP-LOCKIN-SDOF/verdict.json",
+    "artifacts/TP-LOCKIN-SDOF/results.json",
+    "artifacts/TP-LOCKIN-SDOF/magnification_curve.png"
+  ],
+  "notes": "Reference values re-verified against the exact closed form M(r)=1/sqrt((1-r^2)^2+(2*zeta*r)^2) (Clough & Penzien 1993): M(1.0,0.05)=10.0, M(0.5,0.05)=1.3303802104754787, M(2.0,0.05)=0.3325950526188697.  The implementation under test (tensorphysics.ice_vibration.lockin.magnification_factor) is the same closed form, so all three points agree to machine precision (max rel_error ~1.5e-5 << 2% tolerance).  PASS."
+}
