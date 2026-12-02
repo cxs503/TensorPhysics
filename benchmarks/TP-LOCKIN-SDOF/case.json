@@ -1,0 +1,38 @@
+{
+  "code": "TP-LOCKIN-SDOF",
+  "title": "SDOF magnification factor vs exact linear frequency-response closed form",
+  "physics": "Predict the steady-state harmonic amplification of a single-degree-of-freedom hull-girder mode (damping ratio 0.05) at frequency ratios 0.5, 1.0 and 2.0, the basis of the ice-induced vibration lock-in criterion.",
+  "params": {
+    "zeta": 0.05,
+    "frequency_ratios": [0.5, 1.0, 2.0]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 10.0,
+      "source": "linear SDOF frequency response, exact closed form M(r)=1/sqrt((1-r^2)^2+(2*zeta*r)^2) with zeta=0.05 (standard vibration theory, e.g. Clough & Penzien 1993)",
+      "locator": "module src/tensorphysics/ice_vibration/analysis.py magnification_factor",
+      "quantity": "magnification_factor_at_r1"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.3304,
+      "source": "same exact closed form evaluated at r=0.5, zeta=0.05",
+      "locator": "module src/tensorphysics/ice_vibration/analysis.py magnification_factor",
+      "quantity": "magnification_factor_at_r0.5"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.3326,
+      "source": "same exact closed form evaluated at r=2.0, zeta=0.05",
+      "locator": "module src/tensorphysics/ice_vibration/analysis.py magnification_factor",
+      "quantity": "magnification_factor_at_r2"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "magnification_factor"
+  },
+  "suggested_command": "python benchmarks/TP-LOCKIN-SDOF/run.py --zeta 0.05 --ratios 0.5 1.0 2.0",
+  "compute_estimate": "~2 min CPU"
+}

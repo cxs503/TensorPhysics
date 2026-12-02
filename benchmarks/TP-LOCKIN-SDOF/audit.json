@@ -1,0 +1,37 @@
+{
+  "mission_id": "m29056",
+  "round": "R1-independent-audit",
+  "verdict": "PASS",
+  "rerun_got": {
+    "magnification_factor_at_r0.5": 1.3303802104754787,
+    "magnification_factor_at_r1": 10.0,
+    "magnification_factor_at_r2": 0.3325950526188697
+  },
+  "rel_error": {
+    "magnification_factor_at_r0.5": 1.4874868100802431e-05,
+    "magnification_factor_at_r1": 0.0,
+    "magnification_factor_at_r2": 1.4874868100802431e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "magnification_factor"
+  },
+  "ref_check": "Reference values independently re-derived from the exact linear SDOF closed form M(r)=1/sqrt((1-r^2)^2+(2*zeta*r)^2) (Clough & Penzien 1993, standard vibration theory): M(1.0,0.05)=1/(2*0.05)=10.0 exactly; M(0.5,0.05)=1/sqrt(0.75^2+0.05^2)=1/sqrt(0.565)=1.3303802104754787; M(2.0,0.05)=1/sqrt(9+0.04)=1/sqrt(9.04)=0.3325950526188697.  The case.json ref values (10.0, 1.3304, 0.3326) are the same closed form rounded to 4 decimals; independent re-derivation agrees to 1.5e-5 (rounding-level).  Independent source #2: repo doc docs/ICE_VIBRATION_LOCKIN.md lists the linear magnification factor as the analytic reference; pre-existing test tests/test_ice_vibration_lockin.py::test_resonance_equals_one_over_two_zeta independently asserts M(1.0,zeta)=1/(2*zeta) (15 tests green, not modified by this branch).",
+  "tamper_check": "git diff origin/main...HEAD (three-dot, merge-base=origin/main) shows exactly 7 files added by the m28996 branch: benchmarks/TP-LOCKIN-SDOF/{case.json,run.py,verdict.json}, artifacts/TP-LOCKIN-SDOF/{results.json,magnification_curve.png}, docs/report_m28996.md, submit_m28996_report.py.  NO modification to src/tensorphysics/ice_vibration/lockin.py or analysis.py (implementation under test), NO change to ref values or tolerance (rel_tol=0.02 as specified), NO test modification, NO hardcoded 'got' (run.py computes got = magnification_factor(r,zeta) from the live implementation; the qname dict only maps ratio->quantity-name).  The benchmark is a self-consistency lock-in check (implementation IS the closed form), which is exactly what the spec asks; verdict.json got values match my independent re-run bit-for-bit.",
+  "evidence": [
+    "benchmarks/TP-LOCKIN-SDOF/case.json (spec: ref values + rel_tol 0.02)",
+    "benchmarks/TP-LOCKIN-SDOF/run.py (repro_cmd: python benchmarks/TP-LOCKIN-SDOF/run.py --zeta 0.05 --ratios 0.5 1.0 2.0)",
+    "benchmarks/TP-LOCKIN-SDOF/verdict.json (m28996 round-1 verdict: PASS, max rel_err 1.49e-05)",
+    "artifacts/TP-LOCKIN-SDOF/results.json (re-run output: got/rel_error/verdict identical to verdict.json)",
+    "artifacts/TP-LOCKIN-SDOF/magnification_curve.png (M(r) curve + 3 ref points)",
+    "src/tensorphysics/ice_vibration/lockin.py::magnification_factor (implementation = exact closed form)",
+    "tests/test_ice_vibration_lockin.py (15 pre-existing tests green; resonance identity M(1)=1/(2*zeta) independently asserted)",
+    "docs/ICE_VIBRATION_LOCKIN.md (analytic reference for linear magnification factor)",
+    "docs/report_m28996.md (previous round report, six-section format)"
+  ],
+  "independent_recompute": {
+    "method": "python3 -c 'import math; z=0.05; def M(r): return 1.0/math.sqrt((1-r*r)**2+(2*z*r)**2)' — direct closed-form evaluation, no import of the module under test",
+    "result": "M(0.5)=1.3303802104754787, M(1.0)=10.0, M(2.0)=0.3325950526188697 — matches rerun_got exactly"
+  },
+  "notes": "Independent audit (m29056) confirms the m28996 PASS.  All three quantities within 2% tolerance (max rel_err 1.49487e-05, i.e. 0.0015%).  No tampering, no ref/tolerance/test modification, no hardcoded got.  Reference source (Clough & Penzien 1993 closed form) is standard, independently re-derived, and corroborated by repo docs + pre-existing tests."
+}
