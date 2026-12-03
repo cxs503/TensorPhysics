@@ -180,3 +180,13 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 同一细阶梯从 24×12 加密至 32×16，永久挠度增加 0.049231 mm。固定 32×16 网格细化加载阶梯，永久挠度减小 0.006204 mm。这四条曲线回答了给定 3 MPa 峰载下的回弹问题，极限载荷仍待独立测量。[逐路径终点与量化误差](https://github.com/cxs503/TensorFEM/blob/d0659a25b132e5c12beee672eec0270e24e7e73c/docs/assets/gap_pp3_von_karman/dh36-translated-gradient-mesh-summary.json)
 
 位移控制另有一项实测误差。对解析零压位置为 1 m 的理想弹塑性弹簧，原搜索把反向屈服试探当成加载历史，报告 0.725098 m。回退试探并从最后接受的正载状态继续后，得到 1.000098 m。在 8×4 DH36 板的两个塑性工况中，位移搜索的终点分别比独立八步力控制的零压位移高 0.044350 mm、低 0.009912 mm。后续用实际零压力平衡核验默认停步容差留下的误差。[解析弹簧与钢板双控制验证](https://github.com/cxs503/TensorFEM/blob/bee47a4556e2f7a48a6b3a6e233ecbf032cf49a2/docs/benchmarks/displacement-unload-history/README.md)
+
+### Hysing 工况二的单位换算与压力法向
+
+在 1 × 2 m 槽中，将直径 0.5 m 的气泡从静止推进至 3 s。采用 LVIRA 体积拟合时，先从 SI 材料表构造相间比值，再把计算密度单位从 1 换为 999 kg/m³。每直径 8、16 格的两次完整计算分别接受 766、2996 步，时间、体积分数与速度在每个接受步均一致；两种计算单位的 SI 压力最大差为 2.274 × 10⁻¹³ Pa。按旧顺序换算，16 格时接受时刻最大偏差为 3.511 × 10⁻⁶ s，速度最大偏差为 0.003524 m/s。这一核验覆盖指定换算和两张网格。[工况与单位回归](https://github.com/cxs503/TensorFVM/blob/d5fa525dfa67ffa34fe24e8f94b6d988160e7357/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-DENSITY-UNIT-CLOCKS.md)
+
+在液相参照的隐式应力格式上固定 Youngs 相输运，改用相输运法向组装压力。每直径 16 格时，相对 TP2D、FreeLIFE、MooNMD 平均速度的 RMS 误差从 4.796 增至 4.864 mm/s，平均裙部面积对称差从 59.164 增至 59.722 cm²。下一项在 24 格上独立复算，并结合选定高度带的径向、竖向通量分解，检查面积误差来自何处。[压力法向与裙部覆盖](https://github.com/cxs503/TensorFVM/blob/d5fa525dfa67ffa34fe24e8f94b6d988160e7357/docs/GAP-FVM-TWOPHASE/HYSING-MATCHED-SPECIFIC-PRESSURE.md)
+
+### DH36 卸载的平衡误差与部分加载历史
+
+对 8×4 四层壳板的三个加载水平，显式指定零外载并继续求平衡后，末压均为 0 Pa。中心挠度相对独立八步力控制卸载的最大差为 1.25 × 10⁻¹⁶ m。另一个小位移算例在大增量中接受位移比 1.75 的子步，随后触发控制保护。修复前终点记录比内部位移超前 18.4951 mm，导致零压卸载丢失了 0.599109 mm 的永久变形。保留最后成功子步后，全部节点自由度、积分点塑性应变和零压永久挠度与直接加载至同一末点的独立路径一致。两项结果验证离散路径和内部状态的一致性；钢板极限载荷仍需独立参考。[零压平衡](https://github.com/cxs503/TensorFEM/blob/d1e6197ae5d7854a69aa8b99117af5490034168d/docs/benchmarks/displacement-unload-history/ZERO-LOAD-EQUILIBRIUM.md) · [部分加载的回归](https://github.com/cxs503/TensorFEM/blob/d1e6197ae5d7854a69aa8b99117af5490034168d/docs/benchmarks/displacement-unload-history/PARTIAL-LOADING.md)
