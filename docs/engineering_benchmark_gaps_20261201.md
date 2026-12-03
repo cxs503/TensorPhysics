@@ -28,3 +28,13 @@ TensorLBM、TensorFVM、TensorSPH 和 TensorDEM 已在同一瞬态导热解析�
 | TensorFEM 弹塑性板 | 24×12 网格在 3、6、12 个卸载目标点下的永久挠度均为 2.565261 mm。64×32 网格的归档永久挠度为 2.629958 mm；该记录的极限载荷仍缺实测值。 [卸载步长对照](https://github.com/cxs503/TensorFEM/blob/0ff9a807ad21263c81dd980349267371a11d0f0c/docs/assets/gap_pp3_von_karman/unload-24x12-comparison.json) · [细网格原始记录](https://github.com/cxs503/TensorFEM/blob/0ff9a807ad21263c81dd980349267371a11d0f0c/docs/assets/gap_pp3_von_karman/plate-gauss-refined-64x32.json) | 保持相同面内约束和材料，独立验算首次屈服、峰值承载和卸载残余量；对未达到极限的曲线标明可判定范围。 |
 | TensorCAD 商船排水量 | JBC 的来源尺度研究以两个独立长度估计约 1:39.73，半极差为 0.18%。该次粗网格重建的体积偏差为 −7.08%，仍超出 1% 目标。 [尺度采用与测量范围](https://github.com/cxs503/TensorCAD/blob/4d50a06cabb07e982f00ecff478cadf1f0064bac/docs/gap_cad_t1_jbc_scale_adoption.md) | 冻结同一批 IGES 字节、设计吃水和单位，对退化面片与封闭曲面分别做修复前后体积积分。 |
 | TensorDEM 接触吞吐 | 已归档的 CPU 运行包含 103,823 个颗粒和 1,290,898 个配对，每步 3.9736 s；协议门槛为每步 2 s。 [协议及实测记录](https://github.com/cxs503/TensorDEM/blob/7f4087ee40e8d7eef5ff6aaa82a0db540a662257/benchmarks/gap_dem_gpu_100k/report.md) | 在注明型号的 GPU 上复用相同初态和接触模型，记录实测步时、显存及物理量差异。 |
+
+
+### 48 格气泡与 3 MPa 钢板续算后的验收进展
+
+| 问题 | 新的实测结果 | 下一项可核验的判断 |
+|---|---|---|
+| Hysing 工况 1 的上升速度 | 96 × 192 整槽、0.01–3 s，算术面密度配两种曲率对 TP2D 的速度 RMS 分别为 0.55952、0.55804 mm/s。保留最近线段曲率，改用一格宽压力条带，误差为 0.25869 mm/s。条带方案相对三组参考的合并 RMS 为 0.29484 mm/s，参考自身的 RMS 下限为 0.21662 mm/s。[曲率对照](https://github.com/cxs503/TensorFVM/blob/c3f57b992a4d9d3df595ab6707a72d10bedd4223/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_full48_errors.json) · [三组速度误差分解](https://github.com/cxs503/TensorFVM/blob/610b2e7c7f34f362773f4d4a6430c43c1dcf9bfd/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_pressure_link48_spread.json) | 将条带方案加密到每直径 64 格，复核速度、形心和三秒界面。 |
+| Hysing 工况 2 的气泡裙部 | 48 × 192 半槽反射后，整泡和裙部对 TP2D 的几何交并比分别为 0.9702、0.1547。相对三组轮廓的平均裙部对称差为 33.949 cm²，其中参考分歧下限为 27.862 cm²，固定面积后仍有 3.753 cm² 的位置误差。[多边形面积分解](https://github.com/cxs503/TensorFVM/blob/49cdbf1b99635c76198b402a526ab4171932ebcd/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/half_tank_polygon_consensus_48.json) | 在 24、32 格半槽上改变压力连线，对照速度误差和固定面积后的位置误差，再判断能否同时改善这两项。 |
+| FSI2 周期流体力 | 35.08648 s 半格固支的升力峰值为 151.693，梁压力贡献 124.904。圆柱仿射压力算子修正后，短窗口内升力系数的最大变化为 0.000008。梁面 17 个等权采样点使单面均布压力合力偏高 6.25%，梯形端点修正已通过解析积分和 240 步起步复核。[梁面与圆柱压力分解](https://github.com/cxs503/TensorSPH/blob/41b9faabd11e8a8a5bcf59a5ad4a22c31bcfa2f7/docs/xval_fsi2/CYLINDER_BODY_FORCE.md) | 比较两种梁面权重在 35–45 s 相同窗口的梁尖幅值与升阻力。 |
+| DH36 钢板加载上限 | 16×8 网格将压力从 1.923788169 MPa 分八个新增目标加到 3 MPa，卸载至零后残余挠度为 9.73190 mm。末段增量刚度为初始刚度的 3.207 倍。该压力路径仍未测得极限载荷。[两网格与两种压力步长](https://github.com/cxs503/TensorFEM/blob/faf0d285c3c8eb232dcf9790bb0159059e3b37de/docs/assets/gap_pp3_von_karman/plate-3mpa-comparison.json) | 以更细网格复核 3 MPa 的残余挠度和末段刚度，保留相同的面内约束和材料硬化。 |
