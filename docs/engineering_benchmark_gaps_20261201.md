@@ -200,3 +200,11 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 ### DH36 加载路径的局部承载力与厚度积分
 
 对 8×4 四层钢板，位移控制改用各积分点当前的硬化强度判定截面弯矩。在 1 GPa 硬化模量下，原判据止于位移比 4，局部判据可达到 6。独立压力控制验算显示，同一组压力下的中心挠度对厚度积分敏感。保持几何、材料与收敛容差相同，在两条加载阶梯上，中点加层内弯曲修正的最大双控制差为 18.7666 mm，纯中点为 2.324 × 10⁻¹² m，层内双高斯点为 2.273 × 10⁻¹² m。这组小位移模型验证截面积分与路径一致性。实际结构的极限载荷仍待独立参考；3 MPa 卸载的网格敏感性继续用几何非线性板单独评估。[局部流动强度判据](https://github.com/cxs503/TensorFEM/blob/4922365b4f0ea6a7aab0f432317664c146283f9f/docs/benchmarks/displacement-unload-history/HARDENED-SECTION.md) · [三种积分方法复现](https://github.com/cxs503/TensorFEM/blob/4ff6a93287f058ba7e885544fa13dc73f14fa90d/docs/benchmarks/displacement-unload-history/THICKNESS-QUADRATURE.md)
+
+### 压力子格、梁面间距与 ONRT 排水量的验收进展
+
+| 工况 | 已复现的结果 | 下一项验收 |
+|---|---|---|
+| Hysing 工况二，0.01–3 s | 每直径 16 个输运单元，把每轴压力子格由 1 改为 2，裙部平均面积差从 59.722 降至 31.997 cm²，速度 RMS 从 4.864 增至 9.437 mm/s。加密后三个参考组的裙部覆盖率均接近零。8 格安装包在两种密度单位下的 78 个物理采样点一致。 | 以静止圆泡的解析压差和零速度检查张力离散，再在相同压力空间比较三秒上升速度和参考裙部覆盖率。[工况与附件](https://github.com/cxs503/TensorFVM/blob/940c033dddbb50067c6e79e92c9e8864c9c9e113/docs/GAP-FVM-TWOPHASE/HYSING-IMPLICIT-PRESSURE-SUBCELLS.md) |
+| FSI2，10 mm 粒距，半格固支 | 启动至 25 s 的 48,077 步中，梁面到下、上壁的最小距离分别为 3.011、15.133 mm。15–25 s 满足周期计分条件，横向半振幅为 184.724 mm，较 80.60 mm 参考高 129.2%。同粒距整格固支在 11.20652–11.20704 s 首次越壁。 | 用后续 25–35 s 窗口复核半格固支的振幅、周期与流体力，并继续逐步检查壁面距离。[间距与首个越壁区间](https://github.com/cxs503/TensorSPH/blob/6effcfa7c7c6708f60d4380a49cf4a68f19d183b/docs/xval_fsi2/FINE-CLAMP-CLEARANCE-48077.md) · [四组同窗对照](https://github.com/cxs503/TensorSPH/blob/6effcfa7c7c6708f60d4380a49cf4a68f19d183b/docs/xval_fsi2/HALF-CLAMP-SPACING-25S.md) |
+| ONRT，5.494 m 吃水 | 固定 154 m/文件单位，在五种曲面采样密度下重建 80 个裁剪面和 52 个独立面。每米 2 个样本时体积为 8602.363 m³，每米 8 个样本时为 9355.539 m³；后者分别比 NMRI 质量换算值及 SIMMAN 体积值高 12.724% 和 9.975%。五组网格均闭合。 | 固定原始几何与尺度，分开检验半宽场的外包络、附体和水线插值对排水量的贡献。每次继续报告两个来源的误差。[几何与量化复算](https://github.com/cxs503/TensorCAD/blob/fc6a17e9cbfab429f60449ab13621b11a861f803/docs/benchmarks/onrt-mixed-patches/README.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b0e05bc48e92578686d585888b99a806323a3ff4/docs/ONRT-MIXED-PATCHES.md) |
