@@ -162,3 +162,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 在压力和输运共用 Youngs 法向的格式下，仅在 1.5–2.25 s 窗口内起步时将时间步减半。24 格速度 RMS 从 2.2169 降至 2.1959 mm/s，裙部平均面积对称差却从 54.1818 增至 59.2732 cm²。16 格裙部对称差从 56.2095 变为 56.3909 cm²。两张网格的完整加密轨迹各自独立复算两次，窗口前分别有 1486、3324 个完全相同的时间步。[选步对照与原始轨迹](https://github.com/cxs503/TensorFVM/blob/22e9f674eae4efe0714bf154f09520136a529259/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-TRANSFER-TIME-STEPS.md)
 
 在相对动量 RT0 格式上保持压力重建不变，单独切换相输运的局部体积拟合。每直径 8 格时，LVIRA 的裙部平均面积对称差为 164.666 cm²，比 Youngs 的 172.964 cm² 小。加密到 16 格后，LVIRA 与 Youngs 的该项误差分别为 61.967 与 59.164 cm²，速度 RMS 分别为 5.268 与 4.796 mm/s。下一项在同一高度带内，按离中心线的距离划分控制体，分别核算径向净通量和从上下边界进入的气量，复核末态气体偏内的来源。[斜面解析控制、安装包与三组速度和轮廓](https://github.com/cxs503/TensorFVM/blob/f2739214513cc6286e3235af57d946c10921f06f/docs/GAP-FVM-TWOPHASE/HYSING-RT0-LVIRA-TRANSPORT.md)
+
+### Hysing 工况二的密度单位不变性
+
+- 每直径 16 格，密度单位改为 999 kg/m³ 时，以换算后的材料重新计算比值会改变独立时钟下的三秒末态。原算法的体积分数最大末态差为 5.8741e-05，速度最大末态差为 0.00024701 m/s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/5c89e9c9771011d55c1db1bef190b2add0df6c8b/docs/GAP-FVM-TWOPHASE/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/bba16c6f632c757cbc482d39f4be5e2c70331a3a/docs/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md)
+- 使用已发表 SI 材料先计算密度比、单位液相密度的黏性系数和毛细系数后，基准应力和平面应力重建分别走完 2996 和 2997 个独立步；两种密度单位的每步时间、速度和界面场均一致，恢复为 Pa 的压力峰值差为 2.274e-13 Pa。原有 SI 轨迹和三组参考的物理误差均保留，下一项验收继续考核三秒裙部的实际交集。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ae5c6d4753dc347a25ec0c4f319ea3fc59e2eec6/docs/GAP-FVM-TWOPHASE/HYSING-CANONICAL-MATERIAL-UNITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/2b4d702c1ab9462448483e01deacc41126dbfb07/docs/HYSING-CANONICAL-MATERIAL-UNITS.md)
