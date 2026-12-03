@@ -148,3 +148,9 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 三组参考自身的速度 RMS 分歧为 2.241 mm/s。两种格式加密后，速度误差均降低，裙部面积对称差均增大。对压力子格格式，24 格的面积偏差使理论最小对称差增加 0.223 cm²，固定该面积后，实际界面位置又增加 16.296 cm²。下一项优先核查裙部气体被输运到哪个位置，保留三组原始轮廓、单位和各组覆盖率。[误差分解](https://github.com/cxs503/TensorFVM/blob/e968b2c819284a7dcb92a27b98114db69dfe3d29/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_24_speed_and_coverage_leaders.json)
 
 作为受控对照，只将压力积分的 PLIC 法向改成输运使用的 Youngs 法向。16 格时速度 RMS 从 4.199 降至 4.144 mm/s，裙部覆盖率从 32.598% 降至 19.548%。保留这两项读数作为 24 格新计算的对照。两组网格和三个参考组共同约束下一次格式选择。[求解器归档](https://github.com/cxs503/TensorFVM/blob/73ee4c0d89fad5e64d350c78d68f8a434bb7ca6b/docs/GAP-FVM-TWOPHASE/HYSING-PRESSURE-TRANSPORT-NORMAL.md)
+
+### 三张网格的压力法向对照与 DH36 零载复核
+
+- 工况二共用 Youngs 界面法向时，每直径 24 格的速度 RMS 从 2.333 降到 2.217 mm/s，三组平均裙部对称差从 59.252 降到 54.182 cm²。TP2D 裙部的覆盖率降到零，MooNMD 升到 26.414%。保留各组覆盖率，结合高度分层和分时段净输运确定后续界面算法。[三网格独立轨迹及复现](https://github.com/cxs503/TensorFVM/blob/75c4a61939681b9ae7f78b604b78e45549cca538/docs/GAP-FVM-TWOPHASE/HYSING-PRESSURE-TRANSPORT-NORMAL-24.md)
+- DH36 钢板在 32×16 网格上达到 3 MPa，粗、细阶梯峰值挠度分别为 27.19591、27.19356 mm。用相对横向剪切位移计算时，最后平衡压力分别为 35.91180、36.00121 Pa，两条路径均只完成 3 个卸载目标中的 2 个。32×16 网格的永久变形仍待零载平衡验收。[原横向剪切与两级网格](https://github.com/cxs503/TensorFEM/blob/76d8f6eec2016cb74b7c84d6faebdb47ccd07ca1/docs/DH36-ORIGINAL-SHEAR-MESH-ENDPOINTS.md) · [相对剪切的终点](https://github.com/cxs503/TensorFEM/blob/e10394573e3955b7abb370b8c6d63c220fac1804/docs/DH36-3MPA-ZERO-EQUILIBRIUM.md)
+- 倾斜弹塑性壳单元的 12 组刚体平移核验中，改在全局坐标先求位移差，最大应力变化从 37.65555 Pa 降至零。接下来的钢板整体验证沿用原材料、加载阶梯和牛顿收敛阈值，检查整块钢板能否卸载到零。[单元工况与量化误差](https://github.com/cxs503/TensorFEM/blob/a373580b60bc3e5bc5c23ed956bcad901b5aefab/docs/benchmarks/shell4-rigid-translation/README.md)
