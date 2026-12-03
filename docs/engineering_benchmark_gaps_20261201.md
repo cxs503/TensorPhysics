@@ -128,3 +128,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 两张母网格和四种压力、毛细面力组合各自从静止复跑到三秒。在每直径 16 格、压力每轴二分、采用速度增量时，相对 TP2D 的速度 RMS 为 3.077 mm/s，裙部面积差为 23.83 cm²；同一组合的密度换算速度峰值差为 0.015825 m/s。0/8 个组合通过全程单位门槛。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e37ccf72ef5f7e5a90252b910abf8207aca65693/docs/GAP-FVM-TWOPHASE/HYSING-RT0-THREE-SECOND-TRAJECTORIES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e402df40b82f79093a4eb2aeb5cdbec728ec1f30/docs/HYSING-RT0-THREE-SECOND-TRAJECTORIES.md)
 - 在每直径 16 格的黏性压力耦合工况中，将毛细面力换为顶点曲率产生的界面压力跳跃后，相对三组速度均值的 RMS 从 4.796 降至 4.693 mm/s，参考组之间的 RMS 为 2.241 mm/s。固定各自裙部面积后，剩余的位置误差从 21.687 增至 25.733 cm²。[求解器归档](https://github.com/cxs503/TensorFVM/blob/cfb4c2b6827ebd40cf4ae0f55a451dfac8e157c4/docs/GAP-FVM-TWOPHASE/HYSING-RECONSTRUCTED-JUMP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/eca9faa456cd784abddca3d89a9fdf65bdcf1d0b/docs/HYSING-RECONSTRUCTED-JUMP.md)
+
+### 裙部几何覆盖率和自然单位下的求解器复算
+
+- 十二条已复跑的整槽轨迹与三个三秒参考轮廓逐组比较。每直径 16 格时，压力子格配速度增量的 TP2D 裙部面积对称差为 23.83 cm²，参考覆盖率近零。父网格毛细面力做功的面积差为 22.33 cm²，参考覆盖率为 78.51%。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e04531aa04b9c7726ad0d5afa84c1f355891dfd9/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-COVERAGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/37accd9d1b64f6edd022ed43d0a3ebb5d7560f40/docs/HYSING-SKIRT-COVERAGE.md)
+- 已可从安装包直接运行耦合 RT0 求解器。每直径 8 格时，在密度单位 1000 kg/m³ 下，四组长度与速度单位中 4 组通过共享步长全程门槛。取直径 0.5 m 和重力速度 0.7 m/s 为单位后，独立选步到三秒时的速度差为 2.2263e-09 m/s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e80396bb61b9bf3c89ae1ef95b7aef4e1bbabca6/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-VELOCITY-UNITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/cb20e61117e90adae0d6dd1ef93b943135fc916b/docs/HYSING-LENGTH-VELOCITY-UNITS.md)
