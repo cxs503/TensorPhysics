@@ -167,3 +167,16 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 在有限深度方槽内，从静止释放小幅余弦界面，使用独立的双流体线性解复核 0.15 s 振幅。每边 64 格时，重建黏性应力将增长模态的有符号误差从 +0.001934 降到 +0.000363，恢复模态从 -0.004426 变为 -0.001988。[求解器归档](https://github.com/cxs503/TensorFVM/blob/16f2dc0ada3c3146da410967ca7c53ff326ee306/docs/GAP-FVM-TWOPHASE/RT0-VISCOUS-WAVE-HISTORIES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/3ebc20cedbdd390cda5776da65367674cdcd3dd2/docs/RT0-VISCOUS-WAVE-HISTORIES.md)
 - 每直径 16 格的三秒气泡采用同一应力模型后，TP2D 参考轮廓上移 10.05 mm 可对齐整泡质心，裙部面积差从 41.27 变为 41.27 cm²。原始偏差中，同行不同单元的横向错位贡献 27.76 cm²。下一项对照固定压力与应力算子，分别更换相输运法向与终态测量法向。[求解器归档](https://github.com/cxs503/TensorFVM/blob/06a832637d5f76ea611231c024faaf9e096f0f15/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-PLACEMENT-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/85b0e37240e10069d1720dc5a08fcbad99775804/docs/HYSING-SKIRT-PLACEMENT-16.md)
+
+### DH36 钢板在两张网格上达到零载
+
+壳单元先在全局坐标中形成相对位移，再变换到局部坐标。保持 2 × 1 × 0.020 m 钢板、中央 0.5 × 0.5 m 压力区、−20 °C 屈服应力 374.2 MPa、1 GPa 硬化和九层厚度积分固定。24×12、32×16 网格上的粗、细加载阶梯均达到 3 MPa，再完成三个卸载目标，末压均为 0 Pa。各路径均复核了早期加载记录和同网格的独立弹性屈服根。[四条路径的工况和复现](https://github.com/cxs503/TensorFEM/blob/d0659a25b132e5c12beee672eec0270e24e7e73c/docs/DH36-3MPA-SPRINGBACK-MESH.md)
+
+| 网格 | 粗阶梯永久挠度（mm） | 细阶梯永久挠度（mm） | 首次屈服压力与弹性根的差（Pa） |
+|---|---:|---:|---:|
+| 24×12 | 9.881092 | 9.874506 | +0.46735 |
+| 32×16 | 9.929942 | 9.923737 | +0.65188 |
+
+同一细阶梯从 24×12 加密至 32×16，永久挠度增加 0.049231 mm。固定 32×16 网格细化加载阶梯，永久挠度减小 0.006204 mm。这四条曲线回答了给定 3 MPa 峰载下的回弹问题，极限载荷仍待独立测量。[逐路径终点与量化误差](https://github.com/cxs503/TensorFEM/blob/d0659a25b132e5c12beee672eec0270e24e7e73c/docs/assets/gap_pp3_von_karman/dh36-translated-gradient-mesh-summary.json)
+
+位移控制另有一项实测误差。对解析零压位置为 1 m 的理想弹塑性弹簧，原搜索把反向屈服试探当成加载历史，报告 0.725098 m。回退试探并从最后接受的正载状态继续后，得到 1.000098 m。在 8×4 DH36 板的两个塑性工况中，位移搜索的终点分别比独立八步力控制的零压位移高 0.044350 mm、低 0.009912 mm。后续用实际零压力平衡核验默认停步容差留下的误差。[解析弹簧与钢板双控制验证](https://github.com/cxs503/TensorFEM/blob/bee47a4556e2f7a48a6b3a6e233ecbf032cf49a2/docs/benchmarks/displacement-unload-history/README.md)
