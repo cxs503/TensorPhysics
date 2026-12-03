@@ -60,3 +60,15 @@ TensorLBM、TensorFVM、TensorSPH 和 TensorDEM 已在同一瞬态导热解析�
 - Hysing 工况 1 在两张网格、三组单位下分别运行到 3 s。把 SI 曲率传给换算单位解后，0/6 组通过原阈值；只共享相动量输运速度增量时 6/6 组通过；同时共享两者时 6/6 组通过。优先核查独立相动量输运中的拟合与通量限制，再用独立运行验收。共享另一条轨迹所得的通过率只适合定位误差。[全部对照与三组独立参考](https://github.com/cxs503/TensorFVM/blob/c3a7b9002630c95709d8ce0c611127b563cbbb04/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/unit_operator_controls.json) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/7ae9dd684a1bc6de25c9a04759d0617de2d654e7/docs/HYSING-UNIT-OPERATOR-CONTROLS.md)
 - 可选的相对动量公式在 16 组均速分层试验中均返回精确零增量，剪切接触的周期面速度最大误差为 2.22×10⁻¹³ m/s。工况 1 的独立三秒换算中 0/6 组通过；后续以解析接触、物理上升速度和单位换算误差共同检验相速度拟合。[局部输运及整槽验证](https://github.com/cxs503/TensorFVM/blob/0d2d686724b683d073be9fc09754d06122979fb7/docs/GAP-FVM-TWOPHASE/HYSING-RELATIVE-MATERIAL-MOMENTUM.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/99d2c14a3c1ac4a3b369210af2d61e5d83089619/docs/HYSING-RELATIVE-MATERIAL-MOMENTUM.md)
 - DH36 钢板 24×12 网格的最后四个加载区间减半后，零载永久挠度从 9.88109 变为 9.87451 mm。共同加载压力处的最大挠度差为 0.00272 mm。下一次网格加密保留两套压力阶梯和零载判定。[钢板数据与复现](https://github.com/cxs503/TensorFEM/blob/ff553b1e04b93e71f2dfefc73f6046c85eb3b864/docs/DH36-3MPA-ZERO-EQUILIBRIUM.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/91a3a4de24d65084cd60564411bfd29fd4018b4b/docs/DH36-3MPA-ZERO-EQUILIBRIUM.md)
+
+### KCS 排水体积与 FSI2 振幅的独立参考
+
+| 工况与观测窗口 | 参考及测量 | 验收范围 |
+|---|---|---|
+| KCS 满尺度船体，吃水 10.8 m | NMRI 与 SIMMAN 的归档参考均为 52,030 m³。对同一组 55 张 IGES 曲面做四种重建，独立积分导出的 STL，体积相对误差依次为 +0.71746%、−0.14205%、−0.08844%、+0.35395%。 | 四组均达到 1% 排水体积阈值。固定网格与水线点数后，将曲面采样密度加倍引起 230.17 m³ 变化，下一步应单独量化曲面采样误差。 |
+| FSI2 反射出口、整格固支，25–35 s | 粒距从 20 mm 减为 10 mm，横向梁尖半振幅由 59.1543 变为 190.6193 mm，平均阻力系数由 3.76800 变为 −1.31926。 | 两组均暂缓周期评分。后续加密须核查启动阶段的壁面运动和粒子收支，再与周期参考比较。 |
+| FSI2 反射出口、半格固支、粒距 20 mm，35–45 s | 等权和梯形梁面压力积分的横向梁尖半振幅分别为 64.23589 和 44.59343 mm，相对 80.60 mm 独立参考分别低 20.30% 和 44.67%。 | 两组均可周期评分，均超出 15% 振幅容差。等权积分在此工况下更接近参考。继续检验粒距对同一固支条件的影响。 |
+
+- [KCS 四组重建与复现](https://github.com/cxs503/TensorCAD/blob/161fbf9437b187ea3c67c1a919b5b4a9a132da09/docs/benchmarks/kcs-displacement/README.md) · [KCS 中文教程](https://github.com/cxs503/TensorAcademy/blob/8b9a81578888ff897d3a95f5dfb0442cf8e8eac7/docs/KCS-IGES-DISPLACEMENT.md)
+- [FSI2 整格固支加密](https://github.com/cxs503/TensorSPH/blob/f2032e46f18bc7d542b2b64e7e75b767ea3f6363/docs/xval_fsi2/REFLECTED-SPACING.md) · [粒距对照教程](https://github.com/cxs503/TensorAcademy/blob/7ff92445ce649a8714965a69630f116cd6a85967/docs/FSI2-REFLECTED-SPACING.md)
+- [FSI2 半格固支积分对照](https://github.com/cxs503/TensorSPH/blob/4fdb27512e641d417219a0ff3e377789c9c226f6/docs/xval_fsi2/TRACTION-WINDOW.md) · [梁面载荷积分教程](https://github.com/cxs503/TensorAcademy/blob/70790277c10bcb0d3983d24ba1c673533da806a8/docs/FSI2-TRACTION-WINDOW.md)
