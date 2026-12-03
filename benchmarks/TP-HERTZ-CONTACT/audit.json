@@ -1,0 +1,51 @@
+{
+  "mission_id": "m29846",
+  "case_code": "TP-HERTZ-CONTACT",
+  "audited_mission": "m29832",
+  "audited_commit": "28bad90774612e926284a0572cfb6f7fabd8c8ae",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj7179 (cluster node n330, 8 cores, 7.2 min, rc=0)",
+    "repro_cmd": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e+09 --nu 0.33 --R 0.01 --delta 1.5e-05",
+    "config_modified": false,
+    "fem_cross_check_source": "live (no cache in audit worktree; FEM re-solved on cluster, 42.6 s for 18x18x9 mesh)",
+    "verdict_json_diff_vs_original": "identical except notes field 'source=cache' -> 'source=live'"
+  },
+  "rerun_got": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "ref": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "rel_error": {
+    "hertz_contact_force": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_contact_force"
+  },
+  "ref_check": "PASS. Reference 78.2333074085215 N verified by three mutually independent routes, none reading the implementation under test: (A) 50-digit mpmath closed-form substitution P=(4/3)E*sqrt(R)delta^1.5, E*=E/(1-nu^2)=1.0099876557064302e10 Pa gives 78.233307408521494706796966890453588817183919532318 N (ref is the correctly-rounded 15-digit form, rel_err 0.0); (B) numerical quadrature of the Hertz pressure distribution p(r)=p0*sqrt(1-r^2/a^2), p0=2E*a/(pi*R)=2.4902435176987985e8 Pa, a=sqrt(R*delta)=3.872983346207417e-4 m, P=int_0^a 2*pi*r*p(r)dr via 200k-point Simpson on the singularity-removed theta form gives 78.2333074085215 N (rel_err 0.0); (C) sympy symbolic integration of the same pressure distribution simplifies to 4*E_star*sqrt(R)*delta**(3/2)/3 and evaluates to 78.2333074085215 N. In-repo independent citation of the same formula: docs/FSI_ICE_3D_COUPLING_P273W3N04.md line 121 '(4/3)E* sqrt(R*) d^1.5'. Literature source Hertz (1882) J. reine angew. Math. 92 / Johnson (1985) Contact Mechanics Ch.4 is the standard textbook result P=(4/3)E*a^3/R with a=sqrt(R*delta); the 'Sec 4.2' locator is a minor section-number imprecision (force-displacement law is Eq. 4.1.1 in Johnson Ch.4) but the formula, book and author are correct. Secondary independent numerical method: penalty-contact FEM cross-check re-solved live on cluster gives 85.34142597390984 N (rel_err 9.086%), monotonically converging 22.97% -> 16.99% -> 9.09% over meshes (9,9,4)/(12,12,6)/(18,18,9), within the AC3 15% gate; reported as context, not the verdict quantity.",
+  "tamper_check": "PASS. (1) m29832 branch contains exactly one commit vs origin/main (28bad907); it adds only benchmarks/TP-HERTZ-CONTACT/{case.json,run.py,precompute_fem.py,verdict.json} + submit_hertz_contact_report.py (584 insertions, 0 deletions of repo content). (2) No changes to src/ or tests/ in that commit; the implementation under test src/tensorphysics/ice_indentation/analytics.py (hertz_force, reduced_modulus) was last modified in 2f462193 (mission m9239), long before the benchmark. (3) case.json (ref value + tolerance) and verdict.json each have exactly one commit in history (28bad907) - no post-hoc ref edits or tolerance relaxation. (4) run.py computes got = hertz_force(reduced_modulus(E,nu), R, delta) live; no hardcoding of got or ref. (5) The apparent deletion of benchmarks/TP-POISSON-MG-CONV in diff origin/main..28bad907 is a stale-branch-base artifact: those files were added to main after the merge-base c69dba18 by commit dedb0221 (mission m29837); m29832 never touched that path. (6) FEM cross-check numbers reproduced by a live re-solve on the cluster (source=live), not from the shipped cache.",
+  "findings": [
+    {
+      "severity": "non-blocking",
+      "finding": "Tautological core: the implementation under test (hertz_force) is the same closed form as the reference, so rel_error=0.0 is structurally guaranteed. The benchmark validates reference arithmetic + implementation/formula consistency, not the formula against an independent numerical method. The only independent numerical evidence is the FEM cross-check (9.09% at finest mesh, converging, within AC3 15% gate). This matches the machine-inserted spec (ref = closed form, implementation = closed form) and is a design limitation to note for future benchmark lines, not a defect of the m29832 deliverable."
+    },
+    {
+      "severity": "non-blocking",
+      "finding": "Citation locator 'Johnson (1985) Sec 4.2' is a minor section-number imprecision (the Hertz force-displacement law is Eq. 4.1.1 in Johnson Ch.4 'The Hertz problem'); formula/book/author are correct and the value is verified by three independent routes."
+    }
+  ],
+  "evidence": [
+    "runs/m29846_audit/hertz_ref_check.py (independent 3-route reference verification script)",
+    "runs/m29846_audit/hertz_ref_check.json (route A/B/C numbers, 50-digit closed form)",
+    "runs/m29846_audit/cj7179/TP-HERTZ-CONTACT/verdict.json (cluster re-run verdict, PASS, got=78.2333074085215, rel_error=0.0)",
+    "runs/m29846_audit/cj7179/TP-HERTZ-CONTACT/results.json (full numeric surface incl. live FEM cross-check 85.3414 N / 9.086%, mesh convergence, delta power-law, nu sensitivity)",
+    "runs/m29846_audit/cj7179/TP-HERTZ-CONTACT/hertz_curve.png (force-displacement curve + FEM convergence figure from re-run)",
+    "git: merge-base origin/main..28bad907 = c69dba18; unique commit 28bad907 adds benchmark files only; case.json/verdict.json single-commit history; analytics.py last touched by 2f462193 (m9239)"
+  ],
+  "checks_not_run": [
+    "No independent re-derivation of the Hertz solution from first principles (elasticity integral equation) - the three routes share the standard pressure-distribution/closed-form pair; the FEM live re-solve is the independent numerical method and it converges monotonically toward the reference."
+  ],
+  "audited_at": "2026-12-03T14:45:00+00:00"
+}

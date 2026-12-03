@@ -1,0 +1,27 @@
+{
+  "code": "TP-HERTZ-CONTACT",
+  "title": "Hertz elastic sphere-on-half-space contact force vs exact closed form",
+  "physics": "Verify the elastic contact force of a rigid sphere (R=10 mm) indenting an ice-like elastic half-space (E=9 GPa, nu=0.33) at penetration delta=15 um against the exact Hertz solution P = (4/3) E* sqrt(R) delta^1.5 with reduced modulus E* = E/(1-nu^2).",
+  "params": {
+    "nu": 0.33,
+    "R_mm": 10.0,
+    "E_GPa": 9.0,
+    "delta_um": 15.0,
+    "indenter": "rigid sphere"
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 78.2333074085215,
+      "source": "Hertz (1882), Ueber die Beruehrung fester elastischer Koerper, J. reine angew. Math. 92; Johnson (1985), Contact Mechanics, Cambridge Univ. Press, Sec. 4.2 (P = 4/3 E* sqrt(R) delta^1.5)",
+      "locator": "src/tensorphysics/ice_indentation/analytics.py hertz_force; value = (4/3)*[9e9/(1-0.33^2)]*sqrt(0.01)*(15e-6)^1.5 N = 78.2333 N",
+      "quantity": "hertz_contact_force"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_contact_force"
+  },
+  "suggested_command": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e9 --nu 0.33 --R 0.01 --delta 15e-6",
+  "compute_estimate": "~1 min CPU"
+}

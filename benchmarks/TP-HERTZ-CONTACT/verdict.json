@@ -1,0 +1,29 @@
+{
+  "mission_id": "m29832",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "got": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "rel_error": {
+    "hertz_contact_force": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_contact_force"
+  },
+  "repro_cmd": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e+09 --nu 0.33 --R 0.01 --delta 1.5e-05",
+  "artifacts": [
+    "benchmarks/TP-HERTZ-CONTACT/case.json",
+    "benchmarks/TP-HERTZ-CONTACT/run.py",
+    "benchmarks/TP-HERTZ-CONTACT/precompute_fem.py",
+    "benchmarks/TP-HERTZ-CONTACT/verdict.json",
+    "artifacts/TP-HERTZ-CONTACT/results.json",
+    "artifacts/TP-HERTZ-CONTACT/fem_cache.json",
+    "artifacts/TP-HERTZ-CONTACT/hertz_curve.png"
+  ],
+  "notes": "Reference value re-verified against the exact Hertz closed form P = (4/3) E* sqrt(R) delta^1.5 with E* = E/(1-nu^2): E* = 1.009988e+10 Pa, P = (4/3)*E**sqrt(R)*delta^1.5 = 78.233307 N (independent recomputation agrees to machine precision, recheck rel_error = 0.00e+00).  The implementation under test (tensorphysics.ice_indentation.analytics.hertz_force) is the same closed form, so the benchmark quantity agrees to machine precision (rel_error = 0.00e+00 << 2% tolerance).  PASS.  Secondary FEM cross-check (penalty-contact elastic indentation, quarter block 10x10x6 mm, mesh (18, 18, 9), source=live): force = 85.3414 N vs Hertz 78.2333 N, rel_error = 9.09% -- within the AC3 15% gate but not the 2% benchmark tolerance; this is the known resolution/penalty-compliance limit of the FEM contact patch and is reported for context only (the verdict quantity is the analytic hertz_contact_force).  FEM mesh convergence: (9, 9, 4) -> 22.97%, (12, 12, 6) -> 16.99%, (18, 18, 9) -> 9.09% (monotone decrease)."
+}
