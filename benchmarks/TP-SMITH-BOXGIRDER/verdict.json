@@ -1,0 +1,29 @@
+{
+  "mission_id": "m29833",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "box_girder_plastic_limit_moment": 1.6052400000000018
+  },
+  "got": {
+    "box_girder_plastic_limit_moment": 1.603468124999999
+  },
+  "rel_error": {
+    "box_girder_plastic_limit_moment": 0.0011038069073801195
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "box_girder_plastic_limit_moment"
+  },
+  "repro_cmd": "python benchmarks/TP-SMITH-BOXGIRDER/run.py --B 0.5 --H 0.4 --t 0.02 --material AH32 --variant compact",
+  "artifacts": [
+    "benchmarks/TP-SMITH-BOXGIRDER/case.json",
+    "benchmarks/TP-SMITH-BOXGIRDER/results.json",
+    "benchmarks/TP-SMITH-BOXGIRDER/verdict.json",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_moment_curvature.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_element_stress_field.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_convergence_ladders.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_got_vs_ref.png"
+  ],
+  "notes": "Reference re-derived independently of the solver and CONFIRMED (no correction needed): the design value 1.60524 MN.m equals sigma_y * Z_p with sigma_y = 315 MPa (AH32) and Z_p = 0.005096 m^3.  Z_p was obtained four independent ways: (i) algebraic closed form Z_p = B t (H - t) + 2 t (H/2 - t)^2 = 0.005096 m^3 (equal-area plastic neutral axis at mid-depth H/2 = 0.200 m; flanges B t (H - t) = 0.003800 plus webs 2 t (H/2 - t)^2 = 0.001296); (ii) fine-grid quadrature of int |z - z_NA| b(z) dz = 0.005096 m^3; (iii) the repo helper tensorphysics.smith_chain.benchmarks.exact_box_plastic_modulus = 0.005096 m^3 and the fibre-based GirderSection.plastic_modulus() = 0.005096 m^3 (max relative spread 1.19e-15).  This is classical rigid-plastic theory (M_p = sigma_y Z_p, Gere & Timoshenko 1997).  The solver under test is the incremental Smith method (src/tensorphysics/smith_chain): curvature sweep with neutral-axis equilibrium at every step.  Got M_u = 1.603468 MN.m, rel_error = 1.104e-03 <= rel_tol 0.02 -> PASS.  Secondary checks: collapse mode = yielding (expected pure yielding, all beta < 1), plastic neutral axis z_NA = 0.20000 m (expected 0.200 m), M_u/M_yield = 1.160, M_u/M_p = 0.998896.  Design-spec remark (not a reference error): the 'variant' note quotes beta_flange = 0.87 and beta_web = 0.63, which are the values for the 250 MPa mild-steel preset; with the specified AH32 material (sigma_y = 315 MPa) the slendernesses are beta_flange = 0.9776 and beta_web = 0.7039, still < 1, so the case intent (compact, no plate buckling, pure plastic collapse) is unchanged."
+}
