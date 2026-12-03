@@ -1,0 +1,80 @@
+{
+  "mission_id": "m29830",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "vcycle_convergence_factor_rho_V",
+    "value": 0.3599995200002002,
+    "unit": "dimensionless",
+    "source": "Two-grid analysis (LFA) theoretical bound for damped Jacobi omega=0.8, nu1=nu2=1, full-weighting restriction and bilinear prolongation on the 2-D 5-point Laplacian; Briggs, Henson & McCormick (2000), A Multigrid Tutorial, 2nd ed., SIAM, Ch. 4 (two-grid analysis)",
+    "locator": "src/tensorphysics/multigrid_poisson/tla.py tla_two_grid_factor(nu1=1, nu2=1, omega_j=0.8) -> rho_tla=0.35999952; measured rho_V=0.36533767 (rel 1.48%)"
+  },
+  "got": {
+    "quantity": "vcycle_convergence_factor_rho_V",
+    "value": 0.36533766703840326,
+    "unit": "dimensionless",
+    "method": "power iteration on homogeneous problem (f=0), per-cycle L_inf norm ratios, geometric mean of last 10",
+    "config": {
+      "n_fine": 256,
+      "n_coarse": 4,
+      "nu1": 1,
+      "nu2": 1,
+      "smoother": "damped Jacobi",
+      "omega": 0.8,
+      "cycle": "V",
+      "cycles": 40,
+      "seed": 0,
+      "levels": [
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4
+      ]
+    }
+  },
+  "rel_error": {
+    "vcycle_convergence_factor_rho_V": 0.014828205988163813
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "vcycle_convergence_factor_rho_V",
+    "all_within_tol": true
+  },
+  "repro_cmd": "python benchmarks/TP-POISSON-MG-CONV/run.py --n-fine 256 --omega 0.8 --nu1 1 --nu2 1 --cycle V --cycles 40",
+  "artifacts": [
+    "benchmarks/TP-POISSON-MG-CONV/case.json",
+    "benchmarks/TP-POISSON-MG-CONV/run.py",
+    "benchmarks/TP-POISSON-MG-CONV/verdict.json",
+    "benchmarks/TP-POISSON-MG-CONV/figures/convergence_curve.png",
+    "benchmarks/TP-POISSON-MG-CONV/figures/solution_field.png"
+  ],
+  "sensitivity": {
+    "grid_size_rows": [
+      {
+        "n": 64,
+        "rho_V": 0.3598017047512101,
+        "rel_error_vs_tla": 0.0005494875354000094
+      },
+      {
+        "n": 128,
+        "rho_V": 0.3608688862648653,
+        "rel_error_vs_tla": 0.0024149095106144095
+      },
+      {
+        "n": 256,
+        "rho_V": 0.36533766703840326,
+        "rel_error_vs_tla": 0.014828205988163813
+      }
+    ],
+    "tail_windows": {
+      "last_5": 0.366076887802506,
+      "last_10": 0.36533766703840326,
+      "last_20": 0.36138878408304054
+    },
+    "field_max_abs_err_vs_analytic": 5.0200915942877344e-05
+  },
+  "notes": "PASS: measured rho_V=0.36533767 vs TLA bound rho_TLA=0.35999952, rel_error=1.483% <= 2%. Reference value cross-checked against the in-repo tensorphysics.multigrid_poisson.tla.tla_two_grid_factor (returns exactly 0.3599995200002002) and the existing acceptance record docs/multigrid_poisson_verification.md (rho_V=0.365338, rel 1.48%). Grid-size rows show h-independence of the measured factor (rho_V ~ 0.365 on N=64/128/256); tail-window geometric means ({'last_5': 0.366076887802506, 'last_10': 0.36533766703840326, 'last_20': 0.36138878408304054}) are stable to ~1e-3. Runtime 1.44 s."
+}

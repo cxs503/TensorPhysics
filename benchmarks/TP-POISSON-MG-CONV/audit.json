@@ -1,0 +1,18 @@
+{
+  "mission_id": "m29837",
+  "verdict": "PASS",
+  "rerun_got": {
+    "vcycle_convergence_factor_rho_V": 0.36533766703840326
+  },
+  "rel_error": {
+    "vcycle_convergence_factor_rho_V": 0.014828205988163813
+  },
+  "ref_check": "Reference value 0.35999952 is correctly computed by tensorphysics.multigrid_poisson.tla.tla_two_grid_factor (nu1=1, nu2=1, omega_j=0.8), which implements the standard LFA symbol matrix spectral radius maximization over theta in [0, pi/2)^2. This matches Briggs, Henson & McCormick (2000) A Multigrid Tutorial, Ch. 4.",
+  "tamper_check": "No tampering detected. The run.py dynamically computes rho_V and rho_TLA. The independent rerun matches the previous run exactly. No hardcoded values or altered tolerances.",
+  "evidence": [
+    "benchmarks/TP-POISSON-MG-CONV/verdict.json",
+    "src/tensorphysics/multigrid_poisson/tla.py",
+    "benchmarks/TP-POISSON-MG-CONV/figures/convergence_curve.png",
+    "benchmarks/TP-POISSON-MG-CONV/figures/solution_field.png"
+  ]
+}

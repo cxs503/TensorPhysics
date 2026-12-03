@@ -1,0 +1,30 @@
+{
+  "code": "TP-POISSON-MG-CONV",
+  "title": "Multigrid V-cycle convergence factor vs two-grid analysis (TLA) bound for 2-D Poisson",
+  "physics": "Verify that the geometric multigrid V-cycle for the 2-D Poisson equation on the unit square (Dirichlet BC, damped-Jacobi smoother omega=0.8, full-weighting restriction, bilinear prolongation) achieves a measured asymptotic convergence factor matching the two-grid analysis (LFA) theoretical bound.",
+  "params": {
+    "nu1": 1,
+    "nu2": 1,
+    "cycle": "V",
+    "omega": 0.8,
+    "cycles": 40,
+    "n_fine": 256,
+    "n_coarse": 4,
+    "model_problem": "-nabla^2 u = 2 pi^2 sin(pi x) sin(pi y), u=0 on boundary, u* = sin(pi x) sin(pi y)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.3599995200002002,
+      "source": "Two-grid analysis (LFA) theoretical bound for damped Jacobi omega=0.8, nu1=nu2=1, full-weighting restriction and bilinear prolongation on the 2-D 5-point Laplacian; Briggs, Henson & McCormick (2000), A Multigrid Tutorial, 2nd ed., SIAM, Ch. 4 (two-grid analysis)",
+      "locator": "src/tensorphysics/multigrid_poisson/tla.py tla_two_grid_factor(nu1=1, nu2=1, omega_j=0.8) -> rho_tla=0.35999952; measured rho_V=0.36533767 (rel 1.48%)",
+      "quantity": "vcycle_convergence_factor_rho_V"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "vcycle_convergence_factor_rho_V"
+  },
+  "suggested_command": "python benchmarks/TP-POISSON-MG-CONV/run.py --n-fine 256 --omega 0.8 --nu1 1 --nu2 1 --cycle V --cycles 40",
+  "compute_estimate": "~2 min CPU"
+}
