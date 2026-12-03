@@ -118,3 +118,8 @@ TensorLBM、TensorFVM、TensorSPH 和 TensorDEM 已在同一瞬态导热解析�
 ### 两相黏性应力与压力的耦合验证
 
 TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自由滑移方槽的解析衰减涡为参考，每边 8、16、32 格的空间衰减率误差依次为 0.02550、0.00635、0.00159 s⁻¹。32 格时，将到 0.4 s 的时间步数从 8 增至 16，振幅时间误差从 0.01693 降至 0.00865。另用十二个分层材料算例对照独立组装的速度压力混合方程，最大速度差为 6.22×10⁻¹⁵ m/s，最大压力差为 1.87×10⁻¹¹ Pa。移动气泡的裙部、速度及密度单位误差仍单独验收。[求解器归档](https://github.com/cxs503/TensorFVM/blob/b5bf9876d3313c4945c8b04ad4f104541a13d225/docs/GAP-FVM-TWOPHASE/RT0-IMPLICIT-STOKES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/951cf3c119c025cbb37ac648690139342bdd381b/docs/RT0-IMPLICIT-STOKES.md)
+
+### 界面压力跳跃、独立选步与三秒裙部复核
+
+- 在有限深度双层流体中，指定正弦界面曲率并测量初始恢复加速度。液气密度比 1000 时，每边 16、32、64 格的父网格加速度相对误差分别为 1.1872%、0.2948%、0.0736%。另以斜线独立积分检验界面压力做功，差值为 1.08×10⁻¹⁶ W/m。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e264adcc476f945fae1c0a54e58901410285b0e8/docs/GAP-FVM-TWOPHASE/RT0-INTERFACE-PRESSURE-JUMP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/1301fa7e056383945fe2d883ab30e12116ab2107/docs/RT0-INTERFACE-PRESSURE-JUMP.md)
+- 在每直径 8 格的 Hysing 工况二上，按液体密度组装应力、输运及选步系数。密度单位为 1000 与 997 kg/m³ 时，独立选步给出相同的三秒时钟、体积分数和速度。换为 999 kg/m³ 后，独立时钟的末态体积分数差为 3.091e-09，另一次共享步长试验的全程体积分数峰值为 1.669e-08。相对 TP2D 的物理速度 RMS 为 15.940 mm/s，裙部面积差为 164.08 cm²。[求解器归档](https://github.com/cxs503/TensorFVM/blob/8d07312a149ee06405e5a2cfad8260eee7018f0f/docs/GAP-FVM-TWOPHASE/HYSING-RT0-DENSITY-UNIT-CLOCKS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e18baa55ee1c10b350af9aed6a64d9d09a5810bc/docs/HYSING-RT0-DENSITY-UNIT-CLOCKS.md)
