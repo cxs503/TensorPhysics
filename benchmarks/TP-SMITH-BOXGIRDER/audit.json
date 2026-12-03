@@ -1,0 +1,33 @@
+{
+  "mission_id": "m29838",
+  "verdict": "PASS",
+  "rerun_got": {
+    "box_girder_plastic_limit_moment": 1.603468124999999
+  },
+  "rel_error": {
+    "box_girder_plastic_limit_moment": 0.0011038069073801195
+  },
+  "ref_check": "Reference M_p = 1.60524 MN.m verified independently: Z_p = B*t*(H-t) + 2*t*(H/2-t)^2 = 0.005096 m^3. M_p = 315e6 * 0.005096 = 1.60524 MN.m. Matches case.json and run.py closed-form/numeric helpers.",
+  "tamper_check": "git diff main...HEAD shows only new files (benchmarks/TP-SMITH-BOXGIRDER/*, docs/m29833/*, tests/*). No modification of existing reference values or tolerances. Reference value 1.60524 MN.m is consistent with analytic theory.",
+  "evidence": [
+    "benchmarks/TP-SMITH-BOXGIRDER/verdict.json",
+    "benchmarks/TP-SMITH-BOXGIRDER/results.json",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_moment_curvature.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_element_stress_field.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_convergence_ladders.png",
+    "benchmarks/TP-SMITH-BOXGIRDER/figures/fig_got_vs_ref.png"
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "description": "Previous run m29833 reported PASS with rel_error=0.11%. Independent rerun confirms PASS with identical rel_error=0.11%.",
+      "evidence": "rerun output"
+    },
+    {
+      "severity": "info",
+      "description": "Slenderness parameters beta_flange=0.9776 and beta_web=0.7039 are < 1, confirming compact section assumption (no buckling).",
+      "evidence": "results.json parameters"
+    }
+  ],
+  "disposition": "approve"
+}

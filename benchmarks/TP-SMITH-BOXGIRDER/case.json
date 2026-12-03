@@ -1,0 +1,30 @@
+{
+  "code": "TP-SMITH-BOXGIRDER",
+  "title": "Smith-method box-girder plastic limit moment vs exact closed-form plastic modulus",
+  "physics": "Verify that the incremental Smith-method hull-girder solver (incremental curvature sweep with neutral-axis equilibrium) reproduces the exact rigid-plastic limit moment M_p = sigma_y Z_p of a thin-walled rectangular box girder (compact, beta<1) from the analytic plastic section modulus Z_p = sum |A_i (z_i - z_NA)| about the equal-area plastic neutral axis.",
+  "params": {
+    "nu": 0.3,
+    "B_m": 0.5,
+    "H_m": 0.4,
+    "t_m": 0.02,
+    "E_GPa": 206.0,
+    "variant": "compact (beta_flange=0.87, beta_web=0.63)",
+    "material": "AH32 (elastic-perfectly-plastic, H=0)",
+    "sigma_y_MPa": 315.0
+  },
+  "ref": [
+    {
+      "unit": "MN.m",
+      "value": 1.6052400000000018,
+      "source": "Exact plastic section modulus of a thin-walled rectangular box (standard plasticity theory: M_p = sigma_y Z_p, Z_p = analytic first-moment-of-area integration over the true rectangles about the equal-area plastic neutral axis); Gere & Timoshenko (1997), Mechanics of Materials, plastic modulus",
+      "locator": "src/tensorphysics/smith_chain/benchmarks.py exact_box_plastic_modulus(B=0.5, H=0.4, t=0.02) = 0.005096 m^3; M_p = 315e6 * 0.005096 = 1.60524 MN.m",
+      "quantity": "box_girder_plastic_limit_moment"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "box_girder_plastic_limit_moment"
+  },
+  "suggested_command": "python benchmarks/TP-SMITH-BOXGIRDER/run.py --B 0.5 --H 0.4 --t 0.02 --material AH32 --variant compact",
+  "compute_estimate": "~3 min CPU"
+}
