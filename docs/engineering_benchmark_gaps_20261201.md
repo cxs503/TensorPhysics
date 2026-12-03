@@ -133,3 +133,18 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 十二条已复跑的整槽轨迹与三个三秒参考轮廓逐组比较。每直径 16 格时，压力子格配速度增量的 TP2D 裙部面积对称差为 23.83 cm²，参考覆盖率近零。父网格毛细面力做功的面积差为 22.33 cm²，参考覆盖率为 78.51%。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e04531aa04b9c7726ad0d5afa84c1f355891dfd9/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-COVERAGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/37accd9d1b64f6edd022ed43d0a3ebb5d7560f40/docs/HYSING-SKIRT-COVERAGE.md)
 - 已可从安装包直接运行耦合 RT0 求解器。每直径 8 格时，在密度单位 1000 kg/m³ 下，四组长度与速度单位中 4 组通过共享步长全程门槛。取直径 0.5 m 和重力速度 0.7 m/s 为单位后，独立选步到三秒时的速度差为 2.2263e-09 m/s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/e80396bb61b9bf3c89ae1ef95b7aef4e1bbabca6/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-VELOCITY-UNITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/cb20e61117e90adae0d6dd1ef93b943135fc916b/docs/HYSING-LENGTH-VELOCITY-UNITS.md)
+
+### Hysing 工况二加密到每直径 24 格后的验收缺口
+
+从 13 种格式中按 16 格的整段速度 RMS 和末态裙部覆盖率分别选出两种，再固定离散和选步器，从静止加密到 24 格。对照 TP2D、FreeLIFE、MooNMD 的 0.01 至 3 s 速度曲线和 3 s 原始轮廓。每种 24 格轨迹独立运行两次，时间史逐字节一致。[选型依据](https://github.com/cxs503/TensorFVM/blob/3b62569dcd4dd951f0d305ee0be2e3eeb1681537/docs/GAP-FVM-TWOPHASE/HYSING-TWO-GRID-SPEED-AND-SKIRT.md) · [复现与三组轮廓数据](https://github.com/cxs503/TensorFVM/blob/e968b2c819284a7dcb92a27b98114db69dfe3d29/docs/GAP-FVM-TWOPHASE/HYSING-24-SPEED-AND-COVERAGE.md)
+
+| 格式 | 每直径格数 | 对三组均值的速度 RMS（mm/s） | 三组平均裙部覆盖率 | 平均裙部对称差（cm²） | 固定面积后的位置额外误差（cm²） |
+|---|---:|---:|---:|---:|---:|
+| 压力子格与速度增量 | 16 | 3.653 | 0.000% | 33.776 | 2.372 |
+| 压力子格与速度增量 | 24 | 2.396 | 1.363% | 44.380 | 16.296 |
+| 父网格与毛细面力做功 | 16 | 4.199 | 32.598% | 48.685 | 13.324 |
+| 父网格与毛细面力做功 | 24 | 2.333 | 7.618% | 59.252 | 25.246 |
+
+三组参考自身的速度 RMS 分歧为 2.241 mm/s。两种格式加密后，速度误差均降低，裙部面积对称差均增大。对压力子格格式，24 格的面积偏差使理论最小对称差增加 0.223 cm²，固定该面积后，实际界面位置又增加 16.296 cm²。下一项优先核查裙部气体被输运到哪个位置，保留三组原始轮廓、单位和各组覆盖率。[误差分解](https://github.com/cxs503/TensorFVM/blob/e968b2c819284a7dcb92a27b98114db69dfe3d29/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_24_speed_and_coverage_leaders.json)
+
+作为受控对照，只将压力积分的 PLIC 法向改成输运使用的 Youngs 法向。16 格时速度 RMS 从 4.199 降至 4.144 mm/s，裙部覆盖率从 32.598% 降至 19.548%。保留这两项读数作为 24 格新计算的对照。两组网格和三个参考组共同约束下一次格式选择。[求解器归档](https://github.com/cxs503/TensorFVM/blob/73ee4c0d89fad5e64d350c78d68f8a434bb7ca6b/docs/GAP-FVM-TWOPHASE/HYSING-PRESSURE-TRANSPORT-NORMAL.md)
