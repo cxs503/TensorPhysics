@@ -1,0 +1,27 @@
+{
+  "mission_id": "m29831",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "euler_plate_buckling_stress": 74.47393797159005
+  },
+  "got": {
+    "euler_plate_buckling_stress": 74.47393797159005
+  },
+  "rel_error": {
+    "euler_plate_buckling_stress": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "euler_plate_buckling_stress"
+  },
+  "repro_cmd": "python benchmarks/TP-BUCKLING-EULER/run.py --a 4.0 --b 1.0 --t 0.01 --E 206000000000.0 --nu 0.3 --bc SSSS",
+  "artifacts": [
+    "benchmarks/TP-BUCKLING-EULER/case.json",
+    "benchmarks/TP-BUCKLING-EULER/run.py",
+    "benchmarks/TP-BUCKLING-EULER/verdict.json",
+    "artifacts/TP-BUCKLING-EULER/results.json",
+    "artifacts/TP-BUCKLING-EULER/buckling_curve.png"
+  ],
+  "notes": "Reference value re-verified: sigma_cr = k pi^2 D / (b^2 t) with k=4.0, E=206000000000 Pa, nu=0.3, t=0.01 m, b=1.0 m. Got 74.473938 MPa vs ref 74.473938 MPa, rel_error=0.00e+00. PASS."
+}
