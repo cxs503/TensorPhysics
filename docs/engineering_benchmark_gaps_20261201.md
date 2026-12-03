@@ -162,3 +162,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 在压力和输运共用 Youngs 法向的格式下，仅在 1.5–2.25 s 窗口内起步时将时间步减半。24 格速度 RMS 从 2.2169 降至 2.1959 mm/s，裙部平均面积对称差却从 54.1818 增至 59.2732 cm²。16 格裙部对称差从 56.2095 变为 56.3909 cm²。两张网格的完整加密轨迹各自独立复算两次，窗口前分别有 1486、3324 个完全相同的时间步。[选步对照与原始轨迹](https://github.com/cxs503/TensorFVM/blob/22e9f674eae4efe0714bf154f09520136a529259/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-TRANSFER-TIME-STEPS.md)
 
 在相对动量 RT0 格式上保持压力重建不变，单独切换相输运的局部体积拟合。每直径 8 格时，LVIRA 的裙部平均面积对称差为 164.666 cm²，比 Youngs 的 172.964 cm² 小。加密到 16 格后，LVIRA 与 Youngs 的该项误差分别为 61.967 与 59.164 cm²，速度 RMS 分别为 5.268 与 4.796 mm/s。下一项在同一高度带内，按离中心线的距离划分控制体，分别核算径向净通量和从上下边界进入的气量，复核末态气体偏内的来源。[斜面解析控制、安装包与三组速度和轮廓](https://github.com/cxs503/TensorFVM/blob/f2739214513cc6286e3235af57d946c10921f06f/docs/GAP-FVM-TWOPHASE/HYSING-RT0-LVIRA-TRANSPORT.md)
+
+### 双层波振幅与气泡裙部的横向错位
+
+- 在有限深度方槽内，从静止释放小幅余弦界面，使用独立的双流体线性解复核 0.15 s 振幅。每边 64 格时，重建黏性应力将增长模态的有符号误差从 +0.001934 降到 +0.000363，恢复模态从 -0.004426 变为 -0.001988。[求解器归档](https://github.com/cxs503/TensorFVM/blob/16f2dc0ada3c3146da410967ca7c53ff326ee306/docs/GAP-FVM-TWOPHASE/RT0-VISCOUS-WAVE-HISTORIES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/3ebc20cedbdd390cda5776da65367674cdcd3dd2/docs/RT0-VISCOUS-WAVE-HISTORIES.md)
+- 每直径 16 格的三秒气泡采用同一应力模型后，TP2D 参考轮廓上移 10.05 mm 可对齐整泡质心，裙部面积差从 41.27 变为 41.27 cm²。原始偏差中，同行不同单元的横向错位贡献 27.76 cm²。下一项对照固定压力与应力算子，分别更换相输运法向与终态测量法向。[求解器归档](https://github.com/cxs503/TensorFVM/blob/06a832637d5f76ea611231c024faaf9e096f0f15/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-PLACEMENT-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/85b0e37240e10069d1720dc5a08fcbad99775804/docs/HYSING-SKIRT-PLACEMENT-16.md)
