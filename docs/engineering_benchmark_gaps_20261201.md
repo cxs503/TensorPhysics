@@ -190,3 +190,13 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 ### DH36 卸载的平衡误差与部分加载历史
 
 对 8×4 四层壳板的三个加载水平，显式指定零外载并继续求平衡后，末压均为 0 Pa。中心挠度相对独立八步力控制卸载的最大差为 1.25 × 10⁻¹⁶ m。另一个小位移算例在大增量中接受位移比 1.75 的子步，随后触发控制保护。修复前终点记录比内部位移超前 18.4951 mm，导致零压卸载丢失了 0.599109 mm 的永久变形。保留最后成功子步后，全部节点自由度、积分点塑性应变和零压永久挠度与直接加载至同一末点的独立路径一致。两项结果验证离散路径和内部状态的一致性；钢板极限载荷仍需独立参考。[零压平衡](https://github.com/cxs503/TensorFEM/blob/d1e6197ae5d7854a69aa8b99117af5490034168d/docs/benchmarks/displacement-unload-history/ZERO-LOAD-EQUILIBRIUM.md) · [部分加载的回归](https://github.com/cxs503/TensorFEM/blob/d1e6197ae5d7854a69aa8b99117af5490034168d/docs/benchmarks/displacement-unload-history/PARTIAL-LOADING.md)
+
+### Hysing 工况一、二的压力法向与裙部输运
+
+工况一每直径 16 格，固定同一隐式黏性应力，只将压力界面法向从 ELVIRA 换成相输运用的 Youngs 法向。0.01–3 s 上升速度相对三个独立参考的均方根误差由 2.0426 变为 2.0404 mm/s。对 TP2D 的三秒整泡面积对称差由 108.470 变为 108.459 cm²。工况二在 24 格上，速度误差由 3.511 降到 3.422 mm/s，裙部平均面积对称差由 55.456 降到 53.123 cm²。两种格式对 TP2D 裙部的覆盖率都为零。保留分组覆盖率作为后续界面改进的验收量。[工况一三组曲线和整泡轮廓](https://github.com/cxs503/TensorFVM/blob/0d2fd9c0e7053f3d8b697f455a6be4bc12348459/docs/GAP-FVM-TWOPHASE/HYSING-CASE1-SPECIFIC-PRESSURE.md) · [工况二三张网格](https://github.com/cxs503/TensorFVM/blob/8816e0d3625bb3ac99fde540cbe576872e49f7a3/docs/GAP-FVM-TWOPHASE/HYSING-MATCHED-SPECIFIC-THREE-GRIDS.md)
+
+在工况二 0.5625–0.625 m 高度带、距中心线至少 0.25 m 的外侧区，24 格父网格毛细面力格式的累计径向输入为 88.6944 cm²、竖向输入为 −78.8541 cm²，末态留下 9.8403 cm²。二倍压力子格格式的末态为 8.8201 cm²。与同区域 TP2D、FreeLIFE、MooNMD 的 17.5682、21.7910、0 cm² 分别对照。八个径向控制体、十二个时间窗中的最大绝对收支残差为 1.58 × 10⁻¹⁷ m²。三组公开轮廓只约束末态面积。[原始面通量、末态轮廓与守恒回归](https://github.com/cxs503/TensorFVM/blob/e79242678e49a025eb9a7c7b58d2d2121ba8ff94/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-RADIAL-FLUX.md)
+
+### DH36 加载路径的局部承载力与厚度积分
+
+对 8×4 四层钢板，位移控制改用各积分点当前的硬化强度判定截面弯矩。在 1 GPa 硬化模量下，原判据止于位移比 4，局部判据可达到 6。独立压力控制验算显示，同一组压力下的中心挠度对厚度积分敏感。保持几何、材料与收敛容差相同，在两条加载阶梯上，中点加层内弯曲修正的最大双控制差为 18.7666 mm，纯中点为 2.324 × 10⁻¹² m，层内双高斯点为 2.273 × 10⁻¹² m。这组小位移模型验证截面积分与路径一致性。实际结构的极限载荷仍待独立参考；3 MPa 卸载的网格敏感性继续用几何非线性板单独评估。[局部流动强度判据](https://github.com/cxs503/TensorFEM/blob/4922365b4f0ea6a7aab0f432317664c146283f9f/docs/benchmarks/displacement-unload-history/HARDENED-SECTION.md) · [三种积分方法复现](https://github.com/cxs503/TensorFEM/blob/4ff6a93287f058ba7e885544fa13dc73f14fa90d/docs/benchmarks/displacement-unload-history/THICKNESS-QUADRATURE.md)
