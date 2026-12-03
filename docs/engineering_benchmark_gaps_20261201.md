@@ -15,3 +15,16 @@
 TensorLBM、TensorFVM、TensorSPH 和 TensorDEM 已在同一瞬态导热解析解上核对过逐截面传热量。上述优先级把这一验证方式推进到几何、非线性和耦合工况。平台、数据、知识、论文、工厂及应用层的生产部署成熟度需要单独审查。[四求解器导热验证](https://github.com/cxs503/TensorPhysics/blob/c2008b3/artifacts/verified_numerics_20261125/four_solver_insulated_wall_step.json)
 
 对标资料可从以下公开入口交叉查阅：Open CASCADE 的 Shape Healing 手册描述导入后的几何修复范围；SPHinXsys 提供流固耦合示例；LAMMPS 的加速指南说明后端、硬件和问题规模对吞吐的影响。上表的误差与耗时均有独立的 Tensor 来源。[Open CASCADE Shape Healing](https://dev.opencascade.org/doc/overview/html/occt_user_guides__shape_healing.html) · [SPHinXsys](https://www.sphinxsys.org/) · [LAMMPS 加速指南](https://docs.lammps.org/Speed.html)
+
+
+## 12 月 3 日按原始数据复核的开发顺序
+
+下表保留 12 月 1 日抽查的五个工程问题，补充后续可复现的结果。误差只对应表中材料、网格、物理时间和观测量。各求解器的归档含原始数据和复算入口。
+
+| 优先项 | 已有定量证据 | 下一项验收 |
+|---|---|---|
+| TensorFVM 气泡 | 已对齐 Hysing 两组论文材料与 SI 时钟。历史用例的无量纲终点 3 对应 2.142857 s。在 0.01–3 s 区间，三组公开上升速度曲线自身的合并 RMS 下限分别为 0.217 和 2.241 mm/s。工况 1 每直径 32 格时，算术与一格宽压力连线相对参考均值的 RMS 分别为 0.729 和 0.505 mm/s。 [工况时钟](https://github.com/cxs503/TensorFVM/blob/a1ad5a30cbe250ffc36ecfbc9f9309732055f833/docs/GAP-FVM-TWOPHASE/HYSING-DECLARED-RESOLUTION.md) · [13 条轨迹](https://github.com/cxs503/TensorFVM/blob/a1ad5a30cbe250ffc36ecfbc9f9309732055f833/docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/three_reference_trajectory_spread.json) · [常规单位误差](https://github.com/cxs503/TensorFVM/blob/a1ad5a30cbe250ffc36ecfbc9f9309732055f833/docs/GAP-FVM-TWOPHASE/HYSING-ELLIPSE-FACET-CURVATURE.md) | 在每直径 48 格复核工况 1 的速度、形心和完整轮廓，并分别报告工况 2 裙部的几何重叠与参考间分歧。常规气泡单位的全程场量门槛继续单独核对。 |
+| TensorSPH 弹性梁流固耦合 | 已按 Re=100、固液密度比 10 和相似时间重新核对 FSI2。35–45 s 窗口的全格、半格固支处理均满足现有周期计分条件；横向半振幅分别为 60.329 和 64.236 mm，比 80.60 mm 参考值低 25.15% 和 20.30%。 [相似参数与参考](https://github.com/cxs503/TensorSPH/blob/0d8aa508dbfa2e3d4e92461f8f489638a69973ec/docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md) · [三个周期窗口](https://github.com/cxs503/TensorSPH/blob/0d8aa508dbfa2e3d4e92461f8f489638a69973ec/docs/xval_fsi2/CLAMP-QUADRATURE.md) | 在相同周期窗口比较分辨率、界面功和升阻力，定位剩余横向振幅偏低的来源。 |
+| TensorFEM 弹塑性板 | 24×12 网格在 3、6、12 个卸载目标点下的永久挠度均为 2.565261 mm。64×32 网格的归档永久挠度为 2.629958 mm；该记录的极限载荷仍缺实测值。 [卸载步长对照](https://github.com/cxs503/TensorFEM/blob/0ff9a807ad21263c81dd980349267371a11d0f0c/docs/assets/gap_pp3_von_karman/unload-24x12-comparison.json) · [细网格原始记录](https://github.com/cxs503/TensorFEM/blob/0ff9a807ad21263c81dd980349267371a11d0f0c/docs/assets/gap_pp3_von_karman/plate-gauss-refined-64x32.json) | 保持相同面内约束和材料，独立验算首次屈服、峰值承载和卸载残余量；对未达到极限的曲线标明可判定范围。 |
+| TensorCAD 商船排水量 | JBC 的来源尺度研究以两个独立长度估计约 1:39.73，半极差为 0.18%。该次粗网格重建的体积偏差为 −7.08%，仍超出 1% 目标。 [尺度采用与测量范围](https://github.com/cxs503/TensorCAD/blob/4d50a06cabb07e982f00ecff478cadf1f0064bac/docs/gap_cad_t1_jbc_scale_adoption.md) | 冻结同一批 IGES 字节、设计吃水和单位，对退化面片与封闭曲面分别做修复前后体积积分。 |
+| TensorDEM 接触吞吐 | 已归档的 CPU 运行包含 103,823 个颗粒和 1,290,898 个配对，每步 3.9736 s；协议门槛为每步 2 s。 [协议及实测记录](https://github.com/cxs503/TensorDEM/blob/7f4087ee40e8d7eef5ff6aaa82a0db540a662257/benchmarks/gap_dem_gpu_100k/report.md) | 在注明型号的 GPU 上复用相同初态和接触模型，记录实测步时、显存及物理量差异。 |
