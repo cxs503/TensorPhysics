@@ -154,3 +154,11 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 - 工况二共用 Youngs 界面法向时，每直径 24 格的速度 RMS 从 2.333 降到 2.217 mm/s，三组平均裙部对称差从 59.252 降到 54.182 cm²。TP2D 裙部的覆盖率降到零，MooNMD 升到 26.414%。保留各组覆盖率，结合高度分层和分时段净输运确定后续界面算法。[三网格独立轨迹及复现](https://github.com/cxs503/TensorFVM/blob/75c4a61939681b9ae7f78b604b78e45549cca538/docs/GAP-FVM-TWOPHASE/HYSING-PRESSURE-TRANSPORT-NORMAL-24.md)
 - DH36 钢板在 32×16 网格上达到 3 MPa，粗、细阶梯峰值挠度分别为 27.19591、27.19356 mm。用相对横向剪切位移计算时，最后平衡压力分别为 35.91180、36.00121 Pa，两条路径均只完成 3 个卸载目标中的 2 个。32×16 网格的永久变形仍待零载平衡验收。[原横向剪切与两级网格](https://github.com/cxs503/TensorFEM/blob/76d8f6eec2016cb74b7c84d6faebdb47ccd07ca1/docs/DH36-ORIGINAL-SHEAR-MESH-ENDPOINTS.md) · [相对剪切的终点](https://github.com/cxs503/TensorFEM/blob/e10394573e3955b7abb370b8c6d63c220fac1804/docs/DH36-3MPA-ZERO-EQUILIBRIUM.md)
 - 倾斜弹塑性壳单元的 12 组刚体平移核验中，改在全局坐标先求位移差，最大应力变化从 37.65555 Pa 降至零。接下来的钢板整体验证沿用原材料、加载阶梯和牛顿收敛阈值，检查整块钢板能否卸载到零。[单元工况与量化误差](https://github.com/cxs503/TensorFEM/blob/a373580b60bc3e5bc5c23ed956bcad901b5aefab/docs/benchmarks/shell4-rigid-translation/README.md)
+
+### Hysing 裙部的横向位置、选步与输运重建
+
+在三秒末态，取 24 格网格上平均缺失和多算气体最多的高度带 0.5625–0.625 m。以槽中心线为原点，用气相面积加权求平均半径。父网格毛细面力格式的气体比 TP2D 和 FreeLIFE 分别更靠近中心线 32.508、44.708 mm，压力子格格式分别偏内 18.332、30.532 mm。MooNMD 在该带的参考面积为零，无法定义归一化距离。每格从 4 条细分至 16 条，所有可比较组合的径向 W1 最大变化为 0.1672 mm。[横向位置与逐组面积](https://github.com/cxs503/TensorFVM/blob/8825654b72113d226c95d219e3f08fe43bfcec0c/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-LATERAL-DISTANCE.md)
+
+在压力和输运共用 Youngs 法向的格式下，仅在 1.5–2.25 s 窗口内起步时将时间步减半。24 格速度 RMS 从 2.2169 降至 2.1959 mm/s，裙部平均面积对称差却从 54.1818 增至 59.2732 cm²。16 格裙部对称差从 56.2095 变为 56.3909 cm²。两张网格的完整加密轨迹各自独立复算两次，窗口前分别有 1486、3324 个完全相同的时间步。[选步对照与原始轨迹](https://github.com/cxs503/TensorFVM/blob/22e9f674eae4efe0714bf154f09520136a529259/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-TRANSFER-TIME-STEPS.md)
+
+在相对动量 RT0 格式上保持压力重建不变，单独切换相输运的局部体积拟合。每直径 8 格时，LVIRA 的裙部平均面积对称差为 164.666 cm²，比 Youngs 的 172.964 cm² 小。加密到 16 格后，LVIRA 与 Youngs 的该项误差分别为 61.967 与 59.164 cm²，速度 RMS 分别为 5.268 与 4.796 mm/s。下一项在同一高度带内，按离中心线的距离划分控制体，分别核算径向净通量和从上下边界进入的气量，复核末态气体偏内的来源。[斜面解析控制、安装包与三组速度和轮廓](https://github.com/cxs503/TensorFVM/blob/f2739214513cc6286e3235af57d946c10921f06f/docs/GAP-FVM-TWOPHASE/HYSING-RT0-LVIRA-TRANSPORT.md)
