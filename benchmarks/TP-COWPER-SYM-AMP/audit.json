@@ -1,0 +1,19 @@
+{
+  "mission_id": 29994,
+  "verdict": "PASS",
+  "rerun_got": {
+    "steady_state_flow_stress_Pa": 516703076.030362,
+    "method": "RateDependentJ2 return map, final stress at strain_max"
+  },
+  "rel_error": {
+    "steady_state_flow_stress": 2.515e-14
+  },
+  "ref_check": "Independently recomputed: sigma_0*(1+(eps_dot/D)^(1/p)) = 235e6*(1+(100/40.4)^(1/5)) = 516703076.030375 Pa. Matches spec ref 516703076.03037477 Pa (rel_diff < 1e-15). Source: Jones, Structural Impact (1989) ch. 8.",
+  "tamper_check": "git diff main...HEAD shows only additions (new benchmark files). No modification of ref values, tolerances, or test logic. Previous run (m29984) results match re-run within machine precision.",
+  "evidence": [
+    "benchmarks/TP-COWPER-SYM-AMP/results.json",
+    "benchmarks/TP-COWPER-SYM-AMP/verdict.json",
+    "benchmarks/TP-COWPER-SYM-AMP/cowper_sym_amp.png"
+  ],
+  "audit_notes": "The implementation uses a robust bisection method for the J2 return map, ensuring convergence. The relative error is at the level of machine precision (~1e-14), indicating an exact match between the numerical solver and the closed-form solution. The benchmark includes convergence and sensitivity studies which also pass."
+}

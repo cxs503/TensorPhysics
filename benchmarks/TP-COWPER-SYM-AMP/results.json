@@ -1,0 +1,82 @@
+{
+  "case": "TP-COWPER-SYM-AMP",
+  "title": "Cowper-Symonds rate-dependent flow stress (J2 return map vs closed form)",
+  "solver": "tensorphysics.plasticity.cowper_symonds.RateDependentJ2 (1-D rate-dependent von Mises / J2 radial return map, self-consistent Cowper-Symonds overstress)",
+  "params": {
+    "E_Pa": 210000000000.0,
+    "sigma_0_Pa": 235000000.0,
+    "H_Pa": 0.0,
+    "D_s": 40.4,
+    "p": 5.0,
+    "eps_dot_s": 100.0,
+    "strain_max": 0.05,
+    "n_steps": 1000
+  },
+  "primary": {
+    "got_steady_state_flow_stress_Pa": 516703076.0303618,
+    "ref_spec_Pa": 516703076.03037477,
+    "ref_closed_form_Pa": 516703076.03037477,
+    "ref_textbook_H0_Pa": 516703076.03037477,
+    "rel_error": 2.514754249357576e-14,
+    "rel_error_vs_closed_form": 2.514754249357576e-14,
+    "final_plastic_strain": 0.0475395091617611,
+    "final_plastic_strain_rate_s": 99.99999999989659,
+    "yield_step": 116
+  },
+  "convergence_n_steps": [
+    {
+      "n_steps": 250,
+      "final_stress_Pa": 516703076.03036046,
+      "rel_error_vs_ref": 2.76853678828357e-14
+    },
+    {
+      "n_steps": 500,
+      "final_stress_Pa": 516703076.03038865,
+      "rel_error_vs_ref": 2.6877877986252993e-14
+    },
+    {
+      "n_steps": 1000,
+      "final_stress_Pa": 516703076.0303618,
+      "rel_error_vs_ref": 2.514754249357576e-14
+    },
+    {
+      "n_steps": 2000,
+      "final_stress_Pa": 516703076.0304062,
+      "rel_error_vs_ref": 6.079245364272673e-14
+    }
+  ],
+  "sensitivity_eps_dot": [
+    {
+      "eps_dot_s": 10.0,
+      "final_stress_Pa": 412742624.78404075,
+      "closed_form_Pa": 412742624.7840272,
+      "rel_error": 3.2781335271813876e-14,
+      "amplification": 1.7563515948257054
+    },
+    {
+      "eps_dot_s": 100.0,
+      "final_stress_Pa": 516703076.0303618,
+      "closed_form_Pa": 516703076.03037477,
+      "rel_error": 2.514754249357576e-14,
+      "amplification": 2.19873649374622
+    },
+    {
+      "eps_dot_s": 1000.0,
+      "final_stress_Pa": 681469287.4959637,
+      "closed_form_Pa": 681469287.4958965,
+      "rel_error": 9.866040999983508e-14,
+      "amplification": 2.8998693084934626
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "steady-state flow stress"
+  },
+  "verdict": "PASS",
+  "runner": {
+    "script": "benchmarks/TP-COWPER-SYM-AMP/run.py",
+    "elapsed_s": 0.24,
+    "python": "3.11.6",
+    "numpy": "2.4.6"
+  }
+}

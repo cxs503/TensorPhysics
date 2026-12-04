@@ -1,0 +1,29 @@
+{
+  "mission_id": 29984,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "steady_state_flow_stress_Pa": 516703076.03037477,
+    "source": "Cowper & Symonds (1957); constants per Jones, Structural Impact (1989) ch. 8 (D=40.4 s^-1, p=5 mild steel)",
+    "locator": "sigma = sigma_0 (1 + (eps_dot/D)^(1/p)) at eps_dot=100 s^-1, sigma_0=235 MPa, H=0"
+  },
+  "got": {
+    "steady_state_flow_stress_Pa": 516703076.0303618,
+    "method": "RateDependentJ2 return map, final stress at strain_max"
+  },
+  "rel_error": {
+    "steady_state_flow_stress": 2.514754249357576e-14
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "steady-state flow stress"
+  },
+  "repro_cmd": "python benchmarks/TP-COWPER-SYM-AMP/run.py --E 2.1e11 --sigma-0 2.35e8 --D 40.4 --p 5 --eps-dot 100 --strain-max 0.05 --n-steps 1000",
+  "artifacts": [
+    "benchmarks/TP-COWPER-SYM-AMP/case.json",
+    "benchmarks/TP-COWPER-SYM-AMP/run.py",
+    "benchmarks/TP-COWPER-SYM-AMP/results.json",
+    "benchmarks/TP-COWPER-SYM-AMP/cowper_sym_amp.png"
+  ],
+  "notes": "ref independently re-verified: sigma_0*(1+(eps_dot/D)^(1/p)) = 516703076.030375 Pa (rel_diff vs spec = 0.000e+00). Return-map final stress 516703076.030 Pa vs closed form 516703076.030 Pa (rel 2.515e-14). Convergence: rel_error at n=250/500/1000/2000 = 2.77e-14/2.69e-14/2.51e-14/6.08e-14. Sensitivity: rate sweep 10/100/1000 s^-1 all match closed form (max rel 9.87e-14)."
+}
