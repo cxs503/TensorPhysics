@@ -784,3 +784,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - **局部气量。** 每直径 16 格的终态有一个孤立混合单元，含气 1.650309 mm²。单步四向输运验证了其守恒区间。另行规定三个重心后，用线性规划核对六种扫掠宽度的 36 个几何界端点。下一项物理验收仍以三组参考的整泡上升速度和裙部面积为准。[benchmark](https://github.com/cxs503/TensorFVM/pull/1573) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/693) · [benchmark](https://github.com/cxs503/TensorFVM/pull/1575) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/695)
 - **压力投影。** 每直径 32 格、11895 个接受步，预测与投影的速度增量在后半程显著抵消。1.5–2.25 s 的平均速度对三组参考低 2.52131 mm/s，2.25–3 s 高 2.50824 mm/s。整段平均会掩盖偏差变号，后续网格比较应保留两个时窗。[benchmark](https://github.com/cxs503/TensorFVM/pull/1576) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/697)
 - **钢板极限载荷。** DH36 三种板的子片弯矩控制均提高了可认证下界。0.75 × 2.4 m 板从 2.41819 提高到 2.43080 MPa，与独立运动学上界的间距占上界 23.3011%，仍是这三块板中最大的区间。四组虚功残差在各板上均低于 1.2×10⁻⁹ N。[benchmark](https://github.com/cxs503/TensorFEM/pull/1514) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/696)
+
+### Hysing 重心位移与 FSI2 自由端压力的逐步复核
+
+- Hysing 工况二，每直径 8 格，在 0.01–3 s 分别用重心差和气相速度积分求位移。LVIRA 法向修正使两者之差由 +7.4910 变为 +6.5789 mm，最大正差出现在 1.5–2.25 s。TP2D、FreeLIFE 与 MooNMD 原始数据自身的差介于 −10.3101 和 +0.2679 mm。每直径 32 格的加权曲率工况另行跨单位比对：在 3 s 整泡速度相差 1.02422×10⁻⁶ m/s，其中气相权重贡献 6.96243×10⁻⁷ m/s。两项试验的网格与重构方案不同。[benchmark](https://github.com/cxs503/TensorFVM/pull/1578) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/702) · [32 格单位归档](https://github.com/cxs503/TensorFVM/pull/1577) · [中文复算](https://github.com/cxs503/TensorAcademy/pull/700)
+- Turek–Hron FSI2，从同一 35 s 检查点推进至 45 s，每分支 9615 步，两次独立重放完整通道一致。侧面积分与附加自由端压力的梁尖半幅分别为 40.33 和 42.15 mm，独立参考为 80.60 mm。两条轨迹均暂缓周期评分。整体系数升力半幅由 131.56 增至 148.42，独立参考为 4.684。[原始 benchmark](https://github.com/cxs503/TensorSPH/pull/1238) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/701)
+- 同窗载荷功复核中，含端面压力的独立演化轨迹横向净功增加 0.077733 J/m，流向净功减少 0.194567 J/m。下一项验证应分别比较载荷强度、横向周期与振幅，单独匹配累计功不足以验收耦合响应。[benchmark](https://github.com/cxs503/TensorSPH/pull/1239) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/703)
