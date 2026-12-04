@@ -345,3 +345,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - Hysing 曲率算子：保留已解析高度函数供体，在余下单元采用加权坐标系拟合。轴比 4、旋转 31° 的椭圆在 32、64、128 格上的弧积分误差分别从 20.461%、24.227%、6.537% 变为 17.719%、24.535%、6.446%。两次复算覆盖 15 个工况；完整气泡速度、形状和单位误差单独验收。[求解器归档](https://github.com/cxs503/TensorFVM/blob/7b1a640ff461a8377c9bf85af1c653c0528e204d/docs/GAP-FVM-TWOPHASE/HYSING-RESOLVED-WEIGHTED-FRAME.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/5196608946ad643d17139edbc2dd31190aa9c578/docs/HYSING-RESOLVED-WEIGHTED-FRAME.md)
 - Turek–Hron FSI2：重放 35–45 s 窗口，逐步核对历史。在整体升力峰谷处，梯形积分下梁根、中段和梁尖对升力系数半幅的贡献分别为 57.181、48.062、26.850。整体半幅由均匀积分的 197.659 降到 160.759，仍远高于独立周期参考 4.684。[求解器归档](https://github.com/cxs503/TensorSPH/blob/6f2aac08c62c1f14b61e46a52aff09b4b7078018/docs/xval_fsi2/BEAM-STATIONS-45S.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b4199f711e87b19c19a62a9d7209909a68e02b3a/docs/BEAM-STATIONS-45S.md)
+
+### Hysing 静止圆泡与 DH36 方向拟合误差
+
+- 每直径 24 格、两种圆心位置，采用加权坐标系。5 ms 末工况一和二最差相间压差误差分别为 0.03820、0.003061 Pa，参考值为 98、7.84 Pa。全窗口最大面速度分别为 0.13017、0.03121 mm/s。归档同时给出 8、16 格、对照坐标系和非 SI 单位下的全部结果。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ed951eb5d046351e4cd403ad37d877be817035f1/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-STATIC-CIRCLE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/30a299aadde6a341908501b6c407b50d01281a30/docs/HYSING-WEIGHTED-FRAME-STATIC-CIRCLE.md)
+- DH36 板：对相同 Bernstein 基底，增加按方向松弛值与可行压力间差距终止拟合的选项。狭长斑保留下界 1.875785 MPa，与独立运动学上界的相对区间 1.418%。方向优化与物理区间分别报告。[求解器归档](https://github.com/cxs503/TensorFEM/blob/f4e9a5cc0782dc9c3b33d8c74885c265799284ee/docs/DH36-ANGULAR-FIT-GAP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0079143fa40a0d1c0bb6f369c4ed65f6c5d1a3de/docs/DH36-ANGULAR-FIT-GAP.md)
