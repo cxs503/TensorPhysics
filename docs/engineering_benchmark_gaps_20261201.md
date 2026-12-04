@@ -372,3 +372,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 在 15 组解析圆及椭圆上交叉验证两种供体权重和两种局部拟合坐标系。轴比 4、旋转 31°、128 格时，长度权重与加权坐标系组合的弧积分相对误差为 5.894%，相分数权重与加权坐标系为 6.446%。完整气泡工况单独考核。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ec67e070b093da2af65e270b3f857f16f5f8da4b/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-WEIGHTED-FRAME.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/2f5253fd6d282cfc3303913f319316fedb23bcb3/docs/HYSING-LENGTH-WEIGHTED-FRAME.md)
 - 从每直径 24 格加密至 32 格，0.625–0.6875 m 带的三秒气量在 Youngs 下从 18.258 降至近零，在 ELVIRA 下从 19.689 降至 1.894 cm²。两个方法的上边净输运变化分别贡献 −14.38 和 −20.27 cm²；三组独立轮廓给出 4.484–18.163 cm²。所有 13 带均用独立末态场积分核对，通量分量是求解器内部收支。[求解器归档](https://github.com/cxs503/TensorFVM/blob/40c52bca0756cb9f0a1a61a44ce8cf3d333b62b1/docs/GAP-FVM-TWOPHASE/HYSING-SKIRT-REFINEMENT-FLUX-BALANCE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b313ed41bb11cfcff50d8d58e4a34ac695905364/docs/HYSING-SKIRT-REFINEMENT-FLUX-BALANCE.md)
+
+### 矩形网格的 PLIC 平面系数和斜输运
+
+- Youngs 的物理梯度直接用于单位方格切面时，在 3:1 和 1:3 矩形网格上的解析斜线对照中最大右侧液相占比误差为 0.31333，物理法向最大角误差为 12.095°。修正重构坐标后，12 组算例的面占比误差均小于 2×10⁻¹⁶。[求解器归档](https://github.com/cxs503/TensorFVM/blob/132666be77be55cc1db73baf7bee34b289bcafe1/docs/GAP-FVM-TWOPHASE/PLIC-RECTANGULAR-CELL-COORDINATES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/8f0843be82529314ac395570446e04cba2585d9e/docs/PLIC-RECTANGULAR-CELL-COORDINATES.md)
+- 在 48 个网格比例、法向角、Courant 数符号及扫掠顺序组合中，按实际分裂步推进后用解析半平面积分逐格核对。Youngs 单元分数最大偏差 0.00558，ELVIRA、LVIRA 均低于 2×10⁻¹⁵。统计限定在远离边界的区域。[求解器归档](https://github.com/cxs503/TensorFVM/blob/0743009ac383151ce1068dcfd5ab7f9a85d181c6/docs/GAP-FVM-TWOPHASE/PLIC-OBLIQUE-RECTANGULAR-TRANSPORT.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/cc6063f21f3b6e30ab1956d53ec8be68a73a5ea5/docs/PLIC-OBLIQUE-RECTANGULAR-TRANSPORT.md)
