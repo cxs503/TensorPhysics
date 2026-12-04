@@ -603,3 +603,9 @@ Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最�
 每直径 16 格，对界面整段积分来拟合抛物线，再取接收界面中点曲率。速度对三组参考均值的 RMS 为 3.96880 mm/s，裙部平均对称差为 61.63799 cm²。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/08254b93b3432bf232a6686beebc6235e6cb45f5/docs/GAP-FVM-TWOPHASE/HYSING-INTEGRATED-SEGMENT-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/40bbc0056071c6cb67c1697750c3d0619d856f26/docs/HYSING-INTEGRATED-SEGMENT-16.md)
 
 每直径 8 格，保持拟合方式不变，沿接收线段的切向投影平均曲率。速度对三组参考均值的 RMS 为 17.07823 mm/s，裙部平均对称差为 171.06433 cm²。三种静态网格的解析椭圆检验显示，取平均对于不同分辨率及旋转角的影响不同。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/9c6b9b30ad4403545eb8f7e6ea9b15f938139bfd/docs/GAP-FVM-TWOPHASE/HYSING-PROJECTED-CURVATURE-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d9e64ae0d6f9422616fab4d42963079a03a8fc32/docs/HYSING-PROJECTED-CURVATURE-8.md)
+
+### Hysing 晚段速度偏差的变号与单位误差分解
+
+Youngs 每直径 32 格加密到 48 格，1.5–2.25 s 的平均速度相对三组参考均值从 −2.5213 变为 −3.6251 mm/s，2.25–3 s 从 +2.5082 变为 +1.7005 mm/s。后续对速度源项的比较须分别保留这两个时间窗。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/82b19124dd8cfd9a0a0960c4e0b04948052b5e0d/docs/GAP-FVM-TWOPHASE/HYSING-VELOCITY-ERROR-COMPONENTS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/1230b22e694fc3c542bf24fe8c8a25db07e5ca46/docs/HYSING-VELOCITY-ERROR-COMPONENTS.md)
+
+每直径 16 格，3 s 两套单位的整泡平均速度差为 −8.6265×10⁻¹⁰ m/s，场变化与气相权重变化部分抵消。SI 速度为 0.215627471 m/s，对三组终速的有符号误差依次为 −1.188、+10.272、+2.455 mm/s。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a2fdf4697b4ee5da8520e773f7a3a2492c3e8a8d/docs/GAP-FVM-TWOPHASE/HYSING-UNIT-RISE-BUDGET-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4947dbf9139a97d65fd68f54471f7b7591f00954/docs/HYSING-UNIT-RISE-BUDGET-16.md)
