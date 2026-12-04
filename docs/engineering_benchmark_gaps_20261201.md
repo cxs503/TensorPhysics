@@ -597,3 +597,9 @@ Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最�
 ### Hysing 单位换算对气泡平均速度的影响
 
 每直径 8 格的工况二在 3 s 时，SI 与第二套单位各接受 768 步。换算值减 SI 值的气泡平均速度差为 +3.204×10⁻¹¹ m/s，其中速度场项为 +1.559×10⁻¹¹ m/s、气相权重项为 +1.645×10⁻¹¹ m/s。SI 气泡速度为 0.198846534 m/s。三组公开解的速度误差和两次复算已归档。这个工况的绝对速度误差远大于单位换算差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/df39e9f157495fa1ee644b3096881a90f079d7c8/docs/GAP-FVM-TWOPHASE/HYSING-UNIT-RISE-BUDGET-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/dde3096d4f80a64bafc2d73594945418e2b552c3/docs/HYSING-UNIT-RISE-BUDGET-8.md)
+
+### Hysing 工况二的整段拟合与曲率取值位置
+
+每直径 16 格，对界面整段积分来拟合抛物线，再取接收界面中点曲率。速度对三组参考均值的 RMS 为 3.96880 mm/s，裙部平均对称差为 61.63799 cm²。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/08254b93b3432bf232a6686beebc6235e6cb45f5/docs/GAP-FVM-TWOPHASE/HYSING-INTEGRATED-SEGMENT-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/40bbc0056071c6cb67c1697750c3d0619d856f26/docs/HYSING-INTEGRATED-SEGMENT-16.md)
+
+每直径 8 格，保持拟合方式不变，沿接收线段的切向投影平均曲率。速度对三组参考均值的 RMS 为 17.07823 mm/s，裙部平均对称差为 171.06433 cm²。三种静态网格的解析椭圆检验显示，取平均对于不同分辨率及旋转角的影响不同。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/9c6b9b30ad4403545eb8f7e6ea9b15f938139bfd/docs/GAP-FVM-TWOPHASE/HYSING-PROJECTED-CURVATURE-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d9e64ae0d6f9422616fab4d42963079a03a8fc32/docs/HYSING-PROJECTED-CURVATURE-8.md)
