@@ -1,0 +1,26 @@
+{
+  "mission_id": 30114,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "interface_position_h_m": 0.10774001966199126
+  },
+  "got": {
+    "interface_position_h_m": 0.10625243168606399
+  },
+  "rel_error": {
+    "interface_position_h": 0.013807199781420334
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "interface_position_h"
+  },
+  "repro_cmd": "python benchmarks/TP-STEFAN-NEUMANN/run.py --Ts -10.0 --Tm 0.0 --t 86400.0 --nx 400 --dt 1.0 --L 0.5",
+  "artifacts": [
+    "benchmarks/TP-STEFAN-NEUMANN/case.json",
+    "benchmarks/TP-STEFAN-NEUMANN/run.py",
+    "benchmarks/TP-STEFAN-NEUMANN/results.json",
+    "benchmarks/TP-STEFAN-NEUMANN/verdict.json"
+  ],
+  "notes": "1-D one-phase Stefan ice growth, enthalpy method vs Neumann closed form. h_num=0.106252432 m vs h_ref=0.107740020 m, rel_err=1.3807% (tol 2%). nx=400, dx=1.250e-03 m, dt=1.0 s, L=0.5 m, 86400 steps, wall 9.1 s. Reference independently recomputed via brentq (lambda=0.17508072933427865, h(86400 s)=0.10774001966199126 m) \u2014 matches case spec to machine precision. Note: StefanSolver.energy_residual() measures heat extracted through the cold Dirichlet surface (open system), not a conservation error."
+}
