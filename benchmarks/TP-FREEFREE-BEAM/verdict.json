@@ -1,0 +1,38 @@
+{
+  "mission_id": "m30116",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "first_mode_frequency_f1": 0.72008018664,
+    "source": "Timoshenko & Woinowsky-Krieger (1959); Roark's Formulas"
+  },
+  "got": {
+    "fem_frequencies_hz": [
+      0.7200801868257181,
+      1.9849287660262396,
+      3.891254042006928,
+      6.4324406684468265
+    ],
+    "analytical_frequencies_hz": [
+      0.7200801866369463,
+      1.9849287626644698,
+      3.8912540172972676,
+      6.432440556961756
+    ]
+  },
+  "rel_error": {
+    "1": 2.6215382604840867e-10,
+    "2": 1.6936475578859674e-09,
+    "3": 6.350050762575166e-09,
+    "4": 1.7331690682142876e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "first_mode_frequency_f1"
+  },
+  "repro_cmd": "python benchmarks/TP-FREEFREE-BEAM/run.py --L 100.0 --EI 22500000000.0 --mp 5502.0 --n 4",
+  "artifacts": [
+    "/root/tp-agent/work/m30131/benchmarks/TP-FREEFREE-BEAM/results.json"
+  ],
+  "notes": "FEM Hermite beam element with 200 elements. First 2 rigid body modes filtered out."
+}
