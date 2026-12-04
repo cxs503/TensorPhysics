@@ -752,3 +752,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - Hysing 工况二每直径 24 格。互补通量的 SI 与换算单位轨迹各接受 6697 步，3 s 去均值压差最大 0.523064 Pa、全域 RMS 0.044975 Pa。4044 个纯液单元占压差平方和 84.273%，175 个混合或分类不一致单元占 11.328%。下一项保留相同压力基准，分四壁比较载荷和力矩并核对整体积分。[TensorFVM](https://github.com/cxs503/TensorFVM/pull/1560) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/670)
 - FSI2 约 35–45 s 的 9615 步中，圆柱压力与总阻力的协方差占总阻力方差的 96.042%。在 35 s 冻结流场上将角向测点从 16 加密到 256，线性拟合水平力由 19.61249 变为 18.50203 N/m；同网格核平均为 33.40452 N/m。角向加密后，两种压力重构的差异仍然明显。短窗复算逐步保留两种面压力用于测量这项差异。[求解器](https://github.com/cxs503/TensorSPH/pull/1233) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/668) · [求解器](https://github.com/cxs503/TensorSPH/pull/1232) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/667)
 - 二次壁面压力按局部设计矩阵的数值秩判定支撑。12 组解析压力、单位与精度组合中，满秩站修正后最大误差为双精度 2.27×10⁻¹³ Pa、单精度 1.22×10⁻⁴ Pa。势流圆柱 20 mm 粒距、3h 与 5h 流体层上的升力误差仍为 +27.39% 与 +24.23%，均超过 15% 门槛。后续曲面压力验证应分别记录邻域支撑、粒距和径向层厚。[求解器](https://github.com/cxs503/TensorSPH/pull/1234) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/671)
+
+### 接受时间步上的冲量与圆柱载荷的空间灵敏度
+
+- Hysing 工况二，每直径 16 格，SI 与换算单位各有 3005 个接受步。将两组壁面竖向合力的原生时间节点合并后，0.025 至 3 s 的冲量差为 +1.53045×10⁻⁸ N·s/m；每 0.0125 s 取样再积分为 +2.70047×10⁻⁸ N·s/m。该数值检验单位回归和输出频率，物理形状与上升速度的参考门槛仍独立评估。[求解器](https://github.com/cxs503/TensorFVM/pull/1562) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/674) · [累计冲量交互课程](https://github.com/cxs503/TensorAcademy/pull/675)
+- FSI2 稀疏平壁二次场相对误差从 2.9821% 降到 0.09783%，但 20 mm 粒距的 240 步开发态窗口中，采用高阶圆柱压力时阻力系数半幅从 42.14 增至 82.84。一次拟合继续作为默认设置。[求解器](https://github.com/cxs503/TensorSPH/pull/1235) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/676)
+- 在相同 35 s 检查点，每个粒子的压力扰动不超过 1 Pa 时，水平力差的最坏界由一次拟合的 0.190148 增至二次拟合的 0.548202 N/m。独立 SVD 系数与求解器实际达到的界一致。下一项在固定几何上检验限制外推放大倍数对解析误差与载荷扰动界的影响，再决定是否推进新的动态观察窗。[求解器](https://github.com/cxs503/TensorSPH/pull/1236) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/677)
