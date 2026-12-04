@@ -1,0 +1,32 @@
+{
+  "code": "TP-COWPER-SYM-AMP",
+  "title": "Cowper-Symonds rate-dependent flow stress (J2 return map vs closed form)",
+  "physics": "Rate-dependent von Mises plasticity under constant strain-rate uniaxial tension - dynamic amplification factor",
+  "params": {
+    "p": 5.0,
+    "D_s": 40.4,
+    "E_Pa": 210000000000.0,
+    "H_Pa": 0.0,
+    "n_steps": 1000,
+    "eps_dot_s": 100.0,
+    "sigma_0_Pa": 235000000.0,
+    "strain_max": 0.05
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 516703076.03037477,
+      "source": "Cowper & Symonds (1957); constants per Jones, Structural Impact (1989) ch. 8 (D=40.4 s^-1, p=5 mild steel)",
+      "locator": "sigma = sigma_0 (1 + (eps_dot/D)^(1/p)) at eps_dot=100 s^-1, sigma_0=235 MPa, H=0",
+      "quantity": "steady-state flow stress"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "steady-state flow stress"
+  },
+  "suggested_command": "python benchmarks/TP-COWPER-SYM-AMP/run.py --E 2.1e11 --sigma-0 2.35e8 --D 40.4 --p 5 --eps-dot 100 --strain-max 0.05 --n-steps 1000",
+  "compute_estimate": "~1 min CPU",
+  "solver": "tensorphysics.plasticity.cowper_symonds.RateDependentJ2 (1-D rate-dependent von Mises / J2 radial return map, self-consistent Cowper-Symonds overstress)",
+  "ref_verification": "closed form sigma_0*(1+(eps_dot/D)^(1/p)) = 235e6*(1+(100/40.4)^(1/5)) = 516703076.03037477 Pa, rel_diff vs spec ref = 0.0 (independently recomputed, zero hand-copy)"
+}
