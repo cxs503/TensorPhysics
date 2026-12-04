@@ -441,3 +441,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - Hysing 工况二每直径 8 格，SI 和换算单位在每步取各自稳定步长的较小值。互补通量用完整步长推进的末态最大压差为 1.82185 Pa，使用半步降至 1.20343×10⁻⁶ Pa；原更新由 1.03230×10⁻⁶ 变为 1.62424×10⁻⁶ Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/d3d915c961a82ab48871a4ae9b398738ed67ceb5/docs/GAP-FVM-TWOPHASE/HYSING-JOINT-STABLE-CLOCK.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/c374f73ac3726571467a191cf6e916900a3bf690/docs/HYSING-JOINT-STABLE-CLOCK.md)
 - 同一长度加权曲率在关闭重力的静止圆泡上测试，解析气液压力跳跃为 7.84 Pa。每直径 32 格的两种圆心位置在 0.005 s 的跳跃误差均低于 0.015%；该短时平均跳跃需与完整上升气泡的单元压力差区分。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f7bb4ea5e61381c095843ae55d61d1156b904894/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-STATIC-UNITS-24-32.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/fad69ddf1d064cebecd62a45b8f3bf5970fc4cfb/docs/HYSING-LENGTH-STATIC-UNITS-24-32.md)
+
+### Hysing 驱动压力尺度与局部加权坐标系在 24 格的误差
+
+- 两个标准工况各用三套单位运行 RT0 公共入口。以 SI 独立复核液相惯性压强、全液柱压差、一个直径的浮力压强和初始二维毛细跳跃，最大相对误差为 2.23×10⁻¹⁶ 以内。工况二对应 490、1960、489.51 和 7.84 Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/61ff4889b46c327d0ef91f1743b53add50804a6f/docs/GAP-FVM-TWOPHASE/HYSING-PHYSICAL-PRESSURE-SCALES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/f4ed85c730fb4a862377d0450800dfb3c753f1d5/docs/HYSING-PHYSICAL-PRESSURE-SCALES.md)
+- 每直径 24 格，曲率拟合由最近界面片段改用加权坐标系后，裙部平均对称面积差由 56.98719 降至 44.88753 cm²，两套单位末态最大压差从 19.78206 降至 0.1284012 Pa；速度 RMS 从 2.16879 变为 2.20037 mm/s。32 格独立复算已启动。[求解器归档](https://github.com/cxs503/TensorFVM/blob/d1ab1c8282b63d34513467570ca80409058f665a/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-CASE2-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e5f2b11e69d21e14ef2b420ae76f4382cbe45c6d/docs/HYSING-WEIGHTED-FRAME-CASE2-24.md)
