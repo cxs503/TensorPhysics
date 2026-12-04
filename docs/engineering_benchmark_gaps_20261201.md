@@ -551,3 +551,7 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 ### JBC 在设计吃水下的型值覆盖
 
 独立公开型值在 280 m 两垂线之间给出 41 个站位。用 45 m 型宽约束 41 个龙骨半宽和尾垂线上另 15 个缺测半宽，16.5 m 吃水的双线性插值体积为 177,908.05 至 185,054.61 m³。龙骨缺测贡献区间宽度 5,197.50 m³，尾站另贡献 1,949.06 m³。相对全船参考 178,369.9 m³，两个端点偏差为 −0.259% 和 +3.748%。优先补齐龙骨与尾站，并用原始 IGES 验证垂线外几何、裁剪和 1% 全船体积门槛。[工况与独立积分](https://github.com/cxs503/TensorCAD/blob/d79169c71a563a61cba02096399f62adf87924d3/docs/benchmarks/jbc-design-scale/OFFSET-COVERAGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/9bababfeffb2390cf46ef8807a9ba00a730458e8/docs/JBC-OFFSET-COVERAGE.md)
+
+### 弹性梁自由端面的压力贡献
+
+在两份 35 s 变形梁检查点及直梁上，用外侧粒子重构解析端面压力，节点载荷对独立 Gauss 积分的误差均低于 3.2×10⁻¹⁷ N/m。在同一 35 s 检查点分别重放 240 步，增加自由端面压力后整体升力系数半幅从 122.29502 变为 104.33316。该窗口长 0.2496 s，下一项为恢复独立短窗后完整比较 35–45 s 的升力、梁尖半幅与周期性。[TensorSPH](https://github.com/cxs503/TensorSPH/blob/4113d5b78cf761030b06ad4728dadd2ca4a6dc81/docs/xval_fsi2/EXPOSED-TIP-PRESSURE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4b6a5b61dea3851486ad5a9847333590d5aee60f/docs/EXPOSED-TIP-PRESSURE.md)
