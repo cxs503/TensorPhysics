@@ -643,3 +643,7 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### JBC 型值表与水线站位读数
 
 20 条浸水水线给出 765 个有完整 7 m 窗口的站位记录。中心插值与表值的 RMS 差为 0.7541 m，窗口最大半宽的 RMS 差为 0.1247 m。船艏 80 个记录分别为 1.5258 m 和 0.3170 m。公开水线和型值表来自同一几何，局部 RMS 差仅检验取样口径，仍需独立船体曲面核对。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/f5ce01c8a7aa391d2d74e401c625d1f4e7c7ad47/docs/benchmarks/jbc-design-scale/STATION-ORDINATES.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4e33ba930b1a59965e0acaccfa8df303b01d3825/docs/JBC-STATION-ORDINATES.md)
+
+### Hysing 两个速度峰的物理时钟
+
+工况二在每直径 16、24、32、48 格分别对照三组独立速度参考。按第一峰对齐后，第一窗口 12 对中有 11 对速度 RMS 上升。把同一时间差沿用到第二窗口，只有 5 对改善。继续以原物理时钟同时检验速度与轮廓。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a49d5144cde1109c9ad63a2b8c2cb3ae278b415e/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-CLOCK-TRANSFER.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/965df463bef1997092fdad0791db217147a426f1/docs/HYSING-PEAK-CLOCK-TRANSFER.md)
