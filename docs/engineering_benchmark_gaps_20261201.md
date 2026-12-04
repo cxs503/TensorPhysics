@@ -589,3 +589,7 @@ Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最�
 47³ 离散元预裂晶格含 2,209 个同时受力的颗粒接触。0.002 m 压入时右半试样受力 22,090 N，接触势能 22.09 J，第一步冲量 0.744824 N·s；逐节点最大力误差 5.07×10⁻¹⁴ N。[TensorDEM](https://github.com/cxs503/TensorDEM/blob/7ac501dc814f6b7e7ef45c80d43048c23844eca5/docs/benchmarks/bonded-100k/LOADED-PLANE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/cd3a5a2da4eac0f00f2e72d2d13c31c5ce008823/docs/DEM-PRECRACKED-LOADED-PLANE.md)
 
 按分桶坐标复用候选对，在四轮交错 CPU 比较中得到相同力学结果。完整工况进程 CPU 时间中位数从 10.382 变为 4.836 s；单步墙钟中位数从 4.821 变为 2.221 s。CUDA 两秒门槛仍待实机验收。[TensorDEM](https://github.com/cxs503/TensorDEM/blob/6d88926a478fd12d598ef0fc9cad60f37201d1ec/docs/benchmarks/bonded-100k/CELL-CACHE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/f947a16ec5d14c8b1f2cabcdf8afd8545e3181e9/docs/DEM-CONTACT-CELL-CACHE.md)
+
+### Hysing 工况二晚段上升速度
+
+在 1.5–3 s 内，把每一步的计算速度与 TP2D、FreeLIFE 和 MooNMD 三条分段线性曲线逐时对齐，并在交点处分段积分。Youngs 从每直径 32 格加密到 48 格后，低于全部三条参考曲线的时间从 0.31536 增至 0.62089 s，超界速度的均方根误差从 0.91221 增至 1.18522 mm/s。32 格 LVIRA 把末秒步长减半后，该误差仅从 0.87116 降至 0.87001 mm/s。晚段速度仍是开放缺口。两次后处理逐字节一致。[求解器工况、参考与复算](https://github.com/cxs503/TensorFVM/blob/35f4ae0cd818f2c1b490ba9dc1eab736dedc8b7a/docs/GAP-FVM-TWOPHASE/HYSING-SPEED-ENVELOPE.md) · [中文案例与手算练习](https://github.com/cxs503/TensorAcademy/blob/ba96f1e6efa6a5f5d30f071804baa6a527b4d9a7/docs/HYSING-SPEED-ENVELOPE.md)
