@@ -330,3 +330,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - **Hysing 相间压力**　将压力对气相分数做线性拟合，并允许每行具有独立截距。在无重力、0.1 ms 的静止圆泡对照中，工况二在 8、16、24 格上的拟合分别为 7.926395、7.840030 和 7.839164 Pa，解析值为 7.84 Pa。工况一用 98 Pa 独立核验。复算两套单位和直接最小二乘，并检查逐行加压的偏移不影响结果。下一项用成对三秒压力场测背景、相间差和局部残差。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3a9a7625fec67941f1a8e11d3543e70f3a62628c/docs/GAP-FVM-TWOPHASE/HYSING-ROW-ADJUSTED-PRESSURE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/da8971896683e98ab16b85352c3b148631c0a02c/docs/HYSING-ROW-ADJUSTED-PRESSURE.md)
 - **DH36 板**　相同十二次拟合预算下同时细分载荷斑内外，1 × 0.25 m 狭长斑的最强下界从 1.872766 升到 1.875785 MPa，相对独立上界仍有 1.418%。中央方斑本轮新场较弱，保留 1.954186 MPa 下界。[求解器归档](https://github.com/cxs503/TensorFEM/blob/eaaecc15e92fdb0ebf0a4bf0d445c1a20e8930c4/docs/DH36-INNER-OUTER-REDISTRIBUTION.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/499770fecab107a2cddd740baa15af786251430d/docs/DH36-INNER-OUTER-REDISTRIBUTION.md)
+
+### Hysing 工况二的输运误差与毛细压力响应
+
+- 每直径 24 格，使用相同的曲率模型。Youngs、ELVIRA、LVIRA 的速度 RMS 误差分别为 2.169、2.398、2.337 mm/s，末态裙部面积误差分别为 56.99、51.00、46.35 cm²。分别考核速度和外形。[求解器归档](https://github.com/cxs503/TensorFVM/blob/be98db4b43001e2aa41defa38fb95832cce05092/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-RESOLVED-LVIRA-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e51e388688c56a31f7c3209a5747e94a4338426c/docs/HYSING-CASE2-RESOLVED-LVIRA-24.md)
+- 保持相同 SI 速度场，将两份相分数分别用于一个 0.1 ms 步长。三秒端点处，用重力与表面张力的组合开关分解去均值压力差方差，毛细项贡献约 99.60%。该值衡量端点的单步响应。下一项在相同相场上比较界面曲率重构。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3d51ec092a0ff109129a7c705994bfb8505aa8da/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-PHASE-PRESSURE-LOADS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d206e0e6824dc36c415e56bf2157695d78b21be6/docs/HYSING-CASE2-PHASE-PRESSURE-LOADS.md)
