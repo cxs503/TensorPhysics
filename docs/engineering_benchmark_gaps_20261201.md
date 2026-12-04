@@ -609,3 +609,7 @@ Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最�
 Youngs 每直径 32 格加密到 48 格，1.5–2.25 s 的平均速度相对三组参考均值从 −2.5213 变为 −3.6251 mm/s，2.25–3 s 从 +2.5082 变为 +1.7005 mm/s。后续对速度源项的比较须分别保留这两个时间窗。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/82b19124dd8cfd9a0a0960c4e0b04948052b5e0d/docs/GAP-FVM-TWOPHASE/HYSING-VELOCITY-ERROR-COMPONENTS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/1230b22e694fc3c542bf24fe8c8a25db07e5ca46/docs/HYSING-VELOCITY-ERROR-COMPONENTS.md)
 
 每直径 16 格，3 s 两套单位的整泡平均速度差为 −8.6265×10⁻¹⁰ m/s，场变化与气相权重变化部分抵消。SI 速度为 0.215627471 m/s，对三组终速的有符号误差依次为 −1.188、+10.272、+2.455 mm/s。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a2fdf4697b4ee5da8520e773f7a3a2492c3e8a8d/docs/GAP-FVM-TWOPHASE/HYSING-UNIT-RISE-BUDGET-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4947dbf9139a97d65fd68f54471f7b7591f00954/docs/HYSING-UNIT-RISE-BUDGET-16.md)
+
+### Hysing 每个接受步的速度变化与时间窗入口偏差
+
+每直径 8 格的工况二，在 1.75–2 s 时间窗入口相对三组均值快 14.142 mm/s，窗内平均偏差却为 −3.969 mm/s。速度场变化对窗内时间平均贡献 +24.439 mm/s，气相权重变化贡献 −36.911 mm/s，参考平均增量为 +5.640 mm/s。六个等长窗口中，这一段相对入口的误差向负方向变化最多。从静止重放两次，每步通过独立归档的时刻与上升速度核对。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/ca2e6cf1926c2043175f7de05100f4f2a220a9ae/docs/GAP-FVM-TWOPHASE/HYSING-WINDOW-RISE-INCREMENTS-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d64c64444bb535b1d80fb76dc84658e8960704d8/docs/HYSING-WINDOW-RISE-INCREMENTS-8.md)
