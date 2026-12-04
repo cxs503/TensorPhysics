@@ -635,3 +635,7 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 从静止两次重放全部 3005 个接受步。相对窗口入口，速度均值偏差向负方向变化最多的时窗仍为 1.75–2 s，变化量为 −7.4925 mm/s。该窗入口高估 2.2145 mm/s，窗口平均低估 5.2780 mm/s。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/801de5bebde5a6b64539a53a0e158b95d5e8f8d6/docs/GAP-FVM-TWOPHASE/HYSING-WINDOW-RISE-INCREMENTS-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/e40d243980962683a62c1dfa12baec944755bd7f/docs/HYSING-WINDOW-RISE-INCREMENTS-16.md)
 
 仅在 [1.75,2) s 的接受步起点将 Youngs 改为 ELVIRA，切换窗的平均偏差由 -5.2780 变为 -5.1441 mm/s，恢复后的 2.25–3 s 从 +2.0941 变为 +2.3242 mm/s。逐步前缀与参考裙部面积均已核对。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/8c71b8e5a20e146c22668cd4f8cb163c6a354956/docs/GAP-FVM-TWOPHASE/HYSING-LOCAL-TRANSPORT-WINDOW-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/23839c53bb752f9085f1721ad4fb350a7ae9a3c1/docs/HYSING-LOCAL-TRANSPORT-WINDOW-16.md)
+
+### 16 格 Hysing 接收界面投影区间的曲率平均
+
+固定同一整段最小二乘拟合，把接收界面的中点曲率改为投影区间均值。每直径 16 格，速度 RMS 从 3.968803 变为 3.968105 mm/s，3 s 裙部平均对称差从 61.6380 降至 60.3573 cm²。独立换算单位的最大去均值压差从 8.7661×10⁻⁵ 降至 1.9681×10⁻⁶ Pa，变化方向与之前的 8 格单位试验相反。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/e1207af7dc21124e183033191c525cc8a2b11837/docs/GAP-FVM-TWOPHASE/HYSING-PROJECTED-CURVATURE-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/00fa2830f2705f70416343b5863ff1b4f7a4a397/docs/HYSING-PROJECTED-CURVATURE-16.md)
