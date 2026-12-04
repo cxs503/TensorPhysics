@@ -511,3 +511,8 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 ### 末秒时间步对两条气泡裙部轮廓的直接影响
 
 - 对同一组 LVIRA 轨迹的气相多边形直接求交。每直径 24 格，按 Youngs 观察时原时间步与末秒半步长轮廓的对称差为 2.18126 cm²，对三参考的平均误差仅增加 0.01199 cm²；改按 LVIRA 观察，对称差为 1.83789 cm²，平均误差反而减少 0.14413 cm²。32 格两种观察得到的对称差分别为 0.99763、1.80294 cm²。后续形状结论要同时报告观察方法、两条轮廓间的变化和对参考的偏差。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3f4df289925a06bb1c58fc13404d2165eaccdd91/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-PAIRED-OUTLINES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b1cad542fa79926007734e333e896f284c6ff060/docs/HYSING-LVIRA-PAIRED-OUTLINES.md)
+
+### TP2D 卫星轮廓距离与窗口内气相含量
+
+- 每直径 32 格、原步长的三秒 LVIRA 场，TP2D 左、右卫星轮廓到液相半分数界面的弧长平均距离分别为 334.47、334.59 mm。将公开轮廓栅格化到同一网格后，这两个距离只有 1.76、1.75 mm。末秒半步长使右侧降至 38.97 mm，左侧仍为 334.40 mm。[求解器归档](https://github.com/cxs503/TensorFVM/blob/6a90d1772fdd2ae568ca8bc00c39a2acfe8d7892/docs/GAP-FVM-TWOPHASE/HYSING-SATELLITE-CONTOUR-DISTANCE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0b3f73d35a926492ce8b634457b1ba7f44fae877/docs/HYSING-SATELLITE-CONTOUR-DISTANCE.md)
+- 将气相分数阈值降至 0.10，32 格原步长左侧的轮廓距离降至 20.58 mm。但扩大两个等效半径的左侧窗口只有 2.4972 cm² 气相，参考为 11.0508 cm²；末秒半步长后的左、右窗口气相面积均约 2.4972 cm²，峰值分别为 0.4877 和 0.5879。固定相同材料、压力算子与曲率规则的 48 格 LVIRA 轨迹已启动，后续核对网格变化。[求解器归档](https://github.com/cxs503/TensorFVM/blob/5f2c9f73d68e01b4f35b83cb0d397a6d8893b1f6/docs/GAP-FVM-TWOPHASE/HYSING-SATELLITE-GAS-LEVELS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/c895844e5bdb89c1d437c9f8192b5e568049b046/docs/HYSING-SATELLITE-GAS-LEVELS.md)
