@@ -215,3 +215,105 @@ def verify_two_bar_shakedown() -> dict:
         "ratio_error": abs(result["ratio"] - expected_ratio),
         "pass": abs(result["ratio"] - expected_ratio) < 0.01,
     }
+
+
+def two_bar_melan_shakedown_lp(sigma_y: float, A: float,
+                               P1_constant: float,
+                               method: str = 'highs') -> dict:
+    """Two-bar Melan shakedown solved as a genuine Linear Program.
+
+    Two parallel bars (same length, same strain), area ``A`` each.  Total load
+    ``P(t) = P1 + P2(t)`` with constant ``P1`` and cyclic ``P2(t) in [0, P2_max]``.
+    Equal load sharing gives the elastic stress in each bar
+    ``sigma(t) = P(t) / (2A)``.
+
+    Melan's static shakedown theorem: shakedown holds iff there exists a
+    self-equilibrating residual stress field (``rho_1 + rho_2 = 0``, i.e.
+    ``rho_2 = -rho_1 = -rho``) such that both bars stay elastic at every load
+    vertex of the cycle::
+
+        |sigma_min + rho| <= sigma_y      (bar 1, P2 = 0)
+        |sigma_max - rho| <= sigma_y      (bar 2, P2 = P2_max)
+
+    with ``sigma_min = P1/(2A)`` and ``sigma_max = (P1 + P2_max)/(2A)``.
+
+    LP (variables ``x = [lam, rho]``, ``lam = P2_max``)::
+
+        maximize    lam
+        subject to  sigma_min + rho        <= sigma_y
+                    -sigma_min - rho       <= sigma_y
+                    lam/(2A) - rho         <= sigma_y - P1/(2A)
+                    -lam/(2A) + rho        <= sigma_y + P1/(2A)
+                    lam >= 0,  rho free
+
+    Solved with ``scipy.optimize.linprog`` (HiGHS), the same solver family as
+    :class:`MelanShakedownBeam` in this module.  The closed-form companion
+    :func:`two_bar_melan_shakedown` gives the analytic values the LP must
+    reproduce: ``P2_max = 4*A*sigma_y - 2*P1``,
+    ``P_first_yield = 2*A*sigma_y - P1``, ratio = 2.0 (invariant for all
+    ``P1 < 2*A*sigma_y``).
+
+    Parameters
+    ----------
+    sigma_y : float
+        Yield stress [Pa] (Tresca / |sigma| <= sigma_y per bar).
+    A : float
+        Cross-section area of each bar [m^2].
+    P1_constant : float
+        Constant load [N].  Must satisfy ``0 <= P1 < 2*A*sigma_y`` for a
+        positive first-yield load.
+    method : str
+        ``linprog`` method, default ``'highs'``.
+
+    Returns
+    -------
+    dict
+        ``P2_max_shakedown`` [N], ``P_first_yield`` [N], ``ratio``
+        (dimensionless), plus LP diagnostics (``lp_status``, ``lp_message``,
+        ``rho_opt`` [Pa], ``sigma_min`` / ``sigma_max_limit`` [Pa]).
+    """
+    if P1_constant < 0.0:
+        raise ValueError("P1_constant must be >= 0")
+    if P1_constant >= 2.0 * A * sigma_y:
+        raise ValueError(
+            "P1_constant >= 2*A*sigma_y: first-yield load is non-positive, "
+            "the ratio is undefined")
+
+    sigma_min = P1_constant / (2.0 * A)
+
+    # Variables: x = [lam, rho];  maximize lam  ->  minimize -lam
+    c = np.array([-1.0, 0.0])
+    A_ub = np.array([
+        [0.0,        1.0],   # sigma_min + rho <= sigma_y
+        [0.0,       -1.0],   # -sigma_min - rho <= sigma_y
+        [1.0 / (2*A), -1.0], # (P1+lam)/(2A) - rho <= sigma_y
+        [-1.0 / (2*A), 1.0], # -(P1+lam)/(2A) + rho <= sigma_y
+    ])
+    b_ub = np.array([
+        sigma_y - sigma_min,
+        sigma_y + sigma_min,
+        sigma_y - P1_constant / (2.0 * A),
+        sigma_y + P1_constant / (2.0 * A),
+    ])
+    bounds = [(0.0, None), (None, None)]
+
+    result = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method=method)
+    if not result.success:
+        raise RuntimeError(f"two-bar Melan LP failed: {result.message}")
+
+    lam_sd = float(result.x[0])
+    rho_opt = float(result.x[1])
+    P_first_yield = 2.0 * A * sigma_y - P1_constant
+    ratio = lam_sd / P_first_yield
+
+    return {
+        "P1_constant": P1_constant,
+        "sigma_min": sigma_min,
+        "sigma_max_limit": (P1_constant + lam_sd) / (2.0 * A),
+        "P2_max_shakedown": lam_sd,
+        "P_first_yield": P_first_yield,
+        "ratio": ratio,
+        "rho_opt": rho_opt,
+        "lp_status": int(result.status),
+        "lp_message": str(result.message),
+    }
