@@ -446,3 +446,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 两个标准工况各用三套单位运行 RT0 公共入口。以 SI 独立复核液相惯性压强、全液柱压差、一个直径的浮力压强和初始二维毛细跳跃，最大相对误差为 2.23×10⁻¹⁶ 以内。工况二对应 490、1960、489.51 和 7.84 Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/61ff4889b46c327d0ef91f1743b53add50804a6f/docs/GAP-FVM-TWOPHASE/HYSING-PHYSICAL-PRESSURE-SCALES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/f4ed85c730fb4a862377d0450800dfb3c753f1d5/docs/HYSING-PHYSICAL-PRESSURE-SCALES.md)
 - 每直径 24 格，曲率拟合由最近界面片段改用加权坐标系后，裙部平均对称面积差由 56.98719 降至 44.88753 cm²，两套单位末态最大压差从 19.78206 降至 0.1284012 Pa；速度 RMS 从 2.16879 变为 2.20037 mm/s。32 格独立复算已启动。[求解器归档](https://github.com/cxs503/TensorFVM/blob/d1ab1c8282b63d34513467570ca80409058f665a/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-CASE2-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e5f2b11e69d21e14ef2b420ae76f4382cbe45c6d/docs/HYSING-WEIGHTED-FRAME-CASE2-24.md)
+
+### Hysing 去均值压力峰值与钢板载荷分量
+
+- 24 格的 12 个峰值按 SI 物理时钟重放，在固定 0.1 ms 预测步中分别替换相场与速度。最近面片方法在 2.7122 s 的速度协方差份额约 104.56%，2.9503 s 的相场份额约 100.40%；其余分量的反向贡献允许单项超过 100%。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ce01579b650eb581a8ce5f5d47804f968c148d85/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-STATE-DECOMPOSITION.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/caaac956202451120e2eea74c16c76fb595d23ef/docs/HYSING-PEAK-STATE-DECOMPOSITION.md)
+- 针对同一矩形载荷的两个条带和扭矩分量放开非负约束；在相同屈服控制与拟合预算下四组保留下界均未提高。下一项增加两个法向弯矩之间的自平衡再分配。[求解器归档](https://github.com/cxs503/TensorFEM/blob/f7d1a33b1c787603c8d9150cfd60da4244e02806/docs/DH36-SIGNED-LOAD-COMPONENTS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0fc790397f253f4b490ee7ed45e7f4435e915722/docs/DH36-SIGNED-LOAD-COMPONENTS.md)
