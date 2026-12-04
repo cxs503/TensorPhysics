@@ -771,3 +771,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - 每直径 32 格，互补分裂通量计算对三组原始轮廓的竖直平均搬运距离为 7.1693 mm；由三组分位数中位数确定的最小可能均值为 4.5841 mm。可改善的余量为 2.5852 mm。水平方向相应为 1.6017、1.1730 和 0.4287 mm。各方向独立评分，分别保留原气量与单元面积积分。[求解器](https://github.com/cxs503/TensorFVM/pull/1567) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/684)
 - 生产 PLIC 增加可选 lvira_l1，在有限候选的基础上，以加权中位数迭代减小混合单元 3×3 邻域内的绝对体积分数残差。验证涉及独立平面裁剪、镜像与两种扫掠次序。对三套 Hysing 终态轮廓作精确平移并逐格核对，在 32 格 FreeLIFE 上裙部气量误差从平方残差 LVIRA 的 21.0788 降到 13.4061 cm²。[求解器](https://github.com/cxs503/TensorFVM/pull/1568) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/685)
 - 每直径 64 格的重复实验中，FreeLIFE 裙部误差依次为有限候选绝对残差 12.3174、平方残差 LVIRA 13.2681、迭代绝对残差 12.8415 cm²。MooNMD 参考下，三者分别为 12.3803、9.8332、12.4623 cm²。网格和外部轮廓会改变排序，保留 Youngs 默认值；下一项用独立 SI 和换算单位的 3 s 耦合轨迹量化速度、裙部与压力误差。[求解器](https://github.com/cxs503/TensorFVM/pull/1569) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/686)
+
+### 绝对残差 LVIRA 的几何一致性与完整单位回归
+
+- 初版在每直径 8 格的 Hysing 工况二中，从静止推进 3 s。三组公开参考的上升速度均值 RMS 偏差为 12.8565 mm/s，裙部平均对称差为 183.3495 cm²。SI 和换算单位各接受 775 与 774 步，终态最大去均值压差为 16.5057 Pa。[求解器](https://github.com/cxs503/TensorFVM/pull/1570) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/688)
+- 冻结每直径 8、16、24、32 格的独立归档终态，检验气液互换、左右反射和网格转置。修正消除可辨识轴向的符号选择和数值中位区间的假分裂，具有非恒定八邻格的样本中最大法向差不超过 4.74×10⁻¹²。16 格一个仅有中心单元含气的 3×3 区域没有足够方向信息，全样本误差保留该例。[求解器](https://github.com/cxs503/TensorFVM/pull/1571) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/689)
+- 对完整 3 s 轨迹作两次独立复算，修正后两套单位均接受 774 步，最大去均值压差降至 3.56230×10⁻⁵ Pa，最大气相分数差降至 3.90549×10⁻⁷。但速度 RMS 为 12.9494 mm/s，裙部平均面积差为 191.0307 cm²，两项物理误差均未优于初版。继续沿相同配置比较 16 格轨迹，独立检验速度与密度参考量对单位回归的影响。[求解器](https://github.com/cxs503/TensorFVM/pull/1572) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/691)
