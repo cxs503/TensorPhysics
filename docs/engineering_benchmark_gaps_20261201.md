@@ -493,3 +493,9 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 ### Hysing 工况二的 SI 步长估计
 
 在每直径 8 格的独立三秒积分中，以 SI 估计步长后，四次黏性迭代的去均值最大压差由 2.15669×10⁻⁵ 降为 5.80777×10⁻⁶ Pa；零次迭代则由 2.07960×10⁻⁶ 增至 1.15730×10⁻³ Pa。暂保留可选开关，默认设置沿用原有估计。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3675d42f9e297c849a84ff95a7d80e1986c9dc7e/docs/GAP-FVM-TWOPHASE/HYSING-SI-STEP-ESTIMATOR.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/73af95e422b6e67bea5b78da4563fbd4bcbf2ee4/docs/HYSING-SI-STEP-ESTIMATOR.md)
+
+### 重新生成 ONRT 清单与 Hysing 工况二峰值接受步
+
+按匹配的原始 ONRT IGES 重新生成船型清单，恢复 154 m/文件单位、零水线及两张水下侧壳，实测浸深 5.512723 m。粗网格排水体积 8602.3631 m³，对 NMRI 与 SIMMAN 分别高 3.64917% 和 1.12100%，仍需降低体积误差。[求解器归档](https://github.com/cxs503/TensorCAD/blob/58da89243d8ad9b760e10340d005c00e2fdab8b6/docs/benchmarks/onrt-mixed-patches/GENERATED-FRAME.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/12e51a5455cff04efa32cc16406ddf4c38b3e5b9/docs/ONRT-GENERATED-FRAME.md)
+
+Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现了连续轨迹的下一接受步。2.95032 s 的步长为 0.443253 ms，替换两套单位间的相场与速度后，去均值联合压差 RMS 为 0.506708 Pa，相场协方差份额 98.738%。2.71220 s 则以速度扰动为主。下一轮分开控制步长与扫掠次序。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3b4fa4906612ae65848e37c381f94e5778390aa1/docs/GAP-FVM-TWOPHASE/HYSING-ACCEPTED-PEAK-PRESSURE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/f8bf784f54026c006f6c22060103e5ee68269c88/docs/HYSING-ACCEPTED-PEAK-PRESSURE.md)
