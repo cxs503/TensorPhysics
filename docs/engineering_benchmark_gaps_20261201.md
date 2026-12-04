@@ -507,3 +507,7 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 ### LVIRA 气泡裙部的网格与末秒时间步复验
 
 - Hysing 工况二采用 LVIRA 界面重构，末秒步长减半。在每直径 24、32 格上，三组公开轮廓的平均裙部面积对称差分别从 46.34805 变为 46.36004 cm²、从 37.72029 变为 37.71409 cm²。32 格接受步从 11886 增至 15896，对三组参考均值的速度 RMS 从 2.37353 降至 2.36451 mm/s。本组网格从 24 加密到 32 格的面积差变化超过 8.6 cm²，远大于固定网格上末秒时间步减半的变化。正在按高度区间核对相通量转移。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f91237fade54b075a74d4090fab3cb9bb4c9e048/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-LAST-SECOND-STEP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/62b390cfe8d39b25fd2eaaa235597de86e7c55f5/docs/HYSING-LVIRA-LAST-SECOND-STEP.md)
+
+### 末秒时间步对两条气泡裙部轮廓的直接影响
+
+- 对同一组 LVIRA 轨迹的气相多边形直接求交。每直径 24 格，按 Youngs 观察时原时间步与末秒半步长轮廓的对称差为 2.18126 cm²，对三参考的平均误差仅增加 0.01199 cm²；改按 LVIRA 观察，对称差为 1.83789 cm²，平均误差反而减少 0.14413 cm²。32 格两种观察得到的对称差分别为 0.99763、1.80294 cm²。后续形状结论要同时报告观察方法、两条轮廓间的变化和对参考的偏差。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3f4df289925a06bb1c58fc13404d2165eaccdd91/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-PAIRED-OUTLINES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b1cad542fa79926007734e333e896f284c6ff060/docs/HYSING-LVIRA-PAIRED-OUTLINES.md)
