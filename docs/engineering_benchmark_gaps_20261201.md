@@ -488,6 +488,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 船型清单与文献表格明确给出 1:40。此前从几何推算的约 39.73 仅作历史诊断。模型宽度 1.125 m、吃水 0.4125 m 与表值一致，模型排水体积 2.7870296875 m³ 与表值相差 29.7 mL。历史重建低估 18.27710%，当前设计水线几何的 1% 门槛仍待原始 IGES 复验。[求解器归档](https://github.com/cxs503/TensorCAD/blob/3b3989545fca358d7a27d86195618076589235d3/docs/benchmarks/jbc-design-scale/README.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/c8dfb4ca2676845f421f927358ef3b296701d050/docs/JBC-DESIGN-MODEL-REFERENCE.md)
 
+重新生成 JBC 船型配置时现已从文献明确给出的 280/7 m 读取比例 40。将历史水下几何从 39.728496 等比放大至 40，仅能解释 1.68696 个百分点的排水误差，余差为 −16.59015%。固定吃水处重新截取水下体积仍待原始文件。[求解器复算](https://github.com/cxs503/TensorCAD/blob/585b001430c2b26e8e2682fac0801054dfe2ebe2/docs/benchmarks/jbc-design-scale/README.md) · [中文练习](https://github.com/cxs503/TensorAcademy/blob/9297f914280d798c57e070a9309c7532e415b3b2/docs/JBC-DESIGN-MODEL-REFERENCE.md)
+
 ### Hysing 工况二的 SI 步长估计
 
 在每直径 8 格的独立三秒积分中，以 SI 估计步长后，四次黏性迭代的去均值最大压差由 2.15669×10⁻⁵ 降为 5.80777×10⁻⁶ Pa；零次迭代则由 2.07960×10⁻⁶ 增至 1.15730×10⁻³ Pa。暂保留可选开关，默认设置沿用原有估计。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3675d42f9e297c849a84ff95a7d80e1986c9dc7e/docs/GAP-FVM-TWOPHASE/HYSING-SI-STEP-ESTIMATOR.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/73af95e422b6e67bea5b78da4563fbd4bcbf2ee4/docs/HYSING-SI-STEP-ESTIMATOR.md)
