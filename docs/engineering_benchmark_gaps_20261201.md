@@ -503,3 +503,7 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 ### 黏性步长缩放与单位压力误差的网格依赖
 
 - Hysing 工况二，使用两套单位独立选步。0.1 s 的全部 8、16 格配对，去均值最大压差均低于 5.6×10⁻¹¹ Pa。三秒末态，四次正对角缩放使每直径 8 格的最大压差由 2.07960×10⁻⁶ 升至 2.15669×10⁻⁵ Pa，16 格则从 1.07121×10⁻⁴ 降至 2.86006×10⁻⁵ Pa。两套单位的接受步数在各组内部一致。下一项核对实际轨迹中毛细与对流黏性约束各自主导的步数和时长。[求解器归档](https://github.com/cxs503/TensorFVM/blob/313e27a41321c1d4baecbde6f5e57827b0a9c6bb/docs/GAP-FVM-TWOPHASE/HYSING-SCALED-VISCOUS-UNIT-CLOCKS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/9cf137fa71bb8d797833fe349bcee539a98f5ca5/docs/HYSING-SCALED-VISCOUS-UNIT-CLOCKS.md)
+
+### LVIRA 气泡裙部的网格与末秒时间步复验
+
+- Hysing 工况二采用 LVIRA 界面重构，末秒步长减半。在每直径 24、32 格上，三组公开轮廓的平均裙部面积对称差分别从 46.34805 变为 46.36004 cm²、从 37.72029 变为 37.71409 cm²。32 格接受步从 11886 增至 15896，对三组参考均值的速度 RMS 从 2.37353 降至 2.36451 mm/s。本组网格从 24 加密到 32 格的面积差变化超过 8.6 cm²，远大于固定网格上末秒时间步减半的变化。正在按高度区间核对相通量转移。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f91237fade54b075a74d4090fab3cb9bb4c9e048/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-LAST-SECOND-STEP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/62b390cfe8d39b25fd2eaaa235597de86e7c55f5/docs/HYSING-LVIRA-LAST-SECOND-STEP.md)
