@@ -777,3 +777,10 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - 初版在每直径 8 格的 Hysing 工况二中，从静止推进 3 s。三组公开参考的上升速度均值 RMS 偏差为 12.8565 mm/s，裙部平均对称差为 183.3495 cm²。SI 和换算单位各接受 775 与 774 步，终态最大去均值压差为 16.5057 Pa。[求解器](https://github.com/cxs503/TensorFVM/pull/1570) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/688)
 - 冻结每直径 8、16、24、32 格的独立归档终态，检验气液互换、左右反射和网格转置。修正消除可辨识轴向的符号选择和数值中位区间的假分裂，具有非恒定八邻格的样本中最大法向差不超过 4.74×10⁻¹²。16 格一个仅有中心单元含气的 3×3 区域没有足够方向信息，全样本误差保留该例。[求解器](https://github.com/cxs503/TensorFVM/pull/1571) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/689)
 - 对完整 3 s 轨迹作两次独立复算，修正后两套单位均接受 774 步，最大去均值压差降至 3.56230×10⁻⁵ Pa，最大气相分数差降至 3.90549×10⁻⁷。但速度 RMS 为 12.9494 mm/s，裙部平均面积差为 191.0307 cm²，两项物理误差均未优于初版。继续沿相同配置比较 16 格轨迹，独立检验速度与密度参考量对单位回归的影响。[求解器](https://github.com/cxs503/TensorFVM/pull/1572) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/691)
+
+### Hysing 工况二的单位与压力投影，DH36 的承载区间
+
+- **单位回归。** 每直径 8 格的初版绝对残差 LVIRA，在长度参考量固定为 0.5 m 时，将速度参考量从 0.5 改为 0.7 m/s，终态去均值最大压差从舍入量级升至 16.505715 Pa。对密度参考量 1000 和 1024 kg/m³ 都复现了这一变化。四个组合各重复两次。[benchmark](https://github.com/cxs503/TensorFVM/pull/1574) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/694)
+- **局部气量。** 每直径 16 格的终态有一个孤立混合单元，含气 1.650309 mm²。单步四向输运验证了其守恒区间。另行规定三个重心后，用线性规划核对六种扫掠宽度的 36 个几何界端点。下一项物理验收仍以三组参考的整泡上升速度和裙部面积为准。[benchmark](https://github.com/cxs503/TensorFVM/pull/1573) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/693) · [benchmark](https://github.com/cxs503/TensorFVM/pull/1575) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/695)
+- **压力投影。** 每直径 32 格、11895 个接受步，预测与投影的速度增量在后半程显著抵消。1.5–2.25 s 的平均速度对三组参考低 2.52131 mm/s，2.25–3 s 高 2.50824 mm/s。整段平均会掩盖偏差变号，后续网格比较应保留两个时窗。[benchmark](https://github.com/cxs503/TensorFVM/pull/1576) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/697)
+- **钢板极限载荷。** DH36 三种板的子片弯矩控制均提高了可认证下界。0.75 × 2.4 m 板从 2.41819 提高到 2.43080 MPa，与独立运动学上界的间距占上界 23.3011%，仍是这三块板中最大的区间。四组虚功残差在各板上均低于 1.2×10⁻⁹ N。[benchmark](https://github.com/cxs503/TensorFEM/pull/1514) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/696)
