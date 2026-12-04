@@ -639,3 +639,7 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### 16 格 Hysing 接收界面投影区间的曲率平均
 
 固定同一整段最小二乘拟合，把接收界面的中点曲率改为投影区间均值。每直径 16 格，速度 RMS 从 3.968803 变为 3.968105 mm/s，3 s 裙部平均对称差从 61.6380 降至 60.3573 cm²。独立换算单位的最大去均值压差从 8.7661×10⁻⁵ 降至 1.9681×10⁻⁶ Pa，变化方向与之前的 8 格单位试验相反。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/e1207af7dc21124e183033191c525cc8a2b11837/docs/GAP-FVM-TWOPHASE/HYSING-PROJECTED-CURVATURE-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/00fa2830f2705f70416343b5863ff1b4f7a4a397/docs/HYSING-PROJECTED-CURVATURE-16.md)
+
+### JBC 型值表与水线站位读数
+
+20 条浸水水线给出 765 个有完整 7 m 窗口的站位记录。中心插值与表值的 RMS 差为 0.7541 m，窗口最大半宽的 RMS 差为 0.1247 m。船艏 80 个记录分别为 1.5258 m 和 0.3170 m。公开水线和型值表来自同一几何，局部 RMS 差仅检验取样口径，仍需独立船体曲面核对。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/f5ce01c8a7aa391d2d74e401c625d1f4e7c7ad47/docs/benchmarks/jbc-design-scale/STATION-ORDINATES.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4e33ba930b1a59965e0acaccfa8df303b01d3825/docs/JBC-STATION-ORDINATES.md)
