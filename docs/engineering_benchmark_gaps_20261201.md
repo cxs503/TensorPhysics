@@ -555,3 +555,9 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 ### 弹性梁自由端面的压力贡献
 
 在两份 35 s 变形梁检查点及直梁上，用外侧粒子重构解析端面压力，节点载荷对独立 Gauss 积分的误差均低于 3.2×10⁻¹⁷ N/m。在同一 35 s 检查点分别重放 240 步，增加自由端面压力后整体升力系数半幅从 122.29502 变为 104.33316。该窗口长 0.2496 s，下一项为恢复独立短窗后完整比较 35–45 s 的升力、梁尖半幅与周期性。[TensorSPH](https://github.com/cxs503/TensorSPH/blob/4113d5b78cf761030b06ad4728dadd2ca4a6dc81/docs/xval_fsi2/EXPOSED-TIP-PRESSURE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4b6a5b61dea3851486ad5a9847333590d5aee60f/docs/EXPOSED-TIP-PRESSURE.md)
+
+### Hysing 局部曲率、条带排空与离散元负载核验
+
+- Hysing 工况二每直径 8 格时，把局部曲率评价点移到本格 PLIC 线段中点，三组参考平均速度的 RMS 误差从 17.0193 增至 17.0695 mm/s，裙部面积差从 171.114 增至 171.590 cm²。保留拟合原点默认值，继续复算每直径 16 格。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/ec40df6105ddbdf5711b0f43219eabc59f4c4e73/docs/GAP-FVM-TWOPHASE/HYSING-FACET-MIDPOINT-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b3e5b779005814237c3eed887878b5cda9e4a420/docs/HYSING-FACET-MIDPOINT-8.md)
+- LVIRA 在 2–3 s 减半时间步后，y = 0.625–0.6875 m 条带的末态气相面积在每直径 24 格时为 16.08007 cm²，在 32 格时为零；三组独立参考为 4.48427–18.16348 cm²。32 格在 2.25–2.50 s 排空，时间步减半未恢复该条带气相。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/afcda4ab668476fa2ecafab85e3ea19c4a888ead/docs/GAP-FVM-TWOPHASE/HYSING-LVIRA-LATE-STEP-BAND-TRANSFER.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/f15f3ba69140845e11aadec2f6c7e1bba30a5272/docs/HYSING-LVIRA-LATE-STEP-BAND-TRANSFER.md)
+- TensorDEM 的 47³ 晶格包含 1,290,898 条永久黏结，解析计数误差为零。两步后未黏结重叠数为零，旧实现与批量初始化的有序黏结、位置和速度哈希一致。历史 CPU 耗时 3.9736 s/步。GPU 两秒门槛和断键后活动接触的吞吐量仍待测量。[TensorDEM](https://github.com/cxs503/TensorDEM/blob/3a8a785fd2166831c61df08ac5283b9eb9d4129c/docs/benchmarks/bonded-100k/README.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/1c694671dc8d4ed586c4701fd266e8dacff6bb54/docs/DEM-BONDED-WORKLOAD.md)
