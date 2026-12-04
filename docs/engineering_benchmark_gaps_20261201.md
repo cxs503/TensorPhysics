@@ -666,3 +666,7 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 每直径 48 格的 Hysing 两工况，0–3 s 总气体面积相对首样本的峰值漂移分别为 7.36×10⁻¹¹ 和 2.27×10⁻¹⁰ cm²。面积通过本次守恒检查，裙部位置误差需继续按独立轮廓验收。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/f52045f5d3ef4ba635ee6bc0d7783caebff0eefd/docs/GAP-FVM-TWOPHASE/HYSING-AREA-CONSERVATION.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/746d355ba8b81519a4530409415eb236f616eef7/docs/HYSING-AREA-CONSERVATION.md)
 
 2 × 1 m 板中央方斑的静力场与屋脊机制仍相差 89.306 kPa。斑外对角线贡献 83.927 kPa，占 93.98%，中央屋脊仅占 0.192 kPa。下一步优先在斑外未加载区检查对角线的法向弯矩。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/e27dd6171c9c5e8911a9db4574e24dd623641a94/docs/DH36-HINGE-WORK-GAP.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/2d05937f9d695902c1bdc7dcbf3220ea4235a82f/docs/DH36-HINGE-WORK-GAP.md)
+
+### DH36 钢板铰线法向与最小主弯矩
+
+中央方斑载荷下，斑外对角线的 83.927 kPa 虚功差中，56.733 kPa 来自铰线法向与最小主弯矩方向不一致，27.194 kPa 来自最小主弯矩距负塑限的余量。长条斑的方向项占该区域差距的 72.08%。下一次拟合将同时调整平衡弯矩分量，并用全板屈服条件重新认证。现有上下界保持为 1.959638–2.048945 MPa（中央方斑）。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/96d3932ddba2f572e86317367bed483cc47287e2/docs/DH36-PRINCIPAL-HINGE-GAP.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/17e817805cae918c791850646cda8d0cd3098612/docs/DH36-PRINCIPAL-HINGE-GAP.md)
