@@ -652,3 +652,11 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 
 - 每直径 16 格，密度单位改为 999 kg/m³ 时，以换算后的材料重新计算比值会改变独立时钟下的三秒末态。原算法的体积分数最大末态差为 5.8741e-05，速度最大末态差为 0.00024701 m/s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/5c89e9c9771011d55c1db1bef190b2add0df6c8b/docs/GAP-FVM-TWOPHASE/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/bba16c6f632c757cbc482d39f4be5e2c70331a3a/docs/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md)
 - 使用已发表 SI 材料先计算密度比、单位液相密度的黏性系数和毛细系数后，基准应力和平面应力重建分别走完 2996 和 2997 个独立步；两种密度单位的每步时间、速度和界面场均一致，恢复为 Pa 的压力峰值差为 2.274e-13 Pa。原有 SI 轨迹和三组参考的物理误差均保留，下一项验收继续考核三秒裙部的实际交集。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ae5c6d4753dc347a25ec0c4f319ea3fc59e2eec6/docs/GAP-FVM-TWOPHASE/HYSING-CANONICAL-MATERIAL-UNITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/2b4d702c1ab9462448483e01deacc41126dbfb07/docs/HYSING-CANONICAL-MATERIAL-UNITS.md)
+
+### 用同一外部求解器的逐级结果衡量 Hysing 对标差异
+
+两工况共 22 份公开时间序列。在工况二的 1.5–3 s，FreeLIFE 和 MooNMD 最后两级的速度 RMS 差分别为 6.081 和 0.118 mm/s，每直径 48 格的 TensorFVM 对两组最细解分别为 6.022 和 1.422 mm/s。三个组的圆度误差均超过相应参考最后一次细化的变化。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a9206ae7adbd693b00f23d66f7d767f403d44545/docs/GAP-FVM-TWOPHASE/HYSING-PUBLISHED-REFINEMENT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/8362871de0b7fb204a7bc101f046a5e0a912c4ad/docs/HYSING-PUBLISHED-REFINEMENT.md)
+
+工况二的九份公开轮廓显示，TP2D、FreeLIFE 最后两级的裙部面积差分别为 24.905、70.787 cm²，同一 TensorFVM 48 格轨迹对其最细轮廓分别为 23.395、53.026 cm²。MooNMD 只发布了一级末态轮廓。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/29c5eeb1ea004164c95bc278a9cd0c437151d1c2/docs/GAP-FVM-TWOPHASE/HYSING-PUBLISHED-SHAPE-LEVELS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b672c7280ae992863341d3af83d4ec240a923eb5/docs/HYSING-PUBLISHED-SHAPE-LEVELS.md)
+
+按抛物线弧长平均拟合曲率后，8 格的速度 RMS 从 17.0782 降至 17.0709 mm/s，裙部差从 171.0643 增至 171.0773 cm²，跨单位最大去均值压差从 9.25×10⁻⁶ 降至 1.13×10⁻⁷ Pa。继续在 16 格上分别检验几何和物理误差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/7d7adf44881624221b6c680366de3f61b49cab34/docs/GAP-FVM-TWOPHASE/HYSING-ARC-MEAN-CURVATURE-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/6cb896e4df26153d3f378ff668ce0ec6411f3456/docs/HYSING-ARC-MEAN-CURVATURE-8.md)
