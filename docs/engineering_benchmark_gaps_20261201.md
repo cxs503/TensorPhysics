@@ -581,3 +581,11 @@ IN99-N01 的 Eo=10 档黏度比为 55，槽宽四个直径；Hysing 工况一对
 在每直径 24 格的拟合原点基线上，时间步减半使跨单位最大压差从 0.128401 降至 0.036025 Pa，而物理裙部面积差从 44.8875 增至 54.9997 cm²。分别判读物理误差与跨单位误差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/84f364658343cbc305fea46a480c354c6e311bdf/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-HALF-STEP-24.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d1b90c41a8fa9d2a58b9da1b589478660514b37a/docs/HYSING-WEIGHTED-FRAME-HALF-STEP-24.md)
 
 对同一 DH36 平衡场自适应细分 Bernstein 控制块。2 × 1 m 板全板受压的下界增至 0.524836 MPa，距运动学上界 0.8145%。中央方斑工况的固定场在双精度下到达其幅值上限，剩余 4.3586% 的区间需改变弯矩场或改进运动学界。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/9c5a90796a2521ba1c350822f79ce9985b54b256/docs/DH36-FIXED-FIELD-CERTIFICATE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/bc4d6b82135aa25716aca8c4f12c209ed2ba980f/docs/DH36-FIXED-FIELD-CERTIFICATE.md)
+
+### 界面线段积分与十万颗粒加载接触
+
+Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最大压差从 6.7093×10⁻⁶ 降至 1.0731×10⁻⁷ Pa，但速度 RMS 从 17.0695 增至 17.1589 mm/s，裙部面积差从 171.59 增至 171.96 cm²。下一项复算每直径 16 格。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/c3b825f208077208f2f01253af28eda8dbf0e7e8/docs/GAP-FVM-TWOPHASE/HYSING-INTEGRATED-SEGMENT-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/6c97a271814677f4a6fa7d2ac43f266afb8021c1/docs/HYSING-INTEGRATED-SEGMENT-8.md)
+
+47³ 离散元预裂晶格含 2,209 个同时受力的颗粒接触。0.002 m 压入时右半试样受力 22,090 N，接触势能 22.09 J，第一步冲量 0.744824 N·s；逐节点最大力误差 5.07×10⁻¹⁴ N。[TensorDEM](https://github.com/cxs503/TensorDEM/blob/7ac501dc814f6b7e7ef45c80d43048c23844eca5/docs/benchmarks/bonded-100k/LOADED-PLANE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/cd3a5a2da4eac0f00f2e72d2d13c31c5ce008823/docs/DEM-PRECRACKED-LOADED-PLANE.md)
+
+按分桶坐标复用候选对，在四轮交错 CPU 比较中得到相同力学结果。完整工况进程 CPU 时间中位数从 10.382 变为 4.836 s；单步墙钟中位数从 4.821 变为 2.221 s。CUDA 两秒门槛仍待实机验收。[TensorDEM](https://github.com/cxs503/TensorDEM/blob/6d88926a478fd12d598ef0fc9cad60f37201d1ec/docs/benchmarks/bonded-100k/CELL-CACHE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/f947a16ec5d14c8b1f2cabcdf8afd8545e3181e9/docs/DEM-CONTACT-CELL-CACHE.md)
