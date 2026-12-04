@@ -613,3 +613,9 @@ Youngs 每直径 32 格加密到 48 格，1.5–2.25 s 的平均速度相对三�
 ### Hysing 每个接受步的速度变化与时间窗入口偏差
 
 每直径 8 格的工况二，在 1.75–2 s 时间窗入口相对三组均值快 14.142 mm/s，窗内平均偏差却为 −3.969 mm/s。速度场变化对窗内时间平均贡献 +24.439 mm/s，气相权重变化贡献 −36.911 mm/s，参考平均增量为 +5.640 mm/s。六个等长窗口中，这一段相对入口的误差向负方向变化最多。从静止重放两次，每步通过独立归档的时刻与上升速度核对。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/ca2e6cf1926c2043175f7de05100f4f2a220a9ae/docs/GAP-FVM-TWOPHASE/HYSING-WINDOW-RISE-INCREMENTS-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d64c64444bb535b1d80fb76dc84658e8960704d8/docs/HYSING-WINDOW-RISE-INCREMENTS-8.md)
+
+### Hysing 局部界面重构与 JBC 龙骨截面约束
+
+每直径 8 格的 Hysing 工况二，在 1.75–2 s 的步起点切换为 ELVIRA，恢复 Youngs 后 2.25–3 s 的速度均值偏差从 −18.6339 降至绝对值为 9.8926 mm/s 的负偏差。但 3 s 裙部平均对称差从 176.9326 增至 215.8242 cm²。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/44d0030ed66aad7475a12a8d23a518f15ba42c08/docs/GAP-FVM-TWOPHASE/HYSING-LOCAL-TRANSPORT-WINDOW-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4a90dd8b2a9237823360bd45c44b787bdd311f61/docs/HYSING-LOCAL-TRANSPORT-WINDOW-8.md)
+
+JBC 的公开剖面在 41 个站位中有 38 个含 z=0 的采样点。以各站观测到的最大半宽作该站龙骨外半宽的下界，双线性积分的排水区间收紧至 181,355.86–185,054.61 m³。下界高于全船独立参考 1.674%。在这些点属于有效船壳的前提下，补齐剩余空白不能达到 1% 目标。下一项须检查截面裁剪及站间插值。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/cc046318ec2f7e708c1530e450e468740bcb428b/docs/benchmarks/jbc-design-scale/KEEL-SECTION-SUPPORT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/7a924ddc8e333659eee1ca2e89ce6e5bf7ad52d9/docs/JBC-KEEL-SECTION-SUPPORT.md)
