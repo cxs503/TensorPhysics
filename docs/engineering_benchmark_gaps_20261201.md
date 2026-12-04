@@ -382,3 +382,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - Hysing 工况二推进至 3 s，每直径 16 格时，以三个研究组平均速度为参照，长度加权供体与加权拟合坐标系组合使速度 RMS 误差由 4.06200 降至 3.92497 mm/s，末态裙部对称面积差由 54.84906 增至 62.95257 cm²。组合方案在两套单位下恢复到 SI 的末态最大压力差为 0.00001259 Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ab65cfaa8bea1141ebe36cc74cf082597f15015d/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-FRAME-CASE2.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/a823932138f7dab423582fe2c3884db877427ef0/docs/HYSING-LENGTH-FRAME-CASE2.md)
 - DH36 板：将屈服控制子区域沿两个方向分别二分，保持同一连续弯矩场基底。狭长载荷斑的可行下界为 1.877051 MPa，与独立运动学上界的相对区间 1.351%。中央方斑保留既有较强下界。[求解器归档](https://github.com/cxs503/TensorFEM/blob/47303552348c4c987828b154879e53601933732d/docs/DH36-BISECTED-YIELD-CONTROLS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/8f726c993abc232421699d77ad6b6762446e375c/docs/DH36-BISECTED-YIELD-CONTROLS.md)
+
+### Hysing 工况二的单位控制与薄气层输运
+
+- 每直径 24 格，从静止推进到 3 s。固定长度单位 0.5 m、速度单位 0.7 m/s，把密度单位从 1000 改为 1 kg/m³，两组对照各自与 SI 的末态最大压力差均为 19.78206 Pa。固定密度单位 1000 kg/m³，单独改用 0.5 m/s，末态压差降至 5.68×10⁻¹⁴ Pa，速度和相分数差均为零。常规速度单位下的误差仍待解决。[求解器归档](https://github.com/cxs503/TensorFVM/blob/7710252f98ea06bb6d21f5ebd208362b6320cc82/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-UNIT-FACTOR-CONTROLS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d7b585252e880b4d6bbab37cba652808d64671cf/docs/HYSING-CASE2-UNIT-FACTOR-CONTROLS.md)
+- 固定物理厚度、速度、终点时间和观测面积，加密矩形网格四倍后，4 mm 气层在两个倾角中的较大相对面积 L1 误差仍为 28.36%（ELVIRA），30 mm 气层则为 2.12×10⁻¹³%。该受控试验用于量化平移输运对薄层的影响。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3f83e5e9a3792d97dc9b843ced897fe3aa050726/docs/GAP-FVM-TWOPHASE/PLIC-OBLIQUE-SHEET-REFINEMENT.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e7f4ae07e3c6dbf92c58473fb31bf4f81fc1da7e/docs/PLIC-OBLIQUE-SHEET-REFINEMENT.md)
