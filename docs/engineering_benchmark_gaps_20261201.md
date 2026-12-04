@@ -547,3 +547,7 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 
 - 32 格工况二以线段长度替代混合体积分数权重，裙部面积差从 38.16487 降至 37.61764 cm²。两独立单位轨迹的去均值最大压差从 257.887 降至 126.181 Pa，最大速度差从 0.09227 升至 0.28917 m/s。压力参考量为 490 Pa。[工况与回归](https://github.com/cxs503/TensorFVM/blob/d7dd5ba4c64a2e807382e466732d4f28ae12122b/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-CURVATURE-WEIGHTS-32.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e5dea570996ff90083ec58d44d836048497c696f/docs/HYSING-CASE2-CURVATURE-WEIGHTS-32.md)
 - 同 SI 初值仅四格变化一个浮点间距，保持逐行、逐列的气相库存不变。每直径 8 格的三秒最大去均值压差为 2.43981e-06 Pa，同网格跨单位对照为 2.0796e-06 Pa。每直径 16 格的三秒最大去均值压差为 0.000112589 Pa，同网格跨单位对照为 0.000107121 Pa。使用相同的四格扰动在 32 格上复核两种曲率加权。[工况与回归](https://github.com/cxs503/TensorFVM/blob/ea8ded69846b1f03e4159f97ff1d8e91cd0f6c0a/docs/GAP-FVM-TWOPHASE/HYSING-BALANCED-PHASE-ULP-8-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/509ca1df74d3f5b856ac59bca6e4a984b8ce1f0f/docs/HYSING-BALANCED-PHASE-ULP-8-16.md)
+
+### JBC 在设计吃水下的型值覆盖
+
+独立公开型值在 280 m 两垂线之间给出 41 个站位。用 45 m 型宽约束 41 个龙骨半宽和尾垂线上另 15 个缺测半宽，16.5 m 吃水的双线性插值体积为 177,908.05 至 185,054.61 m³。龙骨缺测贡献区间宽度 5,197.50 m³，尾站另贡献 1,949.06 m³。相对全船参考 178,369.9 m³，两个端点偏差为 −0.259% 和 +3.748%。优先补齐龙骨与尾站，并用原始 IGES 验证垂线外几何、裁剪和 1% 全船体积门槛。[工况与独立积分](https://github.com/cxs503/TensorCAD/blob/d79169c71a563a61cba02096399f62adf87924d3/docs/benchmarks/jbc-design-scale/OFFSET-COVERAGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/9bababfeffb2390cf46ef8807a9ba00a730458e8/docs/JBC-OFFSET-COVERAGE.md)
