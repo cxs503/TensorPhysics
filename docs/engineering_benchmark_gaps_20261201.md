@@ -660,3 +660,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 工况二的九份公开轮廓显示，TP2D、FreeLIFE 最后两级的裙部面积差分别为 24.905、70.787 cm²，同一 TensorFVM 48 格轨迹对其最细轮廓分别为 23.395、53.026 cm²。MooNMD 只发布了一级末态轮廓。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/29c5eeb1ea004164c95bc278a9cd0c437151d1c2/docs/GAP-FVM-TWOPHASE/HYSING-PUBLISHED-SHAPE-LEVELS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b672c7280ae992863341d3af83d4ec240a923eb5/docs/HYSING-PUBLISHED-SHAPE-LEVELS.md)
 
 按抛物线弧长平均拟合曲率后，8 格的速度 RMS 从 17.0782 降至 17.0709 mm/s，裙部差从 171.0643 增至 171.0773 cm²，跨单位最大去均值压差从 9.25×10⁻⁶ 降至 1.13×10⁻⁷ Pa。继续在 16 格上分别检验几何和物理误差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/7d7adf44881624221b6c680366de3f61b49cab34/docs/GAP-FVM-TWOPHASE/HYSING-ARC-MEAN-CURVATURE-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/6cb896e4df26153d3f378ff668ce0ec6411f3456/docs/HYSING-ARC-MEAN-CURVATURE-8.md)
+
+### Hysing 总面积与 DH36 钢板的局部铰线虚功
+
+每直径 48 格的 Hysing 两工况，0–3 s 总气体面积相对首样本的峰值漂移分别为 7.36×10⁻¹¹ 和 2.27×10⁻¹⁰ cm²。面积通过本次守恒检查，裙部位置误差需继续按独立轮廓验收。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/f52045f5d3ef4ba635ee6bc0d7783caebff0eefd/docs/GAP-FVM-TWOPHASE/HYSING-AREA-CONSERVATION.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/746d355ba8b81519a4530409415eb236f616eef7/docs/HYSING-AREA-CONSERVATION.md)
+
+2 × 1 m 板中央方斑的静力场与屋脊机制仍相差 89.306 kPa。斑外对角线贡献 83.927 kPa，占 93.98%，中央屋脊仅占 0.192 kPa。下一步优先在斑外未加载区检查对角线的法向弯矩。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/e27dd6171c9c5e8911a9db4574e24dd623641a94/docs/DH36-HINGE-WORK-GAP.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/2d05937f9d695902c1bdc7dcbf3220ea4235a82f/docs/DH36-HINGE-WORK-GAP.md)
