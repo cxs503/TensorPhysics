@@ -1,0 +1,27 @@
+{
+  "mission_id": "m30115",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "shakedown_to_first_yield_ratio": 2.0
+  },
+  "got": {
+    "shakedown_to_first_yield_ratio": 2.0
+  },
+  "rel_error": {
+    "shakedown_to_first_yield_ratio": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "shakedown_to_first_yield_ratio"
+  },
+  "repro_cmd": "python benchmarks/TP-MELAN-TWOBAR/run.py --sy 3.55e+08 --A 0.01 --P1 3.55e+06",
+  "artifacts": [
+    "benchmarks/TP-MELAN-TWOBAR/case.json",
+    "benchmarks/TP-MELAN-TWOBAR/run.py",
+    "benchmarks/TP-MELAN-TWOBAR/verdict.json",
+    "artifacts/TP-MELAN-TWOBAR/results.json",
+    "artifacts/TP-MELAN-TWOBAR/twobar_melan.png"
+  ],
+  "notes": "Reference re-verified before running (step 0): standalone 2-var LP and the analytic feasibility condition sigma_min+sigma_max<=2*sigma_y both give P2_max=2*A*sy=7.1e+06 N, P_first_yield=A*sy=3.55e+06 N, ratio=2.0000000000 -- design value confirmed, no correction needed. Implementation under test = two_bar_melan_shakedown_lp (genuine 2-variable LP, scipy linprog HiGHS, status=0); the pre-existing two_bar_melan_shakedown is closed-form and is used only as cross-check (abs_dev_ratio=0.00e+00). LP: P2_max=7.1e+06 N, P_first_yield=3.55e+06 N, rho_opt=1.775e+08 Pa (= sy - sigma_min, analytic optimum). rel_error=0.000e+00 <= 0.01 -> PASS. Sensitivity: (1) P1/(A*sy) sweep 0.1..1.9, max|LP ratio - 2.0|=6.66e-16 (invariant ratio confirmed); (2) solver highs vs highs-ds ratio spread = 0.00e+00. "
+}

@@ -1,0 +1,27 @@
+{
+  "code": "TP-MELAN-TWOBAR",
+  "title": "Two-parallel-bar cyclic plasticity: LP-based Melan shakedown load factor vs the classic invariant ratio shakedown/first-yield = 2.0",
+  "physics": "Two equal bars in parallel carry a constant load P1 plus a cyclic load P2 in [0, P2_max]. Melan's static shakedown theorem requires a self-equilibrating residual stress field that keeps both bars elastic over the whole cycle. Verify the LP-computed shakedown limit against the classic closed-form ratio.",
+  "params": {
+    "A_m2": 0.01,
+    "P1_N": 3550000.0,
+    "n_bars": 2,
+    "sigma_y_Pa": 355000000.0,
+    "yield_criterion": "Tresca / |sigma| <= sigma_y per bar"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "Melan (1938) static shakedown theorem applied to the classic two-parallel-bar benchmark: for P1 = A*sigma_y the shakedown limit is P2_max = 2 A sigma_y and first yield occurs at P2 = A sigma_y, giving the invariant ratio shakedown/first_yield = 2.0; standard plasticity textbook result (Melan 1938 'Zur Plastizitaetsgrenze'; Polak & Szabo, 'Plasticity: Theoretical and Applied')",
+      "locator": "src/tensorphysics/ice_plasticity/shakedown_melan.py two_bar_melan_shakedown / verify_two_bar_shakedown; independently recomputed: P2_max=7.10e6 N, P_first_yield=3.55e6 N, ratio=2.0000000000",
+      "quantity": "shakedown_to_first_yield_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "shakedown_to_first_yield_ratio"
+  },
+  "suggested_command": "python benchmarks/TP-MELAN-TWOBAR/run.py --sy 355e6 --A 0.01 --P1 3.55e6",
+  "compute_estimate": "~1 min CPU (small LP via scipy linprog)"
+}

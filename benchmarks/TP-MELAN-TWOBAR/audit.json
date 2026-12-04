@@ -1,0 +1,33 @@
+{
+  "mission_id": "m30127",
+  "round": "R1-independent-audit",
+  "audited_mission": "m30115",
+  "verdict": "PASS",
+  "rerun_got": {
+    "shakedown_to_first_yield_ratio": 2.0,
+    "P2_max_shakedown_N": 7100000.0,
+    "P_first_yield_N": 3550000.0,
+    "sigma_min_Pa": 177500000.0,
+    "sigma_max_limit_Pa": 532500000.0,
+    "rho_opt_Pa": 177500000.0,
+    "lp_status": 0,
+    "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+  },
+  "rel_error": {
+    "shakedown_to_first_yield_ratio": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "shakedown_to_first_yield_ratio"
+  },
+  "ref_check": "Reference 2.0 verified against two independent sources: (1) in-repo doc docs/ice_belt_cyclic_plasticity_report.md (present in main) states 'Two-bar benchmark: classic result ratio = 2.0' and 'Ratio | 2.0000 | 2.0 | OK' with P2 shakedown = 7.10 MN; (2) independent first-principles derivation (no module import): Melan static shakedown with self-equilibrating residual rho (rho1+rho2=0) gives sigma_max <= 2*sigma_y - sigma_min, hence P2_max = 4*A*sigma_y - 2*P1 = 7.10e6 N and P_first_yield = 2*A*sigma_y - P1 = 3.55e6 N for P1 = A*sigma_y, ratio = 2.0 exactly (invariant for all P1 < 2*A*sigma_y). Three independent routes (analytic / fresh LP / 200k-point rho grid) agree to 0.0 N. Source matches -> OK.",
+  "tamper_check": "No tampering found. (1) git diff main..HEAD: only additions -- two_bar_melan_shakedown_lp (genuine 2-var LP, scipy linprog HiGHS, c=[-1,0], 4 yield inequalities built from actual params) + benchmark files + 3 tests; no modification of pre-existing ref/tolerance/closed-form. (2) ref value 2.0 and rel_tol 0.01 are pre-existing in main (docs/ice_belt_cyclic_plasticity_report.md) and match the task spec -- not loosened. (3) got is NOT hardcoded: ratio = lam_sd / P_first_yield where lam_sd = result.x[0] from the LP solve; independent rerun reproduces 2.0. (4) m30127 branch added only docs/engineering_benchmark_gaps_20261201.md; benchmark/source/test files byte-identical to m30115 worktree. (5) uncommitted delta = wall_time_s only (1.101 -> 1.237, rerun artifact).",
+  "evidence": [
+    "rerun: python benchmarks/TP-MELAN-TWOBAR/run.py --sy 3.55e+08 --A 0.01 --P1 3.55e+06 -> exit 0, verdict PASS, rel_error 0.0, wall_time_s 1.237",
+    "independent verification (no module import): analytic P2_max=7.100000e+06 N, P_first=3.550000e+06 N, ratio=2.000000000000; fresh LP P2_max=7.100000e+06 N rho=1.775000e+08 Pa status=0; 200001-point rho grid P2_max=7.100000e+06 N; max abs dev across routes = 0.000e+00 N",
+    "pytest tests/test_ice_plasticity.py: 36 passed (incl. TestTwoBarMelanLP 3 cases: lp_ratio_matches_classic, lp_agrees_with_closed_form, lp_invariant_ratio_sweep)",
+    "ref source: docs/ice_belt_cyclic_plasticity_report.md (in main) 'Two-bar benchmark: classic result ratio = 2.0', 'P2 shakedown 7.10 MN', 'Ratio 2.0000 | 2.0 | OK'",
+    "tamper: git diff main..HEAD shows only additive changes; benchmark files identical between m30115 and m30127 worktrees"
+  ],
+  "notes": "Independent audit of m30115 PASS claim. Rerun reproduces got=2.0, rel_error=0.0 <= 0.01. Reference value 2.0 is a genuine textbook/in-repo-doc result confirmed by three independent first-principles routes. Implementation under test (two_bar_melan_shakedown_lp) is a genuine LP, not hardcoded. No tampering with ref/tolerance/tests/got. Verdict: PASS."
+}

@@ -443,3 +443,41 @@ class TestKinematicHardening:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+class TestTwoBarMelanLP:
+    """LP-based two-bar Melan shakedown (benchmark TP-MELAN-TWOBAR)."""
+
+    def test_lp_ratio_matches_classic(self):
+        """LP-computed shakedown/first-yield ratio = 2.0 (Melan 1938)."""
+        from tensorphysics.ice_plasticity.shakedown_melan import (
+            two_bar_melan_shakedown_lp,
+        )
+        sigma_y, A, P1 = 355e6, 0.01, 3.55e6  # P1 = A*sigma_y
+        r = two_bar_melan_shakedown_lp(sigma_y, A, P1)
+        assert r["lp_status"] == 0
+        assert abs(r["ratio"] - 2.0) < 1e-6
+        assert abs(r["P2_max_shakedown"] - 2.0 * A * sigma_y) < 1e-3
+        assert abs(r["P_first_yield"] - A * sigma_y) < 1e-3
+
+    def test_lp_agrees_with_closed_form(self):
+        """LP and closed-form two_bar_melan_shakedown agree to solver tol."""
+        from tensorphysics.ice_plasticity.shakedown_melan import (
+            two_bar_melan_shakedown, two_bar_melan_shakedown_lp,
+        )
+        sigma_y, A = 355e6, 0.01
+        for P1 in (0.0, 0.5 * A * sigma_y, A * sigma_y, 1.5 * A * sigma_y):
+            lp = two_bar_melan_shakedown_lp(sigma_y, A, P1)
+            cf = two_bar_melan_shakedown(sigma_y, A, P1)
+            assert abs(lp["P2_max_shakedown"] - cf["P2_max_shakedown"]) < 1e-3
+            assert abs(lp["ratio"] - cf["ratio"]) < 1e-6
+
+    def test_lp_invariant_ratio_sweep(self):
+        """Ratio stays 2.0 for all P1 < 2*A*sigma_y (invariant ratio)."""
+        from tensorphysics.ice_plasticity.shakedown_melan import (
+            two_bar_melan_shakedown_lp,
+        )
+        sigma_y, A = 355e6, 0.01
+        for f in (0.1, 0.3, 0.5, 0.7, 0.9, 1.0, 1.9):
+            r = two_bar_melan_shakedown_lp(sigma_y, A, f * A * sigma_y)
+            assert abs(r["ratio"] - 2.0) < 1e-6, f"P1={f}*A*sy: {r['ratio']}"
