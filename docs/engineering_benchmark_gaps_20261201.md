@@ -377,3 +377,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - Youngs 的物理梯度直接用于单位方格切面时，在 3:1 和 1:3 矩形网格上的解析斜线对照中最大右侧液相占比误差为 0.31333，物理法向最大角误差为 12.095°。修正重构坐标后，12 组算例的面占比误差均小于 2×10⁻¹⁶。[求解器归档](https://github.com/cxs503/TensorFVM/blob/132666be77be55cc1db73baf7bee34b289bcafe1/docs/GAP-FVM-TWOPHASE/PLIC-RECTANGULAR-CELL-COORDINATES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/8f0843be82529314ac395570446e04cba2585d9e/docs/PLIC-RECTANGULAR-CELL-COORDINATES.md)
 - 在 48 个网格比例、法向角、Courant 数符号及扫掠顺序组合中，按实际分裂步推进后用解析半平面积分逐格核对。Youngs 单元分数最大偏差 0.00558，ELVIRA、LVIRA 均低于 2×10⁻¹⁵。统计限定在远离边界的区域。[求解器归档](https://github.com/cxs503/TensorFVM/blob/0743009ac383151ce1068dcfd5ab7f9a85d181c6/docs/GAP-FVM-TWOPHASE/PLIC-OBLIQUE-RECTANGULAR-TRANSPORT.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/cc6063f21f3b6e30ab1956d53ec8be68a73a5ea5/docs/PLIC-OBLIQUE-RECTANGULAR-TRANSPORT.md)
+
+### Hysing 组合加权与 DH36 屈服控制细分
+
+- Hysing 工况二推进至 3 s，每直径 16 格时，以三个研究组平均速度为参照，长度加权供体与加权拟合坐标系组合使速度 RMS 误差由 4.06200 降至 3.92497 mm/s，末态裙部对称面积差由 54.84906 增至 62.95257 cm²。组合方案在两套单位下恢复到 SI 的末态最大压力差为 0.00001259 Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ab65cfaa8bea1141ebe36cc74cf082597f15015d/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-FRAME-CASE2.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/a823932138f7dab423582fe2c3884db877427ef0/docs/HYSING-LENGTH-FRAME-CASE2.md)
+- DH36 板：将屈服控制子区域沿两个方向分别二分，保持同一连续弯矩场基底。狭长载荷斑的可行下界为 1.877051 MPa，与独立运动学上界的相对区间 1.351%。中央方斑保留既有较强下界。[求解器归档](https://github.com/cxs503/TensorFEM/blob/47303552348c4c987828b154879e53601933732d/docs/DH36-BISECTED-YIELD-CONTROLS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/8f726c993abc232421699d77ad6b6762446e375c/docs/DH36-BISECTED-YIELD-CONTROLS.md)
