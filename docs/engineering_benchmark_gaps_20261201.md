@@ -479,3 +479,7 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 ### 放宽黏性步长后的三秒气泡速度与形状
 
 - 四次正对角缩放下，每直径 8 格的接受步数从 767 降到 665，整段速度相对三组均值的 RMS 从 16.40749 降到 16.20277 mm/s。16 格的步数从 3005 降到 2599，速度 RMS 从 4.06200 升到 4.09079 mm/s，裙部平均对称面积差从 54.84906 升到 59.20770 cm²。固定总面积后的空间位置误差从 18.94071 升到 23.29208 cm²，解释了面积差增量中的 4.35137 cm²。两套单位的压力场正在独立复算。[求解器归档](https://github.com/cxs503/TensorFVM/blob/a063fafde80916904595bf6b3c08d3d9c8d0e796/docs/GAP-FVM-TWOPHASE/HYSING-SCALED-VISCOUS-THREE-SECONDS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/db609930fa8c3b5cc3ec8e210c967a6bf921b3ab/docs/HYSING-SCALED-VISCOUS-THREE-SECONDS.md)
+
+### Hysing 工况二每直径 24 格的互补通量
+
+- 在液相占优单元直接用气相通量求差，末态残留微量相的单元数（相分数大于零且不超过 10⁻¹²）由 4206 降到 229。独立 SI 与气泡单位三秒末态最大压差由 19.78206 降到 0.523064 Pa，去均值 RMS 为 0.044975 Pa。对三组独立参考的速度 RMS 由 2.168785 变为 2.168696 mm/s，裙部对称面积差由 56.98719 变为 56.98115 cm²。每直径 32 格的互补通量复算已启动。[求解器归档](https://github.com/cxs503/TensorFVM/blob/2a4fed819e4c3a3a335849c5d02f83ace1358f1b/docs/GAP-FVM-TWOPHASE/HYSING-COMPLEMENTARY-SPLIT-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0f5e26102b96a4d20f90f0a6dca12d39316e692b/docs/HYSING-COMPLEMENTARY-SPLIT-24.md)
