@@ -625,3 +625,7 @@ JBC 的公开剖面在 41 个站位中有 38 个含 z=0 的采样点。以各站
 Hysing 工况二采用加权曲率拟合坐标系。每直径 24 格加密至 32 格时，裙部对称差从 44.8875 降至 35.7954 cm²，速度 RMS 从 2.20037 升至 2.40377 mm/s。两套单位独立推进至 3 s 的最大压差从 0.1284 升至 1.6981 Pa。32 格的混合或相归属不同单元占去均值压力平方误差的 68.216%。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/0b94c489e670f252406e3a22092d56bd1271364d/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-GRID-32.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/53b6ca170c58b91df4592cffb83cfdb0290b4907/docs/HYSING-WEIGHTED-FRAME-GRID-32.md)
 
 JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起点使体积下界降低 2,075.99–2,537.33 m³。四种粗网格下界均落入全船参考的 1% 范围，而保留全部站位时下界仍高 1.674%。优先复查船首 252–280 m 区段的几何与裁剪。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/d5c9cd9dd40467526540d3bc5257c835c1eacbd1/docs/benchmarks/jbc-design-scale/STATION-SPACING.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/5e7a04709c244fa9b933c7bc0a062882f65e4e98/docs/JBC-STATION-SPACING.md)
+
+### 用 JBC 的密集水线检查船首型值
+
+取 x=252–279 m、z=0.825–16.5 m 的共同覆盖条带，20 层水线给出局部体积 11,545.05 m³。7 m 站距型值高出 1,289.04 m³；其节点间连直线项为 −79.24 m³，节点半宽差项为 +1,368.28 m³。28 m 站距的两个分量分别约为 −1,305 和 +1,301 m³，抵消后仅差 −4.27 m³。三种路线来自同一公开几何，仍需原始裁剪面检验艏球。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/832f49af76684de51cf370b43c3eccdde5c1f220/docs/benchmarks/jbc-design-scale/BOW-WATERLINES.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b65202bfe91dbe47f4ca8c54534be7fabc878f39/docs/JBC-BOW-WATERLINES.md)
