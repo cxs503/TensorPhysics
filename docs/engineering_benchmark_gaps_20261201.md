@@ -573,3 +573,11 @@ IN99-N01 的 Eo=10 档黏度比为 55，槽宽四个直径；Hysing 工况一对
 工况一和二在三套基准单位下，从静止推进至 0.15 s。逐个测量值按 SI 核对 Re、We、Ca、Fr，最大相对换算差为 4.44×10⁻¹⁶。每直径 8 格的工况二 We 为 2.04920，三组独立参考为 1.92516–1.98462。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/6157bf656e2d192080a2ad0410799dd310273d41/docs/GAP-FVM-TWOPHASE/HYSING-RISE-SPEED-GROUPS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/8311c9ce8fc126c7fa8496743627ac06dbe87b51/docs/HYSING-RISE-SPEED-GROUPS.md)
 
 完整三秒中，工况二每直径 32、48 格的 We>15 累计时长分别为 0.34431、0.33341 s，独立参考为 0.34201–0.50002 s。两档网格最后一次离开阈值均在 0.92 s 前，TP2D 和 FreeLIFE 最后离开阈值晚于 2.04 s，MooNMD 则为 0.92983 s。第二速度峰需逐组评价。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a70cb10be4c08d757f73fa7615678815e6295ff0/docs/GAP-FVM-TWOPHASE/HYSING-WEBER-HISTORY.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/8d3d83d34e02e070bdf42f8be9094eccc02743c1/docs/HYSING-WEBER-HISTORY.md)
+
+### Hysing 曲率评价点及时间步长与 DH36 固定平衡场的可达载荷
+
+每直径 16 格时，在 PLIC 接收线段中点评价曲率，速度 RMS 从 3.92136 降至 3.89871 mm/s，裙部面积差从 62.9154 降至 59.3058 cm²，跨单位最大去均值压差从 4.5574×10⁻⁵ 降至 3.5329×10⁻⁵ Pa。该趋势与 8 格不同，24 格正在独立复算。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/01c448846d78f4173d5302c4d7a9c56bebfed816/docs/GAP-FVM-TWOPHASE/HYSING-FACET-MIDPOINT-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/dfa3d1fe30c830f899fce1f257f9fa6b15c490c6/docs/HYSING-FACET-MIDPOINT-16.md)
+
+在每直径 24 格的拟合原点基线上，时间步减半使跨单位最大压差从 0.128401 降至 0.036025 Pa，而物理裙部面积差从 44.8875 增至 54.9997 cm²。分别判读物理误差与跨单位误差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/84f364658343cbc305fea46a480c354c6e311bdf/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-HALF-STEP-24.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d1b90c41a8fa9d2a58b9da1b589478660514b37a/docs/HYSING-WEIGHTED-FRAME-HALF-STEP-24.md)
+
+对同一 DH36 平衡场自适应细分 Bernstein 控制块。2 × 1 m 板全板受压的下界增至 0.524836 MPa，距运动学上界 0.8145%。中央方斑工况的固定场在双精度下到达其幅值上限，剩余 4.3586% 的区间需改变弯矩场或改进运动学界。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/9c5a90796a2521ba1c350822f79ce9985b54b256/docs/DH36-FIXED-FIELD-CERTIFICATE.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/bc4d6b82135aa25716aca8c4f12c209ed2ba980f/docs/DH36-FIXED-FIELD-CERTIFICATE.md)
