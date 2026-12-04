@@ -436,3 +436,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 24 格在 y = 0.625–0.6875 m 条带的气相面积为 Youngs 18.2578、ELVIRA 19.6887、LVIRA 16.1431 cm²，三个外部轮廓的范围为 4.4843–18.1635 cm²。13 个条带逐窗通量积分的末态最大库存残差低于 4×10⁻¹⁶ m²。[求解器归档](https://github.com/cxs503/TensorFVM/blob/c7f586767448f2192d9edb9fc9e6617de534adf2/docs/GAP-FVM-TWOPHASE/HYSING-METHOD-BAND-INVENTORIES-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d1d50c8cc6f7d5141161c5d713a48847c82b44e5/docs/HYSING-METHOD-BAND-INVENTORIES-24.md)
 - 每直径 8 格的双相直接积分将末态微量相单元从 20 降至 2 个；对独立轨迹的上升速度和轮廓评分在六位小数上与原互补通量一致，两套单位的末态最大压差从 0.048691 升至 0.545904 Pa。继续作为可选模式。[求解器归档](https://github.com/cxs503/TensorFVM/blob/fe5f849c5008e8c1435032a2894ea98f07190a59/docs/GAP-FVM-TWOPHASE/HYSING-DIRECT-PHASE-FLUX-8.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/725e94fedd94af9e2960a0964e1186d4602692ba/docs/HYSING-DIRECT-PHASE-FLUX-8.md)
+
+### 共同稳定步长和静止圆泡压力尺度
+
+- Hysing 工况二每直径 8 格，SI 和换算单位在每步取各自稳定步长的较小值。互补通量用完整步长推进的末态最大压差为 1.82185 Pa，使用半步降至 1.20343×10⁻⁶ Pa；原更新由 1.03230×10⁻⁶ 变为 1.62424×10⁻⁶ Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/d3d915c961a82ab48871a4ae9b398738ed67ceb5/docs/GAP-FVM-TWOPHASE/HYSING-JOINT-STABLE-CLOCK.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/c374f73ac3726571467a191cf6e916900a3bf690/docs/HYSING-JOINT-STABLE-CLOCK.md)
+- 同一长度加权曲率在关闭重力的静止圆泡上测试，解析气液压力跳跃为 7.84 Pa。每直径 32 格的两种圆心位置在 0.005 s 的跳跃误差均低于 0.015%；该短时平均跳跃需与完整上升气泡的单元压力差区分。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f7bb4ea5e61381c095843ae55d61d1156b904894/docs/GAP-FVM-TWOPHASE/HYSING-LENGTH-STATIC-UNITS-24-32.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/fad69ddf1d064cebecd62a45b8f3bf5970fc4cfb/docs/HYSING-LENGTH-STATIC-UNITS-24-32.md)
