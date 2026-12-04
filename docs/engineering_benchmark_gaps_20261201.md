@@ -758,3 +758,10 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - Hysing 工况二，每直径 16 格，SI 与换算单位各有 3005 个接受步。将两组壁面竖向合力的原生时间节点合并后，0.025 至 3 s 的冲量差为 +1.53045×10⁻⁸ N·s/m；每 0.0125 s 取样再积分为 +2.70047×10⁻⁸ N·s/m。该数值检验单位回归和输出频率，物理形状与上升速度的参考门槛仍独立评估。[求解器](https://github.com/cxs503/TensorFVM/pull/1562) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/674) · [累计冲量交互课程](https://github.com/cxs503/TensorAcademy/pull/675)
 - FSI2 稀疏平壁二次场相对误差从 2.9821% 降到 0.09783%，但 20 mm 粒距的 240 步开发态窗口中，采用高阶圆柱压力时阻力系数半幅从 42.14 增至 82.84。一次拟合继续作为默认设置。[求解器](https://github.com/cxs503/TensorSPH/pull/1235) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/676)
 - 在相同 35 s 检查点，每个粒子的压力扰动不超过 1 Pa 时，水平力差的最坏界由一次拟合的 0.190148 增至二次拟合的 0.548202 N/m。独立 SVD 系数与求解器实际达到的界一致。下一项在固定几何上检验限制外推放大倍数对解析误差与载荷扰动界的影响，再决定是否推进新的动态观察窗。[求解器](https://github.com/cxs503/TensorSPH/pull/1236) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/677)
+
+### 终态气量分布、四壁力矩与有界圆柱压力
+
+- Hysing 工况二每直径 16 格，240 个共同观测的最大净竖向壁面力差在 2.475 s 发生。上下壁分别贡献 +3.094811×10⁻⁷ 与 +4.127814×10⁻⁷ N/m，关于槽中心的合力矩差为 +4.564049×10⁻⁷ N。压力差取 SI 减换算单位并减空间均值。[求解器](https://github.com/cxs503/TensorFVM/pull/1565) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/680)
+- 四网格 3 s 终态与三个独立参考分开评分。32 格气相分数平方误差中的反对称分量仅占 5.07%–5.17%；竖直一维搬运距离对 TP2D、FreeLIFE、MooNMD 分别为 3.717、14.646、3.146 mm。面积归一化后，位置积分和分位数积分独立核对。[求解器](https://github.com/cxs503/TensorFVM/pull/1563) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/678) · [求解器](https://github.com/cxs503/TensorFVM/pull/1564) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/679)
+- 对同一 24 格 RT0 已解析曲率工况，Youngs 换为 LVIRA 将 MooNMD 的水平距离从 2.4210 降至 0.5808 mm，竖直距离却由 4.9233 增至 5.3408 mm。继续在重复验证的 24 格曲率候选上同时核对速度、裙部形状及两个方向的气量分布，再决定方法适用范围。[求解器](https://github.com/cxs503/TensorFVM/pull/1566) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/681)
+- FSI2 35 s 圆柱压力检查点，二次拟合的可选压力增益上限取 2 时，最坏水平力差从 0.548202 降到 0.286659 N/m，解析二次场最大偏差为 1.15796 Pa。相同 240 步运动轨迹的阻力系数半幅从 82.841 降至 62.044，默认一次拟合为 42.140。这个短窗中的载荷灵敏度仍不足以验收长期物理阻力。[求解器](https://github.com/cxs503/TensorSPH/pull/1237) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/683)
