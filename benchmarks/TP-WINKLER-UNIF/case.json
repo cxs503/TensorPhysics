@@ -1,0 +1,30 @@
+{
+  "code": "TP-WINKLER-UNIF",
+  "title": "Simply-supported rectangular ice plate on a Winkler (buoyancy) foundation under uniform load: FD center deflection vs Navier double-Fourier closed form",
+  "physics": "Solve D nabla^4 w + k_w w = q for a simply supported a x b ice plate resting on a Winkler foundation (k_w = rho_w g, Archimedes buoyancy) under uniform pressure q; verify the finite-difference center deflection against the Navier double-Fourier series.",
+  "params": {
+    "nu": 0.33,
+    "a_m": 10.0,
+    "b_m": 10.0,
+    "h_m": 1.0,
+    "D_Nm": 467586900.0,
+    "E_Pa": 5000000000.0,
+    "q_Pa": 10000.0,
+    "fd_grid": "101x101 (convergence ladder 51/76/101)",
+    "k_w_Pa_per_m": 10055.25,
+    "char_length_m": 14.6848
+  },
+  "ref": {
+    "unit": "m",
+    "value": 0.00086830067044,
+    "source": "Navier double-Fourier series for a simply supported rectangular plate on a Winkler foundation under uniform load; Hetenyi (1946) 'Beams on Elastic Foundation', Univ. Michigan Press; Squire, Dugan, Wadhams, Rottier & Liu (1996) Annu. Rev. Fluid Mech. 28:115-168 (floating-ice Winkler modulus k_w = rho_w g)",
+    "locator": "src/tensorphysics/ice_sheet/winkler_plate.py navier_center_deflection; w_c = sum_{m,n odd} [16 q/(m n pi^2)] / [D pi^4 (m^2/a^2 + n^2/b^2)^2 + k_w] * (-1)^((m-1)/2) * (-1)^((n-1)/2); independently recomputed with n_terms=201 -> 8.6830067044e-04 m",
+    "quantity": "center_deflection"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "center_deflection"
+  },
+  "suggested_command": "python benchmarks/TP-WINKLER-UNIF/run.py --a 10 --b 10 --h 1.0 --E 5e9 --nu 0.33 --kw 10055.25 --q 1e4 --grid 101",
+  "compute_estimate": "~3 min CPU (dense FD solve, N=2*(99)^2 DOFs; convergence ladder 51/76/101)"
+}
