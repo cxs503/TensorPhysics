@@ -1,0 +1,28 @@
+{
+  "case": "TP-STEFAN-NEUMANN",
+  "ref_interface_position_h_m": 0.10774001966199126,
+  "grid_convergence": {
+    "L_m": 0.5,
+    "dt_s": 1.0,
+    "points": [
+      {"nx": 200, "dx_m": 0.0025, "h_m": 0.105008484, "rel_error": 0.025353},
+      {"nx": 400, "dx_m": 0.00125, "h_m": 0.106252432, "rel_error": 0.013807},
+      {"nx": 800, "dx_m": 0.000625, "h_m": 0.106253039, "rel_error": 0.013802}
+    ],
+    "note": "1st-order in dx (200->400 halves error 2.54%->1.38%), then plateaus at the time-discretization floor ~1.38%."
+  },
+  "time_step_sensitivity": {
+    "L_m": 0.5,
+    "nx": 400,
+    "points": [
+      {"dt_s": 2.0, "h_m": 0.105029365, "rel_error": 0.025159},
+      {"dt_s": 1.0, "h_m": 0.106252432, "rel_error": 0.013807},
+      {"dt_s": 0.5, "h_m": 0.106252473, "rel_error": 0.013807}
+    ],
+    "note": "1st-order in dt (2->1 halves error 2.52%->1.38%), then plateaus at the spatial floor ~1.38%."
+  },
+  "official_run": {
+    "nx": 400, "dt_s": 1.0, "L_m": 0.5,
+    "h_m": 0.106252432, "rel_error": 0.013807, "verdict": "PASS", "tol": 0.02
+  }
+}

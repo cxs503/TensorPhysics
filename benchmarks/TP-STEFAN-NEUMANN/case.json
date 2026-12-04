@@ -1,0 +1,34 @@
+{
+  "code": "TP-STEFAN-NEUMANN",
+  "title": "1-D transient ice growth (one-phase Stefan problem): enthalpy-method interface position vs Neumann similarity closed form",
+  "physics": "Ice grows from a cold surface (T_surface < T_melt) into superheated water held at T_melt; the moving interface obeys the one-phase Stefan condition. Verify the enthalpy-method interface position h(t) against the Neumann similarity solution h(t) = 2 lambda sqrt(alpha t).",
+  "params": {
+    "t_s": 86400.0,
+    "lambda": 0.1750807293,
+    "T_melt_C": 0.0,
+    "alpha_m2_s": 1.09573e-06,
+    "k_ice_W_mK": 2.1,
+    "T_surface_C": -10.0,
+    "cp_ice_J_kgK": 2090.0,
+    "L_fusion_J_kg": 334000.0,
+    "Stefan_number": 0.062575,
+    "enthalpy_grid": "nx=400 cells, dt=1 s",
+    "rho_ice_kg_m3": 917.0,
+    "domain_L_m": 0.5
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.10774001966,
+      "source": "Neumann similarity solution of the one-phase Stefan (ice-growth) problem: h(t) = 2 lambda sqrt(alpha t) with lambda*erf(lambda)*exp(lambda^2) = St/sqrt(pi), St = cp (T_melt - T_surface)/L; Carslaw & Jaeger (1959) 'Conduction of Heat in Solids', 2nd ed.; standard enthalpy-method validation reference",
+      "locator": "src/tensorphysics/ice_mechanics/thermodynamics.py neumann_interface_position / _neumann_lambda; independently recomputed (brentq on the lambda equation) -> lambda=0.1750807293, h(86400 s)=1.0774001966e-01 m; module agrees to machine precision",
+      "quantity": "interface_position_h"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "interface_position_h"
+  },
+  "suggested_command": "python benchmarks/TP-STEFAN-NEUMANN/run.py --Ts -10 --Tm 0 --t 86400 --nx 400 --dt 1",
+  "compute_estimate": "~5 min CPU (1-D enthalpy method, tridiagonal solve, 86400 steps to t=1 day)"
+}

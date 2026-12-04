@@ -1,0 +1,27 @@
+{
+  "code": "TP-FREEFREE-BEAM",
+  "title": "Free-free Euler-Bernoulli beam natural frequencies: numerical eigensolver vs classical beta_n L roots",
+  "physics": "Compute the first four natural frequencies of a uniform free-free Euler-Bernoulli beam (ice girder) with a numerical eigensolver and verify them against the closed-form frequencies derived from the classical frequency equation cosh(beta L) cos(beta L) = 1.",
+  "params": {
+    "L_m": 100.0,
+    "EI_Nm2": 22500000000.0,
+    "n_modes": 4,
+    "eigensolver": "FEM Hermite beam (or FD) generalized eigenvalue problem",
+    "mass_per_length_kg_m": 5502.0
+  },
+  "ref": [
+    {
+      "unit": "Hz",
+      "value": 0.72008018664,
+      "source": "Classical free-free Euler-Bernoulli beam frequency equation cosh(beta L) cos(beta L) = 1; roots beta_n L = 4.73004074, 7.85320462, 10.99560784, 14.13716549; f_n = (beta_n/L)^2 sqrt(EI/m')/(2 pi); Timoshenko & Woinowsky-Krieger (1959) 'Theory of Plates and Shells'; Roark's Formulas for Stress and Strain",
+      "locator": "src/tensorphysics/ice_vibration/modal.py FREE_FREE_BETA_L / free_free_beam_frequency; independently recomputed -> f1=7.2008018664e-01 Hz, f2=1.9849287627e+00 Hz, f3=3.8912540173e+00 Hz, f4=6.4324405570e+00 Hz; module agrees to <3e-16",
+      "quantity": "first_mode_frequency_f1"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "first_mode_frequency_f1"
+  },
+  "suggested_command": "python benchmarks/TP-FREEFREE-BEAM/run.py --L 100 --EI 2.25e10 --mp 5502 --n 4",
+  "compute_estimate": "~2 min CPU (generalized eigenvalue problem, ~200 beam elements)"
+}

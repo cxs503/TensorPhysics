@@ -1,0 +1,22 @@
+{
+  "mission_id": 29987,
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "temperature T(x,t)",
+    "unit": "K",
+    "value": 32.100410551424844,
+    "x_probe_used": 0.05,
+    "t_s": 100.0
+  },
+  "rel_error": {
+    "temperature_T_x_t": 0.007520012896462761
+  },
+  "ref_check": "Reference value 32.34363510452939 K independently verified using Carslaw & Jaeger (1959) formula T = T_s erfc(x/(2 sqrt(alpha t))) with alpha=50/(7800*500)=1.282e-5 m^2/s, x=0.05 m, t=100 s, T_s=100 K. Matches case.json and run.py calculation.",
+  "tamper_check": "No tampering detected. Reference value is computed dynamically in run.py using scipy.special.erfc. Tolerance is hardcoded to 0.02 in run.py and case.json. No changes to reference or tolerance found in git diff.",
+  "evidence": [
+    "benchmarks/TP-HEAT1D-ERFC/results.json",
+    "benchmarks/TP-HEAT1D-ERFC/verdict.json",
+    "benchmarks/TP-HEAT1D-ERFC/fig_profile.png",
+    "benchmarks/TP-HEAT1D-ERFC/fig_history.png"
+  ]
+}

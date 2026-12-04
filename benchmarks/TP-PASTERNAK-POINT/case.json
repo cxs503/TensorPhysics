@@ -1,0 +1,37 @@
+{
+  "code": "TP-PASTERNAK-POINT",
+  "title": "Point load on an infinite ice plate on a two-parameter Pasternak foundation: FEM center deflection vs Hetenyi/Vlasov-Kerr Green function",
+  "physics": "Solve D nabla^4 w - g_p nabla^2 w + k_w w = P delta(r) for an infinite Kirchhoff plate on a Pasternak (Winkler + shear-layer) foundation in the oscillatory regime (gamma = g_p/sqrt(D k_w) < 2); verify the FEM center deflection w(0) against the closed-form Green function.",
+  "params": {
+    "P_N": 1000000.0,
+    "D_Nm": 467586900.0,
+    "gamma": 1.0,
+    "regime": "oscillatory (Delta = g_p^2 - 4 D k_w < 0)",
+    "fem_mesh": "graded fan-sector, h0 ~ 0.25 m near load",
+    "g_p_N_per_m": 2168341.0,
+    "k_w_Pa_per_m": 10055.25,
+    "nu": 0.3,
+    "E_Pa": 5120000000.0,
+    "h_m": 1.0,
+    "L_domain_m": 200.0,
+    "n_elements": 90,
+    "h0_m": 0.25,
+    "patch_radius_m": 0.5,
+    "load_model": "fan-sector full disc (half_angle=180 deg), force-normalized"
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.04437726456,
+      "source": "Hetenyi / Vlasov-Kerr Green function for a point load on an infinite plate on a two-parameter (Pasternak) foundation: w(0) = Re[ P/(2 pi sqrt(Delta)) * ln(a/b) ], Delta = g_p^2 - 4 D k_w, a = sqrt(m1), b = sqrt(m2), m1,m2 = (g_p +- sqrt(Delta))/(2 D); Hetenyi (1946); Kerr (1975) CRREL Report 75-1",
+      "locator": "src/tensorphysics/ice_sheet/pasternak_foundation.py pasternak_point_load / pasternak_roots; independently recomputed via cmath (complex-conjugate roots, oscillatory regime) -> 4.437726399689736e-02 m; module pasternak_point_load(r->0) agrees to 1.3e-8",
+      "quantity": "center_deflection_w0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "center_deflection_w0"
+  },
+  "suggested_command": "python benchmarks/TP-PASTERNAK-POINT/run.py --P 1e6 --D 4.675869e8 --kw 10055.25 --gp 2.168341e6 --h0 0.25",
+  "compute_estimate": "~1 min CPU (gate mesh 90x90 BFS elements)"
+}

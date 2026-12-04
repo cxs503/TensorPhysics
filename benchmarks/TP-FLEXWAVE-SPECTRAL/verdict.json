@@ -1,0 +1,52 @@
+{
+  "mission_id": "m30000",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "omega": 2.0369644302610896
+  },
+  "got": {
+    "omega": 2.036964430261035
+  },
+  "rel_error": {
+    "omega": 2.6815869732470662e-14
+  },
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "angular frequency omega"
+  },
+  "convergence": [
+    {
+      "n_modes": 16,
+      "omega": 2.0369644302610777,
+      "rel_error": 5.886410429078926e-15
+    },
+    {
+      "n_modes": 32,
+      "omega": 2.036964430261035,
+      "rel_error": 2.6815869732470662e-14
+    },
+    {
+      "n_modes": 64,
+      "omega": 2.0369644302606686,
+      "rel_error": 2.066784106209934e-13
+    }
+  ],
+  "mode_shape": {
+    "z_surface": 0.0,
+    "z_bottom": -10.0,
+    "phat_surface": 1.0000000000000053,
+    "phat_bottom": 0.6480542736637762,
+    "surface_slope": 0.07615941559557239,
+    "h_eff": 10.0,
+    "closed_form_slope": 0.07615941559557649
+  },
+  "repro_cmd": "python /root/tp-agent/work/m30010/benchmarks/TP-FLEXWAVE-SPECTRAL/run.py --k 0.1 --h 10.0 --t-ice 1.0 --E 5000000000.0 --nu 0.3 --n-modes 32",
+  "artifacts": [
+    "results.json",
+    "verdict.json",
+    "dispersion_plot.png",
+    "mode_shape_plot.png"
+  ],
+  "notes": "Genuine Chebyshev spectral BVP (tensorphysics.ice_wave.flexural): mode-shape collocation of (D^2-k^2)phihat=0 with phihat'(-h)=0 and phihat(0)=1; eigenvalue from surface condition omega^2=(D k^4+rho_w g)phihat'(0)/rho_w. Closed form (Squire 2007) used only as reference. Fixes m29993 audit (MOCK/tautological)."
+}

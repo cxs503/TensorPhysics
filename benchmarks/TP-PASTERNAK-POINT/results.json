@@ -1,0 +1,80 @@
+{
+  "benchmark": "TP-PASTERNAK-POINT",
+  "params": {
+    "P_N": 1000000.0,
+    "D_Nm": 467586900.0,
+    "k_w_Pa_per_m": 10055.25,
+    "g_p_N_per_m": 2168341.0,
+    "nu": 0.3,
+    "gamma": 0.9999999485352442,
+    "regime": "oscillatory",
+    "L_domain_m": 200.0,
+    "h0_m": 0.25,
+    "patch_radius_m": 0.5
+  },
+  "reference": {
+    "center_deflection_w0": 0.04437726399689736,
+    "cmath": 0.04437726399689736,
+    "repo_r0": 0.04437726399689736,
+    "source": "Hetenyi/Vlasov-Kerr Green function (independent cmath)"
+  },
+  "gate": {
+    "n": 90,
+    "w0_m": 0.04433174553694328,
+    "rel_error": 0.0010257157799828651,
+    "rel_error_pct": 0.10257157799828652,
+    "passed": true
+  },
+  "convergence": [
+    {
+      "n": 90,
+      "n_dof": 33124,
+      "w0_m": 0.04433174553694328,
+      "rel_error": 0.0010257157799828651,
+      "rel_error_pct": 0.10257157799828652,
+      "elapsed_s": 5.2916100025177
+    }
+  ],
+  "profile_check": {
+    "r_over_l_range": [
+      0.1,
+      5.0
+    ],
+    "max_rel_to_peak_pct": 0.08269708772930316
+  },
+  "verdict": {
+    "mission_id": "m30140",
+    "round": 2,
+    "verdict": "PASS",
+    "ref": {
+      "center_deflection_w0": 0.04437726399689736
+    },
+    "got": {
+      "center_deflection_w0": 0.04433174553694328,
+      "mesh": "90x90 BFS (graded, h0=0.25)",
+      "n_dof": 33124,
+      "solver": "tensorphysics.ice_sheet.kirchhoff_plate_fem.BFSPlateSolver",
+      "foundation_model": "pasternak",
+      "load_model": "fan-sector full disc (normalized)"
+    },
+    "rel_error": {
+      "center_deflection_w0": 0.0010257157799828651,
+      "center_deflection_w0_pct": 0.10257157799828652
+    },
+    "tolerance": {
+      "rel_tol": 0.05,
+      "quantity": "center_deflection_w0"
+    },
+    "repro_cmd": "python benchmarks/TP-PASTERNAK-POINT/run.py --P 1e+06 --D 4.67587e+08 --kw 10055.2 --gp 2.16834e+06 --h0 0.25",
+    "artifacts": [
+      "benchmarks/TP-PASTERNAK-POINT/case.json",
+      "benchmarks/TP-PASTERNAK-POINT/run.py",
+      "benchmarks/TP-PASTERNAK-POINT/results.json",
+      "benchmarks/TP-PASTERNAK-POINT/verdict.json",
+      "benchmarks/TP-PASTERNAK-POINT/figures/fig_deflection_profile.png",
+      "benchmarks/TP-PASTERNAK-POINT/figures/fig_convergence.png",
+      "benchmarks/TP-PASTERNAK-POINT/figures/fig_deflection_field.png"
+    ],
+    "notes": "Reference re-derived independently of the solver and CONFIRMED: w(0) = Re[P/(2 pi sqrt(Delta)) ln(a/b)] with Delta = g_p^2 - 4 D k_w = -1.4105e13 (oscillatory, gamma = 1.0), a,b = 0.058974 +- 0.034049i (complex-conjugate roots).  Direct cmath evaluation gives 0.04437726399689736 m, matching the reference 0.04437726456 to 1.3e-8 (the reference is quoted to 11 significant digits).  The FEM (BFS bicubic Hermite, Pasternak foundation matrix int k_w N N^T + g_p (N,x N,x^T + N,y N,y^T) dA, force-normalised fan-sector patch Rc=0.5 m) gives w(0) = 0.0443317455 m, rel_error = 0.1026% <= 5% -> PASS.  The residual is dominated by the patch-vs-point difference (the analytic disc-load centre deflection for Rc=0.5 m is 0.0443299 m, 0.107% below the point value); the mesh-convergence contribution is < 0.01% (n=60..120 all give 0.10-0.11%).  Secondary checks: ray profile |FEM - Green| / peak = 0.083% on r/l in [0.1, 5]; applied load = 1000000 N (force-normalised); Winkler limit gamma=0 gives P l^2/(8 D) = 0.057648 m (consistent with the classical Hetenyi value)."
+  }
+}

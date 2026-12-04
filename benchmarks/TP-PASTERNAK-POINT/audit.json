@@ -1,0 +1,50 @@
+{
+  "mission_id": "m30144",
+  "benchmark": "TP-PASTERNAK-POINT",
+  "role": "independent_review_R2",
+  "reviewed_mission": "m30140",
+  "verdict": "PASS",
+  "rerun_got": {
+    "repro_cmd": {
+      "cmd": "python benchmarks/TP-PASTERNAK-POINT/run.py --P 1e+06 --D 4.67587e+08 --kw 10055.2 --gp 2.16834e+06 --h0 0.25",
+      "params": {"P_N": 1000000.0, "D_Nm": 467587000.0, "k_w_Pa_per_m": 10055.2, "g_p_N_per_m": 2168340.0},
+      "center_deflection_w0": 0.044331832591,
+      "n_dof": 33124,
+      "mesh": "90x90 BFS (graded, h0=0.25)"
+    },
+    "suggested_command": {
+      "cmd": "python benchmarks/TP-PASTERNAK-POINT/run.py --P 1e6 --D 4.675869e8 --kw 10055.25 --gp 2.168341e6 --h0 0.25",
+      "params": {"P_N": 1000000.0, "D_Nm": 467586900.0, "k_w_Pa_per_m": 10055.25, "g_p_N_per_m": 2168341.0},
+      "center_deflection_w0": 0.04433174553694328,
+      "n_dof": 33124,
+      "mesh": "90x90 BFS (graded, h0=0.25)"
+    }
+  },
+  "rel_error": {
+    "repro_cmd": {
+      "center_deflection_w0": 0.0010257157799828651,
+      "center_deflection_w0_pct": 0.10257157799828652,
+      "vs_ref": 0.04437735102913874
+    },
+    "suggested_command": {
+      "center_deflection_w0": 0.0010257157799828651,
+      "center_deflection_w0_pct": 0.10257157799828652,
+      "vs_ref": 0.04437726399689736
+    }
+  },
+  "tolerance": {"rel_tol": 0.05, "quantity": "center_deflection_w0", "passed": true},
+  "ref_check": "Reference w(0)=0.04437726456 m (11 sig digits) independently re-derived via direct cmath: w(0)=Re[P/(2 pi sqrt(Delta)) ln(a/b)], Delta=g_p^2-4 D k_w=-1.4105e13 (oscillatory, gamma=0.9999999485), m1,m2=(g_p+-sqrt(Delta))/(2D)=0.00231865+-0.00401602i, a,b=sqrt(m1),sqrt(m2)=0.05897436+-0.03404887i (complex-conjugate pair). Independent cmath gives 0.04437726399689736 m, abs diff 5.63e-10 / rel 1.27e-8 vs the quoted reference (within the 11-sig-digit precision). Formula and constants match the repo implementation (src/tensorphysics/ice_sheet/pasternak_foundation.py pasternak_point_load/pasternak_roots, docstring cites Hetenyi 1946, Kerr 1975 CRREL 75-1) and the regression test tests/test_benchmark_tp_pasternak_point.py (W0_REF=0.04437726456). Winkler limit (g_p=0) kelvin_point_load(0)=P l^2/(8D)=0.05764775631088723 m matches the classical Hetenyi value. Source: Hetenyi (1946) Beams on Elastic Foundation; Kerr (1975) CRREL Report 75-1; Vlasov & Leont'ev (1966) - all cited in repo docstring.",
+  "tamper_check": "git diff of the m30140 branch (commits ecf1da3a, f83163fb) vs its parent: (1) run.py only added --mission/--round argparse parameters (verdict mission/round now injected, no hardcoded got); (2) results.json/verdict.json only changed mission_id (m30118->m30140), round (1->2) and elapsed_s (timing); the w0_m=0.04433174553694328 and rel_error=0.0010257157799828651 values are UNCHANGED from the original m30118 run and are reproduced bit-for-bit by this independent re-run; (3) case.json (reference value 0.04437726456, tolerance 0.05) was NOT modified in the m30140 branch; (4) no loosening of tolerance, no change to the reference, no hardcoding of the FEM result. The got value is computed live by the FEM solver (field.w[iy0,ix0]) in run.py, not read from a constant.",
+  "evidence": [
+    "Independent cmath reference: 0.04437726399689736 m (rel 1.27e-8 vs spec 0.04437726456)",
+    "repro_cmd re-run (verdict.json): FEM w(0)=0.044331832591 m, rel=0.1026% <= 5% -> PASS",
+    "suggested_command re-run (case.json params): FEM w(0)=0.04433174553694328 m, rel=0.1026% <= 5% -> PASS (bit-for-bit match with m30140 results.json)",
+    "Convergence n=60..120: rel 0.1069/0.1036/0.1026/0.1038/0.1027% (all 0.10-0.11%, mesh-stable; spread <0.005%)",
+    "Ray profile |FEM-Green|/peak = 0.083% (n=90) on r/l in [0.1,5]",
+    "Winkler limit g_p=0: kelvin_point_load(0)=P l^2/(8D)=0.05764775631088723 m (classical Hetenyi)",
+    "Regression test tests/test_benchmark_tp_pasternak_point.py: 5 tests, all lock in W0_REF=0.04437726456 and <5% tolerance",
+    "P316-N02 completion doc (docs/P316N02_COMPLETION.md) documents the Pasternak foundation capability and its verification"
+  ],
+  "notes": "Minor discrepancy: the repro_cmd in verdict.json uses display-rounded params (D=4.67587e8, kw=10055.2, gp=2.16834e6) vs the case.json spec (D=4.675869e8, kw=10055.25, gp=2.168341e6). The difference is 1.96e-6 relative in the reference (0.0002%) and does not affect the verdict (both runs give 0.1026% rel error, PASS). This is a documentation/rounding artifact, not a defect. The residual (0.10%) is dominated by the patch-vs-point load difference (Rc=0.5 m disc vs ideal point), not by mesh error.",
+  "independent_limitations": "Reference formula verified against the repo's own documented implementation and the cited literature (Hetenyi 1946, Kerr 1975 CRREL 75-1); the primary literature itself was not re-fetched (the formula is a standard, well-documented result and the repo cites it consistently). FEM re-run used the same solver code as the reviewed mission (no independent re-implementation of the BFS element), so the review confirms reproducibility and consistency of the reported numbers rather than re-deriving the FEM from scratch."
+}
