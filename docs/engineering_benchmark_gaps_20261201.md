@@ -431,3 +431,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 64 个解析薄层面通量对照涵盖两个方向、四个步长和四种气层厚度。双相直接积分对所有样本均恢复了解析矩形面积的浮点参考值；耦合上升气泡仍须独立验证。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f14938f8f12133289d9b0142c59107b883ef8a49/docs/GAP-FVM-TWOPHASE/PLIC-DIRECT-THIN-PHASE-FLUX.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/560351f21dce9ad3f503f000ecbddb4a76daac0e/docs/PLIC-DIRECT-THIN-PHASE-FLUX.md)
 - 同时贴合载荷斑边界和屋脊的运动学机制：局部载荷两组均从 74 个三角形加密至 2664 个。带 0.5 m 方形斑的承载上界仍为 2.048945 MPa，1 m × 0.25 m 条带仍为 1.902763 MPa。[求解器归档](https://github.com/cxs503/TensorFEM/blob/eb3e12223f42a92745cfb147d7131dc6b60b0e39/docs/DH36-PATCH-FITTED-RIDGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d789f3179f7e036fb1c2fe2586b1ca0c66127c3b/docs/DH36-PATCH-FITTED-RIDGE.md)
+
+### Hysing 工况二：24 格 LVIRA 库存与 8 格双相直接积分
+
+- 24 格在 y = 0.625–0.6875 m 条带的气相面积为 Youngs 18.2578、ELVIRA 19.6887、LVIRA 16.1431 cm²，三个外部轮廓的范围为 4.4843–18.1635 cm²。13 个条带逐窗通量积分的末态最大库存残差低于 4×10⁻¹⁶ m²。[求解器归档](https://github.com/cxs503/TensorFVM/blob/c7f586767448f2192d9edb9fc9e6617de534adf2/docs/GAP-FVM-TWOPHASE/HYSING-METHOD-BAND-INVENTORIES-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d1d50c8cc6f7d5141161c5d713a48847c82b44e5/docs/HYSING-METHOD-BAND-INVENTORIES-24.md)
+- 每直径 8 格的双相直接积分将末态微量相单元从 20 降至 2 个；对独立轨迹的上升速度和轮廓评分在六位小数上与原互补通量一致，两套单位的末态最大压差从 0.048691 升至 0.545904 Pa。继续作为可选模式。[求解器归档](https://github.com/cxs503/TensorFVM/blob/fe5f849c5008e8c1435032a2894ea98f07190a59/docs/GAP-FVM-TWOPHASE/HYSING-DIRECT-PHASE-FLUX-8.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/725e94fedd94af9e2960a0964e1186d4602692ba/docs/HYSING-DIRECT-PHASE-FLUX-8.md)
