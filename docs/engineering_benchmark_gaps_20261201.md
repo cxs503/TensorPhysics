@@ -416,3 +416,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 互补通量下，上升速度 RMS 由 16.407492 升至 16.415560 mm/s，裙部平均对称面积差由 176.932611 升至 176.994384 cm²，两套单位独立推进后的末态最大压差由 0.00000208 升至 0.048691 Pa。维持可选模式。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f3f67a9cdddfcec887a9f5ca1cf68564f1ea14b3/docs/GAP-FVM-TWOPHASE/HYSING-COMPLEMENTARY-SPLIT-8.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d95349b03ecd0058bc2a75b94b85c25b53240b27/docs/HYSING-COMPLEMENTARY-SPLIT-8.md)
 - 每个 0.25 s 窗口采样一个单步，恢复相同相场、面速度、原时间步与下一扫掠方向。原更新和互补更新的最大去均值压差分别为 3.1636e-11 和 3.4167e-11 Pa，末态微量相单元数分别为 404 和 20。[求解器归档](https://github.com/cxs503/TensorFVM/blob/7daf0feed3e81b34ad4d9d47cd95aa860bfc4cc5/docs/GAP-FVM-TWOPHASE/HYSING-COMPLEMENTARY-COMMON-STEP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/f67a305a7167cf4f924b4182eccfc2d00747071d/docs/HYSING-COMPLEMENTARY-COMMON-STEP.md)
+
+### Hysing 界面长度加权的网格对照与 DH36 钢板可行下界
+
+- Hysing 工况二从静止起算到 3 s。每直径 24 格加密到 32 格，三组独立轮廓的平均裙部面积误差从 59.23241 降至 37.61764 cm²，速度 RMS 误差从 2.25477 升至 2.31327 mm/s。分别用两套单位独立推进后，末态最大压差从 0.02372127 增至 126.181 Pa；32 格的单位一致性仍待验收。[求解器归档](https://github.com/cxs503/TensorFVM/blob/65455ec2f224e6252344a471d79252243cf28a4f/docs/GAP-FVM-TWOPHASE/HYSING-FACET-LENGTH-GRID-32.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e545f6d3180d9fcc9bc8ee0440a3ee6c825de3a6/docs/HYSING-FACET-LENGTH-GRID-32.md)
+- DH36 简支板长宽为 2 m × 1 m、厚 20 mm。在中央 0.5 m × 0.5 m 载荷斑上，用已有平衡弯矩场初始化方向约束，复核虚功和屈服后，静力下界达到 1.959638 MPa，运动学上界为 2.048945 MPa，区间宽度占上界的 4.3586%。[求解器归档](https://github.com/cxs503/TensorFEM/blob/b9d26d14fe846499ea7ac315ff7fc14faacd0c90/docs/DH36-SEEDED-YIELD-REFINEMENT.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/a84021913a6a30745e20a0bf26d37af3eaf2134d/docs/DH36-SEEDED-YIELD-REFINEMENT.md)
