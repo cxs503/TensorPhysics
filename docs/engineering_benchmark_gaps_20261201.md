@@ -451,3 +451,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 24 格的 12 个峰值按 SI 物理时钟重放，在固定 0.1 ms 预测步中分别替换相场与速度。最近面片方法在 2.7122 s 的速度协方差份额约 104.56%，2.9503 s 的相场份额约 100.40%；其余分量的反向贡献允许单项超过 100%。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ce01579b650eb581a8ce5f5d47804f968c148d85/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-STATE-DECOMPOSITION.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/caaac956202451120e2eea74c16c76fb595d23ef/docs/HYSING-PEAK-STATE-DECOMPOSITION.md)
 - 针对同一矩形载荷的两个条带和扭矩分量放开非负约束；在相同屈服控制与拟合预算下四组保留下界均未提高。下一项增加两个法向弯矩之间的自平衡再分配。[求解器归档](https://github.com/cxs503/TensorFEM/blob/f7d1a33b1c787603c8d9150cfd60da4244e02806/docs/DH36-SIGNED-LOAD-COMPONENTS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0fc790397f253f4b490ee7ed45e7f4435e915722/docs/DH36-SIGNED-LOAD-COMPONENTS.md)
+
+### Hysing 独立时间步加密与钢板法向弯矩再分配
+
+- 8 格工况二两套单位独立取半步，互补通量和双相直接积分的末态最大压差分别降至 8.1632×10⁻⁷、1.9852×10⁻⁷ Pa；速度 RMS 均升至约 16.7931 mm/s，裙部面积误差均升至约 179.041 cm²。[求解器归档](https://github.com/cxs503/TensorFVM/blob/94c43a252c05bf6eca379476f0c27494e1f100ec/docs/GAP-FVM-TWOPHASE/HYSING-INDEPENDENT-HALF-STEP-8.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/435cf17c75b7b1314fc9ce7c864caec0cc50f89c/docs/HYSING-INDEPENDENT-HALF-STEP-8.md)
+- DH36 板的法向弯矩新增 (Fyy,−Fxx) 自平衡组合。全板受压的 2 m × 1 m 矩形下界从 0.523880 提高到 0.524118 MPa，与运动学上界 0.529146 MPa 的剩余区间为 0.9503%；中央方形斑的区间仍为 4.3586%。[求解器归档](https://github.com/cxs503/TensorFEM/blob/9cf36be8ea888aba0990fde63def5e24c58f1465/docs/DH36-NORMAL-MOMENT-REDISTRIBUTION.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/fc7f82ec01259f076c238562b61648fc609fd715/docs/DH36-NORMAL-MOMENT-REDISTRIBUTION.md)
