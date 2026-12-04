@@ -483,3 +483,11 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 ### Hysing 工况二每直径 24 格的互补通量
 
 - 在液相占优单元直接用气相通量求差，末态残留微量相的单元数（相分数大于零且不超过 10⁻¹²）由 4206 降到 229。独立 SI 与气泡单位三秒末态最大压差由 19.78206 降到 0.523064 Pa，去均值 RMS 为 0.044975 Pa。对三组独立参考的速度 RMS 由 2.168785 变为 2.168696 mm/s，裙部对称面积差由 56.98719 变为 56.98115 cm²。每直径 32 格的互补通量复算已启动。[求解器归档](https://github.com/cxs503/TensorFVM/blob/2a4fed819e4c3a3a335849c5d02f83ace1358f1b/docs/GAP-FVM-TWOPHASE/HYSING-COMPLEMENTARY-SPLIT-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0f5e26102b96a4d20f90f0a6dca12d39316e692b/docs/HYSING-COMPLEMENTARY-SPLIT-24.md)
+
+### JBC 模型尺度与设计吃水参考
+
+船型清单与文献表格明确给出 1:40。此前从几何推算的约 39.73 仅作历史诊断。模型宽度 1.125 m、吃水 0.4125 m 与表值一致，模型排水体积 2.7870296875 m³ 与表值相差 29.7 mL。历史重建低估 18.27710%，当前设计水线几何的 1% 门槛仍待原始 IGES 复验。[求解器归档](https://github.com/cxs503/TensorCAD/blob/3b3989545fca358d7a27d86195618076589235d3/docs/benchmarks/jbc-design-scale/README.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/c8dfb4ca2676845f421f927358ef3b296701d050/docs/JBC-DESIGN-MODEL-REFERENCE.md)
+
+### Hysing 工况二的 SI 步长估计
+
+在每直径 8 格的独立三秒积分中，以 SI 估计步长后，四次黏性迭代的去均值最大压差由 2.15669×10⁻⁵ 降为 5.80777×10⁻⁶ Pa；零次迭代则由 2.07960×10⁻⁶ 增至 1.15730×10⁻³ Pa。暂保留可选开关，默认设置沿用原有估计。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3675d42f9e297c849a84ff95a7d80e1986c9dc7e/docs/GAP-FVM-TWOPHASE/HYSING-SI-STEP-ESTIMATOR.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/73af95e422b6e67bea5b78da4563fbd4bcbf2ee4/docs/HYSING-SI-STEP-ESTIMATOR.md)
