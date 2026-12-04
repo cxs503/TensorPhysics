@@ -340,3 +340,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 每直径 24 格，两套单位在每个物理时刻共用较小的稳定时间步。三秒末压力差从 19.7821 降至 0.5213 Pa，但 6697 个时间步内的去均值压差峰值仍达 87.7374 Pa。单位一致性须考察全过程。[求解器归档](https://github.com/cxs503/TensorFVM/blob/011c4982346ea5678855ff36c7d15c333b271934/docs/GAP-FVM-TWOPHASE/HYSING-SHARED-STABLE-STEP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/04e2c155fd68290372ae2e58650a155569571a51/docs/HYSING-SHARED-STABLE-STEP.md)
 - 以界面切线两侧的面片估计曲率。每直径 16 格时，上升速度 RMS 误差从长度加权的 4.05734 增至 4.09640 mm/s，裙部面积误差从 55.75027 增至 63.68168 cm²。8 格上外形与速度略有改善，但单位换算末态压差增至 0.1133313 Pa。保留长度加权作为此组比较的基线。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ff463ed20847d76d1779f6ee4bda0cca73f8fe8c/docs/GAP-FVM-TWOPHASE/HYSING-TANGENT-BRACKET-CASE2.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e3863223362c4ce9b016b24890784aa8f9b104a3/docs/HYSING-TANGENT-BRACKET-CASE2.md)
+
+### 界面曲率的加权坐标系与 FSI2 梁面升力
+
+- Hysing 曲率算子：保留已解析高度函数供体，在余下单元采用加权坐标系拟合。轴比 4、旋转 31° 的椭圆在 32、64、128 格上的弧积分误差分别从 20.461%、24.227%、6.537% 变为 17.719%、24.535%、6.446%。两次复算覆盖 15 个工况；完整气泡速度、形状和单位误差单独验收。[求解器归档](https://github.com/cxs503/TensorFVM/blob/7b1a640ff461a8377c9bf85af1c653c0528e204d/docs/GAP-FVM-TWOPHASE/HYSING-RESOLVED-WEIGHTED-FRAME.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/5196608946ad643d17139edbc2dd31190aa9c578/docs/HYSING-RESOLVED-WEIGHTED-FRAME.md)
+- Turek–Hron FSI2：重放 35–45 s 窗口，逐步核对历史。在整体升力峰谷处，梯形积分下梁根、中段和梁尖对升力系数半幅的贡献分别为 57.181、48.062、26.850。整体半幅由均匀积分的 197.659 降到 160.759，仍远高于独立周期参考 4.684。[求解器归档](https://github.com/cxs503/TensorSPH/blob/6f2aac08c62c1f14b61e46a52aff09b4b7078018/docs/xval_fsi2/BEAM-STATIONS-45S.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/b4199f711e87b19c19a62a9d7209909a68e02b3a/docs/BEAM-STATIONS-45S.md)
