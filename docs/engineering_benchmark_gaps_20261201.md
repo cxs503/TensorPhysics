@@ -335,3 +335,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 每直径 24 格，使用相同的曲率模型。Youngs、ELVIRA、LVIRA 的速度 RMS 误差分别为 2.169、2.398、2.337 mm/s，末态裙部面积误差分别为 56.99、51.00、46.35 cm²。分别考核速度和外形。[求解器归档](https://github.com/cxs503/TensorFVM/blob/be98db4b43001e2aa41defa38fb95832cce05092/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-RESOLVED-LVIRA-24.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e51e388688c56a31f7c3209a5747e94a4338426c/docs/HYSING-CASE2-RESOLVED-LVIRA-24.md)
 - 保持相同 SI 速度场，将两份相分数分别用于一个 0.1 ms 步长。三秒端点处，用重力与表面张力的组合开关分解去均值压力差方差，毛细项贡献约 99.60%。该值衡量端点的单步响应。下一项在相同相场上比较界面曲率重构。[求解器归档](https://github.com/cxs503/TensorFVM/blob/3d51ec092a0ff109129a7c705994bfb8505aa8da/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-PHASE-PRESSURE-LOADS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d206e0e6824dc36c415e56bf2157695d78b21be6/docs/HYSING-CASE2-PHASE-PRESSURE-LOADS.md)
+
+### Hysing 工况二的共享步长与切向曲率重构
+
+- 每直径 24 格，两套单位在每个物理时刻共用较小的稳定时间步。三秒末压力差从 19.7821 降至 0.5213 Pa，但 6697 个时间步内的去均值压差峰值仍达 87.7374 Pa。单位一致性须考察全过程。[求解器归档](https://github.com/cxs503/TensorFVM/blob/011c4982346ea5678855ff36c7d15c333b271934/docs/GAP-FVM-TWOPHASE/HYSING-SHARED-STABLE-STEP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/04e2c155fd68290372ae2e58650a155569571a51/docs/HYSING-SHARED-STABLE-STEP.md)
+- 以界面切线两侧的面片估计曲率。每直径 16 格时，上升速度 RMS 误差从长度加权的 4.05734 增至 4.09640 mm/s，裙部面积误差从 55.75027 增至 63.68168 cm²。8 格上外形与速度略有改善，但单位换算末态压差增至 0.1133313 Pa。保留长度加权作为此组比较的基线。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ff463ed20847d76d1779f6ee4bda0cca73f8fe8c/docs/GAP-FVM-TWOPHASE/HYSING-TANGENT-BRACKET-CASE2.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/e3863223362c4ce9b016b24890784aa8f9b104a3/docs/HYSING-TANGENT-BRACKET-CASE2.md)
