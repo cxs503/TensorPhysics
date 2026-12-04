@@ -165,6 +165,8 @@ def main():
     ap.add_argument("--h0", type=float, default=0.25, help="Near-load mesh spacing [m]")
     ap.add_argument("--Rc", type=float, default=0.5, help="Patch radius [m]")
     ap.add_argument("--output", type=str, default=None, help="Output JSON path")
+    ap.add_argument("--mission", type=str, default="m30118", help="Mission ID for verdict")
+    ap.add_argument("--round", type=int, default=1, help="Verification round for verdict")
     args = ap.parse_args()
 
     P, D, kw, gp, nu = args.P, args.D, args.kw, args.gp, args.nu
@@ -286,8 +288,8 @@ def main():
     # --- verdict ---
     gate_pass = rel_gate <= 0.05
     verdict = {
-        "mission_id": "m30118",
-        "round": 1,
+        "mission_id": args.mission,
+        "round": args.round,
         "verdict": "PASS" if gate_pass else "FAIL",
         "ref": {"center_deflection_w0": w_ref},
         "got": {
