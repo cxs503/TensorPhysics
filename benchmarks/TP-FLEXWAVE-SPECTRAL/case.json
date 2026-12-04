@@ -1,0 +1,25 @@
+{
+  "code": "TP-FLEXWAVE-SPECTRAL",
+  "title": "Flexural-gravity wave dispersion (Chebyshev spectral BVP vs closed form)",
+  "physics": "Linear flexural-gravity waves on a floating ice plate - dispersion relation omega(k)",
+  "params": {
+    "g": 9.81,
+    "nu": 0.3,
+    "h_m": 10.0,
+    "D_Nm": 457875457.8754579,
+    "E_Pa": 5000000000.0,
+    "rho_w": 1025.0,
+    "k_rad_m": 0.1,
+    "n_modes": "16/32/64 (gate 32)",
+    "t_ice_m": 1.0
+  },
+  "ref": {
+    "omega": 2.0369644302610896,
+    "source": "classical flexural-gravity dispersion relation (Squire, Remote sensing of sea ice, 2007)",
+    "locator": "omega^2 = (g k + D k^5/rho_w) tanh(k h) at k=0.1, h=10, D=4.579e8 N m, rho_w=1025, g=9.81"
+  },
+  "tolerance": {
+    "rel_tol": 1e-6,
+    "quantity": "angular frequency omega"
+  }
+}
