@@ -1,0 +1,33 @@
+{
+  "mission_id": 29983,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "temperature T(x,t)",
+    "unit": "K",
+    "value": 32.34363510452939,
+    "source": "Carslaw & Jaeger, Conduction of Heat in Solids (1959)",
+    "locator": "T = T_s erfc(x/(2 sqrt(alpha t))) at x=0.05 m, t=100 s"
+  },
+  "got": {
+    "quantity": "temperature T(x,t)",
+    "unit": "K",
+    "value": 32.100410551424844,
+    "x_probe_used": 0.05,
+    "t_s": 100.0
+  },
+  "rel_error": {
+    "temperature_T_x_t": 0.007520012896462761
+  },
+  "tolerance": {
+    "rel_tol": 0.02
+  },
+  "repro_cmd": "python benchmarks/TP-HEAT1D-ERFC/run.py --k 50 --rho 7800 --c 500 --T-s 100 --L 0.5 --n-elem 250 --dt 2 --t-end 100",
+  "artifacts": [
+    "benchmarks/TP-HEAT1D-ERFC/results.json",
+    "benchmarks/TP-HEAT1D-ERFC/verdict.json",
+    "benchmarks/TP-HEAT1D-ERFC/fig_profile.png",
+    "benchmarks/TP-HEAT1D-ERFC/fig_history.png"
+  ],
+  "notes": "theta=1.0 (backward Euler), uniform mesh dx=0.00200 m, adiabatic far end at L=0.5 m (exact T(L,t_end)~1e-20 K, truncation negligible). rel_error=0.7520% vs tol 2%. Mesh sweep n=125: 5.324%, n=250: 0.752%, n=500: 0.752%; time sweep dt=2.0: 0.752%, dt=1.0: 0.377%, dt=0.5: 0.189%. Reference value independently recomputed with scipy.special.erfc: matches design value to all digits."
+}
