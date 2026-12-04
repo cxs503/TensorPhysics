@@ -674,3 +674,8 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### 用沿对角线布置的平衡场收紧 DH36 静力下界
 
 对 2 × 1 m 板中央 0.5 × 0.5 m 方斑，重新拟合条带分量和五组位势核心，经全板主弯矩认证，静力下界由 1.959638 提高至 1.961223 MPa。独立运动学上界为 2.048945 MPa，剩余区间占上界的 4.2813%。全板均布矩形的区间缩至 0.7680%，均布正方板与精确解一致。下一项联合调整全部平衡分量并重新认证。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/8f9c82aa7ac0bca85b728cd1ff19b6b2710ca276/docs/DH36-RIDGE-MOMENT-REFIT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d8c3beb36f580a3de19ec7d6d9d19bc32d35f499/docs/DH36-RIDGE-MOMENT-REFIT.md)
+
+### Hysing 留出网格检验与 DH36 塑限区间
+
+- Hysing 工况二用每直径 16、24、32 格预测 48 格，九组时间窗与观测量中三组有正阶解。前半程圆度的预测误差为 0.0000445，直接沿用 32 格为 0.000755。后半程 48 格平均圆度仍比最近的独立参考高 0.1095，三个速度窗口均无正阶解。后续细化以实测速度和裙部几何为验收依据。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/df255b6184865ceea5e93e45f5592afe4c1ed67b/docs/GAP-FVM-TWOPHASE/HYSING-HELDOUT-REFINEMENT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/7d46383ae855364014420be76677df3d52a16d61/docs/HYSING-HELDOUT-REFINEMENT.md)
+- DH36 的 2 × 1 m 板在中央 0.5 × 0.5 m 受压时，联合调整平衡场系数使静力下界由 1.961223 升至 1.962708 MPa，运动学上界 2.048945 MPa，剩余区间占上界的 4.2088%。全板均布矩形剩余 0.6588%。下一组对照用相同初值与步幅检验交叉布置的位势函数。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/a91aa047febec95d542d162de2b657ef042af438/docs/DH36-JOINT-COEFFICIENT-REFIT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4b5c3ed096781f6c75554590ada8394226c4f2d1/docs/DH36-JOINT-COEFFICIENT-REFIT.md)
