@@ -532,3 +532,8 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 
 - 每直径 24 格，工况二 2.95032 s 的压力峰值起点。交叉使用原接受步长、0.1 ms 和两种扫掠次序。按原 yx 顺序，去均值联合响应从 0.50671 增至 1.40392 Pa，同一步长下改变顺序的差低于 0.00013 Pa。[数值归档](https://github.com/cxs503/TensorFVM/blob/fd2c3b45eca39a43e243252c3bd82a924392e9d1/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-SWEEP-CLOCKS.md) · [中文案例](https://github.com/cxs503/TensorAcademy/blob/629ced128b95bfcff60a78ea84e7303d22195c40/docs/HYSING-PEAK-SWEEP-CLOCKS.md)
 - 单独固定三秒末态的两份相场和同一 SI 速度。重算 0.05、0.1、0.2、0.4 ms 的单步并交叉施加输运后的毛细面力；总压差 RMS 从 0.61370 降为 0.51726 Pa，同时压力冲量 RMS 从 3.069×10⁻⁵ 增至 2.069×10⁻⁴ Pa·s。面力协方差份额介于 99.47% 和 100.63%。[数值归档](https://github.com/cxs503/TensorFVM/blob/765c91210846c303d1c4e7cf325f72ad02f31901/docs/GAP-FVM-TWOPHASE/HYSING-CROSSED-LOAD-STEP-RESPONSE.md) · [中文案例](https://github.com/cxs503/TensorAcademy/blob/6e584b079027cdb08961e388c742f4b6ed9d71d6/docs/HYSING-CROSSED-LOAD-STEP-RESPONSE.md)
+
+### 按绝对体积分数残差选择界面法向
+
+- 单个邻格体积分数扰动 0.20 时，中心格法向 RMS 角误差从 2.984° 降为 1.900°。0.05 扰动时 RMS 同样降低，但最大角误差从 1.397° 增至 1.584°。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/f19307f10ecc809e2072705729cce8a9309afd52/docs/GAP-FVM-TWOPHASE/ELVIRA-SINGLE-NEIGHBOUR-RESIDUAL.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/36f323f1bfd6ca49b7359e40f599034c24edf064/docs/ELVIRA-SINGLE-NEIGHBOUR-RESIDUAL.md)
+- Hysing 工况二，每直径 16 格，三秒物理时间。绝对残差使速度 RMS 从 4.0952 变为 4.4699 mm/s，三组参考平均裙部面积差从 58.8597 变为 70.0367 cm²，独立两套单位的去均值最大压差从 0.000373526 变为 2.69938e-05 Pa。细网格的速度、轮廓和气体库存需独立验收。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/07499763c2a959640b790868ca64d808e7f9b807/docs/GAP-FVM-TWOPHASE/HYSING-CASE2-ELVIRA-RESIDUAL.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/e9e00926d99a30a8833445103600a2b787884572/docs/HYSING-CASE2-ELVIRA-RESIDUAL.md)
