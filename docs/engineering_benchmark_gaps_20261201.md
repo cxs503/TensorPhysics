@@ -619,3 +619,9 @@ Youngs 每直径 32 格加密到 48 格，1.5–2.25 s 的平均速度相对三�
 每直径 8 格的 Hysing 工况二，在 1.75–2 s 的步起点切换为 ELVIRA，恢复 Youngs 后 2.25–3 s 的速度均值偏差从 −18.6339 降至绝对值为 9.8926 mm/s 的负偏差。但 3 s 裙部平均对称差从 176.9326 增至 215.8242 cm²。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/44d0030ed66aad7475a12a8d23a518f15ba42c08/docs/GAP-FVM-TWOPHASE/HYSING-LOCAL-TRANSPORT-WINDOW-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4a90dd8b2a9237823360bd45c44b787bdd311f61/docs/HYSING-LOCAL-TRANSPORT-WINDOW-8.md)
 
 JBC 的公开剖面在 41 个站位中有 38 个含 z=0 的采样点。以各站观测到的最大半宽作该站龙骨外半宽的下界，双线性积分的排水区间收紧至 181,355.86–185,054.61 m³。下界高于全船独立参考 1.674%。在这些点属于有效船壳的前提下，补齐剩余空白不能达到 1% 目标。下一项须检查截面裁剪及站间插值。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/cc046318ec2f7e708c1530e450e468740bcb428b/docs/benchmarks/jbc-design-scale/KEEL-SECTION-SUPPORT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/7a924ddc8e333659eee1ca2e89ce6e5bf7ad52d9/docs/JBC-KEEL-SECTION-SUPPORT.md)
+
+### 加权曲率在 32 格的单位敏感性及 JBC 站距检验
+
+Hysing 工况二采用加权曲率拟合坐标系。每直径 24 格加密至 32 格时，裙部对称差从 44.8875 降至 35.7954 cm²，速度 RMS 从 2.20037 升至 2.40377 mm/s。两套单位独立推进至 3 s 的最大压差从 0.1284 升至 1.6981 Pa。32 格的混合或相归属不同单元占去均值压力平方误差的 68.216%。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/0b94c489e670f252406e3a22092d56bd1271364d/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-GRID-32.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/53b6ca170c58b91df4592cffb83cfdb0290b4907/docs/HYSING-WEIGHTED-FRAME-GRID-32.md)
+
+JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起点使体积下界降低 2,075.99–2,537.33 m³。四种粗网格下界均落入全船参考的 1% 范围，而保留全部站位时下界仍高 1.674%。优先复查船首 252–280 m 区段的几何与裁剪。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/d5c9cd9dd40467526540d3bc5257c835c1eacbd1/docs/benchmarks/jbc-design-scale/STATION-SPACING.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/5e7a04709c244fa9b933c7bc0a062882f65e4e98/docs/JBC-STATION-SPACING.md)
