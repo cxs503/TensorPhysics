@@ -1,0 +1,70 @@
+{
+  "code": "TP-HEAT1D-ERFC",
+  "params": {
+    "k_WmK": 50.0,
+    "rho": 7800.0,
+    "c_JkgK": 500.0,
+    "T_s_K": 100.0,
+    "L_m": 0.5,
+    "n_elem": 250,
+    "dt_s": 2.0,
+    "t_end_s": 100.0,
+    "theta": 1.0,
+    "x_probe_m": 0.05,
+    "alpha_m2s": 1.282051282051282e-05
+  },
+  "ref": {
+    "quantity": "temperature T(x,t)",
+    "unit": "K",
+    "value": 32.34363510452939,
+    "source": "Carslaw & Jaeger, Conduction of Heat in Solids (1959)",
+    "locator": "T = T_s erfc(x/(2 sqrt(alpha t))) at x=0.05 m, t=100 s"
+  },
+  "got": {
+    "quantity": "temperature T(x,t)",
+    "unit": "K",
+    "value": 32.100410551424844,
+    "x_probe_used": 0.05,
+    "t_s": 100.0
+  },
+  "rel_error": 0.007520012896462761,
+  "tolerance": {
+    "rel_tol": 0.02
+  },
+  "verdict": "PASS",
+  "mesh_sweep": [
+    {
+      "n_elem": 125,
+      "got": 34.06559689512228,
+      "rel_error": 0.053239587480745164
+    },
+    {
+      "n_elem": 250,
+      "got": 32.100410551424844,
+      "rel_error": 0.007520012896462761
+    },
+    {
+      "n_elem": 500,
+      "got": 32.10044530175947,
+      "rel_error": 0.007518938486164867
+    }
+  ],
+  "time_sweep": [
+    {
+      "dt": 2.0,
+      "got": 32.100410551424844,
+      "rel_error": 0.007520012896462761
+    },
+    {
+      "dt": 1.0,
+      "got": 32.221612927325204,
+      "rel_error": 0.0037726797501218034
+    },
+    {
+      "dt": 0.5,
+      "got": 32.28255413217032,
+      "rel_error": 0.0018885005399568767
+    }
+  ],
+  "wall_s": 0.6597840785980225
+}

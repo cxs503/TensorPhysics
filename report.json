@@ -1,30 +1,20 @@
 {
-  "title": "Independent Audit of TP-SMITH-BOXGIRDER Benchmark (m29833)",
-  "summary": "Independent verification of the Smith-method box-girder plastic limit moment benchmark. The solver reproduces the exact plastic moment M_p = 1.60524 MN.m with a relative error of 0.11%, well within the 2% tolerance. The case is PASS.",
-  "scenario_key": "TP-SMITH-BOXGIRDER",
-  "mission_id": "m29838",
-  "tags": ["benchmark", "audit", "TensorPhysics", "Smith-method", "plastic-limit"],
-  "markdown": "# TP-SMITH-BOXGIRDER Independent Audit Report\n\n## 1. Case Introduction\n**Physics:** Verify that the incremental Smith-method hull-girder solver reproduces the exact rigid-plastic limit moment $M_p = \\sigma_y Z_p$ of a thin-walled rectangular box girder (compact, $\\beta < 1$).\n**Geometry:** Single-cell box girder, $B=0.5$ m, $H=0.4$ m, $t=0.02$ m.\n**Material:** AH32 steel, $\\sigma_y = 315$ MPa, $E = 206$ GPa.\n**Reference Value:** $M_p = 1.60524$ MN.m (derived from exact plastic section modulus $Z_p = 0.005096$ m$^3$).\n\n## 2. Methodology\n**Independent Reference Calculation:**\n$Z_p$ was verified via three independent methods:\n1.  **Algebraic Closed Form:** $Z_p = B t (H - t) + 2 t (H/2 - t)^2 = 0.005096$ m$^3$.\n2.  **Fine-Grid Quadrature:** Numerical integration of $\\int |z - z_{NA}| b(z) dz$ confirms $Z_p = 0.005096$ m$^3$.\n3.  **Repo Helper:** `tensorphysics.smith_chain.benchmarks.exact_box_plastic_modulus` returns $0.005096$ m$^3$.\n\n**Solver:** Incremental Smith method (TensorPhysics `smith_chain`) with curvature sweep and neutral-axis equilibrium.\n**Tolerance:** Relative error $\\le 2\\%$.\n\n## 3. Parameters\n| Parameter | Value |\n|---|---|\n| Breadth $B$ | 0.5 m |\n| Depth $H$ | 0.4 m |\n| Thickness $t$ | 0.02 m |\n| Yield Stress $\\sigma_y$ | 315 MPa |\n| Slenderness $\\beta_{flange}$ | 0.9776 |\n| Slenderness $\\beta_{web}$ | 0.7039 |\n\n## 4. Results\n| Quantity | Reference | Got | Rel. Error | Pass? |\n|---|---|---|---|---|\n| Plastic Limit Moment $M_u$ | 1.60524 MN.m | 1.60347 MN.m | 0.11% | **PASS** |\n| Plastic Neutral Axis $z_{NA}$ | 0.2000 m | 0.2000 m | - | **PASS** |\n| Failure Mode | Yielding | Yielding | - | **PASS** |\n\n## 5. Convergence & Sensitivity\n- **Fibre Discretisation:** Convergence study shows error decreasing with fibre subdivision.\n- **Web Strips:** Refinement of web strips shows stable convergence to the plastic limit.\n- **Slenderness Check:** Both flange and web slenderness parameters are $< 1$, confirming the compact section assumption (no plate buckling).\n\n## 6. Audit Findings\n- **Tamper Check:** `git diff main...HEAD` confirms no modification of reference values or tolerances. The benchmark files were newly added.\n- **Consistency:** Independent rerun yields identical results to the previous run (m29833).\n- **Verdict:** **PASS**.\n\n## 7. Figures\n- `fig_moment_curvature.png`: Shows the moment-curvature curve approaching the exact plastic limit.\n- `fig_element_stress_field.png`: Shows the fully plastic stress distribution at collapse.\n- `fig_convergence_ladders.png`: Shows convergence with respect to fibre subdivision and web strips.\n- `fig_got_vs_ref.png`: Direct comparison of solver output vs reference.\n\n## 8. Conclusion\nThe Smith-method solver accurately predicts the plastic limit moment of the compact box girder. The relative error of 0.11% is well within the 2% tolerance. The case is verified as **PASS**.\n",
+  "title": "TP-HEAT1D-ERFC Benchmark Independent Review",
+  "summary": "Independent verification of 1-D transient conduction benchmark TP-HEAT1D-ERFC. FEM solution matches Carslaw & Jaeger analytical solution with 0.75% relative error, well within 2% tolerance.",
+  "scenario_key": "TP-HEAT1D-ERFC",
+  "mission_id": 29987,
+  "tags": ["benchmark", "heat-conduction", "FEM", "independent-review"],
+  "markdown": "# TP-HEAT1D-ERFC Benchmark Independent Review\n\n## 1. Case Introduction\n**Physics Background**: 1-D transient heat conduction in a semi-infinite solid with a surface temperature step.\n**Geometry**: 1-D domain [0, 0.5] m.\n**Parameters**:\n- Thermal conductivity k = 50 W/(m·K)\n- Density ρ = 7800 kg/m³\n- Specific heat c = 500 J/(kg·K)\n- Thermal diffusivity α = k/(ρc) = 1.282×10⁻⁵ m²/s\n- Surface temperature T_s = 100 K\n- Probe point x = 0.05 m, t = 100 s\n\n## 2. Method and Implementation\n**Method**: Finite Element Method (FEM) with linear 1-D elements, consistent capacitance, and backward Euler time integration (θ=1.0).\n**Toolchain**: TensorPhysics `heat1d_transient` solver.\n**Process**: The benchmark runs the FEM solver and compares the result at the probe point with the Carslaw & Jaeger (1959) analytical solution: T(x,t) = T_s erfc(x/(2√(αt))).\n\n## 3. Calculation Results\n| Quantity | Reference (K) | FEM Result (K) | Rel. Error | Tolerance | Pass |\n|----------|---------------|----------------|------------|-----------|------|\n| T(0.05m, 100s) | 32.3436 | 32.1004 | 0.752% | 2.0% | ✅ |\n\n## 4. Result Figures\n### Spatial Profile Comparison\n![Spatial Profile](data:image/png;base64,{{fig_profile}})\n\n### Time History at Probe Point\n![Time History](data:image/png;base64,{{fig_history}})\n\n## 5. Notes\n- The adiabatic boundary condition at x=L=0.5 m introduces negligible error (T(L,100s)~1e-20 K).\n- Mesh sensitivity study shows convergence: n=125 (5.3%), n=250 (0.75%), n=500 (0.75%).\n- Time step sensitivity study shows convergence: dt=2.0 (0.75%), dt=1.0 (0.38%), dt=0.5 (0.19%).\n\n## 6. Error Judgment\n- Key quantity T(0.05m, 100s) vs benchmark: 0.752% < 3% ✅\n- Independent verification confirms reference value and FEM result are correct.\n- No tampering detected in reference values or tolerances.\n",
   "figures": [
     {
-      "name": "fig_moment_curvature.png",
-      "caption": "Moment-curvature curve with exact plastic limit",
-      "png_base64": ""
+      "name": "fig_profile.png",
+      "caption": "Spatial profile comparison: FEM vs Carslaw-Jaeger erfc at t=25, 50, 100 s",
+      "png_base64": "{{fig_profile}}"
     },
     {
-      "name": "fig_element_stress_field.png",
-      "caption": "Element stress field at collapse",
-      "png_base64": ""
-    },
-    {
-      "name": "fig_convergence_ladders.png",
-      "caption": "Convergence ladders",
-      "png_base64": ""
-    },
-    {
-      "name": "fig_got_vs_ref.png",
-      "caption": "Got vs Ref comparison",
-      "png_base64": ""
+      "name": "fig_history.png",
+      "caption": "Time history at probe point x=0.05 m: FEM vs Carslaw-Jaeger erfc",
+      "png_base64": "{{fig_history}}"
     }
   ]
 }

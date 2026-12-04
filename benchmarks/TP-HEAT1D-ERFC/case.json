@@ -1,0 +1,36 @@
+{
+  "code": "TP-HEAT1D-ERFC",
+  "title": "1-D transient conduction in a semi-infinite solid (FEM theta vs erfc closed form)",
+  "physics": "Transient 1-D heat conduction with a surface temperature step - thermal penetration depth",
+  "params": {
+    "L_m": 0.5,
+    "rho": 7800.0,
+    "dt_s": 2.0,
+    "T_s_K": 100.0,
+    "k_WmK": 50.0,
+    "theta": 1.0,
+    "c_JkgK": 500.0,
+    "n_elem": 250,
+    "alpha_m2s": 1.282051282051282e-05,
+    "x_probe_m": 0.05,
+    "t_end_s": 100.0,
+    "bc_left": "Dirichlet step T(0,t)=T_s for t>0",
+    "bc_right": "adiabatic (zero flux) at x=L, exact T(L,100s)~1e-20 K so truncation error negligible"
+  },
+  "ref": [
+    {
+      "unit": "K",
+      "value": 32.34363510452939,
+      "source": "Carslaw & Jaeger, Conduction of Heat in Solids (1959)",
+      "locator": "T = T_s erfc(x/(2 sqrt(alpha t))) at x=0.05 m, t=100 s, alpha=1.282e-5 m^2/s, T_s=100 K",
+      "quantity": "temperature T(x,t)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "temperature T(x,t)"
+  },
+  "suggested_command": "python benchmarks/TP-HEAT1D-ERFC/run.py --k 50 --rho 7800 --c 500 --T-s 100 --L 0.5 --n-elem 250 --dt 2 --t-end 100",
+  "compute_estimate": "~1 min CPU",
+  "solver": "tensorphysics.thermo_mechanical.heat.heat1d_transient (linear 1-D FEM, consistent capacitance, theta time integration, theta=1.0 backward Euler)"
+}
