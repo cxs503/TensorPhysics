@@ -629,3 +629,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### 用 JBC 的密集水线检查船首型值
 
 取 x=252–279 m、z=0.825–16.5 m 的共同覆盖条带，20 层水线给出局部体积 11,545.05 m³。7 m 站距型值高出 1,289.04 m³；其节点间连直线项为 −79.24 m³，节点半宽差项为 +1,368.28 m³。28 m 站距的两个分量分别约为 −1,305 和 +1,301 m³，抵消后仅差 −4.27 m³。三种路线来自同一公开几何，仍需原始裁剪面检验艏球。[TensorCAD](https://github.com/cxs503/TensorCAD/blob/832f49af76684de51cf370b43c3eccdde5c1f220/docs/benchmarks/jbc-design-scale/BOW-WATERLINES.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b65202bfe91dbe47f4ca8c54534be7fabc878f39/docs/JBC-BOW-WATERLINES.md)
+
+### Hysing 每直径 16 格的第二速度峰与局部界面重构
+
+从静止两次重放全部 3005 个接受步。相对窗口入口，速度均值偏差向负方向变化最多的时窗仍为 1.75–2 s，变化量为 −7.4925 mm/s。该窗入口高估 2.2145 mm/s，窗口平均低估 5.2780 mm/s。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/801de5bebde5a6b64539a53a0e158b95d5e8f8d6/docs/GAP-FVM-TWOPHASE/HYSING-WINDOW-RISE-INCREMENTS-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/e40d243980962683a62c1dfa12baec944755bd7f/docs/HYSING-WINDOW-RISE-INCREMENTS-16.md)
+
+仅在 [1.75,2) s 的接受步起点将 Youngs 改为 ELVIRA，切换窗的平均偏差由 -5.2780 变为 -5.1441 mm/s，恢复后的 2.25–3 s 从 +2.0941 变为 +2.3242 mm/s。逐步前缀与参考裙部面积均已核对。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/8c71b8e5a20e146c22668cd4f8cb163c6a354956/docs/GAP-FVM-TWOPHASE/HYSING-LOCAL-TRANSPORT-WINDOW-16.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/23839c53bb752f9085f1721ad4fb350a7ae9a3c1/docs/HYSING-LOCAL-TRANSPORT-WINDOW-16.md)
