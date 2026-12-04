@@ -1,0 +1,51 @@
+{
+  "mission_id": 29985,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "cumulative Miner damage D at failure",
+    "unit": "-",
+    "value": 1.0,
+    "source": "Miner, 'Cumulative damage in fatigue', Proc. Inst. Mech. Eng. 1945 (Palmgren-Miner linear accumulation)",
+    "locator": "D = n1/N1 + n2/N2 with n_i = N_i/2 for both blocks"
+  },
+  "got": {
+    "quantity": "cumulative Miner damage D",
+    "unit": "-",
+    "value": 1.0,
+    "D_miner": 1.0,
+    "D_closed_form": 1.0,
+    "D_direct_arithmetic": 1.0,
+    "D_max_path_spread": 0.0,
+    "N1_curve": 125000000.0,
+    "N2_curve": 15625000.0,
+    "N1_curve_over_spec": 1.0,
+    "N2_curve_over_spec": 1.0,
+    "m": 3.0,
+    "log_K": 12.0,
+    "S1_MPa": 20.0,
+    "S2_MPa": 40.0,
+    "frac": 0.5,
+    "n1": 62500000.0,
+    "n2": 7812500.0,
+    "elapsed_s": 1.6450881958007812e-05
+  },
+  "rel_error": {
+    "cumulative_Miner_damage_D": 0.0,
+    "note": "|got-ref|/|ref| = |1.0-1.0|/1.0 = 0.0, 9 orders of magnitude inside the 1e-9 gate; all three independent computation paths (TensorPhysics miner_two_block_single_slope, closed_form_two_block, and direct arithmetic n1/N1+n2/N2) return D=1.0 bit-for-bit."
+  },
+  "tolerance": {
+    "rel_tol": 1e-09,
+    "quantity": "cumulative Miner damage D",
+    "pass_criterion": "rel_error = |D_got - D_ref| / |D_ref| <= 1e-9"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m29985 && PYTHONPATH=src python3 benchmarks/TP-MINER-CONSERVE/run.py --m 3 --log-K 12 --S1 20 --S2 40 --frac 0.5",
+  "artifacts": [
+    "benchmarks/TP-MINER-CONSERVE/case.json",
+    "benchmarks/TP-MINER-CONSERVE/run.py",
+    "benchmarks/TP-MINER-CONSERVE/results.json",
+    "benchmarks/TP-MINER-CONSERVE/verdict.json",
+    "docs/m29985/TP-MINER-CONSERVE.md"
+  ],
+  "notes": "PASS: the Palmgren-Miner linear damage-accumulation invariant D=1 at failure is recovered exactly by the TensorPhysics fatigue capability (src/tensorphysics/fatigue/miner.py + sn_curve.py) for the two-block loading m=3, log_K=12, S1=20 MPa, S2=40 MPa with each block consuming half its own fatigue life (n1=N1/2=6.25e7, n2=N2/2=7.8125e6). Reference-value check (four-way independent): (1) direct arithmetic n1/N1+n2/N2 = 0.5+0.5 = 1.0; (2) S-N curve consistency N1=10^12/20^3=1.25e8 and N2=10^12/40^3=1.5625e7 match the spec's N1/N2 exactly (ratio 1.0); (3) closed form n1*S1^m/K + n2*S2^m/K = 0.5+0.5 = 1.0; (4) locator n_i=N_i/2 -> D=0.5+0.5=1.0. All four agree, so the design value 1.0 is confirmed correct; no correction needed. Sensitivity (results.json): (a) frac sweep 0.1..1.0 gives D=2*frac exactly (0.2,0.5,1.0,1.5,2.0) - the accumulation is linear with slope exactly 2; (b) stress-level sweep at fixed frac=0.5 (S1/S2 = 10/20, 20/40, 40/80, 80/160 MPa) keeps D=1.0 - the normalised accumulation is invariant to absolute stress level; (c) S-N slope sweep m=2..5 at fixed frac=0.5 keeps D=1.0 - the invariant is independent of the S-N slope. The three computation paths agree to machine precision (max path spread 0.0). No solver modification was required (verification benchmark; the existing TensorPhysics Miner capability is REAL and correct)."
+}

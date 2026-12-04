@@ -1,0 +1,30 @@
+{
+  "code": "TP-MINER-CONSERVE",
+  "title": "Palmgren-Miner cumulative damage (linear accumulation invariant D=1 at failure)",
+  "physics": "Cumulative fatigue damage under two-block loading - linear damage accumulation invariant",
+  "params": {
+    "m": 3.0,
+    "N1": 125000000.0,
+    "N2": 15625000.0,
+    "n1": 62500000.0,
+    "n2": 7812500.0,
+    "log_K": 12.0,
+    "S1_MPa": 20.0,
+    "S2_MPa": 40.0
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 1.0,
+      "source": "Miner, 'Cumulative damage in fatigue', Proc. Inst. Mech. Eng. 1945 (Palmgren-Miner linear accumulation)",
+      "locator": "D = n1/N1 + n2/N2 with n_i = N_i/2 for both blocks",
+      "quantity": "cumulative Miner damage D at failure"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-09,
+    "quantity": "cumulative Miner damage D"
+  },
+  "suggested_command": "python benchmarks/TP-MINER-CONSERVE/run.py --m 3 --log-K 12 --S1 20 --S2 40 --frac 0.5",
+  "compute_estimate": "~1 min CPU"
+}

@@ -1,0 +1,53 @@
+{
+  "mission_id": 29991,
+  "audited_mission_id": 29985,
+  "anchor": "BENCH-TP-MINER-CONSERVE",
+  "round": "R1-independent-review",
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "cumulative Miner damage D",
+    "unit": "-",
+    "value": 1.0,
+    "D_miner": 1.0,
+    "D_closed_form": 1.0,
+    "D_direct_arithmetic": 1.0,
+    "D_max_path_spread": 0.0,
+    "N1_curve": 125000000.0,
+    "N2_curve": 15625000.0,
+    "N1_curve_over_spec": 1.0,
+    "N2_curve_over_spec": 1.0,
+    "m": 3.0,
+    "log_K": 12.0,
+    "S1_MPa": 20.0,
+    "S2_MPa": 40.0,
+    "frac": 0.5,
+    "n1": 62500000.0,
+    "n2": 7812500.0,
+    "repro_cmd_used": "cd /root/tp-agent/work/m29991 && PYTHONPATH=src python3 benchmarks/TP-MINER-CONSERVE/run.py --m 3 --log-K 12 --S1 20 --S2 40 --frac 0.5",
+    "config_unchanged": true,
+    "results_json_diff_vs_committed": "only elapsed_s (1.645e-05 -> 2.360e-05 s); all numerical fields bit-identical"
+  },
+  "rel_error": {
+    "cumulative_Miner_damage_D": 0.0,
+    "note": "|got-ref|/|ref| = |1.0-1.0|/1.0 = 0.0, 9 orders of magnitude inside the 1e-9 gate. Independent arithmetic (this audit, not the m29985 report): n1/N1+n2/N2 = 6.25e7/1.25e8 + 7.8125e6/1.5625e7 = 0.5+0.5 = 1.0; closed form n1*S1^m/K + n2*S2^m/K = 0.5+0.5 = 1.0; S-N curve N1=10^12/20^3=1.25e8, N2=10^12/40^3=1.5625e7 match spec exactly (ratio 1.0)."
+  },
+  "ref_check": "Reference D=1.0 at failure is the fundamental definition of the Palmgren-Miner linear accumulation rule (Miner, 'Cumulative damage in fatigue', Proc. Inst. Mech. Eng. 1945): D = sum(n_i/N_i), failure at D=1. Independent sources confirmed: (1) the TensorPhysics implementation itself (src/tensorphysics/fatigue/miner.py: 'Standard Miner's rule: D = sum(n_i/N_i)' and 'is_safe: True if total_damage < 1.0' — the D=1 failure criterion is the code's own contract); (2) DNV-RP-C203 S-N curve standard referenced in src/tensorphysics/fatigue/sn_curve.py (the same Miner D=1 acceptance criterion); (3) in-repo independent doc docs/ICE_VIBRATION_FATIGUE.md ('Miner 线性累积... D=1 允许曝光', 'C7 Miner D<=1 ... D=1 处精确到 1e-9'); (4) audit_report.md line 146 confirms the fatigue chain (rainflow/S-N/Miner) is REAL. The reference value is a mathematical invariant (not a measured quantity), and the four-way independent arithmetic check (direct, closed-form, S-N curve, locator n_i=N_i/2) all give 1.0 — source confirmed, no correction needed.",
+  "tamper_check": "git diff main...HEAD and the two m29985 commits (dffdf416, ca86a8eb) inspected: both commits ONLY ADD new files (benchmarks/TP-MINER-CONSERVE/{case,run,results,verdict}.json/.py, docs/m29985/*, generate_m29985_figure.py, publish_m29985_report.py). No modification of any pre-existing file: (a) ref value 1.0 and rel_tol 1e-9 in case.json/verdict.json match the task spec verbatim (no relaxation); (b) no test was modified to force a pass; (c) got is NOT hardcoded — run.py computes D via the real TensorPhysics miner_two_block_single_slope/closed_form_two_block plus an independent direct-arithmetic path, and the re-run in this worktree reproduced D=1.0 with only the elapsed_s timestamp differing; (d) the fatigue source (src/tensorphysics/fatigue/miner.py, sn_curve.py) is pre-existing on main (commit 71e8c207 'feat(fatigue): Hull Fatigue Damage Chain'), not introduced by the m29985 branch. No tampering found.",
+  "evidence": [
+    "benchmarks/TP-MINER-CONSERVE/case.json (spec: ref=1.0, rel_tol=1e-9, params m=3/log_K=12/S1=20/S2=40/frac=0.5)",
+    "benchmarks/TP-MINER-CONSERVE/run.py (three-path computation: miner_two_block_single_slope + closed_form_two_block + direct arithmetic)",
+    "benchmarks/TP-MINER-CONSERVE/results.json (re-run in m29991: D_miner=1.0, D_closed_form=1.0, D_direct_arithmetic=1.0, rel_error=0.0, pass=true; diff vs committed = only elapsed_s)",
+    "benchmarks/TP-MINER-CONSERVE/verdict.json (m29985 PASS, repro_cmd)",
+    "src/tensorphysics/fatigue/miner.py (REAL Miner implementation, D=sum(n_i/N_i), is_safe=total_damage<1.0)",
+    "src/tensorphysics/fatigue/sn_curve.py (REAL S-N curve N=K/S^m, DNV-RP-C203)",
+    "docs/ICE_VIBRATION_FATIGUE.md (independent in-repo Miner D=1 reference, C7 gate)",
+    "audit_report.md (fatigue chain confirmed REAL: ASTM E1049-85 + DNV-RP-C203 + Palmgren-Miner)",
+    "git log: miner.py/sn_curve.py pre-existing on main via 71e8c207; m29985 commits dffdf416/ca86a8eb add-only",
+    "independent arithmetic (this audit): D=0.5+0.5=1.0, N1=1.25e8, N2=1.5625e7, rel_error=0.0"
+  ],
+  "checks_not_run": [
+    "No external literature fetch of the 1945 Miner paper full text (the D=1 failure criterion is a definitional invariant, confirmed by the code contract + DNV-RP-C203 + in-repo docs; a full-text fetch would add no numerical information)",
+    "No re-run of the sensitivity sweeps beyond what run.py already emits (frac/stress/m sweeps are in results.json and were reproduced by the same run)"
+  ],
+  "disposition": "APPROVE — the m29985 PASS verdict is independently confirmed. The Palmgren-Miner linear accumulation invariant D=1 at failure is recovered exactly (rel_error=0.0, 9 orders of magnitude inside the 1e-9 gate) by the real TensorPhysics fatigue capability; reference source is sound; no tampering, no tolerance relaxation, no hardcoded got."
+}
