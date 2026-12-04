@@ -567,3 +567,9 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 IN99-N01 的 Eo=10 档黏度比为 55，槽宽四个直径；Hysing 工况一对应 10 和两个直径。在同一无量纲时窗 [1.875, 2.5] 中，三组 Hysing 气相均速为 0.215651–0.216269 m/s。旧算例 CPU 两次重放得到 0.432976 个重力速度单位，三维无界关联式下仍低 48.94%。复现应同时核对末态相分数。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/e0897f365ae3db96510de4156e163d480b626b63/docs/in99-n01-two-phase-campaign/REFERENCE-BASIS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/4099cab3f40da33b3c3bf33ed5469b25072ffc80/docs/FVM-BUBBLE-VELOCITY-WINDOW.md)
 
 对 2 × 1 m DH36 板全板均布加载，交叉配对再分配矩形的宽高后，认证下界由 0.524118 提高至 0.524683 MPa，对运动学上界 0.529146 MPa 的剩余区间为 0.8435%。中央 0.5 × 0.5 m 斑载的区间仍为 4.3586%，后续应针对该载荷检查静力场的空间分辨率。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/66b71c2a72d3b18cf91bbb9ecdc702be3193578e/docs/DH36-CROSSED-PATCH-EXTENTS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/b616612284f68d72ce5047a956ec775c0f23241b/docs/DH36-CROSSED-PATCH-EXTENTS.md)
+
+### Hysing 实测速率的相似数与近峰值持续时间
+
+工况一和二在三套基准单位下，从静止推进至 0.15 s。逐个测量值按 SI 核对 Re、We、Ca、Fr，最大相对换算差为 4.44×10⁻¹⁶。每直径 8 格的工况二 We 为 2.04920，三组独立参考为 1.92516–1.98462。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/6157bf656e2d192080a2ad0410799dd310273d41/docs/GAP-FVM-TWOPHASE/HYSING-RISE-SPEED-GROUPS.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/8311c9ce8fc126c7fa8496743627ac06dbe87b51/docs/HYSING-RISE-SPEED-GROUPS.md)
+
+完整三秒中，工况二每直径 32、48 格的 We>15 累计时长分别为 0.34431、0.33341 s，独立参考为 0.34201–0.50002 s。两档网格最后一次离开阈值均在 0.92 s 前，TP2D 和 FreeLIFE 最后离开阈值晚于 2.04 s，MooNMD 则为 0.92983 s。第二速度峰需逐组评价。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a70cb10be4c08d757f73fa7615678815e6295ff0/docs/GAP-FVM-TWOPHASE/HYSING-WEBER-HISTORY.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/8d3d83d34e02e070bdf42f8be9094eccc02743c1/docs/HYSING-WEBER-HISTORY.md)
