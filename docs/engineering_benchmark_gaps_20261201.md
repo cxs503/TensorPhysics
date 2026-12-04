@@ -765,3 +765,9 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 - 四网格 3 s 终态与三个独立参考分开评分。32 格气相分数平方误差中的反对称分量仅占 5.07%–5.17%；竖直一维搬运距离对 TP2D、FreeLIFE、MooNMD 分别为 3.717、14.646、3.146 mm。面积归一化后，位置积分和分位数积分独立核对。[求解器](https://github.com/cxs503/TensorFVM/pull/1563) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/678) · [求解器](https://github.com/cxs503/TensorFVM/pull/1564) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/679)
 - 对同一 24 格 RT0 已解析曲率工况，Youngs 换为 LVIRA 将 MooNMD 的水平距离从 2.4210 降至 0.5808 mm，竖直距离却由 4.9233 增至 5.3408 mm。继续在重复验证的 24 格曲率候选上同时核对速度、裙部形状及两个方向的气量分布，再决定方法适用范围。[求解器](https://github.com/cxs503/TensorFVM/pull/1566) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/681)
 - FSI2 35 s 圆柱压力检查点，二次拟合的可选压力增益上限取 2 时，最坏水平力差从 0.548202 降到 0.286659 N/m，解析二次场最大偏差为 1.15796 Pa。相同 240 步运动轨迹的阻力系数半幅从 82.841 降至 62.044，默认一次拟合为 42.140。这个短窗中的载荷灵敏度仍不足以验收长期物理阻力。[求解器](https://github.com/cxs503/TensorSPH/pull/1237) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/683)
+
+### Hysing 一维参考下界与绝对残差界面重构
+
+- 每直径 32 格，互补分裂通量计算对三组原始轮廓的竖直平均搬运距离为 7.1693 mm；由三组分位数中位数确定的最小可能均值为 4.5841 mm。可改善的余量为 2.5852 mm。水平方向相应为 1.6017、1.1730 和 0.4287 mm。各方向独立评分，分别保留原气量与单元面积积分。[求解器](https://github.com/cxs503/TensorFVM/pull/1567) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/684)
+- 生产 PLIC 增加可选 lvira_l1，在有限候选的基础上，以加权中位数迭代减小混合单元 3×3 邻域内的绝对体积分数残差。验证涉及独立平面裁剪、镜像与两种扫掠次序。对三套 Hysing 终态轮廓作精确平移并逐格核对，在 32 格 FreeLIFE 上裙部气量误差从平方残差 LVIRA 的 21.0788 降到 13.4061 cm²。[求解器](https://github.com/cxs503/TensorFVM/pull/1568) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/685)
+- 每直径 64 格的重复实验中，FreeLIFE 裙部误差依次为有限候选绝对残差 12.3174、平方残差 LVIRA 13.2681、迭代绝对残差 12.8415 cm²。MooNMD 参考下，三者分别为 12.3803、9.8332、12.4623 cm²。网格和外部轮廓会改变排序，保留 Youngs 默认值；下一项用独立 SI 和换算单位的 3 s 耦合轨迹量化速度、裙部与压力误差。[求解器](https://github.com/cxs503/TensorFVM/pull/1569) · [中文教程](https://github.com/cxs503/TensorAcademy/pull/686)
