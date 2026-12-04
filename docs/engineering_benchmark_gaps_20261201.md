@@ -593,3 +593,7 @@ Hysing 工况二每直径 8 格时，整段曲率拟合将跨单位去均值最�
 ### Hysing 工况二晚段上升速度
 
 在 1.5–3 s 内，把每一步的计算速度与 TP2D、FreeLIFE 和 MooNMD 三条分段线性曲线逐时对齐，并在交点处分段积分。Youngs 从每直径 32 格加密到 48 格后，低于全部三条参考曲线的时间从 0.31536 增至 0.62089 s，超界速度的均方根误差从 0.91221 增至 1.18522 mm/s。32 格 LVIRA 把末秒步长减半后，该误差仅从 0.87116 降至 0.87001 mm/s。晚段速度仍是开放缺口。两次后处理逐字节一致。[求解器工况、参考与复算](https://github.com/cxs503/TensorFVM/blob/35f4ae0cd818f2c1b490ba9dc1eab736dedc8b7a/docs/GAP-FVM-TWOPHASE/HYSING-SPEED-ENVELOPE.md) · [中文案例与手算练习](https://github.com/cxs503/TensorAcademy/blob/ba96f1e6efa6a5f5d30f071804baa6a527b4d9a7/docs/HYSING-SPEED-ENVELOPE.md)
+
+### Hysing 单位换算对气泡平均速度的影响
+
+每直径 8 格的工况二在 3 s 时，SI 与第二套单位各接受 768 步。换算值减 SI 值的气泡平均速度差为 +3.204×10⁻¹¹ m/s，其中速度场项为 +1.559×10⁻¹¹ m/s、气相权重项为 +1.645×10⁻¹¹ m/s。SI 气泡速度为 0.198846534 m/s。三组公开解的速度误差和两次复算已归档。这个工况的绝对速度误差远大于单位换算差。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/df39e9f157495fa1ee644b3096881a90f079d7c8/docs/GAP-FVM-TWOPHASE/HYSING-UNIT-RISE-BUDGET-8.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/dde3096d4f80a64bafc2d73594945418e2b552c3/docs/HYSING-UNIT-RISE-BUDGET-8.md)
