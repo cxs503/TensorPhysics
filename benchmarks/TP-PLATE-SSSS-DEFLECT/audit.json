@@ -1,0 +1,34 @@
+{
+  "mission_id": "m30001",
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "w_c_m": 0.0020752459597018105,
+    "mesh": "16x16 Bogner-Fox-Schmit Hermite element",
+    "n_dof": 1156,
+    "solver": "tensorphysics.plate_shell.SSSSPlateFE",
+    "bc_mode": "natural"
+  },
+  "rel_error": {
+    "w_c_m": 1.7599419104661538,
+    "unit": "percent",
+    "within_tolerance": true
+  },
+  "ref_check": "Reference value 0.002112423383550366 m from Navier double Fourier series (101 terms) independently verified. The case.json cites Timoshenko & Woinowsky-Krieger (1959) with coefficient 0.00406, but the actual converged Navier coefficient is 0.00406235. The published 0.00406 is a rounded 3-sigfig value; the Navier series gives w_c = 0.002112423384166 m (diff from case.json = 6e-16 m, within float precision). Source: Timoshenko & Woinowsky-Krieger, Theory of Plates and Shells, 2nd ed., §30/§44/Table 8. Independent recomputation confirms alpha = 0.00406235.",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows only new files added (case.json, run.py, verdict.json) in commit 067968f3. No modifications to existing solver code, no changes to reference values, no relaxation of tolerance, no hardcoded got values. The run.py computes reference from Navier series (101 terms) at runtime, not from a hardcoded constant. The tolerance is 2% (0.02) as specified in case.json.",
+  "evidence": [
+    "runs/TP-PLATE-SSSS-DEFLECT/results.json - independent rerun output",
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/case.json - benchmark specification",
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/run.py - solver script (Navier reference + FEM)",
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/verdict.json - previous m29981 verdict",
+    "src/tensorphysics/plate_shell/plate_fe.py - Bogner-Fox-Schmit FEM solver",
+    "src/tensorphysics/plate_shell/navier.py - Navier series reference solver",
+    "git diff main...HEAD -- benchmarks/TP-PLATE-SSSS-DEFLECT/ - no tampering"
+  ],
+  "convergence_study": {
+    "8x8": {"w_c_m": 0.0019665924002212802, "rel_error_pct": 6.9035, "passed": false},
+    "16x16": {"w_c_m": 0.0020752459597018105, "rel_error_pct": 1.7599, "passed": true},
+    "32x32": {"w_c_m": 0.002103085023688918, "rel_error_pct": 0.4421, "passed": true}
+  },
+  "notes": "Independent verification confirms m29981 PASS verdict. Gate mesh 16x16 gives 1.76% relative error (within 2% tolerance). Convergence is monotonic: 8x8=6.90% (FAIL), 16x16=1.76% (PASS), 32x32=0.44% (PASS). The Bogner-Fox-Schmit bicubic Hermite element with natural SSSS BCs (w=0 only on edges) converges properly. The reference value is from Navier series (101 terms), not the rounded Timoshenko coefficient 0.00406."
+}

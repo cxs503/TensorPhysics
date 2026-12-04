@@ -1,0 +1,29 @@
+{
+  "code": "TP-PLATE-SSSS-DEFLECT",
+  "title": "Simply-supported square plate centre deflection (FEM vs closed form)",
+  "physics": "Linear Kirchhoff plate, simply-supported (SSSS) edges, uniform transverse load - static centre deflection",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "t_m": 0.01,
+    "D_Nm": 19230.769230769234,
+    "E_Pa": 210000000000.0,
+    "mesh": "16x16 Hermite (gate); 8/16/32 for convergence study",
+    "q_Pa": 10000.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.002112423383550366,
+      "source": "Timoshenko & Woinowsky-Krieger, Theory of Plates and Shells (1959); coefficient 0.00406 recomputed here from the double Fourier series to 4+ digits",
+      "locator": "w_c = 0.00406 q a^4 / D, square SSSS plate under uniform load q",
+      "quantity": "centre deflection w_c"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "centre deflection w_c"
+  },
+  "suggested_command": "python benchmarks/TP-PLATE-SSSS-DEFLECT/run.py --a 1.0 --q 1e4 --E 2.1e11 --nu 0.3 --t 0.01 --nx 16",
+  "compute_estimate": "~1 min CPU"
+}

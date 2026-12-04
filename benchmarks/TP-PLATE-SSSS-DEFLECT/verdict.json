@@ -1,0 +1,36 @@
+{
+  "mission_id": "m29981",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "w_c_m": 0.002112423383550366,
+    "source": "Timoshenko & Woinowsky-Krieger, Theory of Plates and Shells (1959); coefficient 0.00406 recomputed from Navier double Fourier series to 4+ digits",
+    "formula": "w_c = 0.00406 * q * a^4 / D",
+    "navier_terms": 101
+  },
+  "got": {
+    "w_c_m": 0.0020752459597018105,
+    "mesh": "16x16 Bogner-Fox-Schmit Hermite element",
+    "n_dof": 1156,
+    "solver": "tensorphysics.plate_shell.SSSSPlateFE",
+    "bc_mode": "natural"
+  },
+  "rel_error": {
+    "w_c_m": 1.7599419104661538,
+    "unit": "percent",
+    "within_tolerance": true
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "centre deflection w_c"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m29981 && python3 benchmarks/TP-PLATE-SSSS-DEFLECT/run.py --a 1.0 --q 1e4 --E 2.1e11 --nu 0.3 --t 0.01 --nx 16",
+  "artifacts": [
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/case.json",
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/run.py",
+    "benchmarks/TP-PLATE-SSSS-DEFLECT/verdict.json",
+    "runs/TP-PLATE-SSSS-DEFLECT/results.json",
+    "runs/TP-PLATE-SSSS-DEFLECT/convergence.json"
+  ],
+  "notes": "Gate mesh 16x16 passes with 1.76% relative error (tolerance 2%). Convergence study: 8x8=6.90% (FAIL, coarse), 16x16=1.76% (PASS), 32x32=0.44% (PASS). The Bogner-Fox-Schmit bicubic Hermite element (4 DOF/node) with natural SSSS boundary conditions (w=0 only on edges) gives proper convergence. The 'tight' BC mode (fixing tangential slope and twist dof) over-constrains the model and gives systematically smaller deflections."
+}
