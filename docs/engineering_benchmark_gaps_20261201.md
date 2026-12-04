@@ -670,3 +670,7 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### DH36 钢板铰线法向与最小主弯矩
 
 中央方斑载荷下，斑外对角线的 83.927 kPa 虚功差中，56.733 kPa 来自铰线法向与最小主弯矩方向不一致，27.194 kPa 来自最小主弯矩距负塑限的余量。长条斑的方向项占该区域差距的 72.08%。下一次拟合将同时调整平衡弯矩分量，并用全板屈服条件重新认证。现有上下界保持为 1.959638–2.048945 MPa（中央方斑）。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/96d3932ddba2f572e86317367bed483cc47287e2/docs/DH36-PRINCIPAL-HINGE-GAP.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/17e817805cae918c791850646cda8d0cd3098612/docs/DH36-PRINCIPAL-HINGE-GAP.md)
+
+### 用沿对角线布置的平衡场收紧 DH36 静力下界
+
+对 2 × 1 m 板中央 0.5 × 0.5 m 方斑，重新拟合条带分量和五组位势核心，经全板主弯矩认证，静力下界由 1.959638 提高至 1.961223 MPa。独立运动学上界为 2.048945 MPa，剩余区间占上界的 4.2813%。全板均布矩形的区间缩至 0.7680%，均布正方板与精确解一致。下一项联合调整全部平衡分量并重新认证。[TensorFEM](https://github.com/cxs503/TensorFEM/blob/8f9c82aa7ac0bca85b728cd1ff19b6b2710ca276/docs/DH36-RIDGE-MOMENT-REFIT.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/d8c3beb36f580a3de19ec7d6d9d19bc32d35f499/docs/DH36-RIDGE-MOMENT-REFIT.md)
