@@ -350,3 +350,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - 每直径 24 格、两种圆心位置，采用加权坐标系。5 ms 末工况一和二最差相间压差误差分别为 0.03820、0.003061 Pa，参考值为 98、7.84 Pa。全窗口最大面速度分别为 0.13017、0.03121 mm/s。归档同时给出 8、16 格、对照坐标系和非 SI 单位下的全部结果。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ed951eb5d046351e4cd403ad37d877be817035f1/docs/GAP-FVM-TWOPHASE/HYSING-WEIGHTED-FRAME-STATIC-CIRCLE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/30a299aadde6a341908501b6c407b50d01281a30/docs/HYSING-WEIGHTED-FRAME-STATIC-CIRCLE.md)
 - DH36 板：对相同 Bernstein 基底，增加按方向松弛值与可行压力间差距终止拟合的选项。狭长斑保留下界 1.875785 MPa，与独立运动学上界的相对区间 1.418%。方向优化与物理区间分别报告。[求解器归档](https://github.com/cxs503/TensorFEM/blob/f4e9a5cc0782dc9c3b33d8c74885c265799284ee/docs/DH36-ANGULAR-FIT-GAP.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/0079143fa40a0d1c0bb6f369c4ed65f6c5d1a3de/docs/DH36-ANGULAR-FIT-GAP.md)
+
+### 同物理时刻的压差与当前梁面的压力积分
+
+- Hysing 工况二，每直径 24 格，按相同物理时刻比较两种单位下的压力。以面片长度加权曲率供体后，瞬态去均值压差峰值从 82.9994 降至 2.06634 Pa，末态差从 19.7821 降至 0.02372 Pa。[求解器归档](https://github.com/cxs503/TensorFVM/blob/a3225cbe9e5467dda578398e5e2274501b231f8a/docs/GAP-FVM-TWOPHASE/HYSING-CURVATURE-PRESSURE-CLOCKS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/a31f2d65c835edf8c1a49d2ee6bb5762b20be64f/docs/HYSING-CURVATURE-PRESSURE-CLOCKS.md)
+- FSI2 变形梁面采用当前线段和线性压力插值积分一致节点载荷。在两个 35 s 检查点上，以给定仿射压力作独立高斯积分，参考梁长法的合力偏差为 0.04873 和 0.00849 N/m；当前线段法均在 2×10⁻¹⁵ N/m 以内。同步核验力矩和虚功率，长期升力仍须耦合验证。[求解器归档](https://github.com/cxs503/TensorSPH/blob/a92950edfb0c4c4a2375fdbc812e7db2963f31c3/docs/xval_fsi2/DEFORMED-FACE-PRESSURE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/08c74d8176b7d14f992f2ed2ac3c17a63c4e7187/docs/DEFORMED-FACE-PRESSURE.md)
