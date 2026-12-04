@@ -527,3 +527,8 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 
 - 每直径 8 格、四次黏性上界缩放。毛细步长已被联合稳定预算允许时提前结束缩放，工况一省去 604/604 次，工况二省去 0/2660 次。独立的完整迭代对照在每个接受步产生相同的相分数、面速度和压力。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f77610d0335b2a4f12c17d77ac78bed7bf6516f8/docs/GAP-FVM-TWOPHASE/HYSING-CAPILLARY-BOUND-SHORTCUT.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/2d487c8de060ef877f0810aa1120009bd67c71c7/docs/HYSING-CAPILLARY-BOUND-SHORTCUT.md)
 - 在 TP2D 的左右卫星轮廓内按单元独立界定可覆盖面积。32 格时 ELVIRA 的左侧上界仅为 1.55553 cm²，参考为 11.05083 cm²。48 格时 Youngs 和 ELVIRA 的两侧上界均低于 1.4×10⁻¹³ cm²。后续沿固定窗口追踪气体何时离开，再检验输运改动能否把气体保留到三秒。[求解器归档](https://github.com/cxs503/TensorFVM/blob/9759b4da4e8890c327b567298ae1ae8614e723c3/docs/GAP-FVM-TWOPHASE/HYSING-SATELLITE-AREA-BOUNDS.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/c67a89b9c02b2607b36f77e5eae15639cb4dab44/docs/HYSING-SATELLITE-AREA-BOUNDS.md)
+
+### 区间峰值和三秒端点的压力步长响应
+
+- 每直径 24 格，工况二 2.95032 s 的压力峰值起点。交叉使用原接受步长、0.1 ms 和两种扫掠次序。按原 yx 顺序，去均值联合响应从 0.50671 增至 1.40392 Pa，同一步长下改变顺序的差低于 0.00013 Pa。[数值归档](https://github.com/cxs503/TensorFVM/blob/fd2c3b45eca39a43e243252c3bd82a924392e9d1/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-SWEEP-CLOCKS.md) · [中文案例](https://github.com/cxs503/TensorAcademy/blob/629ced128b95bfcff60a78ea84e7303d22195c40/docs/HYSING-PEAK-SWEEP-CLOCKS.md)
+- 单独固定三秒末态的两份相场和同一 SI 速度。重算 0.05、0.1、0.2、0.4 ms 的单步并交叉施加输运后的毛细面力；总压差 RMS 从 0.61370 降为 0.51726 Pa，同时压力冲量 RMS 从 3.069×10⁻⁵ 增至 2.069×10⁻⁴ Pa·s。面力协方差份额介于 99.47% 和 100.63%。[数值归档](https://github.com/cxs503/TensorFVM/blob/765c91210846c303d1c4e7cf325f72ad02f31901/docs/GAP-FVM-TWOPHASE/HYSING-CROSSED-LOAD-STEP-RESPONSE.md) · [中文案例](https://github.com/cxs503/TensorAcademy/blob/6e584b079027cdb08961e388c742f4b6ed9d71d6/docs/HYSING-CROSSED-LOAD-STEP-RESPONSE.md)
