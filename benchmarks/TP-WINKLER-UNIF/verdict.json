@@ -1,0 +1,28 @@
+{
+  "mission_id": "m30112",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "center_deflection": 0.00086830067044,
+    "source": "Navier double-Fourier series (n_terms=201)"
+  },
+  "got": {
+    "center_deflection": 0.0008682907564408128,
+    "grid": "101x101"
+  },
+  "rel_error": {
+    "center_deflection": 1.141770301997905e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02
+  },
+  "repro_cmd": "python benchmarks/TP-WINKLER-UNIF/run.py --a 10.0 --b 10.0 --h 1.0 --E 5000000000.0 --nu 0.33 --kw 10055.25 --q 10000.0 --grid 101",
+  "artifacts": [
+    "/root/tp-agent/work/m30126/benchmarks/TP-WINKLER-UNIF/results.json",
+    "/root/tp-agent/work/m30126/benchmarks/TP-WINKLER-UNIF/verdict.json",
+    "/root/tp-agent/work/m30126/benchmarks/TP-WINKLER-UNIF/figures/deflection_field_fd.png",
+    "/root/tp-agent/work/m30126/benchmarks/TP-WINKLER-UNIF/figures/center_line_comparison.png",
+    "/root/tp-agent/work/m30126/benchmarks/TP-WINKLER-UNIF/figures/convergence.png"
+  ],
+  "notes": "FD center deflection on 101x101 grid. Convergence ladder 51/76/101 computed."
+}
