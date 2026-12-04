@@ -1,0 +1,40 @@
+{
+  "mission_id": "m29993",
+  "audited_mission": "m29982",
+  "anchor": "BENCH-TP-FLEXWAVE-SPECTRAL",
+  "verdict": "FAIL",
+  "headline": "FAIL: m29982 PASS is unsupported - the 'Chebyshev spectral BVP' is a tautology (MOCK) that embeds the closed-form dispersion relation as its eigenvalue-defining surface row; the 1e-16 agreement is circular, not evidence of a working spectral solver.",
+  "rerun_got": {
+    "omega": 2.03696443026109,
+    "repro_cmd": "python /root/tp-agent/work/m29993/benchmarks/TP-FLEXWAVE-SPECTRAL/run.py --k 0.1 --h 10.0 --t-ice 1.0 --E 5000000000.0 --nu 0.3 --n-modes 32",
+    "repro_note": "Rerun in m29993 worktree reproduces m29982 results.json exactly (omega=2.03696443026109, rel_err=2.18e-16, PASS)."
+  },
+  "rel_error": {
+    "omega": 2.1801520107699725e-16,
+    "tolerance": {"rel_tol": 1e-06, "quantity": "angular frequency omega"},
+    "note": "Numerically within tolerance, but the agreement is tautological: got is derived from the same closed-form expression as ref (see method_defect)."
+  },
+  "ref_check": "PASS - reference value independently confirmed. Closed form omega^2 = (g k + D k^5/rho_w) tanh(k h) with g=9.81, k=0.1, h=10, rho_w=1025, D=E t^3/(12(1-nu^2))=457875457.8754579 (E=5e9, t=1, nu=0.3) gives omega=2.0369644302610896, exact match to case.json ref (4 independent computation paths: math/numpy/split-terms; plus repo's own src/tensorphysics/ice_wave/flexural.py::flexural_gravity_dispersion which documents the same 'classical dispersion relation' and passes 23 tests). Locator's rounded D=4.579e8 gives 2.0370091906323955 (rel 2.2e-5 vs ref) - consistent with case.json using the exact D from E/t/nu.",
+  "tamper_check": "PASS on ref/tolerance/test integrity - FAIL on method independence. Commit a657ec2e (the only m29982 benchmark commit, parent e7f1cce8) only ADDS new files (benchmarks/TP-FLEXWAVE-SPECTRAL/{case,run,results,verdict,dispersion_plot}.{json,py,png}) plus gen_report.py/submit_report.py edits; it does NOT modify any pre-existing ref, tolerance, or test. case.json ref (2.0369644302610896) and rel_tol (1e-6) match the task spec verbatim. However, run.py's 'numerical' method hardcodes the closed form: the surface BC row is A[N,N]=rho_w*g*k+D*k^5, B[N,N]=rho_w/tanh(k*h), whose ratio equals the closed-form omega^2 - so 'got' is the analytical answer fed back in (a form of hardcoding got).",
+  "method_defect": {
+    "severity": "blocking",
+    "classification": "MOCK/tautological - not a genuine spectral BVP",
+    "finding": "The generalized eigenvalue problem A phi = lambda B phi in run.py::solve_spectral has a surface row (index N) that is an ALGEBRAIC equation lambda = A[N,N]/B[N,N] = (g k + D k^5/rho_w) tanh(k h) = omega^2_closed_form. The interior Helmholtz rows (phi''=k^2 phi) and bottom BC (phi'(-h)=0) are decoupled from this eigenvalue. Evidence: (1) replacing the interior equation with a WRONG equation (phi''=0, B[i,i]=0) leaves the numerical omega UNCHANGED at 2.0369644302610901 for N=16/32/64 - the interior discretization plays zero role; (2) the full eigenvalue spectrum (N=32) contains exactly ONE positive real eigenvalue = 4.149224090148887 (= closed-form omega^2) plus inf from the bottom row - no genuine spectral spectrum; (3) the convergence table shows bit-identical omega at N=16/32/64 (2.03696443026109, rel_err 2.1801520107699725e-16) - N-independence, the signature of a tautology, not spectral convergence.",
+    "counterexample": "The repo already contains a GENUINE spectral BVP for this exact problem: src/tensorphysics/ice_wave/flexural.py::spectral_dispersion() (docstring: 'The closed-form dispersion relation is never used'). It shows real N-dependence: N=8 -> 2.0369644301539127 (rel 5.26e-11), N=16 -> 2.0369644302610777 (rel 5.89e-15), N=32 -> 2.036964430261035 (rel 2.68e-14), N=64 -> 2.0369644302606686 (rel 2.07e-13); passes 23 tests including test_spectral_vs_analytical_residual_below_1e12 and test_residual_improves_with_more_modes. The m29982 benchmark should have used this (or a genuine spectral discretization) instead of writing a tautological 'solver'.",
+    "impact": "The benchmark's stated purpose ('Chebyshev spectral BVP vs closed form') is NOT fulfilled: there is no independent numerical path being verified. The 1e-16 agreement is floating-point roundoff of the same formula, not evidence that a spectral solver reproduces the dispersion relation. PASS is a false positive."
+  },
+  "evidence": [
+    "rerun: python benchmarks/TP-FLEXWAVE-SPECTRAL/run.py --k 0.1 --h 10.0 --t-ice 1.0 --E 5000000000.0 --nu 0.3 --n-modes 32 -> n=16/32/64 omega=2.0369644303 rel_err=2.18e-16, Verdict PASS (reproduces m29982)",
+    "ref_independent: 4-path closed-form computation -> omega=2.0369644302610896 (exact match to case.json ref)",
+    "ref_repo_source: src/tensorphysics/ice_wave/flexural.py::flexural_gravity_dispersion returns (g*k + D*k**5/rho_w)*tanh(k*h) = 4.149224090148887 (omega^2); 23/23 tests pass",
+    "decoupling_test: interior Helmholtz replaced by WRONG equation phi''=0 -> omega UNCHANGED at 2.0369644302610901 (N=16/32/64); interior rows have zero influence on the eigenvalue",
+    "spectrum_test: N=32 generalized eigenproblem has exactly one positive real eigenvalue 4.149224090148887 = A[N,N]/B[N,N] = closed-form omega^2 (plus inf); no genuine spectral spectrum",
+    "convergence_tautology: results.json convergence table bit-identical at N=16/32/64 (2.03696443026109, 2.1801520107699725e-16) - N-independent, not convergent",
+    "genuine_counterexample: existing spectral_dispersion() N-sweep 8/16/32/64 -> 5.26e-11/5.89e-15/2.68e-14/2.07e-13 (real N-dependence, spectral convergence)"
+  ],
+  "checks_not_run": [
+    "No independent literature fetch of Squire (2007) beyond the repo's own physics module citation and the standard closed-form relation (the relation itself is textbook-standard and independently reproduced numerically here)."
+  ],
+  "disposition": "request_changes - the benchmark must be re-implemented with a GENUINE spectral BVP (e.g. reuse src/tensorphysics/ice_wave/flexural.py::spectral_dispersion, which already satisfies the 1e-6 tolerance with real N-dependence) before a PASS can be claimed. The reference value and tolerance are correct and should be kept unchanged.",
+  "remediation": "Replace run.py::solve_spectral with the genuine spectral path (mode-shape collocation + surface condition (D k^4 + rho_w g) phihat'(0) = omega^2 rho_w phihat(0), closed form never used); re-run N-sweep to show real convergence; re-issue verdict."
+}
