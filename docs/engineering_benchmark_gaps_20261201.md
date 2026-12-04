@@ -426,3 +426,8 @@ TensorFVM 将黏性应力和 RT0 压力放在同一个隐式系统中。以自�
 
 - Hysing 工况二每直径 8 格，从静止重放 SI 轨迹的每个物理步长。原更新末态最大压差为 6.44×10⁻⁷ Pa，互补通量为 1.802 Pa。互补通量重放时最大步长比为 1.001817。下一项比较双方稳定步长的最小值及其半步。[求解器归档](https://github.com/cxs503/TensorFVM/blob/a2702ac3b76c9989b0e562a1b6a451dfdd4cfaa3/docs/GAP-FVM-TWOPHASE/HYSING-COMPLEMENTARY-MATCHED-CLOCK.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/4eea3c66bc5599665fbebd242bd636166e4529df/docs/HYSING-COMPLEMENTARY-MATCHED-CLOCK.md)
 - 对四个 DH36 板工况向原有平衡场增加载荷斑内及支座方向的势函数；在相同方向优化预算下，四个保留下界均未提高。中央方形斑的承载区间仍为 1.959638–2.048945 MPa。[求解器归档](https://github.com/cxs503/TensorFEM/blob/00040234f8a9522c48d3ad9c956803fe6ebddadd/docs/DH36-ENRICHED-POTENTIAL-CORES.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/8de0b2757dd7c111b5e7095681c67fb1fab4b13b/docs/DH36-ENRICHED-POTENTIAL-CORES.md)
+
+### 薄层实际扫掠面积与钢板载荷边界贴合网格
+
+- 64 个解析薄层面通量对照涵盖两个方向、四个步长和四种气层厚度。双相直接积分对所有样本均恢复了解析矩形面积的浮点参考值；耦合上升气泡仍须独立验证。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f14938f8f12133289d9b0142c59107b883ef8a49/docs/GAP-FVM-TWOPHASE/PLIC-DIRECT-THIN-PHASE-FLUX.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/560351f21dce9ad3f503f000ecbddb4a76daac0e/docs/PLIC-DIRECT-THIN-PHASE-FLUX.md)
+- 同时贴合载荷斑边界和屋脊的运动学机制：局部载荷两组均从 74 个三角形加密至 2664 个。带 0.5 m 方形斑的承载上界仍为 2.048945 MPa，1 m × 0.25 m 条带仍为 1.902763 MPa。[求解器归档](https://github.com/cxs503/TensorFEM/blob/eb3e12223f42a92745cfb147d7131dc6b60b0e39/docs/DH36-PATCH-FITTED-RIDGE.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/d789f3179f7e036fb1c2fe2586b1ca0c66127c3b/docs/DH36-PATCH-FITTED-RIDGE.md)
