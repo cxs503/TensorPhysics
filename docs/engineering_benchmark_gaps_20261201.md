@@ -647,3 +647,8 @@ JBC 保持龙骨约束与垂向型值，从 7 m 站距抽稀至 28 m，不同起
 ### Hysing 两个速度峰的物理时钟
 
 工况二在每直径 16、24、32、48 格分别对照三组独立速度参考。按第一峰对齐后，第一窗口 12 对中有 11 对速度 RMS 上升。把同一时间差沿用到第二窗口，只有 5 对改善。继续以原物理时钟同时检验速度与轮廓。[TensorFVM](https://github.com/cxs503/TensorFVM/blob/a49d5144cde1109c9ad63a2b8c2cb3ae278b415e/docs/GAP-FVM-TWOPHASE/HYSING-PEAK-CLOCK-TRANSFER.md) · [TensorAcademy](https://github.com/cxs503/TensorAcademy/blob/965df463bef1997092fdad0791db217147a426f1/docs/HYSING-PEAK-CLOCK-TRANSFER.md)
+
+### Hysing 工况二的密度单位不变性
+
+- 每直径 16 格，密度单位改为 999 kg/m³ 时，以换算后的材料重新计算比值会改变独立时钟下的三秒末态。原算法的体积分数最大末态差为 5.8741e-05，速度最大末态差为 0.00024701 m/s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/5c89e9c9771011d55c1db1bef190b2add0df6c8b/docs/GAP-FVM-TWOPHASE/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/bba16c6f632c757cbc482d39f4be5e2c70331a3a/docs/HYSING-RT0-DENSITY-UNIT-CLOCKS-16.md)
+- 使用已发表 SI 材料先计算密度比、单位液相密度的黏性系数和毛细系数后，基准应力和平面应力重建分别走完 2996 和 2997 个独立步；两种密度单位的每步时间、速度和界面场均一致，恢复为 Pa 的压力峰值差为 2.274e-13 Pa。原有 SI 轨迹和三组参考的物理误差均保留，下一项验收继续考核三秒裙部的实际交集。[求解器归档](https://github.com/cxs503/TensorFVM/blob/ae5c6d4753dc347a25ec0c4f319ea3fc59e2eec6/docs/GAP-FVM-TWOPHASE/HYSING-CANONICAL-MATERIAL-UNITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/2b4d702c1ab9462448483e01deacc41126dbfb07/docs/HYSING-CANONICAL-MATERIAL-UNITS.md)
