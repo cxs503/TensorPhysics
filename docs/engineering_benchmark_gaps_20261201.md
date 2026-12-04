@@ -522,3 +522,8 @@ Hysing 工况二每直径 24 格的十二个单位压差峰值中，逐位重现
 
 - 每直径 16 格的工况二，按 SI 估计步长，在零次正对角缩放时使最大去均值压力单位差从 1.07121×10⁻⁴ 变为 9.86880×10⁻⁵ Pa，四次缩放时则从 2.86006×10⁻⁵ 变为 2.87604×10⁻⁵ Pa。两套单位均独立推进至 3 s。[求解器归档](https://github.com/cxs503/TensorFVM/blob/17e9128907dec051adfe808ab0e4121b7789b143/docs/GAP-FVM-TWOPHASE/HYSING-SI-CLOCK-GRID-REFINEMENT.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/1a83d855f3eeddfb5e513150bf374a89d3d4f60a/docs/HYSING-SI-CLOCK-GRID-REFINEMENT.md)
 - 对两种工况的 8、16 格三秒轨迹逐步复算毛细、对流与黏性候选。工况一在 8、16 格分别有 151、427 步，三秒均由毛细约束控制；工况二全程由对流与黏性的联合上界控制，16 格在四次正对角缩放后由 3005 步降为 2599 步。[求解器归档](https://github.com/cxs503/TensorFVM/blob/7ee43e14ce23e83aa24687b426905d8264cd54f3/docs/GAP-FVM-TWOPHASE/HYSING-TRAJECTORY-STEP-LIMITS.md) · [中文教程](https://github.com/cxs503/TensorAcademy/blob/7faabc7257476b8faf296cd368ede5eb6140bea0/docs/HYSING-TRAJECTORY-STEP-LIMITS.md)
+
+### 三秒气泡轨迹的步长成本与卫星气相覆盖上界
+
+- 每直径 8 格、四次黏性上界缩放。毛细步长已被联合稳定预算允许时提前结束缩放，工况一省去 604/604 次，工况二省去 0/2660 次。独立的完整迭代对照在每个接受步产生相同的相分数、面速度和压力。[求解器归档](https://github.com/cxs503/TensorFVM/blob/f77610d0335b2a4f12c17d77ac78bed7bf6516f8/docs/GAP-FVM-TWOPHASE/HYSING-CAPILLARY-BOUND-SHORTCUT.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/2d487c8de060ef877f0810aa1120009bd67c71c7/docs/HYSING-CAPILLARY-BOUND-SHORTCUT.md)
+- 在 TP2D 的左右卫星轮廓内按单元独立界定可覆盖面积。32 格时 ELVIRA 的左侧上界仅为 1.55553 cm²，参考为 11.05083 cm²。48 格时 Youngs 和 ELVIRA 的两侧上界均低于 1.4×10⁻¹³ cm²。后续沿固定窗口追踪气体何时离开，再检验输运改动能否把气体保留到三秒。[求解器归档](https://github.com/cxs503/TensorFVM/blob/9759b4da4e8890c327b567298ae1ae8614e723c3/docs/GAP-FVM-TWOPHASE/HYSING-SATELLITE-AREA-BOUNDS.md) · [中文复算](https://github.com/cxs503/TensorAcademy/blob/c67a89b9c02b2607b36f77e5eae15639cb4dab44/docs/HYSING-SATELLITE-AREA-BOUNDS.md)
