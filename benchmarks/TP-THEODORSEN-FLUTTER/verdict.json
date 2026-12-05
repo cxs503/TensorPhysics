@@ -1,0 +1,30 @@
+{
+  "mission_id": "m30249",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "divergence_speed_U_div": 182.3736138978,
+    "divergence_speed_U_div_pk": 182.3736138978
+  },
+  "got": {
+    "divergence_speed_U_div": 182.26513671875,
+    "divergence_speed_U_div_pk": 182.3742132511311
+  },
+  "rel_error": {
+    "divergence_speed_U_div": 0.0005948074215976652,
+    "divergence_speed_U_div_pk": 3.2864037636109676e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "divergence_speed_U_div"
+  },
+  "repro_cmd": "python benchmarks/TP-THEODORSEN-FLUTTER/run.py --b 0.5 --a 0.0 --rho 1.225 --m 20.0 --omega_h 32.0 --omega_alpha 80.0 --x_alpha 0.1 --r_alpha2 0.25",
+  "artifacts": [
+    "benchmarks/TP-THEODORSEN-FLUTTER/case.json",
+    "benchmarks/TP-THEODORSEN-FLUTTER/run.py",
+    "benchmarks/TP-THEODORSEN-FLUTTER/verdict.json",
+    "artifacts/TP-THEODORSEN-FLUTTER/results.json",
+    "artifacts/TP-THEODORSEN-FLUTTER/divergence_growth.png"
+  ],
+  "notes": "Reference re-verified: closed form U_div = sqrt(k_alpha/(2 pi rho b^2 (a+1/2))) with k_alpha = m b^2 omega_alpha^2 = 32000 N/m, b=0.5, a=0, rho=1.225 gives 182.37361389779778 m/s, matching the spec value 182.3736138978 to machine precision (Theodorsen 1935, NACA Rep 496; module divergence_speed agrees). First instability along U is the static divergence branch (p-k mode tracking: kind=divergence, k_crit=4.18e-06). Primary got = coupled time-domain bisection on the windowed-RMS growth rate (Wagner/Jones rational aero + Newmark, implicit coupling): U_f=182.2651 m/s (rel_err=5.95e-04). Cross-check Theodorsen p-k: U=182.3742 m/s (rel_err=3.29e-06). Friction: the UVLM spectral aero model does not converge the implicit coupling for this mid-chord (a=0) case, so the sensitivity study uses the rational aero model."
+}

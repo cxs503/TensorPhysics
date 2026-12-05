@@ -1,0 +1,32 @@
+{
+  "code": "TP-THEODORSEN-FLUTTER",
+  "title": "2-DOF typical-section aeroelasticity: static divergence speed vs Theodorsen analytical U_div = sqrt(k_alpha/(2 pi rho b^2 (a+1/2)))",
+  "physics": "A 2-DOF (plunge/pitch) typical-section airfoil (b=0.5 m, elastic axis at mid-chord a=0, k_alpha = m b^2 omega_alpha^2 = 32000 N/m) in air (rho=1.225) loses static stability at the divergence speed U_div = sqrt(k_alpha/(2 pi rho b^2 (a+1/2))); verify the coupled aeroelastic solver's critical speed matches the analytical Theodorsen quasi-steady limit.",
+  "params": {
+    "a": 0.0,
+    "b_m": 0.5,
+    "m_kg_m": 20.0,
+    "x_alpha": 0.1,
+    "U_div_ms": 182.37,
+    "r_alpha2": 0.25,
+    "rho_kg_m3": 1.225,
+    "k_alpha_N_m": 32000.0,
+    "omega_h_rad_s": 32.0,
+    "omega_alpha_rad_s": 80.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 182.3736138978,
+      "source": "Theodorsen, T. (1935) 'General Theory of Aerodynamic Instability and the Mechanism of Flutter', NACA Report 496 — static divergence of a 2-D typical section: U_div = sqrt(k_alpha/(2 pi rho b^2 (a+1/2))), the quasi-steady (k->0) limit of Theodorsen's lift-deficiency function C(k)->1",
+      "locator": "src/tensorphysics/aeroelastic/theodorsen.py divergence_speed; independently computed from the closed form with b=0.5, a=0.0, rho=1.225, k_alpha=32000 -> 182.3736138978 m/s (module agrees to machine precision)",
+      "quantity": "divergence_speed_U_div"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "divergence_speed_U_div"
+  },
+  "suggested_command": "python benchmarks/TP-THEODORSEN-FLUTTER/run.py --b 0.5 --a 0 --rho 1.225 --m 20 --omega_h 32 --omega_alpha 80 --x_alpha 0.1 --r_alpha2 0.25",
+  "compute_estimate": "~1 min CPU (Theodorsen p-k eigenvalue + time-domain coupled march, ~120 speed scans)"
+}

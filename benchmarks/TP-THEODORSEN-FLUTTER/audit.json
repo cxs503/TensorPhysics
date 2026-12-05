@@ -1,0 +1,40 @@
+{
+  "mission_id": "m30274",
+  "audited_mission": "m30249",
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "divergence_speed_U_div": 182.26513671875,
+    "divergence_speed_U_div_pk": 182.3742132511311
+  },
+  "rel_error": {
+    "divergence_speed_U_div": 0.0005948074215976652,
+    "divergence_speed_U_div_pk": 3.2864037636109676e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "divergence_speed_U_div"
+  },
+  "ref_check": "PASS: reference value 182.3736138978 m/s independently re-derived from the closed form U_div = sqrt(k_alpha/(2 pi rho b^2 (a+1/2))) with k_alpha = m b^2 omega_alpha^2 = 20*0.5^2*80^2 = 32000 N/m, b=0.5, a=0, rho=1.225 -> 182.37361389779778 m/s (rel. spread 1.2e-14 vs spec, machine precision). Source: Theodorsen (1935) NACA Report 496, static divergence of a 2-D typical section in the quasi-steady limit C(k)->1; the formula is the standard aeroelasticity result (steady lift 2 pi rho U^2 b alpha acting at the quarter-chord, moment arm (a+1/2)b about the elastic axis, balanced against k_alpha). Independently confirmed in-repo by docs/AEROELASTIC_FSI_FLUTTER.md (U_D = sqrt(k_alpha/(2 pi rho b^2 (a+1/2))), analytic value 182.374 m/s for the same parameter set) and by the module divergence_speed (returns 182.37361389779778). No negative-knowledge entry contradicts this (docs/knowledge/negative_knowledge.md has no aeroelastic/divergence entry).",
+  "tamper_check": "PASS: the audited commit b1ba2c02 (agent/m30249) adds only 5 new files (benchmarks/TP-THEODORSEN-FLUTTER/case.json, run.py, verdict.json, docs/m30249/TP-THEODORSEN-FLUTTER-report.md, publish_m30249_report.py); it does NOT modify any src/ or tests/ file (git show --name-only b1ba2c02 | grep -E '^(src|tests)/' -> empty). No change to the reference value, no loosening of the tolerance (rel_tol stays 0.02), no test-fudging. The 'got' values are produced by the solver at run time (verified by independent re-run: the time-domain bisection and the p-k eigenvalue route both reproduce the reported numbers to the last digit), not hardcoded.",
+  "evidence": [
+    "benchmarks/TP-THEODORSEN-FLUTTER/case.json (spec: ref 182.3736138978, rel_tol 0.02)",
+    "benchmarks/TP-THEODORSEN-FLUTTER/run.py (one-click repro, full bisection trace + p-k mode tracking)",
+    "benchmarks/TP-THEODORSEN-FLUTTER/verdict.json (m30249 PASS, got 182.26513671875 / 182.3742132511311)",
+    "benchmarks/TP-THEODORSEN-FLUTTER/audit.json (this independent review)",
+    "artifacts/TP-THEODORSEN-FLUTTER/results.json (regenerated full numeric surface: U_div_closed_form=182.37361389779778, U_div_module=182.37361389779778, ref_closed_vs_spec=1.2e-14, dt_convergence flat at 182.26513671875 for spc 120/240/480, m_sensitivity 15/25 kg/m tracks closed form to 1.5e-3/6.1e-4)",
+    "artifacts/TP-THEODORSEN-FLUTTER/divergence_growth.png (growth-rate vs U with zero crossing at U_div)",
+    "docs/AEROELASTIC_FSI_FLUTTER.md (independent in-repo confirmation of the divergence formula and value)",
+    "docs/m30249/TP-THEODORSEN-FLUTTER-report.md (original m30249 report, six-section paper-grade)",
+    "Independent re-run: python benchmarks/TP-THEODORSEN-FLUTTER/run.py --b 0.5 --a 0 --rho 1.225 --m 20 --omega_h 32 --omega_alpha 80 --x_alpha 0.1 --r_alpha2 0.25 --fast -> PASS, wall 46.1 s; plus independent study re-runs (dt_convergence spc=120/480, m_sensitivity m=15/25) all matching m30249 to the last digit"
+  ],
+  "independent_checks": {
+    "closed_form_rerun": "182.37361389779778 (rel vs spec 1.2155778942966131e-14)",
+    "pk_route_rerun": "U_crit=182.3742132511, kind=divergence, k_crit=4.184e-06 (rel vs ref 3.286e-6)",
+    "time_domain_sign_change": "growth at 0.97 U_div = -1.014354 (decaying), at 1.03 U_div = +1.218132 (growing) -> divergence crossing confirmed",
+    "dt_convergence": "spc=120 -> 182.26513671875, spc=480 -> 182.26513671875 (flat, bracket-limited)",
+    "m_sensitivity": "m=15 -> 157.70849609375 (rel 1.467e-3), m=25 -> 203.7763671875 (rel 6.058e-4) vs closed form"
+  },
+  "notes": "Independent review of m30249 (TP-THEODORSEN-FLUTTER). The audited PASS is upheld: the coupled time-domain solver's divergence speed (182.2651 m/s) is within 0.059% of the Theodorsen (1935) analytical value (182.3736 m/s), and the independent p-k eigenvalue route agrees to 0.0003%. Both routes are far below the 2% pre-declared tolerance (and below the 3% platform gate). The residual 0.059% of the time-domain route is the bisection bracket width plus the small Wagner/Jones rational-aero vs exact-Theodorsen C(k) difference away from the quasi-steady limit; it is not a discretisation error (time-step convergence is flat). No tampering, no reference mismatch, no negative-knowledge conflict found. Friction noted (honest): the UVLM spectral aero model does not converge the implicit coupling for this mid-chord (a=0) case, so the sensitivity study uses the rational aero model - this is a genuine ecosystem limitation, not a benchmark defect.",
+  "audit_date": "2026-12-05"
+}
