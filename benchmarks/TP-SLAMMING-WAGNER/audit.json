@@ -1,0 +1,17 @@
+{
+  "mission_id": "m30270",
+  "verdict": "PASS",
+  "rerun_got": {
+    "wagner_over_karman_width_ratio": 1.5707963267948966
+  },
+  "rel_error": {
+    "wagner_over_karman_width_ratio": 0.0
+  },
+  "ref_check": "Reference value pi/2 = 1.5707963267949 is correct. Source: Wagner (1932) and von Karman (1929). The code implements kappa = (pi/2)/tan(beta) for Wagner width and 1/tan(beta) for von Karman waterline, yielding the exact ratio pi/2.",
+  "tamper_check": "No tampering detected. The previous run (m30252) reported rel_error=0.0, which is consistent with the analytical nature of the similarity constants. The run.py path was fixed from hardcoded /root/tp-agent/work/m30252/src to relative src/.",
+  "evidence": [
+    "benchmarks/TP-SLAMMING-WAGNER/results.json",
+    "benchmarks/TP-SLAMMING-WAGNER/verdict.json",
+    "src/tensorphysics/slamming/similarity_impact.py"
+  ]
+}

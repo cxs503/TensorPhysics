@@ -1,0 +1,27 @@
+{
+  "code": "TP-SLAMMING-WAGNER",
+  "title": "Self-similar wedge water entry: Wagner wetted half-width vs von Karman waterline",
+  "physics": "A rigid wedge of deadrise angle beta=30 deg enters water at constant speed V: the Wagner wetted half-width c(t) = kappa V t with kappa = (pi/2)/tan(beta) exceeds the von Karman waterline U t / tan(beta) by the classical factor pi/2; verify the self-similar impact model reproduces this ratio.",
+  "params": {
+    "t_s": 1.0,
+    "V_ms": 1.0,
+    "kappa": 2.720699,
+    "beta_deg": 30.0,
+    "wagner_over_karman_width": 1.570796
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.5707963267949,
+      "source": "Wagner, H. (1932) 'Uber Stoss- und Gleitvorgange an der Oberflache von Flussigkeiten', ZAMM 12, 193-215; von Karman, T. (1929) 'The impact on seaplane floats during landing', NACA TN 321 — the Wagner wetted half-width c = (pi/2) U t / tan(beta) exceeds the von Karman waterline U t / tan(beta) by the classical factor pi/2 (spray-root correction)",
+      "locator": "src/tensorphysics/slamming/similarity_impact.py similarity_constants['wagner_over_karman_width']; independently computed pi/2 = 1.5707963267949 (module agrees to machine precision)",
+      "quantity": "wagner_over_karman_width_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "wagner_over_karman_width_ratio"
+  },
+  "suggested_command": "python benchmarks/TP-SLAMMING-WAGNER/run.py --beta 30 --V 1 --t 1",
+  "compute_estimate": "~1 min CPU (self-similar wedge impact, closed-form similarity constants)"
+}

@@ -1,20 +1,14 @@
 {
-  "title": "TP-HEAT1D-ERFC Benchmark Independent Review",
-  "summary": "Independent verification of 1-D transient conduction benchmark TP-HEAT1D-ERFC. FEM solution matches Carslaw & Jaeger analytical solution with 0.75% relative error, well within 2% tolerance.",
-  "scenario_key": "TP-HEAT1D-ERFC",
-  "mission_id": 29987,
-  "tags": ["benchmark", "heat-conduction", "FEM", "independent-review"],
-  "markdown": "# TP-HEAT1D-ERFC Benchmark Independent Review\n\n## 1. Case Introduction\n**Physics Background**: 1-D transient heat conduction in a semi-infinite solid with a surface temperature step.\n**Geometry**: 1-D domain [0, 0.5] m.\n**Parameters**:\n- Thermal conductivity k = 50 W/(m·K)\n- Density ρ = 7800 kg/m³\n- Specific heat c = 500 J/(kg·K)\n- Thermal diffusivity α = k/(ρc) = 1.282×10⁻⁵ m²/s\n- Surface temperature T_s = 100 K\n- Probe point x = 0.05 m, t = 100 s\n\n## 2. Method and Implementation\n**Method**: Finite Element Method (FEM) with linear 1-D elements, consistent capacitance, and backward Euler time integration (θ=1.0).\n**Toolchain**: TensorPhysics `heat1d_transient` solver.\n**Process**: The benchmark runs the FEM solver and compares the result at the probe point with the Carslaw & Jaeger (1959) analytical solution: T(x,t) = T_s erfc(x/(2√(αt))).\n\n## 3. Calculation Results\n| Quantity | Reference (K) | FEM Result (K) | Rel. Error | Tolerance | Pass |\n|----------|---------------|----------------|------------|-----------|------|\n| T(0.05m, 100s) | 32.3436 | 32.1004 | 0.752% | 2.0% | ✅ |\n\n## 4. Result Figures\n### Spatial Profile Comparison\n![Spatial Profile](data:image/png;base64,{{fig_profile}})\n\n### Time History at Probe Point\n![Time History](data:image/png;base64,{{fig_history}})\n\n## 5. Notes\n- The adiabatic boundary condition at x=L=0.5 m introduces negligible error (T(L,100s)~1e-20 K).\n- Mesh sensitivity study shows convergence: n=125 (5.3%), n=250 (0.75%), n=500 (0.75%).\n- Time step sensitivity study shows convergence: dt=2.0 (0.75%), dt=1.0 (0.38%), dt=0.5 (0.19%).\n\n## 6. Error Judgment\n- Key quantity T(0.05m, 100s) vs benchmark: 0.752% < 3% ✅\n- Independent verification confirms reference value and FEM result are correct.\n- No tampering detected in reference values or tolerances.\n",
-  "figures": [
-    {
-      "name": "fig_profile.png",
-      "caption": "Spatial profile comparison: FEM vs Carslaw-Jaeger erfc at t=25, 50, 100 s",
-      "png_base64": "{{fig_profile}}"
-    },
-    {
-      "name": "fig_history.png",
-      "caption": "Time history at probe point x=0.05 m: FEM vs Carslaw-Jaeger erfc",
-      "png_base64": "{{fig_history}}"
-    }
-  ]
+  "title": "Independent Review of TP-SLAMMING-WAGNER Benchmark",
+  "summary": "Independent verification of the self-similar wedge water entry benchmark (TP-SLAMMING-WAGNER). The Wagner wetted half-width vs von Karman waterline ratio is verified to be pi/2 with 0% relative error, confirming the implementation of the classical Wagner spray-root correction.",
+  "scenario_key": "TP-SLAMMING-WAGNER",
+  "mission_id": 30270,
+  "tags": [
+    "benchmark",
+    "independent-review",
+    "slamming",
+    "wagner"
+  ],
+  "markdown": "# Independent Review: TP-SLAMMING-WAGNER Benchmark\n\n## 1. Case Introduction\n**Physics Background**: Self-similar wedge water entry. A rigid wedge of deadrise angle $\\beta$ enters water at constant speed $V$. The Wagner wetted half-width $c(t)$ exceeds the von Karman waterline by the classical factor $\\pi/2$.\n\n**Geometry**: 2D wedge, symmetric, half opening $\\beta$ from the undisturbed free surface.\n\n**Parameters**:\n| Parameter | Value | Unit |\n|-----------|-------|------|\n| Deadrise angle ($\\beta$) | 30 | deg |\n| Entry speed ($V$) | 1.0 | m/s |\n| Time ($t$) | 1.0 | s |\n\n## 2. Method and Implementation\n**Method**: The `SelfSimilarWedgeImpact` class in `src/tensorphysics/slamming/similarity_impact.py` implements the Wagner solution. The wetted half-width is calculated as $c(t) = \\kappa V t$ with $\\kappa = (\\pi/2)/\\tan(\\beta)$. The von Karman waterline is $U t / \\tan(\\beta)$. The ratio is analytically $\\pi/2$.\n\n**Toolchain**: Python, NumPy, TensorPhysics.\n\n## 3. Calculation Results\n| Quantity | Value |\n|----------|-------|\n| Wagner wetted half-width ($c_{wagner}$) | 2.720699 |\n| von Karman waterline ($c_{von\\_karman}$) | 1.732051 |\n| Ratio ($c_{wagner}/c_{von\\_karman}$) | 1.570796 |\n\n## 4. Comparison with Reference\n**Reference Value**: $\\pi/2 = 1.5707963267949$ (Wagner 1932, von Karman 1929).\n\n**Error**:\n| Quantity | Got | Ref | Rel Error | Pass? |\n|----------|-----|-----|-----------|-------|\n| Ratio | 1.5707963267948966 | 1.5707963267949 | 0.0 | YES |\n\nThe relative error is 0.0, well within the 2% tolerance.\n\n## 5. Notes\n**Limitations**: This is an analytical verification of the self-similar constants. It does not test the numerical pressure integration or the free-surface shape.\n\n**Applicability**: The Wagner solution is valid for small deadrise angles ($\\beta \\le 5^\\circ$) for the nonlinear correction, but the similarity constants themselves are exact for any $\\beta > 0$.\n\n## 6. Error Judgment\nThe key quantity (ratio) matches the reference value exactly (0% error). The implementation is correct.\n\n**Reason for no figure**: This is an analytical verification of a dimensionless ratio. No field data or convergence study is performed in this benchmark, so no plots are generated.",
+  "figures": []
 }

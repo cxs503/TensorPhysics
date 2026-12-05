@@ -1,0 +1,27 @@
+{
+  "mission_id": "m30252",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "wagner_over_karman_width_ratio",
+    "value": 1.5707963267948966,
+    "source": "Wagner (1932), von Karman (1929)"
+  },
+  "got": {
+    "quantity": "wagner_over_karman_width_ratio",
+    "value": 1.5707963267948966
+  },
+  "rel_error": {
+    "quantity": "wagner_over_karman_width_ratio",
+    "value": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "wagner_over_karman_width_ratio"
+  },
+  "repro_cmd": "python benchmarks/TP-SLAMMING-WAGNER/run.py --beta 30 --V 1 --t 1",
+  "artifacts": [
+    "results.json"
+  ],
+  "notes": "Self-similar wedge water entry. Wagner wetted half-width c(t) = kappa V t. von Karman waterline U t / tan(beta). Ratio c_wagner/c_von_karman = pi/2."
+}
