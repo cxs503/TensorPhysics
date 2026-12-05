@@ -1,0 +1,189 @@
+{
+  "case": {
+    "code": "TP-HERTZ-CONTACT",
+    "title": "Hertz elastic sphere-on-half-space contact force vs exact closed form",
+    "physics": "Verify the elastic contact force of a rigid sphere (R=10 mm) indenting an ice-like elastic half-space (E=9 GPa, nu=0.33) at penetration delta=15 um against the exact Hertz solution P = (4/3) E* sqrt(R) delta^1.5 with reduced modulus E* = E/(1-nu^2).",
+    "params": {
+      "nu": 0.33,
+      "R_mm": 10.0,
+      "E_GPa": 9.0,
+      "delta_um": 15.0,
+      "indenter": "rigid sphere"
+    },
+    "ref": [
+      {
+        "unit": "N",
+        "value": 78.2333074085215,
+        "source": "Hertz (1882), Ueber die Beruehrung fester elastischer Koerper, J. reine angew. Math. 92; Johnson (1985), Contact Mechanics, Cambridge Univ. Press, Sec. 4.2 (P = 4/3 E* sqrt(R) delta^1.5)",
+        "locator": "src/tensorphysics/ice_indentation/analytics.py hertz_force; value = (4/3)*[9e9/(1-0.33^2)]*sqrt(0.01)*(15e-6)^1.5 N = 78.2333 N",
+        "quantity": "hertz_contact_force"
+      }
+    ],
+    "tolerance": {
+      "rel_tol": 0.02,
+      "quantity": "hertz_contact_force"
+    },
+    "suggested_command": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e9 --nu 0.33 --R 0.01 --delta 15e-6",
+    "compute_estimate": "~1 min CPU"
+  },
+  "E": 9000000000.0,
+  "nu": 0.33,
+  "R": 0.01,
+  "delta": 1.5e-05,
+  "E_star_Pa": 10099876557.064302,
+  "got": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "ref": {
+    "hertz_contact_force": 78.2333074085215
+  },
+  "rel_error": {
+    "hertz_contact_force": 0.0
+  },
+  "recheck": {
+    "hertz_contact_force": 78.2333074085215,
+    "relative_error": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_contact_force"
+  },
+  "verdict": "PASS",
+  "all_within_tol": true,
+  "max_rel_error": 0.0,
+  "fem_cross_check": {
+    "dims": [
+      18,
+      18,
+      9
+    ],
+    "deltas_m": [
+      5e-06,
+      1e-05,
+      1.5e-05
+    ],
+    "force_fem_N": [
+      16.663314739484136,
+      47.69736859279787,
+      85.34142597396797
+    ],
+    "force_hertz_N": [
+      15.056007030634877,
+      42.58481867581703,
+      78.2333074085215
+    ],
+    "relative_error": [
+      0.1067552443073934,
+      0.12005569299005005,
+      0.09085795808592172
+    ],
+    "wall_seconds": 110.5628309249878,
+    "source": "live"
+  },
+  "delta_power_law": {
+    "5um": 15.056007030634877,
+    "10um": 42.58481867581703,
+    "15um": 78.2333074085215
+  },
+  "nu_sensitivity": {
+    "nu=0.30": {
+      "E_star_Pa": 9890109890.10989,
+      "P_N": 76.60846179311375
+    },
+    "nu=0.33": {
+      "E_star_Pa": 10099876557.064302,
+      "P_N": 78.2333074085215
+    },
+    "nu=0.40": {
+      "E_star_Pa": 10714285714.285715,
+      "P_N": 82.99250027587323
+    }
+  },
+  "mesh_convergence": [
+    {
+      "dims": [
+        9,
+        9,
+        4
+      ],
+      "deltas_m": [
+        5e-06,
+        1e-05,
+        1.5e-05
+      ],
+      "force_fem_N": [
+        20.319726031719433,
+        54.23198138784436,
+        96.20258712291601
+      ],
+      "force_hertz_N": [
+        15.056007030634877,
+        42.58481867581703,
+        78.2333074085215
+      ],
+      "relative_error": [
+        0.34960922842120895,
+        0.27350504414948906,
+        0.22968835537735718
+      ],
+      "wall_seconds": 10.14541745185852
+    },
+    {
+      "dims": [
+        12,
+        12,
+        6
+      ],
+      "deltas_m": [
+        5e-06,
+        1e-05,
+        1.5e-05
+      ],
+      "force_fem_N": [
+        17.73211197101502,
+        51.659618049285,
+        91.52587086279667
+      ],
+      "force_hertz_N": [
+        15.056007030634877,
+        42.58481867581703,
+        78.2333074085215
+      ],
+      "relative_error": [
+        0.1777433375884454,
+        0.2130994015156238,
+        0.16990926108829302
+      ],
+      "wall_seconds": 29.575111150741577
+    },
+    {
+      "dims": [
+        18,
+        18,
+        9
+      ],
+      "deltas_m": [
+        5e-06,
+        1e-05,
+        1.5e-05
+      ],
+      "force_fem_N": [
+        16.663314739484136,
+        47.69736859279787,
+        85.34142597396797
+      ],
+      "force_hertz_N": [
+        15.056007030634877,
+        42.58481867581703,
+        78.2333074085215
+      ],
+      "relative_error": [
+        0.1067552443073934,
+        0.12005569299005005,
+        0.09085795808592172
+      ],
+      "wall_seconds": 110.5628309249878
+    }
+  ],
+  "repro_cmd": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e+09 --nu 0.33 --R 0.01 --delta 1.5e-05"
+}

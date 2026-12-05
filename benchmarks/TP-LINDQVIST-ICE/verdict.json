@@ -1,0 +1,33 @@
+{
+  "mission_id": "m30221",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "ice_breaking_force_R_total_kN": 2937.70635086903,
+    "crushing_index_beta": 2.0
+  },
+  "got": {
+    "ice_breaking_force_R_total_kN": 2875.689591374488,
+    "crushing_index_beta": 2.0
+  },
+  "rel_error": {
+    "ice_breaking_force_R_total": 0.021110605379668457
+  },
+  "beta_diff": {
+    "crushing_index_beta": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "ice_breaking_force_R_total",
+    "beta_abs_tol": 0.05,
+    "beta_quantity": "crushing_index_beta"
+  },
+  "repro_cmd": "python benchmarks/TP-LINDQVIST-ICE/run.py --h 1 --V 3",
+  "artifacts": [
+    "benchmarks/TP-LINDQVIST-ICE/case.json",
+    "benchmarks/TP-LINDQVIST-ICE/run.py",
+    "benchmarks/TP-LINDQVIST-ICE/results.json",
+    "benchmarks/TP-LINDQVIST-ICE/verdict.json"
+  ],
+  "notes": "Lindqvist (1989) three-component level-ice resistance for the PC6 reference ship at h=1 m, V=3 m/s: R_total = 2875.6896 kN (R_crush = 1579.54 kN, R_break = 1211.12 kN, R_submersion = 85.03 kN) vs the cross-law reference (mean of Keinonen 1983 + Enkvist 1972) 2937.7064 kN, rel_error = 2.11% (<= 15% gate).  Crushing index (thickness exponent): beta = 2.000000 vs reference 2.0, beta_diff = 0.00e+00 (<= 0.05 gate); R_crush(h=2)/R_crush(h=1) = 4.000000 (expected 4.0, h^2 scaling).  Superposition identity R_total = R_crush + R_break + R_submersion residual = 0.00e+00 (< 1e-9).  PASS."
+}

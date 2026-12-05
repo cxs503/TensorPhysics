@@ -26,5 +26,11 @@
     "quantity": "cumulative Miner damage D"
   },
   "suggested_command": "python benchmarks/TP-MINER-CONSERVE/run.py --m 3 --log-K 12 --S1 20 --S2 40 --frac 0.5",
-  "compute_estimate": "~1 min CPU"
+  "compute_estimate": "~1 min CPU",
+  "anchor_type": "conservation_invariant",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "reliability",
+    "layer_index": 3
+  }
 }

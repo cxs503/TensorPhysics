@@ -23,5 +23,11 @@
     "quantity": "hertz_contact_force"
   },
   "suggested_command": "python benchmarks/TP-HERTZ-CONTACT/run.py --E 9e9 --nu 0.33 --R 0.01 --delta 15e-6",
-  "compute_estimate": "~1 min CPU"
+  "compute_estimate": "~1 min CPU",
+  "anchor_type": "analytic_closed_form",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "contact",
+    "layer_index": 1
+  }
 }
