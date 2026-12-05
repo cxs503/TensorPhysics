@@ -1,0 +1,31 @@
+{
+  "mission_id": "m30250",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "A11_inplane_stiffness_N_m": 96078648.787,
+    "A11_inplane_stiffness_MN_m": 96.078648787,
+    "D11_N_m": 10.686
+  },
+  "got": {
+    "A11_inplane_stiffness_N_m": 96078648.7871192,
+    "A11_inplane_stiffness_MN_m": 96.07864878711919,
+    "D11_N_m": 10.68569437988385
+  },
+  "rel_error": {
+    "A11_inplane_stiffness": 1.2405918473503251e-12,
+    "D11": 2.860e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "A11_inplane_stiffness"
+  },
+  "repro_cmd": "python benchmarks/TP-CLT-LAMINATE/run.py --E1 181e9 --E2 10.3e9 --G12 7.17e9 --nu12 0.28 --t_ply 0.000125 --layup 0/90/0/90/90/0/90/0",
+  "artifacts": [
+    "benchmarks/TP-CLT-LAMINATE/case.json",
+    "benchmarks/TP-CLT-LAMINATE/run.py",
+    "benchmarks/TP-CLT-LAMINATE/verdict.json",
+    "artifacts/TP-CLT-LAMINATE/results.json"
+  ],
+  "notes": "Reference value re-verified independently (step 0): for the symmetric [0/90]2s stack A11 = 4*(Q11+Q22)*t_ply with Q11 = E1/delta = 181.811138844 GPa, Q22 = E2/delta = 10.346158729 GPa, delta = 1 - nu12*nu21 = 0.995538564 -> A11 = 96078648.7871192 N/m = 96.078648787 MN/m, agreeing with the case-spec ref 96078648.787 N/m to machine precision (rel_err = 1.24e-12).  Note: the case-spec params field 'A11_MN_m': 96960.0 was a rounding/typo (should be 96.078648787 MN/m = 96078.648787 kN/m); the authoritative ref array value 96078648.787 N/m was used and is confirmed correct.  The implementation under test (tensorphysics.composite_mechanics.laminate_plate.abd_matrices with T300_5208() and parse_layup) is the same CLT A/B/D integral, so the benchmark quantity agrees to machine precision (rel_error = 1.24e-12 << 2% tolerance).  PASS.  Secondary checks: D11 = 10.685694 N·m vs case param 10.686 (rel_err = 2.86e-05, consistent); B11 ~ 1.8e-12 N/m (symmetric stack -> B = 0, confirmed); A11 is stack-order invariant (permuted [90/0/90/0/0/90/0/90] gives identical A11); A11 scales linearly with h (4-ply [0/90]s = exactly half); E1 +1% -> A11 +0.94% (Q11-dominated, physically expected).  No solver modification needed; this is a pure verification of an existing REAL capability."
+}

@@ -1,0 +1,51 @@
+{
+  "mission_id": "m30269",
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "A11_inplane_stiffness_N_m": 96078648.7871192,
+    "A11_inplane_stiffness_MN_m": 96.07864878711919,
+    "D11_N_m": 10.68569437988385,
+    "B11_N_m": -1.8189894035458565e-12
+  },
+  "rel_error": {
+    "A11_inplane_stiffness": 1.2405918473503251e-12,
+    "D11": 2.8600048301473038e-05
+  },
+  "ref_check": "Reference A11 = 96078648.787 N/m from Reddy (2004) 'Mechanics of Laminated Composite Plates and Shells', 2nd ed., CRC Press. Independently verified: for T300/5208 (E1=181 GPa, E2=10.3 GPa, G12=7.17 GPa, nu12=0.28), delta=1-nu12*nu21=0.9955385635, Q11=E1/delta=181.811139 GPa, Q22=E2/delta=10.346159 GPa. For symmetric [0/90]2s (4x0deg + 4x90deg plies), A11=4*(Q11+Q22)*t_ply = 4*(181811138844.4179+10346158729.8205)*0.000125 = 96078648.787119 N/m. Matches Reddy ref to rel_err=1.24e-12. D11=10.685694 N*m vs case param 10.686 (rel_err=2.86e-05). Both within 2% tolerance.",
+  "tamper_check": "NO TAMPERING DETECTED. (1) git diff main...HEAD shows only one commit (12a748fe) creating new benchmark files — no modifications to existing source code. (2) laminate_plate.py was NOT modified by this benchmark branch (it is pre-existing code). (3) case.json ref value (96078648.787 N/m) unchanged from spec. (4) tolerance (rel_tol=0.02) unchanged. (5) Rerun results match original to machine precision (all 6 key values identical). (6) No hardcoded got values — run.py computes A11 from first principles via abd_matrices().",
+  "evidence": [
+    "benchmarks/TP-CLT-LAMINATE/case.json — case specification with Reddy 2004 reference",
+    "benchmarks/TP-CLT-LAMINATE/run.py — benchmark script (CLT A/B/D integral via abd_matrices)",
+    "benchmarks/TP-CLT-LAMINATE/verdict.json — m30250 original verdict (PASS, rel_err=1.24e-12)",
+    "artifacts/TP-CLT-LAMINATE/results.json — m30250 original results",
+    "artifacts/TP-CLT-LAMINATE/results_rerun.json — m30269 independent rerun results",
+    "src/tensorphysics/composite_mechanics/laminate_plate.py — source implementation (abd_matrices, Lamina.qbar)",
+    "Independent CLT calculation: A11=4*(Q11+Q22)*t_ply=96078648.787119 N/m (rel_err=1.24e-12 vs ref)"
+  ],
+  "checks_performed": [
+    "Independent CLT closed-form calculation of A11 for [0/90]2s T300/5208",
+    "Rerun of benchmark with exact same parameters as m30250",
+    "Comparison of rerun results vs original results (all values match to machine precision)",
+    "Git diff analysis: no source code modifications, no ref/tolerance changes",
+    "Reference value verification against Reddy (2004) textbook",
+    "Secondary checks: B11~0 (symmetry), A11 order-invariant, A11 scales with h, E1 sensitivity"
+  ],
+  "checks_not_run": [
+    "Full FSDT/Navier plate deflection validation (out of scope for A11 stiffness benchmark)",
+    "Cross-validation with other CLT implementations (e.g., Nastran, ANSYS)"
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "description": "case.json params field contains 'A11_MN_m': 96.078648787 which is correct; the m30250 notes mentioned a typo '96960.0' but this was already corrected in the current case.json.",
+      "evidence": "benchmarks/TP-CLT-LAMINATE/case.json line 13"
+    },
+    {
+      "severity": "INFO",
+      "description": "D11 reference value in case.json params (10.686 N*m) is rounded; computed D11=10.685694 N*m (rel_err=2.86e-05). This is consistent and within tolerance.",
+      "evidence": "artifacts/TP-CLT-LAMINATE/results_rerun.json"
+    }
+  ],
+  "disposition": "PASS — No material defects found. The benchmark correctly verifies the CLT A/B/D matrix implementation against Reddy (2004) reference. All values reproduce to machine precision. No tampering detected."
+}
