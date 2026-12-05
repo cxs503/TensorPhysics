@@ -1,0 +1,65 @@
+{
+  "code": "TP-NLS-PEREGRINE",
+  "params": {
+    "n_x": 1024,
+    "L": 30.0,
+    "dt": 0.001,
+    "t0": -1.0,
+    "n_t": 2000,
+    "t_end": 1.0,
+    "splitting": "Strang (symmetric, 2nd-order)"
+  },
+  "ref": {
+    "peregrine_peak_amplitude": 3.0
+  },
+  "got": {
+    "peregrine_peak_amplitude": 2.9999950897741967,
+    "peak_at_t0_recorded": 2.9999950897741967,
+    "peak_analytic_at_t0_recorded": 3.0
+  },
+  "rel_error": {
+    "peregrine_peak_amplitude": 1.636741934429864e-06
+  },
+  "secondary": {
+    "phase_aligned_l2_error_at_t0": 2.1492632667545896e-05
+  },
+  "convergence_dt": [
+    {
+      "dt": 0.002,
+      "n_t": 1000,
+      "peak": 2.9999792345293512,
+      "rel_error": 6.9218235495919584e-06
+    },
+    {
+      "dt": 0.001,
+      "n_t": 2000,
+      "peak": 2.9999950897741967,
+      "rel_error": 1.636741934429864e-06
+    },
+    {
+      "dt": 0.0005,
+      "n_t": 4000,
+      "peak": 2.999999057149243,
+      "rel_error": 3.142835856747202e-07
+    }
+  ],
+  "convergence_nx": [
+    {
+      "n_x": 512,
+      "peak": 2.9999979921281614,
+      "rel_error": 6.69290612857291e-07
+    },
+    {
+      "n_x": 1024,
+      "peak": 2.9999950897741967,
+      "rel_error": 1.636741934429864e-06
+    },
+    {
+      "n_x": 2048,
+      "peak": 2.999995077287821,
+      "rel_error": 1.6409040595929032e-06
+    }
+  ],
+  "wall_seconds": 0.5922439098358154,
+  "verdict": "PASS"
+}

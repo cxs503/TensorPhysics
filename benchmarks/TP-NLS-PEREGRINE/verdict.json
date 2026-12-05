@@ -1,0 +1,29 @@
+{
+  "mission_id": 30247,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "peregrine_peak_amplitude": 3.0
+  },
+  "got": {
+    "peregrine_peak_amplitude": 2.9999950897741967
+  },
+  "rel_error": {
+    "peregrine_peak_amplitude": 1.636741934429864e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peregrine_peak_amplitude"
+  },
+  "repro_cmd": "python benchmarks/TP-NLS-PEREGRINE/run.py --n_x 1024 --L 30.0 --dt 0.001 --t0 -1.0 --n_t 2000",
+  "artifacts": [
+    "benchmarks/TP-NLS-PEREGRINE/case.json",
+    "benchmarks/TP-NLS-PEREGRINE/run.py",
+    "benchmarks/TP-NLS-PEREGRINE/results.json",
+    "benchmarks/TP-NLS-PEREGRINE/verdict.json",
+    "artifacts/TP-NLS-PEREGRINE/field_t0.png",
+    "artifacts/TP-NLS-PEREGRINE/conv_dt.png",
+    "artifacts/TP-NLS-PEREGRINE/conv_nx.png"
+  ],
+  "notes": "Reference re-verified before running: peregrine_envelope on a 10001-point grid gives max|A| = 3.0 (machine exact) at t=0 and the PDE residual i A_t + 0.5 A_xx + |A|^2 A is O(1e-6) (central-difference truncation), consistent with Peregrine (1983) exact rational breather, peak |A| = 3 at (0,0).  The run covers t in [-1.0, 1.000000]; the breather peaks at t=0 (mid-run), so the judged quantity is the peak over the whole run: 2.999995 (peak at the recorded t=0: 2.999995), rel_error = 1.637e-06 vs tolerance 0.02.  Phase-aligned L2 relative error at t=0 = 2.149e-05.  Time-step study (n_x=1024): dt=0.002 -> 6.922e-06, dt=0.001 -> 1.637e-06, dt=0.0005 -> 3.143e-07; spatial study (dt=1e-3): n_x=512 -> 6.693e-07, n_x=1024 -> 1.637e-06, n_x=2048 -> 1.641e-06.  Wall time 0.6 s."
+}
