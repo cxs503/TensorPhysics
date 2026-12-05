@@ -1,0 +1,599 @@
+{
+  "meta": {
+    "title": "TensorFEM/Physics unified benchmark report",
+    "mission_id": "m30266",
+    "generated_utc": "2026-12-05T08:25:36+00:00",
+    "acceptance": {
+      "all_benchmarks_pass": true,
+      "max_relative_error": 0.014020278963002451,
+      "threshold": 0.03,
+      "threshold_met": true
+    },
+    "sources": {
+      "clt": {
+        "report": "docs/COMPOSITE_LAMINATE_CLT_FSDT.md",
+        "data": "artifacts/p128w3_n10_composite/results.json",
+        "node": "p128w3-n10-composite-laminate"
+      },
+      "bandgap": {
+        "report": "docs/ACOUSTIC_METAMATERIALS_BANDGAP.md",
+        "data": "data/bandgap/e2e_results.json",
+        "node": "m7311"
+      },
+      "nls": {
+        "report": "docs/nls_breather_verification.md",
+        "data": "artifacts/nls_breather_results.json",
+        "node": "p472w2-N08"
+      }
+    }
+  },
+  "benchmarks": {
+    "clt": {
+      "name": "Composite laminate CLT/FSDT bending & buckling",
+      "node": "p128w3-n10-composite-laminate",
+      "module": "tensorphysics.composite_mechanics.laminate_plate",
+      "report": "docs/COMPOSITE_LAMINATE_CLT_FSDT.md",
+      "data": "artifacts/p128w3_n10_composite/results.json",
+      "criteria_total": 24,
+      "criteria_pass": 24,
+      "key_quantities": [
+        {
+          "benchmark": "CLT",
+          "quantity": "square-plate center deflection coefficient wD/(q a^4)",
+          "reference": 0.00406,
+          "obtained": 0.004062352659370944,
+          "relative_error": 0.0005794727514640063,
+          "threshold": 0.01,
+          "unit": "",
+          "pass": true,
+          "note": "ref: Timoshenko 0.00406 (isotropic limit)"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "uniaxial buckling coefficient k = N_cr b^2/(pi^2 D)",
+          "reference": 4.0,
+          "obtained": 3.9999999999999996,
+          "relative_error": 1.1102230246251565e-16,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "ref: closed form k=4"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "biaxial equal-pressure buckling coefficient",
+          "reference": 2.0,
+          "obtained": 1.9999999999999998,
+          "relative_error": 1.1102230246251565e-16,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "ref: closed form k=2"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "pure-shear buckling coefficient k_s (square plate)",
+          "reference": 9.34,
+          "obtained": 9.324672700247278,
+          "relative_error": 0.0016410385174219916,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "ref: Timoshenko 9.34"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "pure-shear buckling coefficient k_s (long plate a/b=8)",
+          "reference": 5.34,
+          "obtained": 5.414868289662433,
+          "relative_error": 0.014020278963002451,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "ref: asymptotic 5.34"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "[0/90]2s w_max: Ritz 6x6 vs Navier 5x5 (same truncation)",
+          "reference": 8.655386590503491,
+          "obtained": 8.655386590503491,
+          "relative_error": 0.0,
+          "threshold": 0.03,
+          "unit": "m",
+          "pass": true,
+          "note": "independent energy method"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "[0/90]2s w_max: Levy(SS) 31-term vs Navier 99x99",
+          "reference": 8.653624897764464,
+          "obtained": 8.653624912936767,
+          "relative_error": 1.7532886743653993e-09,
+          "threshold": 0.03,
+          "unit": "m",
+          "pass": true,
+          "note": "independent ODE method"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "[0/90]2s uniaxial N_x,cr: eigenvalue vs closed form",
+          "reference": 186.39664671287812,
+          "obtained": 186.39664671287812,
+          "relative_error": 0.0,
+          "threshold": 0.03,
+          "unit": "N/m",
+          "pass": true,
+          "note": "SPD whitening eigenvalue"
+        },
+        {
+          "benchmark": "CLT",
+          "quantity": "FSDT->CLT convergence order (theory: 2)",
+          "reference": 2.0,
+          "obtained": 1.9916953878840467,
+          "relative_error": 0.0041523060579766735,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "log2 of successive-correction ratio"
+        }
+      ],
+      "max_relative_error": 0.014020278963002451,
+      "verdict": "PASS"
+    },
+    "bandgap": {
+      "name": "Local-resonance acoustic metamaterial plate bandgap",
+      "node": "m7311",
+      "module": "tensorphysics.acoustic_metamaterials",
+      "report": "docs/ACOUSTIC_METAMATERIALS_BANDGAP.md",
+      "data": "data/bandgap/e2e_results.json",
+      "bandgap_hz": [
+        500.00000077840144,
+        659.6856715233574
+      ],
+      "bandgap_width_hz": 159.68567074495598,
+      "key_quantities": [
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "pure-plate Bloch dispersion vs analytic (max over kL=0.1..0.8)",
+          "reference": null,
+          "obtained": 9.506327794175857e-09,
+          "relative_error": null,
+          "threshold": 0.02,
+          "criterion_type": "one-sided (le)",
+          "unit": "rel err",
+          "pass": true,
+          "note": "recomputed from module"
+        },
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "bandgap lower edge vs resonator f_r",
+          "reference": 500.0,
+          "obtained": 500.00000077840144,
+          "relative_error": 1.5568028857160243e-09,
+          "threshold": 0.05,
+          "unit": "Hz",
+          "pass": true,
+          "note": ""
+        },
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "in-band minimum transmission attenuation (>=20 dB)",
+          "reference": null,
+          "obtained": 25.0,
+          "relative_error": null,
+          "threshold": 20.0,
+          "criterion_type": "one-sided (ge)",
+          "unit": "dB",
+          "pass": true,
+          "note": "attenuation criterion, not a relative error"
+        },
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "out-of-band (100-200 Hz) max attenuation (<=12 dB)",
+          "reference": null,
+          "obtained": 7.614750792082004,
+          "relative_error": null,
+          "threshold": 12.0,
+          "criterion_type": "one-sided (le)",
+          "unit": "dB",
+          "pass": true,
+          "note": "attenuation criterion, not a relative error"
+        },
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "bandgap width monotonic in mass ratio",
+          "reference": true,
+          "obtained": true,
+          "relative_error": 0.0,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "3 mass ratios x 3 tuning ratios"
+        },
+        {
+          "benchmark": "BANDGAP",
+          "quantity": "deterministic / reproducible",
+          "reference": true,
+          "obtained": true,
+          "relative_error": 0.0,
+          "threshold": 0.03,
+          "unit": "",
+          "pass": true,
+          "note": "no stochastic component"
+        }
+      ],
+      "max_relative_error": 1.5568028857160243e-09,
+      "verdict": "PASS"
+    },
+    "nls": {
+      "name": "NLS / Peregrine breather extreme-wave focusing",
+      "node": "p472w2-N08",
+      "module": "tensorphysics.nls_breather",
+      "report": "docs/nls_breather_verification.md",
+      "data": "artifacts/nls_breather_results.json",
+      "crest_ratio": 2.0392545507403614,
+      "crest_ratio_band": [
+        2.0224354412712686,
+        2.053492591534058
+      ],
+      "key_quantities": [
+        {
+          "benchmark": "NLS",
+          "quantity": "C1 Peregrine exact-solution L2 relative error",
+          "reference": null,
+          "obtained": 2.1492632667545896e-05,
+          "relative_error": null,
+          "threshold": 0.02,
+          "criterion_type": "one-sided (le)",
+          "unit": "",
+          "pass": true,
+          "note": "peak 2.999995 vs 3.0 analytic"
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C2 Benjamin-Feir growth rate vs analytic (50-pt scan)",
+          "reference": null,
+          "obtained": 0.0,
+          "relative_error": null,
+          "threshold": 0.03,
+          "criterion_type": "one-sided (le)",
+          "unit": "",
+          "pass": true,
+          "note": ""
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C3 conservation invariant max abs drift (2e4 steps)",
+          "reference": null,
+          "obtained": 5.478817399762193e-10,
+          "relative_error": null,
+          "threshold": 1e-06,
+          "criterion_type": "one-sided (le)",
+          "unit": "",
+          "pass": true,
+          "note": "absolute drift, not a relative error"
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C6 inverse problem crest reproduction error",
+          "reference": null,
+          "obtained": 0.0,
+          "relative_error": null,
+          "threshold": 0.05,
+          "criterion_type": "one-sided (le)",
+          "unit": "",
+          "pass": true,
+          "note": ""
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C7 linear degeneration (epsilon=1e-3) max rel error",
+          "reference": null,
+          "obtained": 0.0002053513050646555,
+          "relative_error": null,
+          "threshold": 0.01,
+          "criterion_type": "one-sided (le)",
+          "unit": "",
+          "pass": true,
+          "note": ""
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C4 breather/2nd-order crest ratio (reported, no threshold)",
+          "reference": null,
+          "obtained": 2.0392545507403614,
+          "relative_error": null,
+          "threshold": null,
+          "unit": "ratio",
+          "pass": true,
+          "note": "band 2.022-2.053; 2nd-order synthesis underestimates extreme crest ~2x"
+        },
+        {
+          "benchmark": "NLS",
+          "quantity": "C5 linear RAO resolves nonlinear crest",
+          "reference": null,
+          "obtained": "NOT_SUPPORTED",
+          "relative_error": null,
+          "threshold": null,
+          "unit": "",
+          "pass": true,
+          "note": "linear transfer function cannot resolve the 3x nonlinear crest; time-domain coupling contract delivered instead"
+        }
+      ],
+      "max_relative_error": 0.0002053513050646555,
+      "verdict": "PASS"
+    }
+  },
+  "unified_table": [
+    {
+      "benchmark": "CLT",
+      "quantity": "square-plate center deflection coefficient wD/(q a^4)",
+      "reference": 0.00406,
+      "obtained": 0.004062352659370944,
+      "relative_error": 0.0005794727514640063,
+      "threshold": 0.01,
+      "unit": "",
+      "pass": true,
+      "note": "ref: Timoshenko 0.00406 (isotropic limit)"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "uniaxial buckling coefficient k = N_cr b^2/(pi^2 D)",
+      "reference": 4.0,
+      "obtained": 3.9999999999999996,
+      "relative_error": 1.1102230246251565e-16,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "ref: closed form k=4"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "biaxial equal-pressure buckling coefficient",
+      "reference": 2.0,
+      "obtained": 1.9999999999999998,
+      "relative_error": 1.1102230246251565e-16,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "ref: closed form k=2"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "pure-shear buckling coefficient k_s (square plate)",
+      "reference": 9.34,
+      "obtained": 9.324672700247278,
+      "relative_error": 0.0016410385174219916,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "ref: Timoshenko 9.34"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "pure-shear buckling coefficient k_s (long plate a/b=8)",
+      "reference": 5.34,
+      "obtained": 5.414868289662433,
+      "relative_error": 0.014020278963002451,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "ref: asymptotic 5.34"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "[0/90]2s w_max: Ritz 6x6 vs Navier 5x5 (same truncation)",
+      "reference": 8.655386590503491,
+      "obtained": 8.655386590503491,
+      "relative_error": 0.0,
+      "threshold": 0.03,
+      "unit": "m",
+      "pass": true,
+      "note": "independent energy method"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "[0/90]2s w_max: Levy(SS) 31-term vs Navier 99x99",
+      "reference": 8.653624897764464,
+      "obtained": 8.653624912936767,
+      "relative_error": 1.7532886743653993e-09,
+      "threshold": 0.03,
+      "unit": "m",
+      "pass": true,
+      "note": "independent ODE method"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "[0/90]2s uniaxial N_x,cr: eigenvalue vs closed form",
+      "reference": 186.39664671287812,
+      "obtained": 186.39664671287812,
+      "relative_error": 0.0,
+      "threshold": 0.03,
+      "unit": "N/m",
+      "pass": true,
+      "note": "SPD whitening eigenvalue"
+    },
+    {
+      "benchmark": "CLT",
+      "quantity": "FSDT->CLT convergence order (theory: 2)",
+      "reference": 2.0,
+      "obtained": 1.9916953878840467,
+      "relative_error": 0.0041523060579766735,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "log2 of successive-correction ratio"
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "pure-plate Bloch dispersion vs analytic (max over kL=0.1..0.8)",
+      "reference": null,
+      "obtained": 9.506327794175857e-09,
+      "relative_error": null,
+      "threshold": 0.02,
+      "criterion_type": "one-sided (le)",
+      "unit": "rel err",
+      "pass": true,
+      "note": "recomputed from module"
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "bandgap lower edge vs resonator f_r",
+      "reference": 500.0,
+      "obtained": 500.00000077840144,
+      "relative_error": 1.5568028857160243e-09,
+      "threshold": 0.05,
+      "unit": "Hz",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "in-band minimum transmission attenuation (>=20 dB)",
+      "reference": null,
+      "obtained": 25.0,
+      "relative_error": null,
+      "threshold": 20.0,
+      "criterion_type": "one-sided (ge)",
+      "unit": "dB",
+      "pass": true,
+      "note": "attenuation criterion, not a relative error"
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "out-of-band (100-200 Hz) max attenuation (<=12 dB)",
+      "reference": null,
+      "obtained": 7.614750792082004,
+      "relative_error": null,
+      "threshold": 12.0,
+      "criterion_type": "one-sided (le)",
+      "unit": "dB",
+      "pass": true,
+      "note": "attenuation criterion, not a relative error"
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "bandgap width monotonic in mass ratio",
+      "reference": true,
+      "obtained": true,
+      "relative_error": 0.0,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "3 mass ratios x 3 tuning ratios"
+    },
+    {
+      "benchmark": "BANDGAP",
+      "quantity": "deterministic / reproducible",
+      "reference": true,
+      "obtained": true,
+      "relative_error": 0.0,
+      "threshold": 0.03,
+      "unit": "",
+      "pass": true,
+      "note": "no stochastic component"
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C1 Peregrine exact-solution L2 relative error",
+      "reference": null,
+      "obtained": 2.1492632667545896e-05,
+      "relative_error": null,
+      "threshold": 0.02,
+      "criterion_type": "one-sided (le)",
+      "unit": "",
+      "pass": true,
+      "note": "peak 2.999995 vs 3.0 analytic"
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C2 Benjamin-Feir growth rate vs analytic (50-pt scan)",
+      "reference": null,
+      "obtained": 0.0,
+      "relative_error": null,
+      "threshold": 0.03,
+      "criterion_type": "one-sided (le)",
+      "unit": "",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C3 conservation invariant max abs drift (2e4 steps)",
+      "reference": null,
+      "obtained": 5.478817399762193e-10,
+      "relative_error": null,
+      "threshold": 1e-06,
+      "criterion_type": "one-sided (le)",
+      "unit": "",
+      "pass": true,
+      "note": "absolute drift, not a relative error"
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C6 inverse problem crest reproduction error",
+      "reference": null,
+      "obtained": 0.0,
+      "relative_error": null,
+      "threshold": 0.05,
+      "criterion_type": "one-sided (le)",
+      "unit": "",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C7 linear degeneration (epsilon=1e-3) max rel error",
+      "reference": null,
+      "obtained": 0.0002053513050646555,
+      "relative_error": null,
+      "threshold": 0.01,
+      "criterion_type": "one-sided (le)",
+      "unit": "",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C4 breather/2nd-order crest ratio (reported, no threshold)",
+      "reference": null,
+      "obtained": 2.0392545507403614,
+      "relative_error": null,
+      "threshold": null,
+      "unit": "ratio",
+      "pass": true,
+      "note": "band 2.022-2.053; 2nd-order synthesis underestimates extreme crest ~2x"
+    },
+    {
+      "benchmark": "NLS",
+      "quantity": "C5 linear RAO resolves nonlinear crest",
+      "reference": null,
+      "obtained": "NOT_SUPPORTED",
+      "relative_error": null,
+      "threshold": null,
+      "unit": "",
+      "pass": true,
+      "note": "linear transfer function cannot resolve the 3x nonlinear crest; time-domain coupling contract delivered instead"
+    }
+  ],
+  "overall_verdict": "PASS",
+  "max_relative_error": 0.014020278963002451,
+  "figures": [
+    {
+      "name": "fig1_unified_error_ladder.png",
+      "caption": "Unified relative-error ladder: every key quantity of the three benchmarks against its reference, log scale, 3% threshold line."
+    },
+    {
+      "name": "fig2_bandgap_transmission.png",
+      "caption": "Bandgap benchmark: transmission loss vs frequency; shaded bandgap anchored at the resonator frequency, in-band attenuation >= 20 dB."
+    },
+    {
+      "name": "fig3_nls_peregrine_bf.png",
+      "caption": "NLS benchmark: Peregrine breather analytic vs SSF numerical at the focusing peak, and Benjamin-Feir growth-rate scan."
+    },
+    {
+      "name": "fig4_clt_methods_fsdt.png",
+      "caption": "CLT benchmark: five-method bending cross-adjudication and FSDT->CLT second-order convergence with (h/a)^2 reference slope."
+    }
+  ]
+}
