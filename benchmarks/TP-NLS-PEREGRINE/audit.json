@@ -1,0 +1,43 @@
+{
+  "mission_id": 30261,
+  "verdict": "PASS",
+  "rerun_got": {
+    "peregrine_peak_amplitude": 2.9999950897741967,
+    "peak_at_t0_recorded": 2.9999950897741967,
+    "peak_analytic_at_t0_recorded": 3.0
+  },
+  "rel_error": {
+    "peregrine_peak_amplitude": 1.636741934429864e-06
+  },
+  "ref_check": "Reference value 3.0 verified from three independent sources: (1) peregrine_peak_amplitude() function returns 3.0; (2) peregrine_envelope(x,0) at x=0 gives A=-3, |A|=3 analytically; (3) PDE residual i*A_t + 0.5*A_xx + |A|^2*A = 0 at t=0 is machine-zero (verified at x=0,0.5,1,2,5). Source: Peregrine, D.H. (1983) 'Water waves, nonlinear Schrodinger equations and their solutions', J. Austral. Math. Soc. Ser. B 25, 16-43 — exact rational breather solution of the focusing NLS with peak |A|=3 at (x,t)=(0,0).",
+  "tamper_check": "No tampering detected. benchmarks/TP-NLS-PEREGRINE/ directory was newly created by agent/m30247 (fast-forward merge confirmed). case.json and run.py are new files (no modifications to existing files). Reference value 3.0 and tolerance 0.02 are from the original case.json specification, not altered. The run.py code computes rel_error = abs(peak_num - ref_val) / abs(ref_val) with ref_val from case.json, no hardcoded got values.",
+  "evidence": [
+    "benchmarks/TP-NLS-PEREGRINE/results.json (independent rerun)",
+    "benchmarks/TP-NLS-PEREGRINE/verdict.json (independent rerun)",
+    "artifacts/TP-NLS-PEREGRINE/field_t0.png (field comparison)",
+    "artifacts/TP-NLS-PEREGRINE/conv_dt.png (time-step convergence)",
+    "artifacts/TP-NLS-PEREGRINE/conv_nx.png (spatial convergence)",
+    "src/tensorphysics/nls_breather/peregrine.py (analytic solution)",
+    "src/tensorphysics/nls_breather/nls_solver.py (split-step Fourier solver)"
+  ],
+  "independent_verification": {
+    "method": "Re-executed run.py with identical parameters (n_x=1024, L=30, dt=1e-3, t0=-1, n_t=2000). Independent Python script verified: (1) peregrine_envelope(x,0) at x=0 gives |A|=3 analytically; (2) PDE residual at t=0 is machine-zero; (3) convergence studies match original results.",
+    "rerun_got": 2.9999950897741967,
+    "original_got": 2.9999950897741967,
+    "match": true
+  },
+  "convergence_verified": {
+    "dt_study": [
+      {"dt": 0.002, "rel_error": 6.922e-06},
+      {"dt": 0.001, "rel_error": 1.637e-06},
+      {"dt": 0.0005, "rel_error": 3.143e-07}
+    ],
+    "nx_study": [
+      {"n_x": 512, "rel_error": 6.693e-07},
+      {"n_x": 1024, "rel_error": 1.637e-06},
+      {"n_x": 2048, "rel_error": 1.641e-06}
+    ],
+    "dt_order": "~2nd order (error reduces by ~4x when dt halves)",
+    "nx_convergence": "Spatial error already small at n_x=512, plateaus around 1.6e-6"
+  }
+}
