@@ -1,0 +1,87 @@
+{
+  "ladder_id": "TPHYS-ICE-VERIF-LADDER",
+  "status": "PASS",
+  "layers": [
+    {
+      "layer": "contact",
+      "benchmark": "TP-HERTZ-CONTACT",
+      "anchor_type": "analytic_closed_form",
+      "ladder_id": "TPHYS-ICE-VERIF-LADDER",
+      "layer_index": 1,
+      "verdict": "PASS",
+      "rel_error": {
+        "hertz_contact_force": 0.0
+      },
+      "beta_diff": null,
+      "tolerance": {
+        "rel_tol": 0.02,
+        "quantity": "hertz_contact_force"
+      },
+      "four_piece_set": {
+        "case.json": true,
+        "run.py": true,
+        "results.json": true,
+        "verdict.json": true
+      },
+      "four_piece_complete": true
+    },
+    {
+      "layer": "ice_breaking",
+      "benchmark": "TP-LINDQVIST-ICE",
+      "anchor_type": "empirical_law",
+      "ladder_id": "TPHYS-ICE-VERIF-LADDER",
+      "layer_index": 2,
+      "verdict": "PASS",
+      "rel_error": {
+        "ice_breaking_force_R_total": 0.021110605379668457
+      },
+      "beta_diff": {
+        "crushing_index_beta": 0.0
+      },
+      "tolerance": {
+        "rel_tol": 0.15,
+        "quantity": "ice_breaking_force_R_total",
+        "beta_abs_tol": 0.05,
+        "beta_quantity": "crushing_index_beta"
+      },
+      "four_piece_set": {
+        "case.json": true,
+        "run.py": true,
+        "results.json": true,
+        "verdict.json": true
+      },
+      "four_piece_complete": true
+    },
+    {
+      "layer": "reliability",
+      "benchmark": "TP-MINER-CONSERVE",
+      "anchor_type": "conservation_invariant",
+      "ladder_id": "TPHYS-ICE-VERIF-LADDER",
+      "layer_index": 3,
+      "verdict": "PASS",
+      "rel_error": {
+        "cumulative_Miner_damage_D": 0.0,
+        "note": "|got-ref|/|ref| = |1.0-1.0|/1.0 = 0.0, 9 orders of magnitude inside the 1e-9 gate; all three independent computation paths (TensorPhysics miner_two_block_single_slope, closed_form_two_block, and direct arithmetic n1/N1+n2/N2) return D=1.0 bit-for-bit."
+      },
+      "beta_diff": null,
+      "tolerance": {
+        "rel_tol": 1e-09,
+        "quantity": "cumulative Miner damage D",
+        "pass_criterion": "rel_error = |D_got - D_ref| / |D_ref| <= 1e-9"
+      },
+      "four_piece_set": {
+        "case.json": true,
+        "run.py": true,
+        "results.json": true,
+        "verdict.json": true
+      },
+      "four_piece_complete": true
+    }
+  ],
+  "acceptance": {
+    "C1_anchor_types_valid": true,
+    "C2_four_piece_sets_landed": true,
+    "C3_ice_physics_flagship_semantic_anchor": true
+  },
+  "elapsed_s": 0.0006341934204101562
+}

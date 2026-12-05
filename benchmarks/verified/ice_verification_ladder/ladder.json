@@ -1,0 +1,59 @@
+{
+  "ladder_id": "TPHYS-ICE-VERIF-LADDER",
+  "name": "TensorPhysics ice-region verification ladder (three layers)",
+  "version": "1.0.0",
+  "mission_id": "m30221",
+  "status": "verified",
+  "semantic_anchor": "BP §8.2 ice-region navigation flagship campaign (ice physics is the flagship semantic anchor)",
+  "layers": [
+    {
+      "layer": "contact",
+      "layer_index": 1,
+      "benchmark": "TP-HERTZ-CONTACT",
+      "anchor_type": "analytic_closed_form",
+      "quantity": "hertz_contact_force",
+      "unit": "N",
+      "ref": 78.2333074085215,
+      "got": 78.2333074085215,
+      "rel_error": 0.0,
+      "tolerance": 0.02,
+      "verdict": "PASS",
+      "physics": "Hertz elastic sphere-on-half-space contact force vs exact closed form P = (4/3) E* sqrt(R) delta^1.5"
+    },
+    {
+      "layer": "ice_breaking",
+      "layer_index": 2,
+      "benchmark": "TP-LINDQVIST-ICE",
+      "anchor_type": "empirical_law",
+      "quantity": "ice_breaking_force_R_total",
+      "unit": "kN",
+      "ref": 2937.70635086903,
+      "got": 2875.689591374488,
+      "rel_error": 0.021110605379668457,
+      "tolerance": 0.15,
+      "verdict": "PASS",
+      "physics": "Lindqvist (1989) three-component level-ice resistance vs cross-law reference (mean of Keinonen 1983 + Enkvist 1972); crushing index beta = 2.0 (beta_diff = 0.0 <= 0.05)"
+    },
+    {
+      "layer": "reliability",
+      "layer_index": 3,
+      "benchmark": "TP-MINER-CONSERVE",
+      "anchor_type": "conservation_invariant",
+      "quantity": "cumulative_Miner_damage_D",
+      "unit": "-",
+      "ref": 1.0,
+      "got": 1.0,
+      "rel_error": 0.0,
+      "tolerance": 1e-09,
+      "verdict": "PASS",
+      "physics": "Palmgren-Miner linear damage-accumulation invariant D = n1/N1 + n2/N2 = 1 at failure (two-block loading)"
+    }
+  ],
+  "acceptance": {
+    "C1_anchor_types_valid": true,
+    "C2_four_piece_sets_landed": true,
+    "C3_ice_physics_flagship_semantic_anchor": true,
+    "all_verdicts": "PASS"
+  },
+  "generated_at": "2026-12-05T09:31:00Z"
+}

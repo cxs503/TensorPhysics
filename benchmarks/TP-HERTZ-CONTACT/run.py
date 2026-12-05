@@ -247,8 +247,12 @@ def write_verdict(result: dict, mission_id: str) -> None:
 
 
 def write_results(result: dict) -> None:
+    """Write the full numeric surface to the benchmark dir (four-piece set,
+    tracked) and to artifacts/ (untracked, for figures/cache)."""
     ART.mkdir(parents=True, exist_ok=True)
     with open(ART / "results.json", "w", encoding="utf-8") as fh:
+        json.dump(result, fh, indent=2, ensure_ascii=False)
+    with open(BENCH / "results.json", "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=2, ensure_ascii=False)
 
 

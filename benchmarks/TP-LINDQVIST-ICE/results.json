@@ -1,0 +1,66 @@
+{
+  "case": {
+    "code": "TP-LINDQVIST-ICE",
+    "h_m": 1.0,
+    "V_ms": 3.0,
+    "ship": "PC6 reference (Lpp=150 m, B=24 m, bow 30 deg, flare 25 deg)"
+  },
+  "h": 1.0,
+  "V": 3.0,
+  "got": {
+    "ice_breaking_force_R_total_kN": 2875.689591374488,
+    "crushing_index_beta": 2.0
+  },
+  "ref": {
+    "ice_breaking_force_R_total_kN": 2937.70635086903,
+    "crushing_index_beta": 2.0
+  },
+  "rel_error": {
+    "ice_breaking_force_R_total": 0.021110605379668457
+  },
+  "beta_diff": {
+    "crushing_index_beta": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "ice_breaking_force_R_total",
+    "beta_abs_tol": 0.05,
+    "beta_quantity": "crushing_index_beta"
+  },
+  "verdict": "PASS",
+  "all_within_tol": true,
+  "force_within_tol": true,
+  "beta_within_tol": true,
+  "max_rel_error": 0.021110605379668457,
+  "component_breakdown": {
+    "R_crush_N": 1579535.864998431,
+    "R_break_N": 1211123.7571376432,
+    "R_submersion_N": 85029.96923841402,
+    "R_total_N": 2875689.591374488,
+    "C_crush": 0.3159071729996862,
+    "C_break": 0.10092697976147025,
+    "C_submersion": 0.4373969611029528,
+    "Fr_h": 0.9579898703431762
+  },
+  "superposition_identity": {
+    "residual_rel": 0.0,
+    "within_1e9": true
+  },
+  "crushing_index": {
+    "beta": 2.0,
+    "beta_ref": 2.0,
+    "beta_diff": 0.0,
+    "R_crush_h1_N": 1579535.864998431,
+    "R_crush_h2_N": 6318143.459993724,
+    "h2_over_h1_ratio": 4.0,
+    "expected_ratio": 4.0,
+    "within_beta_tol": true
+  },
+  "cross_law_reference": {
+    "keinonen_kN": 2998.007459457758,
+    "enkvist_kN": 2877.405242280302,
+    "ref_kN": 2937.70635086903
+  },
+  "repro_cmd": "python benchmarks/TP-LINDQVIST-ICE/run.py --h 1 --V 3",
+  "elapsed_s": 0.06713604927062988
+}

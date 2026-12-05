@@ -1,0 +1,47 @@
+{
+  "code": "TP-LINDQVIST-ICE",
+  "title": "Lindqvist (1989) level-ice resistance: crushing index and ice-breaking force vs cross-law reference",
+  "physics": "Verify the Lindqvist (1989) three-component level-ice resistance law for the PC6 reference ship (L_pp=150 m, B=24 m, bow 30 deg, flare 25 deg) at h=1.0 m, V=3.0 m/s: (a) the crushing index (thickness exponent beta=2 in R_crush = 0.5 sigma_c h^2 (tan(alpha) + mu/cos(alpha))) and (b) the total ice-breaking force R_total against the cross-law reference (mean of Keinonen 1983 and Enkvist 1972).",
+  "params": {
+    "h_m": 1.0,
+    "V_ms": 3.0,
+    "L_pp_m": 150.0,
+    "B_m": 24.0,
+    "bow_angle_deg": 30.0,
+    "flare_deg": 25.0,
+    "sigma_c_Pa": 5e6,
+    "sigma_f_Pa": 0.5e6,
+    "mu": 0.15,
+    "k_bend": 2.0
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 2.0,
+      "source": "Lindqvist (1989), POAC'89, Vol. 2, pp. 722-735: R_c = 0.5 sigma_c h^2 (tan(alpha) + mu/cos(alpha)) — crushing component scales as h^2",
+      "locator": "src/tensorphysics/ice/resistance.py level_ice_resistance: R_crush = c_crush * sigma_c * h**2",
+      "quantity": "crushing_index_beta"
+    },
+    {
+      "unit": "kN",
+      "value": 2937.70635086903,
+      "source": "Cross-law reference: mean of Keinonen (1983) POAC'83 and Enkvist (1972) Acta Polytechnica Scandinavica for the PC6 ship at h=1.0 m, V=3.0 m/s",
+      "locator": "benchmarks/ice_resistance/anchors_eval.py level_cross_law: ref = 0.5*(Keinonen + Enkvist)",
+      "quantity": "ice_breaking_force_R_total"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "ice_breaking_force_R_total",
+    "beta_abs_tol": 0.05,
+    "beta_quantity": "crushing_index_beta"
+  },
+  "anchor_type": "empirical_law",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "ice_breaking",
+    "layer_index": 2
+  },
+  "suggested_command": "python benchmarks/TP-LINDQVIST-ICE/run.py --h 1.0 --V 3.0",
+  "compute_estimate": "~1 min CPU"
+}
