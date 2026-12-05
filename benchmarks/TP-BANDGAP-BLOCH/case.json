@@ -1,0 +1,33 @@
+{
+  "code": "TP-BANDGAP-BLOCH",
+  "title": "Local-resonance acoustic metamaterial plate: effective-mass-density bandgap lower edge vs resonator frequency f_r = 500 Hz",
+  "physics": "A thin plate (E=70 GPa, nu=0.33, rho=2700, h=2 mm) with a 50 mm periodic unit cell carrying a mass-spring resonator (m_r=0.01 kg, k_r=98696 N/m) develops a local-resonance bandgap where the effective mass density rho_eff < 0; verify the bandgap lower edge equals the resonator frequency f_r = sqrt(k_r/m_r)/(2 pi) = 500 Hz.",
+  "params": {
+    "nu": 0.33,
+    "L_m": 0.05,
+    "h_m": 0.002,
+    "D_Nm": 52.35,
+    "E_Pa": 70000000000.0,
+    "f_r_Hz": 500.0,
+    "m_r_kg": 0.01,
+    "k_r_N_m": 98696.0,
+    "rho_kg_m3": 2700.0,
+    "mass_ratio": 0.741,
+    "rho_h_kg_m2": 5.4
+  },
+  "ref": [
+    {
+      "unit": "Hz",
+      "value": 500.0,
+      "source": "Analytical effective-mass-density method for local-resonance metamaterials: bandgap lower edge = resonator frequency f_r = sqrt(k_r/m_r)/(2 pi); rho_eff(omega) = rho h + (m_r/L^2) omega_r^2/(omega_r^2 - omega^2) < 0 inside the bandgap (classical local-resonance bandgap theory, e.g. Sheng et al. 2003 / Liu et al. 2000 Science 'Locally resonant sonic materials')",
+      "locator": "src/tensorphysics/acoustic_metamaterials/metamaterial_plate.py Resonator.resonance_frequency / MetamaterialPlate._find_bandgap_edges; independently computed f_r = sqrt(98696/0.01)/(2 pi) = 499.9999 Hz (matches 500.0 to 2e-7)",
+      "quantity": "bandgap_lower_edge_f"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "bandgap_lower_edge_f"
+  },
+  "suggested_command": "python benchmarks/TP-BANDGAP-BLOCH/run.py --E 70e9 --nu 0.33 --rho 2700 --h 0.002 --L 0.05 --m_r 0.01 --k_r 98696",
+  "compute_estimate": "~1 min CPU (effective-mass-density scan over ~1000 frequency points)"
+}

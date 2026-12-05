@@ -1,0 +1,27 @@
+{
+  "mission_id": "m30248",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "bandgap_lower_edge_f": 500.0
+  },
+  "got": {
+    "bandgap_lower_edge_f": 499.99988940094767
+  },
+  "rel_error": {
+    "bandgap_lower_edge_f": 2.2119810466847411e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "bandgap_lower_edge_f"
+  },
+  "repro_cmd": "python benchmarks/TP-BANDGAP-BLOCH/run.py --E 70000000000.0 --nu 0.33 --rho 2700.0 --h 0.002 --L 0.05 --m_r 0.01 --k_r 98696.0",
+  "artifacts": [
+    "benchmarks/TP-BANDGAP-BLOCH/case.json",
+    "benchmarks/TP-BANDGAP-BLOCH/run.py",
+    "benchmarks/TP-BANDGAP-BLOCH/verdict.json",
+    "artifacts/TP-BANDGAP-BLOCH/results.json",
+    "artifacts/TP-BANDGAP-BLOCH/bandgap_curve.png"
+  ],
+  "notes": "Reference re-verified: f_r = sqrt(k_r/m_r)/(2 pi) = sqrt(98696/0.01)/(2 pi) = 499.9998885 Hz (design value 500.0 Hz, agrees to 2.2e-7; classical local-resonance bandgap theory, Liu et al. 2000 Science / Sheng et al. 2003).  PRIMARY (existing capability MetamaterialPlate.detect_bandgaps): bandgap lower edge = 499.9998894 Hz, rel_error vs ref = 2.21e-07.  CROSS-CHECK (independent fine-grid scan + 2-point simple-pole refinement): 499.9998845 Hz, rel_error = 2.31e-07.  Bandgap = (500.000, 659.686) Hz; lower edge is the pole of rho_eff at omega_r, upper edge is the rho_eff=0 crossing.  Both routes agree with f_r to << 5% tolerance.  PASS."
+}
