@@ -1,0 +1,30 @@
+{
+  "code": "TP-CLT-LAMINATE",
+  "title": "Classical lamination theory: [0/90]2s T300/5208 laminate in-plane stiffness A11 vs exact CLT integral (Reddy 2004)",
+  "physics": "An 8-ply [0/90]2s T300/5208 graphite-epoxy laminate (E1=181 GPa, E2=10.3 GPa, G12=7.17 GPa, nu12=0.28, t_ply=0.125 mm) has in-plane stiffness A11 = sum_k Qbar11_k (z_k - z_{k-1}) from the classical lamination theory (CLT) integral; verify the computed A11 against the exact closed-form value.",
+  "params": {
+    "nu12": 0.28,
+    "layup": "[0/90]2s (8 plies, h = 1.0 mm)",
+    "D11_Nm": 10.686,
+    "E1_GPa": 181.0,
+    "E2_GPa": 10.3,
+    "G12_GPa": 7.17,
+    "t_ply_m": 0.000125,
+    "A11_MN_m": 96.078648787
+  },
+  "ref": [
+    {
+      "unit": "N/m",
+      "value": 96078648.787,
+      "source": "Reddy, J.N. (2004) 'Mechanics of Laminated Composite Plates and Shells', 2nd ed., CRC Press — standard T300/5208 graphite-epoxy example (E1=181 GPa, E2=10.3 GPa, G12=7.17 GPa, nu12=0.28); CLT in-plane stiffness A11 = sum_k Qbar11_k (z_k - z_{k-1}) for the [0/90]2s layup",
+      "locator": "src/tensorphysics/composite_mechanics/laminate_plate.py abd_matrices; independently computed via the CLT integral with T300_5208() and [0/90]2s -> A11 = 96.078648787 MN/m (matches the module to machine precision)",
+      "quantity": "A11_inplane_stiffness"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "A11_inplane_stiffness"
+  },
+  "suggested_command": "python benchmarks/TP-CLT-LAMINATE/run.py --E1 181e9 --E2 10.3e9 --G12 7.17e9 --nu12 0.28 --t_ply 0.000125 --layup 0/90/0/90/90/0/90/0",
+  "compute_estimate": "~1 min CPU (CLT A/B/D matrix assembly, 8 plies)"
+}
