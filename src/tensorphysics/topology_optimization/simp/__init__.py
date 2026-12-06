@@ -92,4 +92,14 @@ __all__ = [
     "step_convergence_study",
     "count_test_cases",
     "run_acceptance",
+    "TorchSIMP",
 ]
+
+
+def __getattr__(name: str):
+    # torch is an optional dependency: the autograd path is imported on demand
+    if name == "TorchSIMP":
+        from .torch_path import TorchSIMP
+
+        return TorchSIMP
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
