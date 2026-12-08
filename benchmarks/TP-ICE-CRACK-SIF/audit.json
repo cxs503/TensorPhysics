@@ -1,0 +1,59 @@
+{
+  "mission_id": 30934,
+  "round": 1,
+  "audited_mission": 30911,
+  "anchor": "BENCH-TP-ICE-CRACK-SIF",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "python benchmarks/TP-ICE-CRACK-SIF/run.py --sigma 1e6 --a 0.1 --mesh fine",
+    "config_changed": false,
+    "wall_seconds": 3.2,
+    "determinism": "physics fields bit-identical to committed results.json; only solve_seconds (wall timing) differs; figures byte-identical"
+  },
+  "rerun_got": {
+    "K_I_J_Pa_sqrt_m": 559456.5601834562,
+    "K_I_J_MPa_sqrt_m": 0.5594565601834562,
+    "method": "FEM (T3, graded quarter model, fine level f0=0.02 r=1.25, 4608 tris) + domain J-integral (r_in=0.15a, r_out=0.5a)",
+    "K_I_COD_Pa_sqrt_m": 458685.1149774496,
+    "K_I_COD_note": "COD cross-check biased low (T3 cannot represent r^1/2 opening); not the verdict quantity"
+  },
+  "rel_error": {
+    "K_I_vs_infinite_ref": 0.001860059036821761,
+    "K_I_vs_exact_finite_strip_ref": 0.0039119806518115455,
+    "tolerance": 0.02,
+    "within_tolerance": true
+  },
+  "independent_recomputation": {
+    "ref_recomputed_Pa_sqrt_m": 560499.1216397929,
+    "ref_formula": "K_I = sigma_inf*sqrt(pi*a) = 1e6*sqrt(pi*0.1)",
+    "exact_finite_strip_Muskhelishvili_Pa_sqrt_m": 561653.7387424342,
+    "strip_correction": 0.0020599802177448,
+    "J_half_independent_centroid_quadrature": 78.24791068307627,
+    "J_half_library": 78.24791068307627,
+    "quadrature_agreement_rel": 0.0,
+    "K_J_alt_domain_r0.10_r0.75_Pa_sqrt_m": 559361.064,
+    "path_independence_spread_rel": 0.000171,
+    "convergence_K_J_MPa_sqrt_m": {
+      "coarse_1800tris": 0.556211,
+      "medium_3286tris": 0.558562,
+      "fine_4608tris": 0.559457,
+      "finest_10836tris": 0.561196
+    },
+    "convergence_note": "monotonic approach to ref; finest within 0.12% of infinite ref and 0.28% of exact strip ref"
+  },
+  "ref_check": "PASS. Spec ref 0.5605 MPa*sqrt(m) = 1e6*sqrt(pi*0.1) Pa*sqrt(m) recomputed independently (0.560499122). Source Anderson (1995) Eq. 2.14 K_I=sigma*sqrt(pi*a) is the standard infinite-plate centre-crack LEFM result (Muskhelishvili; Tada handbook). Independent in-repo corroboration: src/tensorphysics/adaptive_fem/cases.py:314 center_crack_KI = sigma*sqrt(pi*a)*sqrt(sec(pi*a/(2W))) (-> sigma*sqrt(pi*a) as W->inf); src/tensorphysics/ice_thermal_stress/thermal_stress.py:205 K_I = sigma*sqrt(pi*a)*Y(a/W); docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md:157 analytic anchor K_I = sigma sqrt(pi a) sqrt(sec(pi a / 2W)) = 1.7835. Exact finite-strip (W=20a) correction +0.206% is inside the 2% tolerance and was disclosed by the audited mission.",
+  "tamper_check": "PASS. git diff origin/main...HEAD = 8 new files only (benchmarks/TP-ICE-CRACK-SIF/* + publish_m30911_report.py), 739 insertions, 0 modifications to existing code/tests/config. No ref change, no tolerance loosening, no test edits, no hardcoded got: run.py computes K from the FEM solve at runtime; my independent re-run and independent J quadrature reproduce the reported got to all printed digits. Re-run diff vs committed results.json = solve_seconds only.",
+  "pre_work_checks": {
+    "knowledge_base": "not_run: knowledge engine offline (127.0.0.1:8021 connection refused, engine_offline)",
+    "negative_knowledge_ledger": "searched q=TensorPhysics/crack/SIF/fracture via /tensor/negative-knowledge/search: 0 hits for this anchor (only unrelated m28556 test-mission entry)",
+    "oss_solutions": "no API route; DB unreachable from sandbox (psql absent, psycopg2 stub). In-repo reuse check done instead: benchmark reuses existing tensorphysics.adaptive_fem crack anchor (crack_problem/ki_from_jintegral), no wheel reinvented"
+  },
+  "evidence": [
+    "benchmarks/TP-ICE-CRACK-SIF/results.json (R1-audit re-run, physics bit-identical to m30911 commit)",
+    "benchmarks/TP-ICE-CRACK-SIF/verdict.json (m30911, unchanged by re-run)",
+    "benchmarks/TP-ICE-CRACK-SIF/audit_repro.py (independent recomputation script, committed)",
+    "benchmarks/TP-ICE-CRACK-SIF/audit_out.json (independent numbers, committed)",
+    "git diff origin/main...HEAD (tamper surface: new files only)"
+  ],
+  "notes": "Audited PASS confirmed. Residual (non-blocking): (1) spec asked for singular sqrt crack-tip elements; ecosystem provides T3 + graded mesh + J-integral — documented friction, result within tolerance; (2) COD cross-check 18% low is a known T3 limitation, J-integral is the energy-based primary; (3) headline fine mesh sits 0.19% below infinite ref and 0.39% below exact strip ref — consistent small discretization bias, monotonic convergence to ref on finer meshes."
+}

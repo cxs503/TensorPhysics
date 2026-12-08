@@ -1,0 +1,28 @@
+{
+  "mission_id": 30911,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "K_I_MPa_sqrt_m": 0.5604991216397929,
+    "source": "Anderson (1995) Eq. (2.14): K_I = sigma_inf*sqrt(pi*a)"
+  },
+  "got": {
+    "K_I_MPa_sqrt_m": 0.5594565601834561,
+    "method": "FEM (T3, graded quarter model) + domain J-integral"
+  },
+  "rel_error": {
+    "K_I": 0.001860059036821761
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "K_I"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-CRACK-SIF/run.py --sigma 1e6 --a 0.1 --mesh fine",
+  "artifacts": [
+    "benchmarks/TP-ICE-CRACK-SIF/results.json",
+    "benchmarks/TP-ICE-CRACK-SIF/fig_stress_field.png",
+    "benchmarks/TP-ICE-CRACK-SIF/fig_convergence.png",
+    "benchmarks/TP-ICE-CRACK-SIF/fig_path_independence.png"
+  ],
+  "notes": "J-integral K_I=0.55946 MPa*sqrt(m) vs ref 0.56050 (rel 0.0019 <= 0.02). Finite-strip exact correction +0.21% absorbed inside tolerance. COD cross-check biased low (0.4587) because T3 elements cannot represent the r^1/2 opening (documented limitation); J-integral is the energy-based primary. Spec asked for singular sqrt crack-tip elements; ecosystem provides T3 + graded mesh + J-integral instead (friction noted, result still within tolerance)."
+}
