@@ -1,0 +1,31 @@
+{
+  "mission_id": "m30847",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "w_center": 0.0006370192307692307,
+    "source": "Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells, 2nd ed., Eq. (252.3)",
+    "locator": "w0 = q*a^4*(5+nu)/[64*D*(1+nu)] = 1.0e+04*1.0^4*(5+0.3)/[64*1.0e+06*(1+0.3)] = 0.00063702 m"
+  },
+  "got": {
+    "w_center": 0.000637023078963528,
+    "n_elem": 8
+  },
+  "rel_error": {
+    "w_center": 6.040938972348122e-06,
+    "w_center_pct": 0.0006040938972348122
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "w_center"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-PLATE-CIRC/run.py --a 1.0 --q 10000.0 --D 1000000.0 --nu 0.3",
+  "artifacts": [
+    "benchmarks/TP-ICE-PLATE-CIRC/case.json",
+    "benchmarks/TP-ICE-PLATE-CIRC/run.py",
+    "benchmarks/TP-ICE-PLATE-CIRC/verdict.json",
+    "artifacts/TP-ICE-PLATE-CIRC/results.json",
+    "artifacts/TP-ICE-PLATE-CIRC/deflection_profile.png"
+  ],
+  "notes": "Reference value verified against Timoshenko & Woinowsky-Krieger (1959) Eq. (252.3): w_center = q*a^4*(5+nu)/[64*D*(1+nu)] = 1.0e+04*1.0^4*(5+0.3)/[64*1.0e+06*(1+0.3)] = 0.00063702 m. FEM with 8 Hermite cubic radial elements gives w_center = 0.00063702 m, rel_error = 0.0006% <= 2% PASS. Mesh convergence: n=4: 0.01%, n=8: 0.00%, n=16: 0.00%, n=32: 0.00%. Key fix: stiffness matrix requires 2*pi circumferential integration factor and correct BC (w=0 at r=a is DOF ndof-2, not ndof-1)."
+}
