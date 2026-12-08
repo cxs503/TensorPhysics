@@ -1,0 +1,39 @@
+{
+  "code": "TP-DUFFING-HARMONIC",
+  "title": "Duffing oscillator steady-state amplitude vs harmonic-balance cubic solution",
+  "physics": "A Duffing oscillator with cubic stiffening (k3 > 0) under harmonic excitation exhibits amplitude-frequency response with jump phenomena. The steady-state amplitudes are verified against the harmonic-balance cubic equation: (k + 3/4 k3 a^2 - m W^2)^2 a^2 + (c W)^2 a^2 = F0^2, solved via numpy polynomial roots.",
+  "params": {
+   "mass_kg": 1000.0,
+   "stiffness_Nm": 1000000.0,
+   "damping_ratio": 0.05,
+   "freq_range_hz": [
+    0.5,
+    3.0
+   ],
+   "n_freq_points": 200,
+   "force_amplitude_N": 5000.0,
+   "cubic_stiffness_Nm3": 10000000000.0
+  },
+  "ref": [
+   {
+    "unit": "m",
+    "value": 0.0,
+    "source": "tensorphysics.ice_vibration.lockin.duffing_amplitudes (harmonic-balance cubic root solver)",
+    "locator": "src/tensorphysics/ice_vibration/lockin.py:duffing_amplitudes",
+    "quantity": "peak_amplitude_at_resonance_m"
+   },
+   {
+    "unit": "Hz",
+    "value": 0.0,
+    "source": "tensorphysics.ice_vibration.lockin.duffing_amplitudes (largest real root of cubic in A=a^2)",
+    "locator": "src/tensorphysics/ice_vibration/lockin.py:duffing_amplitudes",
+    "quantity": "jump_up_frequency_hz"
+   }
+  ],
+  "tolerance": {
+   "rel_tol": 0.02,
+   "quantity": "peak_amplitude_at_resonance_m"
+  },
+  "suggested_command": "python benchmarks/TP-DUFFING-HARMONIC/run.py --m 1000 --k 1e6 --k3 1e10 --zeta 0.05 --F 5000 --fmin 0.5 --fmax 3.0 --nf 200",
+  "compute_estimate": "~2 min CPU"
+}
