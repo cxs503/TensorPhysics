@@ -1,0 +1,95 @@
+{
+  "mission_id": "m30858",
+  "params": {
+    "L_m": 150.0,
+    "EI_Nm2": 1000000000000.0,
+    "mass_per_length_kg_m": 50000.0,
+    "n_modes": 4,
+    "n_elements": 200
+  },
+  "ref_check": [
+    {
+      "mode": 1,
+      "tabulated": 4.73004074,
+      "independent_mpmath": 4.730040744862704,
+      "rel_diff": 1.0280469618595046e-09
+    },
+    {
+      "mode": 2,
+      "tabulated": 7.85320462,
+      "independent_mpmath": 7.853204624095838,
+      "rel_diff": 5.215499316793076e-10
+    },
+    {
+      "mode": 3,
+      "tabulated": 10.99560784,
+      "independent_mpmath": 10.995607838001671,
+      "rel_diff": 1.8173880363289132e-10
+    },
+    {
+      "mode": 4,
+      "tabulated": 14.13716549,
+      "independent_mpmath": 14.137165491257464,
+      "rel_diff": 8.89474798764059e-11
+    }
+  ],
+  "comparisons": [
+    {
+      "mode": 1,
+      "fem_independent_hz": 0.7077539520885058,
+      "analytical_independent_hz": 0.7077540691160286,
+      "rel_error": 1.6535054744326037e-07,
+      "pass": true
+    },
+    {
+      "mode": 2,
+      "fem_independent_hz": 1.9509513365501308,
+      "analytical_independent_hz": 1.9509513450750207,
+      "rel_error": 4.369606616087084e-09,
+      "pass": true
+    },
+    {
+      "mode": 3,
+      "fem_independent_hz": 3.8246447032225612,
+      "analytical_independent_hz": 3.824644693487152,
+      "rel_error": 2.545441510979738e-09,
+      "pass": true
+    },
+    {
+      "mode": 4,
+      "fem_independent_hz": 6.322332063378855,
+      "analytical_independent_hz": 6.322331961109773,
+      "rel_error": 1.617584820298086e-08,
+      "pass": true
+    }
+  ],
+  "cross_check_vs_benchmark_rerun": [
+    {
+      "mode": 1,
+      "benchmark_rerun_hz": 0.7077540697224071,
+      "independent_fem_hz": 0.7077539520885058,
+      "rel_diff": 1.6620733934352577e-07
+    },
+    {
+      "mode": 2,
+      "benchmark_rerun_hz": 1.9509513501972793,
+      "independent_fem_hz": 1.9509513365501308,
+      "rel_diff": 6.995125027823021e-09
+    },
+    {
+      "mode": 3,
+      "benchmark_rerun_hz": 3.8246447181537992,
+      "independent_fem_hz": 3.8246447032225612,
+      "rel_diff": 3.903954270884937e-09
+    },
+    {
+      "mode": 4,
+      "benchmark_rerun_hz": 6.322332070580875,
+      "independent_fem_hz": 6.322332063378855,
+      "rel_diff": 1.139139696093353e-09
+    }
+  ],
+  "rel_tol": 0.01,
+  "all_pass": true,
+  "max_rel_error": 1.6535054744326037e-07
+}

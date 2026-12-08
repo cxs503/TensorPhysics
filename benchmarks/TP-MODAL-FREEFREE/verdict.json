@@ -1,0 +1,44 @@
+{
+  "mission_id": "m30817",
+  "round": 2,
+  "verdict": "PASS",
+  "code": "TP-MODAL-FREEFREE",
+  "ref": {
+    "beta_n_L": [
+      4.730040744862704,
+      7.853204624095838,
+      10.995607838001671,
+      14.137165491257464
+    ],
+    "analytical_frequencies_hz": [
+      0.7077540691160286,
+      1.9509513450750207,
+      3.824644693487152,
+      6.322331961109773
+    ],
+    "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2, p. 52"
+  },
+  "got": {
+    "fem_frequencies_hz": [
+      0.7077540697224071,
+      1.9509513501972793,
+      3.8246447181537992,
+      6.322332070580875
+    ]
+  },
+  "rel_error": {
+    "1": 8.567644177908498e-10,
+    "2": 2.625518381169992e-09,
+    "3": 6.449395791801963e-09,
+    "4": 1.7314987917500767e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "natural_frequencies_hz"
+  },
+  "repro_cmd": "python benchmarks/TP-MODAL-FREEFREE/run.py --L 150.0 --m_prime 50000.0 --EI 1000000000000.0 --n_modes 4",
+  "artifacts": [
+    "/root/tp-agent/work/m30817/benchmarks/TP-MODAL-FREEFREE/results.json"
+  ],
+  "notes": "FEM Hermite beam element, 200 elements; 2 rigid-body modes filtered out of the spectrum. Reference values independently verified: numerical roots of cos(betaL)cosh(betaL)=1 agree with the tabulated beta_n L to <1e-9 relative. Analytical reference cross-checked against tensorphysics.ice_vibration.modal.free_free_beam_frequency (platform_reuse_available=True). Eigensolver: ARPACK shift-invert at sigma=0.01 (dense LAPACK dsygv segfaulted in this script context on the installed scipy build -- see notes)."
+}

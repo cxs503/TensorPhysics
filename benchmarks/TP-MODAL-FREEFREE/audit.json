@@ -1,0 +1,72 @@
+{
+  "mission_id": "m30858",
+  "round": 3,
+  "verdict": "PASS",
+  "code": "TP-MODAL-FREEFREE",
+  "repro_cmd": "python benchmarks/TP-MODAL-FREEFREE/run.py --L 150.0 --m_prime 50000.0 --EI 1000000000000.0 --n_modes 4",
+  "rerun_got": {
+    "fem_frequencies_hz": [
+      0.7077540697224071,
+      1.9509513501972793,
+      3.8246447181537992,
+      6.322332070580875
+    ],
+    "note": "bit-identical to m30817 verdict.json got (repro_cmd unchanged, config unchanged)"
+  },
+  "ref": {
+    "beta_n_L": [4.73004074, 7.85320462, 10.99560784, 14.13716549],
+    "analytical_frequencies_hz": [
+      0.7077540691160286,
+      1.9509513450750207,
+      3.824644693487152,
+      6.322331961109773
+    ],
+    "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2, p. 52"
+  },
+  "rel_error": {
+    "1": 8.567644177908498e-10,
+    "2": 2.625518381169992e-09,
+    "3": 6.449395791801963e-09,
+    "4": 1.7314987917500767e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "natural_frequencies_hz"
+  },
+  "independent_verification": {
+    "script": "docs/m30858/audit_independent.py",
+    "output": "docs/m30858/audit_independent.json",
+    "ref_roots_mpmath_80digit": [
+      4.730040744862704,
+      7.853204624095838,
+      10.995607838001671,
+      14.137165491257464
+    ],
+    "ref_tabulated_vs_mpmath_rel_diff_max": 1.0280469618595046e-09,
+    "independent_dense_fem_hz": [
+      0.7077539520885058,
+      1.9509513365501308,
+      3.8246447032225612,
+      6.322332063378855
+    ],
+    "independent_fem_vs_independent_analytical_rel_error_max": 1.6535054744326037e-07,
+    "benchmark_rerun_vs_independent_fem_rel_diff_max": 1.6620733934352577e-07,
+    "note": "independent FEM = from-scratch dense Hermite assembly + scipy.linalg.eigh (different code path from the benchmark's sparse ARPACK shift-invert); independent reference = cos(x)cosh(x)=1 solved at 80-digit mpmath precision via full-range sign-change scan"
+  },
+  "ref_check": "PASS: tabulated beta_n L (Timoshenko & Young 4th ed. Table 2 p.52) agree with independently solved roots of cos(x)cosh(x)=1 (mpmath, 80 digits, full-range scan) to rel_diff <= 1.03e-9 for all 4 modes; case.json ref values match the task spec exactly; platform cross-check tensorphysics.ice_vibration.modal.FREE_FREE_BETA_L identical to tabulated values",
+  "tamper_check": "PASS: m30817 commit b21ef2c3 is purely additive (9 new files, 853 insertions, 0 deletions, no pre-existing file touched); case.json ref values identical to task spec; REL_TOL=0.01 identical to task spec tolerance; run.py genuinely assembles K/M and calls eigsh (no hardcoded got); regression test asserts rel_err <= 0.01 and mesh-convergence shrinkage, not a fixed number",
+  "convergence": [
+    {"n_elements": 50, "max_rel_error": 4.4142316300084125e-06},
+    {"n_elements": 100, "max_rel_error": 2.771609471811554e-07},
+    {"n_elements": 200, "max_rel_error": 1.7314987917500767e-08}
+  ],
+  "convergence_note": "error ratio per halving of h: 15.9 and 16.0 = 4^2, i.e. O(h^2) as expected for cubic Hermite beam elements",
+  "regression_tests": "pytest tests/test_modal_freefree_beam.py: 3 passed",
+  "evidence": [
+    "benchmarks/TP-MODAL-FREEFREE/results.json (rerun, bit-identical to m30817)",
+    "benchmarks/TP-MODAL-FREEFREE/verdict.json (m30817, cross-checked)",
+    "docs/m30858/audit_independent.py (independent reference + independent FEM)",
+    "docs/m30858/audit_independent.json (independent numbers, zero hand-copy)",
+    "git show b21ef2c3 --stat (tamper check: additive only)"
+  ]
+}
