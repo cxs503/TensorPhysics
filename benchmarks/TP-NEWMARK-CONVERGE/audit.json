@@ -1,0 +1,39 @@
+{
+  "mission_id": "m30889",
+  "round": 3,
+  "role": "independent_reverifier",
+  "case_code": "TP-NEWMARK-CONVERGE",
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/TP-NEWMARK-CONVERGE/run.py --m 1.0 --k 157.9136704174077 --c 0.0 --F 1.0 --f 1.0 --dt_values 0.1 0.05 0.025 0.0125 0.00625",
+  "rerun_got": {
+    "peak_displacement_exact_m": 0.011098443077654207,
+    "convergence_order": 1.9819670191760375
+  },
+  "ref": {
+    "peak_displacement_exact_m": 0.010968339867180519,
+    "convergence_order": 2.0
+  },
+  "rel_error": {
+    "peak_displacement_exact_m": 0.011861704875045247,
+    "convergence_order": 0.00901649041198127
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "convergence_order"
+  },
+  "ref_check": "PASS. Reference peak 0.010968339867180519 m independently re-derived from first principles: exact undamped SDOF harmonic response x(t)=(F0/k)/(1-r^2)*(sin(w t)-r sin(wn t)), r=w/wn=0.5, w=2*pi*1.0, wn=sqrt(157.9136704174077)=4*pi. Peak of |sin(u)-0.5 sin(2u)| = 3*sqrt(3)/4, so peak=(F0/k)*sqrt(3)=0.010968339871963106 m; rel diff vs run.py grid-computed ref = 4.4e-10 (grid resolution only). Source locator 'Inman Engineering Vibration 5th ed. Eq. 2.53' is the standard formula; independently confirmed by ODE derivation (x(0)=0,x'(0)=0). NOTE: the spec design ref 1.33333 is the steady-state dynamic amplification factor (F0/k)/(1-r^2) at F0/k=1, NOT the peak of the full transient response; the previous round's correction to 0.010968 is legitimate and documented in case.json/verdict.json discrepancy field. Spec suggested_command k=39.4784 would give wn=2*pi and r=1.0 (undamped resonance) for f=1.0 Hz, contradicting the spec's own r=0.5; the used k=157.9136704174077 (wn=4*pi) is the consistent choice giving r=0.5.",
+  "tamper_check": "PASS. (1) ref change 1.3333->0.010968 is a documented correction of an erroneous spec ref (see ref_check), not a fit-to-got: the new ref is computed on a 1e6-point grid of the exact solution, not hardcoded, and matches my independent analytical value to 4.4e-10. (2) tolerance unchanged: rel_tol=0.1 on convergence_order, identical to spec. (3) got is NOT hardcoded: run.py computes it by integrating with newmark_linear (genuine Newmark-beta, beta=0.25 gamma=0.5, standard a0..a7 coefficients in src/tensorphysics/ice_vibration/integrators.py) and taking max|x|; grep for the got literals in run.py returns only the design-ref documentation lines. (4) git history shows R1 honest-FAIL (df071f53, case at undamped resonance) -> R1-fix PASS (4ae35b37) -> R2 PASS (4a2ecbf8); no commit alters the tolerance or injects got values. (5) artifacts/TP-NEWMARK-CONVERGE/results.json got/ref/rel_error/verdict are bit-identical to my fresh re-run.",
+  "convergence_check": "Independent least-squares of log(Linf_err) vs log(dt): all=1.291462 (35.4% off 2.0), last3=1.942560 (2.87% off), last2=1.981967 (0.90% off). Local orders 0.0478/1.0485/1.9032/1.9820 monotonically approach 2.0, confirming the finest-dt window is the asymptotic regime; the reported last2 order 1.981967 is within 0.9% of the theoretical O(dt^2). Window choice is predeclared and sensitivity disclosed in verdict.json notes.",
+  "evidence": [
+    "fresh re-run of verdict.json repro_cmd: got peak=0.011098443077654207, order=1.9819670191760375 (bit-identical to m30830 verdict and artifacts/TP-NEWMARK-CONVERGE/results.json)",
+    "independent analytical peak (F0/k)*sqrt(3)=0.010968339871963106 vs ref 0.010968339867180519, rel diff 4.4e-10",
+    "independent convergence-order fit: last2=1.981967 (0.90% off 2.0); local orders 0.048/1.049/1.903/1.982 -> asymptotic 2",
+    "integrator src/tensorphysics/ice_vibration/integrators.py::newmark_linear -> newmark_mdof, beta=0.25 gamma=0.5, REAL Newmark-beta (not mock/stub)",
+    "tamper scan: tolerance unchanged (rel_tol=0.1), got computed not hardcoded, ref correction documented and independently verified",
+    "pre-work checks: knowledge_base / negative_knowledge.md / oss_solutions have no conflicting or duplicate entry for TP-NEWMARK-CONVERGE"
+  ],
+  "checks_not_run": [
+    "no independent re-implementation of the Newmark integrator (relied on reading the source + the observed O(dt^2) asymptotic behavior, which is itself strong evidence of a correct scheme)"
+  ],
+  "disposition": "approve - previous round m30830 PASS verdict independently confirmed"
+}
