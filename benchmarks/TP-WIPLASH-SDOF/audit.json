@@ -1,0 +1,41 @@
+{
+  "mission_id": "m30861",
+  "benchmark_code": "TP-WIPLASH-SDOF",
+  "title": "SDOF whiplash response to half-sine ice pulse: Newmark vs exact closed form",
+  "round": "R2 independent re-audit (of m30831 PASS)",
+  "verdict": "PASS",
+  "rerun_got": {
+    "peak_displacement_m": 0.010671398263408707,
+    "time_to_peak_s": 0.334
+  },
+  "rerun_ref": {
+    "peak_displacement_m": 0.010671468335877147,
+    "time_to_peak_s": 0.334
+  },
+  "rel_error": {
+    "peak_displacement_m": 6.566338036629234e-06,
+    "time_to_peak_s": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak_displacement_m",
+    "within_tol": true
+  },
+  "ref_check": "Reference value 0.010671468335877147 m (peak displacement) and 0.334 s (time-to-peak) independently re-derived by three methods that do NOT call the library's sdof_half_sine_response: (A) scipy.quad Duhamel integral of the damped oscillator x''+2*zeta*w*x'+w^2*x=(F0/m)*sin(pi*t/tp) -> 0.010671468335877147 m (agree 3.25e-16); (B) RK4 dt=1e-5 -> 0.010671468398624 m (agree 5.88e-9); (C) direct closed-form particular+homogeneous solution (own derivation, x_p=A*sin(Wt)-B*cos(Wt)) -> 0.010671468335877147 m (exact match). All three give t_peak=0.334 s. The reference is a genuine analytical Duhamel solution of the stated damped-harmonic-oscillator ODE with w=2*pi*2.0 rad/s, zeta=0.02, F0/m=1.0 m/s^2, tp=0.5 s; NOT a hardcoded/mock number. Source locator src/tensorphysics/ice_vibration/whiplash.py:sdof_half_sine_response is consistent with the case.json spec.",
+  "tamper_check": "git diff main...HEAD and inter-round diffs (m30762 -> m30807 -> m30831) examined: (1) benchmark files are new in this branch chain, no modification of pre-existing refs; (2) ref values (0.010671468335877147, 0.334) and tolerance (rel_tol=0.02) are IDENTICAL across all three rounds -- only mission_id/round/notes text changed; (3) 'got' is NOT hardcoded -- it is computed live by run() from newmark_mdof (np.max(np.abs(marched.displacement))); (4) src/tensorphysics/ice_vibration/ has ZERO diff between m30762 and m30831 (implementation unchanged); (5) re-run with the exact repro_cmd reproduces got=0.010671398263408707, rel_err=6.57e-6, matching the committed results.json to full precision. No evidence of ref inflation, tolerance loosening, test-fudging, or got hardcoding.",
+  "evidence": [
+    "re-run: python benchmarks/TP-WIPLASH-SDOF/run.py --mass 1e6 --zeta 0.02 --f 2.0 --F 1e6 --tp 0.5 --dt 0.001 -> verdict PASS, peak_displacement_m ref=0.0106714683 got=0.0106713983 rel_err=6.57e-06, time_to_peak_s ref=0.334 got=0.334 rel_err=0.00e+00",
+    "independent method A: scipy.quad Duhamel integral -> 0.010671468335877147 m (agree 3.25e-16 with case.json ref)",
+    "independent method B: RK4 dt=1e-5 -> 0.010671468398624 m (agree 5.88e-9 with case.json ref)",
+    "independent method C: direct closed-form (own derivation) -> 0.010671468335877147 m (exact match with case.json ref)",
+    "dt convergence sweep (from results.json): dt=0.004->1.03e-4, 0.002->2.63e-5, 0.001->6.57e-6, 0.0005->1.64e-6, 0.00025->4.10e-7; error ratio ~4.0 per dt halving = clean 2nd-order Newmark convergence",
+    "zeta sensitivity (from results.json): rel_err stays ~1e-5 for zeta in {0, 0.01, 0.02, 0.05, 0.10}; peak decreases monotonically with damping (physically correct)",
+    "regression tests: pytest tests/test_ice_vibration_whiplash.py -> 10 passed",
+    "artifacts: artifacts/TP-WIPLASH-SDOF/results.json (full numeric surface), artifacts/TP-WIPLASH-SDOF/whiplash_response.png (Newmark vs exact comparison figure)"
+  ],
+  "checks_not_run": [
+    "knowledge_base.db is empty (no tables) -- '开工三查' knowledge-base same-domain capability lookup returned no rows; no negative_knowledge_ledger entry for this benchmark found in worktree; noted as limitation, not a blocker since the reference was independently re-derived from first principles"
+  ],
+  "disposition": "approve",
+  "notes": "m30831's PASS claim is substantiated: the Newmark-beta average-acceleration time march reproduces the exact Duhamel closed-form peak to rel_error 6.57e-6 (<< 2% tolerance) and time-to-peak exactly (0.334 s). Reference value independently confirmed by three first-principles methods. No tampering found."
+}
