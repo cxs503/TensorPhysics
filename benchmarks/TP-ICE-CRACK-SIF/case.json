@@ -1,0 +1,29 @@
+{
+  "code": "TP-ICE-CRACK-SIF",
+  "title": "Center-cracked infinite plate under remote tension: FEM mode-I SIF vs LEFM closed form",
+  "physics": "Linear elastic fracture mechanics: mode-I stress intensity factor at the tip of a through-crack of half-length a in an infinite plate under uniform remote tension sigma_inf",
+  "params": {
+    "nu": 0.3,
+    "a_m": 0.1,
+    "E_Pa": 2000000000.0,
+    "solver": "FEM, plane stress",
+    "geometry": "finite plate W=20a, L=10W; quarter model (symmetry) W_q=10a, H_q=100a; graded T3 mesh, J-integral SIF extraction",
+    "sigma_inf_Pa": 1000000.0
+  },
+  "ref": [
+    {
+      "unit": "MPa*sqrt(m)",
+      "value": 0.5605,
+      "value_Pa_sqrt_m": 560499.1216397929,
+      "source": "Anderson (1995) Fracture Mechanics: Fundamentals and Applications, 2nd ed.",
+      "locator": "Eq. (2.14): K_I = sigma_inf*sqrt(pi*a); for sigma_inf=1 MPa, a=0.1 m -> K_I = 1e6*sqrt(pi*0.1) = 5.60499e5 Pa*sqrt(m)",
+      "quantity": "K_I"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "K_I"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-CRACK-SIF/run.py --sigma 1e6 --a 0.1 --mesh fine",
+  "compute_estimate": "~10 min CPU"
+}

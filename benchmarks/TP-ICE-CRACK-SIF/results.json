@@ -1,0 +1,180 @@
+{
+  "code": "TP-ICE-CRACK-SIF",
+  "inputs": {
+    "sigma_Pa": 1000000.0,
+    "a_m": 0.1,
+    "E_Pa": 2000000000.0,
+    "nu": 0.3,
+    "W_full_m": 2.0,
+    "L_full_m": 20.0,
+    "W_quarter_m": 1.0,
+    "H_quarter_m": 10.0,
+    "plane": "stress",
+    "mesh_level": "fine"
+  },
+  "reference": {
+    "K_I_Pa_sqrt_m": 560499.1216397929,
+    "K_I_MPa_sqrt_m": 0.5604991216397929,
+    "formula": "K_I = sigma_inf*sqrt(pi*a) (infinite plate, Anderson 1995 Eq. 2.14)",
+    "finite_plate_correction_exact": 1.0020599802177448,
+    "K_I_finite_plate_Pa_sqrt_m": 561653.7387424342,
+    "note": "spec ref is the infinite-plate value; the exact finite-strip (W=20a) correction is +0.21%, inside the 2% tolerance"
+  },
+  "got": {
+    "K_I_J_Pa_sqrt_m": 559456.5601834562,
+    "K_I_J_MPa_sqrt_m": 0.5594565601834561,
+    "K_I_COD_Pa_sqrt_m": 458685.1149774496,
+    "method": "domain-form J-integral, quarter model, K=sqrt(2*J_half*E')"
+  },
+  "rel_error": {
+    "vs_infinite_ref": 0.001860059036821761,
+    "vs_finite_ref": 0.0039119806518115455
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "K_I"
+  },
+  "verdict": "PASS",
+  "convergence": [
+    {
+      "level": "coarse",
+      "f0": 0.05,
+      "r": 1.3,
+      "n_nodes": 962,
+      "n_tris": 1800,
+      "n_dof": 1924,
+      "solve_seconds": 0.04147505760192871,
+      "K_I_J_Pa_sqrt_m": 556211.2845926374,
+      "K_I_COD_Pa_sqrt_m": 434533.487285788,
+      "J_half": 77.34274827704799,
+      "G_total": 154.68549655409598,
+      "path_independence": [
+        {
+          "r_out_frac_a": 0.3,
+          "K_I_Pa_sqrt_m": 557406.575460651
+        },
+        {
+          "r_out_frac_a": 0.5,
+          "K_I_Pa_sqrt_m": 556211.2845926374
+        },
+        {
+          "r_out_frac_a": 0.75,
+          "K_I_Pa_sqrt_m": 555531.2912911398
+        },
+        {
+          "r_out_frac_a": 1.0,
+          "K_I_Pa_sqrt_m": 555161.5640777007
+        },
+        {
+          "r_out_frac_a": 1.5,
+          "K_I_Pa_sqrt_m": 549605.9414435504
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "f0": 0.03,
+      "r": 1.25,
+      "n_nodes": 1728,
+      "n_tris": 3286,
+      "n_dof": 3456,
+      "solve_seconds": 0.06252598762512207,
+      "K_I_J_Pa_sqrt_m": 558562.4442878745,
+      "K_I_COD_Pa_sqrt_m": 465146.510833659,
+      "J_half": 77.99800104221124,
+      "G_total": 155.99600208442249,
+      "path_independence": [
+        {
+          "r_out_frac_a": 0.3,
+          "K_I_Pa_sqrt_m": 559058.4019216638
+        },
+        {
+          "r_out_frac_a": 0.5,
+          "K_I_Pa_sqrt_m": 558562.4442878745
+        },
+        {
+          "r_out_frac_a": 0.75,
+          "K_I_Pa_sqrt_m": 558236.5156452546
+        },
+        {
+          "r_out_frac_a": 1.0,
+          "K_I_Pa_sqrt_m": 558046.3805965137
+        },
+        {
+          "r_out_frac_a": 1.5,
+          "K_I_Pa_sqrt_m": 552603.1188935206
+        }
+      ]
+    },
+    {
+      "level": "fine",
+      "f0": 0.02,
+      "r": 1.25,
+      "n_nodes": 2409,
+      "n_tris": 4608,
+      "n_dof": 4818,
+      "solve_seconds": 0.06282401084899902,
+      "K_I_J_Pa_sqrt_m": 559456.5601834562,
+      "K_I_COD_Pa_sqrt_m": 458685.1149774496,
+      "J_half": 78.24791068307627,
+      "G_total": 156.49582136615254,
+      "path_independence": [
+        {
+          "r_out_frac_a": 0.3,
+          "K_I_Pa_sqrt_m": 559753.6901818651
+        },
+        {
+          "r_out_frac_a": 0.5,
+          "K_I_Pa_sqrt_m": 559456.5601834562
+        },
+        {
+          "r_out_frac_a": 0.75,
+          "K_I_Pa_sqrt_m": 559248.1257779209
+        },
+        {
+          "r_out_frac_a": 1.0,
+          "K_I_Pa_sqrt_m": 559117.3469648554
+        },
+        {
+          "r_out_frac_a": 1.5,
+          "K_I_Pa_sqrt_m": 553675.5860900325
+        }
+      ]
+    },
+    {
+      "level": "finest",
+      "f0": 0.01,
+      "r": 1.2,
+      "n_nodes": 5590,
+      "n_tris": 10836,
+      "n_dof": 11180,
+      "solve_seconds": 0.1723344326019287,
+      "K_I_J_Pa_sqrt_m": 561195.7090738241,
+      "K_I_COD_Pa_sqrt_m": 455013.5271278191,
+      "J_half": 78.73515597071805,
+      "G_total": 157.4703119414361,
+      "path_independence": [
+        {
+          "r_out_frac_a": 0.3,
+          "K_I_Pa_sqrt_m": 561301.443284271
+        },
+        {
+          "r_out_frac_a": 0.5,
+          "K_I_Pa_sqrt_m": 561195.7090738241
+        },
+        {
+          "r_out_frac_a": 0.75,
+          "K_I_Pa_sqrt_m": 561102.8537617073
+        },
+        {
+          "r_out_frac_a": 1.0,
+          "K_I_Pa_sqrt_m": 561038.6546951098
+        },
+        {
+          "r_out_frac_a": 1.5,
+          "K_I_Pa_sqrt_m": 555600.8747883845
+        }
+      ]
+    }
+  ]
+}
