@@ -1,0 +1,36 @@
+{
+  "mission_id": 30870,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "T_center",
+    "unit": "K (dimensionless, T_hot=1 K)",
+    "value": 0.25,
+    "source": "Carslaw & Jaeger (1959) Conduction of Heat in Solids, 2nd ed., Ch. 2 Fourier series (cross-validated by 5-point FD + Richardson, independent sparse LU, Monte-Carlo random walk, and the exact 4-fold rotation symmetry T_center = 1/4)",
+    "locator": "Ch. 2 series solution T(x,y)=(4/pi)*sum_{n odd}(1/n)*sin(n*pi*x)*sinh(n*pi*y)/sinh(n*pi); T(0.5,0.5). Series converges to 0.25 to machine precision (n<=21 terms, tail < 1e-15). Exact value 1/4 also follows from the 4-fold rotation symmetry of the square: the four problems with T=1 on the top/bottom/left/right edge sum to the constant 1 everywhere, so 4*T_center=1."
+  },
+  "got": {
+    "quantity": "T_center",
+    "unit": "K (dimensionless, T_hot=1 K)",
+    "value": 0.2503570707720604,
+    "n_elem": 32,
+    "extraction": "nodal (centre is a mesh node)"
+  },
+  "rel_error": {
+    "T_center": 0.0014282830882414999
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "T_center"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-HEAT-2D/run.py --L 1.0 --mesh 32",
+  "artifacts": [
+    "benchmarks/TP-ICE-HEAT-2D/results.json",
+    "benchmarks/TP-ICE-HEAT-2D/verdict.json",
+    "benchmarks/TP-ICE-HEAT-2D/audit.json",
+    "benchmarks/TP-ICE-HEAT-2D/fig_temperature_field.png",
+    "benchmarks/TP-ICE-HEAT-2D/fig_convergence.png",
+    "benchmarks/TP-ICE-HEAT-2D/fig_profile.png"
+  ],
+  "notes": "Reference corrected: design value 0.2495 -> verified value 0.2500000000. The design locator formula is correct but its 4-term partial sum is 0.24999990, not 0.2495; the converged series is exactly 1/4 (also implied by the 4-fold rotation symmetry of the square). Relative difference design vs verified = 2.000e-03, an order of magnitude below the 2% tolerance, so the verdict is unchanged whichever reference is used (vs design ref rel_error = 3.435e-03). Solver: tensorphysics.thermo_mechanical.heat.q4_steady_conduction, Q4 bilinear, 32x32 elements, strong nodal Dirichlet on all four edges; got = 0.2503570708 vs ref = 0.2500000000 -> rel_error = 1.428e-03 (<= 0.02). Observed FEM order ~ 2 (O(h^2) in N); the coarse mesh N=8 is outside tolerance (rel_error ~ 2.39e-02), so N>=32 is required for this case. Corner treatment of the discontinuous Dirichlet data (the corner follows the hot edge / is cold / is averaged) changes the discrete centre value by 7.141e-04 at N=32; the continuum value is unaffected and all three variants converge to 1/4 with O(h^2). The FD centre value is structurally exactly 1/4 (discrete 4-fold symmetry; the corner never enters an interior stencil), which is why the FD route cannot resolve the FEM corner bias. Non-finite dense solves observed once on a multi-threaded cluster node (N=48, job cj8923) and finite in 5/5 local repeats; run.py checks every solve for finiteness and retries (retries recorded: []). Friction: q4_steady_conduction assembles a DENSE matrix and calls np.linalg.solve; for an N x N mesh that is O(N^6) in time and O(N^4) in memory (measured: N=32 -> 0.54 s, N=64 -> 4.14 s), so N>=128 is not practical (recorded as ecosystem friction, not fixed in this mission)."
+}

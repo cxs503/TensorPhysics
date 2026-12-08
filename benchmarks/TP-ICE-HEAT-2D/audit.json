@@ -1,0 +1,49 @@
+{
+  "mission_id": 30900,
+  "round": 1,
+  "role": "independent_review_R1",
+  "reviewed_mission": 30870,
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "T_center",
+    "unit": "K (dimensionless, T_hot=1 K)",
+    "value": 0.2503570707720604,
+    "n_elem": 32,
+    "extraction": "nodal (centre is a mesh node)",
+    "repro_cmd": "python benchmarks/TP-ICE-HEAT-2D/run.py --L 1.0 --mesh 32",
+    "repro_job": "cj8986 (node n330, rc=0, wall=24.1s, numpy 2.0.1)",
+    "independent_local_solve": 0.250357070772061
+  },
+  "rel_error": {
+    "T_center_vs_verified_ref_0_25": 0.0014282830882414999,
+    "T_center_vs_design_ref_0_2495": 0.0034351533950315646,
+    "tolerance": 0.02,
+    "pass_both_refs": true
+  },
+  "ref_check": "PASS. Independent verification of the reference value: (1) the Carslaw & Jaeger (1959) Ch. 2 Fourier series T(x,y)=(4/pi)*sum_{n odd}(1/n)*sin(n*pi*x)*sinh(n*pi*y)/sinh(n*pi) was recomputed independently by the reviewer; the 4-term partial sum (n=1,3,5,7) at (0.5,0.5) is 0.249999900939 (matches the m30870 claim 0.24999990) and the converged value is exactly 0.25 to machine precision (nmax=21, tail < 1e-15). (2) The exact value 1/4 follows rigorously from the 4-fold rotation symmetry of the square: the four single-edge problems (T=1 on top/bottom/left/right) sum to the constant-1 solution, hence 4*T_center=1. (3) The negative-knowledge ledger (id 4426) independently records 'TP-ICE-HEAT-2D 的 0.2495 是誊写错误' (design ref is a transcription error). The design value 0.2495 is therefore a transcription error in the benchmark spec (its own locator formula yields 0.24999990, not 0.2495); the correction to 0.25 is legitimate and does not change the PASS/FAIL decision (rel_error vs design = 3.435e-03, vs verified = 1.428e-03, both < 2% tolerance).",
+  "tamper_check": "PASS. No tampering found: (1) git diff main...HEAD shows the benchmark directory is entirely new (11 files added by m30870); no pre-existing reference value, tolerance or test was modified. (2) The reference is recomputed at runtime inside run.py (series_center, line 484) and is never hand-copied or hardcoded; the verdict is decided in code (line 586: 'PASS' if rel_error <= rel_tol else 'FAIL') against the tolerance read from case.json (rel_tol=0.02, unchanged from the design order). (3) The got value 0.2503570707720604 is the actual FEM solve result (reproduced exactly by the reviewer's independent local N=32 solve: 0.250357070772061) and by the cluster rerun (cj8986), not a hardcoded constant. (4) The reference correction (0.2495 -> 0.25) is documented with full provenance (4-term partial sum, rotation symmetry, 5 independent routes) and is decision-neutral (PASS holds against either reference).",
+  "evidence": [
+    "benchmarks/TP-ICE-HEAT-2D/results.json (m30870 + cj8986 rerun, identical key values)",
+    "benchmarks/TP-ICE-HEAT-2D/verdict.json (PASS, rel_error 1.428e-03)",
+    "benchmarks/TP-ICE-HEAT-2D/audit.json (this independent review, m30900)",
+    "benchmarks/TP-ICE-HEAT-2D/fig_temperature_field.png",
+    "benchmarks/TP-ICE-HEAT-2D/fig_convergence.png",
+    "benchmarks/TP-ICE-HEAT-2D/fig_profile.png",
+    "runs/cj8986/cj8986/repo/benchmarks/TP-ICE-HEAT-2D/results.json (cluster rerun artifact)",
+    "independent reviewer series computation: 4-term partial sum = 0.249999900939, converged = 0.25"
+  ],
+  "convergence": [
+    {"n_elem": 8, "got": 0.25597264569350486, "rel_error": 0.023890582774019453},
+    {"n_elem": 16, "got": 0.25143921453962814, "rel_error": 0.005756858158512568},
+    {"n_elem": 32, "got": 0.2503570707720604, "rel_error": 0.0014282830882414999},
+    {"n_elem": 48, "got": 0.2501584801851958, "rel_error": 0.0006339207407832781},
+    {"n_elem": 64, "got": 0.25008910246289023, "rel_error": 0.00035640985156093485}
+  ],
+  "sensitivity_notes": "FEM order ~ O(h^2) in N (rel_error halves ~4x per mesh doubling); N=8 is outside the 2% tolerance (rel_error 2.39e-02) so N>=32 is required for this case. Conductivity k and hot-edge temperature T_hot scale the solution linearly (ratio_got_over_Th = 0.2503570707720604 constant across T_hot in {0.25,0.5,1,2,4}), confirming the linearity of the steady conduction operator. Corner treatment of the discontinuous Dirichlet data (hot/cold/mid) changes the discrete centre value by 7.141e-04 at N=32 but all three variants converge to 1/4 with O(h^2); the continuum value is unaffected.",
+  "friction": "The q4_steady_conduction solver assembles a dense matrix and calls np.linalg.solve (O(N^6) time, O(N^4) memory for an N x N mesh); on the reviewer's local machine the N=32 solve took 6.8s (vs 0.54s on the cluster node with numpy 2.0.1), so the full pipeline was submitted to the compute gate (cj8986) rather than run locally. A sparse/banded assembly would be the natural fix; solver repair is out of scope for this verification mission.",
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6 (local) / 2.0.1 (cluster rerun)",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38"
+  }
+}

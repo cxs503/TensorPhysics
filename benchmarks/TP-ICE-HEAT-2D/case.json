@@ -1,0 +1,47 @@
+{
+  "code": "TP-ICE-HEAT-2D",
+  "title": "2-D steady heat conduction in a square plate: FEM center temperature vs Fourier series closed form",
+  "physics": "Steady-state heat conduction: temperature at the center of a unit square with T=1 on the top edge and T=0 on the other three edges",
+  "params": {
+    "L_m": 1.0,
+    "T_hot": 1.0,
+    "k_WmK": 1.0,
+    "T_cold": 0.0,
+    "solver": "FEM, 32x32 bilinear elements",
+    "geometry": "unit square [0,1]x[0,1], T=1 at y=1, T=0 at y=0, x=0, x=1"
+  },
+  "ref": [
+    {
+      "unit": "K (dimensionless, T_hot=1 K)",
+      "value": 0.25,
+      "source": "Carslaw & Jaeger (1959) Conduction of Heat in Solids, 2nd ed.",
+      "locator": "Ch. 2 series solution T(x,y)=(4/pi)*sum_{n odd}(1/n)*sin(n*pi*x)*sinh(n*pi*y)/sinh(n*pi); T(0.5,0.5). Series converges to 0.25 to machine precision (n<=21 terms, tail < 1e-15). Exact value 1/4 also follows from the 4-fold rotation symmetry of the square: the four problems with T=1 on the top/bottom/left/right edge sum to the constant 1 everywhere, so 4*T_center=1.",
+      "quantity": "T_center"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "T_center"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-HEAT-2D/run.py --L 1.0 --mesh 32",
+  "compute_estimate": "~3 min CPU",
+  "ref_verification": {
+    "design_value": 0.2495,
+    "verified_value": 0.25,
+    "delta_rel": 0.002,
+    "finding": "The design value 0.2495 is a transcription error. The locator formula itself is correct; its 4-term partial sum (n=1,3,5,7) is 0.24999990, not 0.2495, and the converged value is exactly 0.25. The relative difference between the design value and the verified value is 2.0e-3, i.e. an order of magnitude below the 2% tolerance, so the PASS/FAIL decision is unchanged either way.",
+    "independent_routes": [
+      "A: Carslaw-Jaeger Fourier series, stable exponential form, nmax=101 -> 0.25 exactly (float64 == 0.25)",
+      "B: 5-point finite difference, sine eigenbasis direct solve, h-refinement + Richardson extrapolation",
+      "C: same 5-point FD system solved with an independent sparse LU (scipy.sparse.linalg.spsolve)",
+      "D: Monte-Carlo random walk (absorbing lattice, harmonic measure) with statistical uncertainty",
+      "E: exact 4-fold rotation symmetry identity -> T_center = 1/4"
+    ]
+  },
+  "implementation": {
+    "solver_module": "tensorphysics.thermo_mechanical.heat.q4_steady_conduction",
+    "element": "Q4 bilinear isoparametric, 2x2 Gauss quadrature, dense assembly + dense LU",
+    "bc_treatment": "strong (nodal) Dirichlet on all four boundary edges",
+    "reused_not_reinvented": true
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "code": "TP-ICE-HEAT-2D",
+  "mission_id": 30870,
+  "round": 1,
+  "params": {
+    "L_m": 1.0,
+    "T_hot_K": 1.0,
+    "T_cold_K": 0.0,
+    "k_WmK": 1.0,
+    "mesh_primary": 32,
+    "solver": "tensorphysics.thermo_mechanical.heat.q4_steady_conduction",
+    "element": "Q4 bilinear isoparametric, 2x2 Gauss, dense assembly",
+    "bc_treatment": "strong nodal Dirichlet on all four edges"
+  },
+  "ref": {
+    "quantity": "T_center",
+    "unit": "K (dimensionless, T_hot=1 K)",
+    "value": 0.25,
+    "design_value": 0.2495,
+    "rel_diff_design_vs_verified": 0.0020000000000000018,
+    "source": "Carslaw & Jaeger (1959) Conduction of Heat in Solids, 2nd ed., Ch. 2 series",
+    "locator": "Ch. 2 series solution T(x,y)=(4/pi)*sum_{n odd}(1/n)*sin(n*pi*x)*sinh(n*pi*y)/sinh(n*pi); T(0.5,0.5). Series converges to 0.25 to machine precision (n<=21 terms, tail < 1e-15). Exact value 1/4 also follows from the 4-fold rotation symmetry of the square: the four problems with T=1 on the top/bottom/left/right edge sum to the constant 1 everywhere, so 4*T_center=1.",
+    "exact_identity_value": 0.25
+  },
+  "got": {
+    "quantity": "T_center",
+    "unit": "K (dimensionless, T_hot=1 K)",
+    "value": 0.2503570707720604,
+    "n_elem": 32,
+    "extraction": "nodal (centre is a mesh node)",
+    "wall_s": 0.5398585796356201
+  },
+  "rel_error": 0.0014282830882414999,
+  "rel_error_vs_design_ref": 0.0034351533950315646,
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "T_center"
+  },
+  "verdict": "PASS",
+  "reference_routes": {
+    "A_series": {
+      "value": 0.25,
+      "nmax": 101,
+      "rel_error": 0.0
+    },
+    "B_fd_eigenbasis": {
+      "points": [
+        {
+          "n_intervals": 50,
+          "h_m": 0.02,
+          "got": 0.25000000000000305,
+          "rel_error": 1.2212453270876722e-14,
+          "profile_max_error": 0.00014423015696274355,
+          "interior_rms_error": 0.00011700529086054287
+        },
+        {
+          "n_intervals": 100,
+          "h_m": 0.01,
+          "got": 0.24999999999999817,
+          "rel_error": 7.327471962526033e-15,
+          "profile_max_error": 3.609282598515673e-05,
+          "interior_rms_error": 7.004811855476617e-05
+        },
+        {
+          "n_intervals": 200,
+          "h_m": 0.005,
+          "got": 0.24999999999999964,
+          "rel_error": 1.4432899320127035e-15,
+          "profile_max_error": 9.025388529759759e-06,
+          "interior_rms_error": 3.4213473022576714e-05
+        },
+        {
+          "n_intervals": 400,
+          "h_m": 0.0025,
+          "got": 0.24999999999999756,
+          "rel_error": 9.769962616701378e-15,
+          "profile_max_error": 2.2564831273497177e-06,
+          "interior_rms_error": 1.5788880029010603e-05
+        }
+      ],
+      "richardson": {
+        "from_h_m": 0.0025,
+        "from_h2_m": 0.005,
+        "value": 0.25000000000000033,
+        "rel_error": 1.3322676295501878e-15
+      }
+    },
+    "C_fd_sparse_lu": {
+      "n_intervals": 200,
+      "h_m": 0.005,
+      "got": 0.2499999999999522,
+      "rel_error": 1.9118040484045196e-13,
+      "wall_s": 0.1965019702911377
+    },
+    "D_monte_carlo": {
+      "p_hat": 0.250725,
+      "sigma_1sigma": 0.0015324081309127473,
+      "walkers": 80000,
+      "absorbed": 80000,
+      "steps": 4255,
+      "grid_N": 40,
+      "seed": 20261208,
+      "wall_s": 2.211954116821289,
+      "rel_error": 0.0028999999999999027
+    },
+    "E_rotation_symmetry": {
+      "points": [
+        {
+          "hot_edge": "top",
+          "T_center": 0.2503570707720604
+        },
+        {
+          "hot_edge": "bottom",
+          "T_center": 0.2503570707720613
+        },
+        {
+          "hot_edge": "left",
+          "T_center": 0.25035707077206076
+        },
+        {
+          "hot_edge": "right",
+          "T_center": 0.2503570707720606
+        }
+      ],
+      "sum_T_center": 1.001428283088243,
+      "expected_sum": 1.0,
+      "rel_error": 0.0014282830882430542,
+      "note": "The continuum sum of the four single-edge problems is exactly 1 (hence T_center = 1/4). The discrete FEM sum exceeds 1 because the Dirichlet corner value (hot edge) enters the interior equations; see sensitivity_corner_treatment."
+    }
+  },
+  "mesh_convergence": [
+    {
+      "n_elem": 8,
+      "h_m": 0.125,
+      "got": 0.25597264569350486,
+      "rel_error": 0.023890582774019453,
+      "wall_s": 0.029411792755126953
+    },
+    {
+      "n_elem": 16,
+      "h_m": 0.0625,
+      "got": 0.25143921453962814,
+      "rel_error": 0.005756858158512568,
+      "wall_s": 0.11629462242126465
+    },
+    {
+      "n_elem": 32,
+      "h_m": 0.03125,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.540729284286499
+    },
+    {
+      "n_elem": 48,
+      "h_m": 0.020833333333333332,
+      "got": 0.2501584801851958,
+      "rel_error": 0.0006339207407832781,
+      "wall_s": 1.4907958507537842
+    },
+    {
+      "n_elem": 64,
+      "h_m": 0.015625,
+      "got": 0.25008910246289023,
+      "rel_error": 0.00035640985156093485,
+      "wall_s": 4.137161731719971
+    }
+  ],
+  "sensitivity_conductivity": [
+    {
+      "k_WmK": 0.25,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.5135388374328613
+    },
+    {
+      "k_WmK": 0.5,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.5173776149749756
+    },
+    {
+      "k_WmK": 1.0,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.5147221088409424
+    },
+    {
+      "k_WmK": 2.0,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.5148909091949463
+    },
+    {
+      "k_WmK": 4.0,
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.516796350479126
+    }
+  ],
+  "sensitivity_hot_temperature": [
+    {
+      "T_hot_K": 0.25,
+      "got": 0.0625892676930151,
+      "ratio_got_over_Th": 0.2503570707720604,
+      "rel_error_vs_scaled_ref": 0.0014282830882414999,
+      "wall_s": 0.5131123065948486
+    },
+    {
+      "T_hot_K": 0.5,
+      "got": 0.1251785353860302,
+      "ratio_got_over_Th": 0.2503570707720604,
+      "rel_error_vs_scaled_ref": 0.0014282830882414999,
+      "wall_s": 0.5144083499908447
+    },
+    {
+      "T_hot_K": 1.0,
+      "got": 0.2503570707720604,
+      "ratio_got_over_Th": 0.2503570707720604,
+      "rel_error_vs_scaled_ref": 0.0014282830882414999,
+      "wall_s": 0.5138728618621826
+    },
+    {
+      "T_hot_K": 2.0,
+      "got": 0.5007141415441207,
+      "ratio_got_over_Th": 0.2503570707720604,
+      "rel_error_vs_scaled_ref": 0.0014282830882414999,
+      "wall_s": 0.5144860744476318
+    },
+    {
+      "T_hot_K": 4.0,
+      "got": 1.0014282830882415,
+      "ratio_got_over_Th": 0.2503570707720604,
+      "rel_error_vs_scaled_ref": 0.0014282830882414999,
+      "wall_s": 0.5160996913909912
+    }
+  ],
+  "sensitivity_corner_treatment": [
+    {
+      "corner_mode": "hot",
+      "got": 0.2503570707720604,
+      "rel_error": 0.0014282830882414999,
+      "wall_s": 0.5167734622955322
+    },
+    {
+      "corner_mode": "cold",
+      "got": 0.24964292922793915,
+      "rel_error": 0.0014282830882433872,
+      "wall_s": 0.5181646347045898
+    },
+    {
+      "corner_mode": "mid",
+      "got": 0.25035707077206043,
+      "rel_error": 0.001428283088241722,
+      "wall_s": 0.5150320529937744
+    }
+  ],
+  "corner_treatment_spread": 0.0007141415441212773,
+  "wall_s": 23.504474878311157,
+  "femm_solve_retries": [],
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.0.1",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38"
+  },
+  "artifacts": [
+    "fig_temperature_field.png",
+    "fig_convergence.png",
+    "fig_profile.png"
+  ]
+}
