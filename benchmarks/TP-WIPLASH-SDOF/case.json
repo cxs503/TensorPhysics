@@ -1,0 +1,36 @@
+{
+  "code": "TP-WIPLASH-SDOF",
+  "title": "SDOF whiplash response to half-sine ice pulse: Newmark vs exact closed form",
+  "physics": "A single-degree-of-freedom structural mode (representing the first hull-girder bending mode) is excited by a half-sine ice impact pulse of duration tp. The peak displacement and time-to-peak are verified against the exact analytical solution derived from Duhamel integration of the damped harmonic oscillator.",
+  "params": {
+    "dt_s": 0.001,
+    "mass_kg": 1000000.0,
+    "duration_s": 10.0,
+    "frequency_hz": 2.0,
+    "damping_ratio": 0.02,
+    "pulse_duration_s": 0.5,
+    "force_amplitude_N": 1000000.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.010671468335877147,
+      "source": "exact Duhamel integral of the damped harmonic oscillator x''+2*zeta*w*x'+w^2*x=(F0/m)*sin(pi*t/tp), w=2*pi*2.0 rad/s, zeta=0.02, F0/m=1.0 m/s^2, tp=0.5 s (tensorphysics.ice_vibration.whiplash.sdof_half_sine_response); independently re-verified by fine-trapezoid Duhamel (200k pts), scipy quad and RK4 dt=1e-4, all agree to ~1e-13",
+      "locator": "src/tensorphysics/ice_vibration/whiplash.py:sdof_half_sine_response",
+      "quantity": "peak_displacement_m"
+    },
+    {
+      "unit": "s",
+      "value": 0.334,
+      "source": "exact Duhamel integral of the damped harmonic oscillator (same closed form); argmax of |x(t)| on the 0.001 s grid, independently re-verified by fine-trapezoid Duhamel, scipy quad and RK4 dt=1e-4 (all give t_peak=0.334 s)",
+      "locator": "src/tensorphysics/ice_vibration/whiplash.py:sdof_half_sine_response",
+      "quantity": "time_to_peak_s"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak_displacement_m"
+  },
+  "suggested_command": "python benchmarks/TP-WIPLASH-SDOF/run.py --mass 1e6 --zeta 0.02 --f 2.0 --F 1e6 --tp 0.5 --dt 0.001",
+  "compute_estimate": "~1 min CPU"
+}
