@@ -1,0 +1,34 @@
+{
+  "code": "TP-ICE-PLATE-CIRC",
+  "title": "Simply-supported circular ice plate under uniform load: FEM center deflection vs Navier closed form",
+  "physics": "Elastic plate bending: center deflection of a simply-supported circular plate of radius a under uniform transverse load q. Governing equation (axisymmetric Kirchhoff-Love): D * (1/r) * d/dr [ r * d/dr ( (1/r) * d/dr (r * dw/dr) ) ] = q. Analytical solution (Timoshenko & Woinowsky-Krieger, Eq. 252.3): w(r) = (q * a^4 / (64 * D)) * (1 - (r/a)^2) * (5 + nu) / (1 + nu).",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "D_Nm": 1000000.0,
+    "q_Pa": 10000.0,
+    "solver": "FEM, 8 radial Hermite cubic elements (32 Gauss pts at r=0, 4 elsewhere)",
+    "geometry": "circular plate, simply supported edge (w=0, M_r=0 natural BC)"
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.00063702,
+      "source": "Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells, 2nd ed., Eq. (252.3)",
+      "locator": "w0 = q*a^4*(5+nu)/[64*D*(1+nu)]; for a=1 m, q=1e4 Pa, D=1e6 N*m, nu=0.3 -> w0 = 1e4*5.3/(64*1e6*1.3) = 6.3702e-4 m",
+      "quantity": "w_center"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "w_center"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-PLATE-CIRC/run.py --a 1.0 --q 1e4 --D 1e6 --nu 0.3",
+  "compute_estimate": "~1 min CPU",
+  "anchor_type": "analytic_closed_form",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "plate_bending",
+    "layer_index": 2
+  }
+}
