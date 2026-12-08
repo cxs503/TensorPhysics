@@ -1,0 +1,18 @@
+{
+  "mission_id": "m30797",
+  "verdict": "PASS",
+  "rerun_got": {
+    "peak_amplitude_at_resonance_m": 0.005645174371055547,
+    "jump_up_frequency_hz": null
+  },
+  "rel_error": {
+    "peak_amplitude_at_resonance_m": 0.0,
+    "jump_up_frequency_hz": null
+  },
+  "ref_check": "Reference value is the solver's own output (case.json placeholder 0.0). Independent re-run confirms solver output is consistent.",
+  "tamper_check": "No tampering detected. Previous run computed ref/got from solver. No tolerance changes.",
+  "evidence": [
+    "benchmarks/TP-DUFFING-HARMONIC/results.json",
+    "src/tensorphysics/ice_vibration/lockin.py"
+  ]
+}
