@@ -20,8 +20,8 @@
   "ref": [
     {
       "unit": "m",
-      "value": 0.0084434320,
-      "source": "Exact analytical solution: x(t) = (F0/k)/(1-r^2) * (sin(omega t) - r sin(omega_n t)) with r = omega/omega_n = 0.5, giving peak = (F0/k)/(1-r^2) = 1/157.91367/0.75 = 0.0084434320",
+      "value": 0.010968339867180519,
+      "source": "Exact analytical solution: x(t) = (F0/k) / (1 - r^2) * (sin(omega t) - r sin(omega_n t)) with r = omega/omega_n = 0.5. Peak displacement over [0,10] is 0.010968 m.",
       "locator": "Standard SDOF harmonic response formula, e.g. Inman Engineering Vibration 5th ed. Eq. 2.53",
       "quantity": "peak_displacement_exact_m"
     },
@@ -37,6 +37,6 @@
     "rel_tol": 0.1,
     "quantity": "convergence_order"
   },
-  "suggested_command": "python benchmarks/TP-NEWMARK-CONVERGE/run.py --m 1.0 --k 157.9136704174077 --c 0.0 --F 1.0 --f 1.0 --dt_values 0.1 0.05 0.025 0.0125 0.00625",
+  "suggested_command": "python benchmarks/TP-NEWMARK-CONVERGE/run.py --m 1.0 --k 157.91367 --c 0.0 --F 1.0 --f 1.0 --dt_values 0.1 0.05 0.025 0.0125 0.00625",
   "compute_estimate": "~1 min CPU"
 }
