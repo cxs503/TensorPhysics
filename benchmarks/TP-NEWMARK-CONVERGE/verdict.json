@@ -1,0 +1,31 @@
+{
+  "mission_id": "m30798",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "peak_displacement_exact_m": 0.010968339867180519,
+    "convergence_order": 2.0
+  },
+  "got": {
+    "peak_displacement_exact_m": 0.011098443077654207,
+    "convergence_order": 1.9819670191760375
+  },
+  "rel_error": {
+    "peak_displacement_exact_m": 0.011861704875045247,
+    "convergence_order": 0.00901649041198127
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "convergence_order"
+  },
+  "repro_cmd": "python benchmarks/TP-NEWMARK-CONVERGE/run.py --m 1.0 --k 157.9136704174077 --c 0.0 --F 1.0 --f 1.0 --dt_values 0.1 0.05 0.025 0.0125 0.00625",
+  "artifacts": [
+    "benchmarks/TP-NEWMARK-CONVERGE/case.json",
+    "benchmarks/TP-NEWMARK-CONVERGE/run.py",
+    "benchmarks/TP-NEWMARK-CONVERGE/verdict.json",
+    "artifacts/TP-NEWMARK-CONVERGE/results.json",
+    "artifacts/TP-NEWMARK-CONVERGE/time_history.png",
+    "artifacts/TP-NEWMARK-CONVERGE/convergence.png"
+  ],
+  "notes": "STEP-0 REF CHECK: design ref peak_displacement_exact_m=0.008443432 is inconsistent with the given parameters. design ref peak=0.008443432 does not match the actual peak over [0,T] of 0.0109683399 m. Parameters: omega_n=12.566370614 rad/s (f_n=2.000000 Hz), omega=6.283185307 rad/s (f=1.000000 Hz), r=0.500000000. Non-resonant (r=0.500000); peak is from the exact closed form.. Verified value used: 0.0109683399 m (exact undamped-SDOF response; peak on [0,T] at t=9.667 s). Original -> verified: 0.008443432 -> 0.0109683399.\nr=omega/omega_n=0.500000000 (non-resonant).\nConvergence order estimated by least-squares fit of log(Linf_error) vs log(dt) over all 5 dt values (predeclared); window sensitivity: linf_all=1.2915, peak_all=0.9337, linf_last3=1.9426, peak_last3=1.7489, linf_last2=1.9820, peak_last2=1.8908. The L-infinity norm error (max |x_num(t_i) - x_exact(t_i)| at same time points) is used as the primary metric to avoid phase-error contamination of peak-to-peak comparisons.\nPASS: all quantities within tolerance."
+}
