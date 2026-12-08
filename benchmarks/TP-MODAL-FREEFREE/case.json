@@ -1,0 +1,48 @@
+{
+  "code": "TP-MODAL-FREEFREE",
+  "title": "Free-free Euler-Bernoulli beam natural frequencies vs classical beta_n L roots",
+  "physics": "Compute the first four natural frequencies of a uniform free-free Euler-Bernoulli beam (representing an ice-class hull girder) with a numerical eigensolver and verify against the closed-form frequencies derived from the classical frequency equation cos(beta_n L) cosh(beta_n L) = 1, where beta_n are the dimensionless frequency parameters.",
+  "params": {
+    "EI_Nm2": 1000000000000.0,
+    "n_modes": 4,
+    "length_m": 150.0,
+    "mass_per_length_kg_m": 50000.0,
+    "n_integration_points": 1000
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 4.73004074,
+      "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2 (first root of cos(betaL)cosh(betaL)=1)",
+      "locator": "Timoshenko & Young 1974, Table 2, p. 52",
+      "quantity": "beta1_L"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 7.85320462,
+      "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2 (second root)",
+      "locator": "Timoshenko & Young 1974, Table 2, p. 52",
+      "quantity": "beta2_L"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 10.99560784,
+      "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2 (third root)",
+      "locator": "Timoshenko & Young 1974, Table 2, p. 52",
+      "quantity": "beta3_L"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 14.13716549,
+      "source": "Timoshenko & Young, Vibration Problems in Engineering, 4th ed., Table 2 (fourth root)",
+      "locator": "Timoshenko & Young 1974, Table 2, p. 52",
+      "quantity": "beta4_L"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "natural_frequencies_hz"
+  },
+  "suggested_command": "python benchmarks/TP-MODAL-FREEFREE/run.py --L 150 --m_prime 50000 --EI 1e12 --n_modes 4",
+  "compute_estimate": "~1 min CPU"
+}
