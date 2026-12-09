@@ -1,0 +1,47 @@
+{
+  "mission_id": 30902,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "quantity": "F_drag",
+    "unit": "N",
+    "value": 500.0,
+    "model": "Morison (1950) steady term F = 0.5*rho*C_d*D*L*U^2 with C_d=1.0, D=1 m, L=1 m, U=1 m/s, rho=1000 kg/m3",
+    "source": "Morison, O'Brien, Johnson & Schairer (1950); Faltinsen (1990) Sea Loads on Offshore Structures",
+    "verified": "independent recompute 0.5*1000*1.0*1.0*1.0*1.0^2 = 500.0 N (design value correct, no correction needed; reference and tolerance NOT altered)"
+  },
+  "got": {
+    "quantity": "F_drag",
+    "unit": "N",
+    "value": 357.67,
+    "cd_used": 0.7153458684450016,
+    "re_resolved": 1000.0,
+    "config": "d40_cs000 (diameter=40 nodes, u_in=0.08, les_cs=0.0, 9000 steps, C kernel)",
+    "solver": "tensorphysics.lbm_bem_cross.lbm.CylinderLBM (D2Q9 regularised-BGK LBM, C kernel, momentum-exchange force)",
+    "note": "best STABLE result of the R2 search (tail-10-block time-averaged C_D mapped to a physical force with the spec rho, D, L, U). It is over-damped (C_D 0.715 vs design 1.0) and the same config DIVERGED when extended to 20000 steps (NaN from ~step 15000), so it is not a converged solution."
+  },
+  "rel_error": {
+    "F_drag": 0.2846541315549984
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "F_drag"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-DRIFT-MORISON/run.py --D 1.0 --U 1.0 --rho 1000 --Cd 1.0",
+  "artifacts": [
+    "benchmarks/TP-ICE-DRIFT-MORISON/case.json",
+    "benchmarks/TP-ICE-DRIFT-MORISON/run.py",
+    "benchmarks/TP-ICE-DRIFT-MORISON/probe_r2.py",
+    "benchmarks/TP-ICE-DRIFT-MORISON/verdict.json"
+  ],
+  "fail_stage": "cfd_run",
+  "failure_reason": "F_drag rel_error 28.5% > 5% tol. The design-consistent Re=1000 (where the 2-D literature C_D=1.00 anchor sits) CANNOT be resolved to C_D~1.0 by the platform's D2Q9 regularised-BGK LBM. R2 exhaustively searched the (diameter, Smagorinsky cs) space at Re=1000 (cluster jobs cj9064-cj9067, cj9114): (1) cs=0 diverges -- D=20/24/32 blow up at the first vortex shedding (~1500-2000 steps, reproduced locally), and D=40 (tau=0.5096) survives to ~15000 steps then diverges; (2) cs>=0.10 is stable but OVER-DAMPS -- d32_cs010 C_D tail=0.695, d24_cs015 C_D tail=0.681, d40_cs000 C_D tail=0.715 (9000 steps) and still falling toward ~0.60 at 20000 steps. Root cause: the regularised-BGK collision is intrinsically dissipative at this low lattice viscosity (tau-0.5 ~ 5e-3); it damps the vortex shedding and under-predicts C_D by 30-40%, while the Smagorinsky term needed to stop the divergence adds even more dissipation. There is no (diameter, cs) sweet spot that is both stable AND gives C_D in [0.95,1.05]. A from-scratch D2Q9 MRT collision was also attempted (moment basis with the redundant raw k_x moment replaced by an axial alternating moment); it was NOT stable (exponential population growth) because the non-standard 9th moment breaks the stability properties of the standard D2Q9 MRT -- that code was reverted to keep the solver clean.",
+  "notes": "Reference value verified correct (500 N); tolerance (5%) and reference were NOT altered; no test was changed to force a pass. This is a solver-capability limit, not a coding error: the platform has no RANS solver and its only real cylinder cross-flow CFD is the D2Q9 reg-BGK LBM, which is over-dissipative at the design-consistent Re=1000. Conditions needed to PASS: (a) a less-dissipative, more-stable collision operator at tau~0.505 -- a correctly-implemented D2Q9 MRT with a VERIFIED invertible moment basis (the standard raw-moment basis is rank-8/singular on this lattice because c^3=c, so the 9th moment must be chosen to preserve stability) or an equivalent multi-relaxation scheme; or (b) a RANS/LES solver capable of Re=1000 wall-resolved cylinder drag; or (c) re-scope the benchmark to a Reynolds number where the reg-BGK is both stable and the design C_d matches the literature anchor (e.g. Re=100, where the design C_d would need to be ~1.34, not 1.0). Friction (ecosystem): no RANS solver in TensorPhysics; reg-BGK marginal stability + over-dissipation at Re>=1000. Honest FAIL recorded.",
+  "cluster_jobs": {
+    "cj9064": "d40_cs000 9000 steps: stable, C_D tail10=0.715 (over-damped)",
+    "cj9065": "d32_cs000 9000 steps: DIVERGED (C_D 1.10->0.79->NaN)",
+    "cj9066": "d32_cs010 9000 steps: stable, C_D tail10=0.695 (over-damped)",
+    "cj9067": "d24_cs015 9000 steps: stable, C_D tail10=0.681 (over-damped)",
+    "cj9114": "d40_cs000 20000 steps: DIVERGED at ~step 15000 (C_D had fallen to ~0.60)"
+  }
+}
