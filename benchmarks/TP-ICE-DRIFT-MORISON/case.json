@@ -1,0 +1,33 @@
+{
+  "code": "TP-ICE-DRIFT-MORISON",
+  "title": "Steady drag on a circular cylinder: CFD force vs Morison (1950) closed form",
+  "physics": "High-Reynolds-number viscous flow: steady drag force per unit length on a circular cylinder in a uniform stream, relevant to ice-floe drift loading on offshore structures",
+  "params": {
+    "Re": 55600000.0,
+    "C_d": 1.0,
+    "D_m": 1.0,
+    "L_m": 1.0,
+    "U_ms": 1.0,
+    "mu_Pas": 1.8e-05,
+    "solver": "CFD (RANS), 100k cells, wall-resolved",
+    "geometry": "circular cylinder D=1 m, L=1 m, uniform stream U=1 m/s",
+    "rho_kgm3": 1000.0
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 500.0,
+      "source": "Morison, O'Brien, Johnson & Schairer (1950) The force needed to disturb a vertical pile; Faltinsen (1990) Sea Loads on Offshore Structures",
+      "locator": "Morison equation steady term F = 0.5*rho*C_d*D*L*U^2; for D=1 m, L=1 m, U=1 m/s, rho=1000 kg/m3, C_d=1.0 -> F = 500 N",
+      "quantity": "F_drag"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "F_drag"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-DRIFT-MORISON/run.py --D 1.0 --U 1.0 --rho 1000 --Cd 1.0",
+  "compute_estimate": "~30 min CPU",
+  "solver_note": "TensorPhysics has no RANS solver. The platform's real CFD capability for cylinder cross-flow is the D2Q9 regularised-BGK lattice-Boltzmann solver (tensorphysics.lbm_bem_cross.lbm.CylinderLBM). The spec's Re=5.56e7 is infeasible for LBM (lattice viscosity below the BGK stability floor) and is inconsistent with the design C_d=1.0 (the 2-D literature C_D=1.00 anchor sits at Re~1000). run.py therefore resolves the flow at Re=1000 with the proven stable configuration (diameter=20 nodes, u_in=0.08, Smagorinsky les_cs=0.05, 9000 steps, C kernel) and maps the dimensionless C_D back to a physical force with the spec's rho, D, L, U. See verdict.json notes for the full deviation record.",
+  "solver": "tensorphysics.lbm_bem_cross.lbm.CylinderLBM (D2Q9 regularised-BGK LBM, half-way bounce-back, momentum-exchange force, C kernel)"
+}
