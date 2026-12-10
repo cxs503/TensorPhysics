@@ -23,6 +23,6 @@
     "rel_tol": 0.02,
     "quantity": "sneddon_flat_punch_force"
   },
-  "suggested_command": "cd /root/tp-agent/work/m31153 && python benchmarks/TP-SNEDDON-PUNCH/run.py",
+  "suggested_command": "python benchmarks/TP-SNEDDON-PUNCH/run.py --E 1e9 --nu 0.3 --a 0.1 --delta 0.001",
   "compute_estimate": "~1 min CPU (closed form + small FEM cross-check)"
 }

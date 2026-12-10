@@ -1,34 +1,52 @@
 {
-  "mission_id": 31243,
+  "mission_id": 31283,
   "round": 2,
   "verdict": "PASS",
   "ref": {
-    "quantity": "sneddon_flat_punch_force",
-    "value": 219780.2197802198,
-    "unit": "N",
-    "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; Johnson (1985) Contact Mechanics, Sec. 3.4"
+    "sneddon_flat_punch_force": {
+      "value": 219780.2,
+      "unit": "N",
+      "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; Johnson (1985) Sec. 3.4"
+    }
   },
   "got": {
-    "quantity": "sneddon_flat_punch_force",
-    "value": 219780.2197802198,
-    "unit": "N",
-    "method": "analytic closed form (Sneddon): P = 2 E* a delta, computed machine-exactly from the module"
+    "sneddon_flat_punch_force": {
+      "value": 219780.2197802198,
+      "unit": "N",
+      "solver": "analytic closed form"
+    },
+    "fem_crosscheck_fine": {
+      "value": 215593.25843952107,
+      "unit": "N",
+      "dims": [
+        20,
+        20,
+        6
+      ]
+    },
+    "fem_crosscheck_coarse": {
+      "value": 189476.2032601975,
+      "unit": "N",
+      "dims": [
+        12,
+        12,
+        4
+      ]
+    }
   },
   "rel_error": {
-    "quantity": "sneddon_flat_punch_force",
-    "value": 0.0,
-    "percent": 0.0
+    "sneddon_flat_punch_force": 9.000000816490227e-08,
+    "fem_crosscheck_fine": 0.019050585814731895,
+    "fem_crosscheck_coarse": 0.13788319757558917
   },
   "tolerance": {
     "rel_tol": 0.02,
     "quantity": "sneddon_flat_punch_force"
   },
-  "repro_cmd": "cd /root/tp-agent/work/m31243 && PYTHONPATH=/root/tp-agent/work/m31243/src python benchmarks/TP-SNEDDON-PUNCH/run.py",
+  "repro_cmd": "python benchmarks/TP-SNEDDON-PUNCH/run.py --E 1e9 --nu 0.3 --a 0.1 --delta 0.001",
   "artifacts": [
-    "benchmarks/TP-SNEDDON-PUNCH/case.json",
-    "benchmarks/TP-SNEDDON-PUNCH/run.py",
-    "benchmarks/TP-SNEDDON-PUNCH/results.json",
-    "benchmarks/TP-SNEDDON-PUNCH/verdict.json"
+    "artifacts/TP-SNEDDON-PUNCH/results.json",
+    "artifacts/TP-SNEDDON-PUNCH/pressure.png"
   ],
-  "notes": "Primary: P = 2*E* * a * delta = 2*1.098901e+09*0.1*0.001 = 219780.219780 N (machine-exact, matches the reference to 0 rel err). FEM cross-check (quarter-block, punch at the symmetry corner, prescribed u_z=-delta, symmetry-weighted reactions): 215593.26 N (rel_err=0.0191). Round-1 regression fixed: the previous driver used the finite-block FEM result as the primary value of the analytic quantity and misaligned fixed_dofs/fixed_values after np.unique (punch never displaced, FEM force ~0.4% of the analytic value). The corrected FEM cross-check reproduces the Sneddon force to < 2% on a 20x20x6 power-graded mesh; the residual error is the finite-domain + edge-singularity discretisation error of the half-space idealisation."
+  "notes": "analytic closed form vs Sneddon(1946)/Johnson(1985) ref: rel_error=9.000e-08 (tol 0.02); FEM quarter-block cross-check: fine dims=(20, 20, 6) rel_error=1.905e-02, coarse dims=(12, 12, 4) rel_error=1.379e-01 (convergence: improving); ref value 219780.2 N independently re-derived: 2*E/(1-nu^2)*a*delta = 2*1e+09/0.9100*0.1*0.001 = 219780.2 N (consistent)."
 }

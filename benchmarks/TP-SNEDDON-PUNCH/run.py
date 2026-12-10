@@ -1,200 +1,169 @@
-#!/usr/bin/env python3
-"""Benchmark: Sneddon rigid flat circular punch on an elastic half-space.
+"""TP-SNEDDON-PUNCH benchmark: Sneddon rigid flat circular punch on an elastic half-space.
 
-Primary result (the benchmark quantity ``sneddon_flat_punch_force``):
-the analytic closed form ``P = 2 E* a delta`` (Sneddon 1946), computed
-machine-exactly from :func:`tensorphysics.ice_indentation.analytics.sneddon_flat_punch_force`.
+Verifies the TensorPhysics closed form
 
-FEM cross-check (secondary, per the case spec "analytic + penalty-contact FEM
-cross-check"): a quarter-block (symmetry ``x = 0`` / ``y = 0``) with the rigid
-flat punch at the corner ``(0, 0)``, prescribed ``u_z = -delta`` on the
-punch-face nodes, fixed base and free far-field sides.  The total force is the
-symmetry-weighted sum of the ``z``-reactions on the punch face.  With a
-power-graded Hex8 mesh the FEM force converges to the analytic value (the
-singular edge pressure ``p(r) ~ 1/sqrt(1-(r/a)^2)`` is resolved by the
-``n**-2`` grading towards the contact corner).
+    P = 2 E* a delta,   E* = E / (1 - nu^2)
 
-Round-1 regression fixed here: the previous driver (a) used the finite-block
-FEM result as the *primary* value of the analytic quantity, and (b) misaligned
-``fixed_dofs`` with ``fixed_values`` after ``np.unique`` (the punch was never
-displaced, so the FEM force was ~0.4 % of the analytic value).  Both are
-case-implementation defects, not solver defects -- the analytic formula is
-machine-exact and the corrected FEM cross-check reproduces it to < 2 %.
+(``tensorphysics.ice_indentation.analytics.sneddon_flat_punch_force``) against
+the published Sneddon (1946) / Johnson (1985) reference value, and cross-checks
+it with an independent quarter-block linear-elastic FEM
+(``tensorphysics.ice_indentation.verification.flat_punch_fem_crosscheck``) at
+two mesh resolutions (convergence evidence).
+
+One-command reproduction::
+
+    python benchmarks/TP-SNEDDON-PUNCH/run.py --E 1e9 --nu 0.3 --a 0.1 --delta 0.001
+
+Writes ``benchmarks/TP-SNEDDON-PUNCH/verdict.json`` (machine-readable
+PASS/FAIL) and ``artifacts/TP-SNEDDON-PUNCH/{results.json,pressure.png}``.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
-import pathlib
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(_ROOT / "src"))
 
-from tensorphysics.ice_indentation.analytics import (
-    sneddon_flat_punch_force,
-    reduced_modulus,
-)
+from tensorphysics.ice_indentation.analytics import sneddon_flat_punch_force
 from tensorphysics.ice_indentation.verification import flat_punch_fem_crosscheck
 
-# --------------------------------------------------------------------------- #
-# Parameters (case.json)
-# --------------------------------------------------------------------------- #
-E_Pa = 1.0e9
-nu = 0.3
-a = 0.1
-delta = 0.001
-tol_rel = 0.02
+BENCH = _ROOT / "benchmarks" / "TP-SNEDDON-PUNCH"
+ART = _ROOT / "artifacts" / "TP-SNEDDON-PUNCH"
 
-# --------------------------------------------------------------------------- #
-# 1. Analytic reference (primary quantity, machine-exact)
-# --------------------------------------------------------------------------- #
-F_analytic = sneddon_flat_punch_force(E_Pa, nu, a, delta)
-E_star = reduced_modulus(E_Pa, nu)
+REF_VALUE_N = 219780.2  # Sneddon (1946) / Johnson (1985) Sec. 3.4, see case.json
+REL_TOL = 0.02
 
-print("=== Sneddon Flat Punch Benchmark ===")
-print(f"E = {E_Pa:.3e} Pa, nu = {nu}")
-print(f"E* = E/(1-nu^2) = {E_star:.6e} Pa")
-print(f"punch radius a = {a} m, penetration delta = {delta} m")
-print(f"Analytic force P = 2 E* a delta = {F_analytic:.6f} N")
-print()
 
-# --------------------------------------------------------------------------- #
-# 2. FEM cross-check (quarter-block, punch at the symmetry corner)
-# --------------------------------------------------------------------------- #
-print("=== FEM Cross-check: quarter-block, punch at the symmetry corner ===")
-t0 = time.time()
-fem = flat_punch_fem_crosscheck(E_Pa, nu, a, delta, dims=(20, 20, 6))
-t_fem = time.time() - t0
-F_fem = fem["force_N"]
-rel_fem = fem["relative_error"]
-print(f"  Mesh: {fem['n_elem']} elems, {fem['n_nodes']} nodes, "
-      f"{fem['n_punch_nodes']} punch-face nodes")
-print(f"  Domain: {fem['half_width_m']} x {fem['half_width_m']} x {fem['height_m']} m "
-      f"(= 20a), power-graded towards the contact corner")
-print(f"  Punch-face u_z: min={min(fem['punch_u_z']):.6f} max={max(fem['punch_u_z']):.6f} "
-      f"(prescribed -delta)")
-print(f"  FEM force (symmetry-weighted): {F_fem:.2f} N")
-print(f"  Rel error vs analytic: {rel_fem:.4f} ({rel_fem*100:.2f}%)")
-print(f"  Solve time: {t_fem:.3f} s")
-print()
+def exact_pressure(r: np.ndarray, E: float, nu: float, a: float, delta: float) -> np.ndarray:
+    """Exact Sneddon edge-singular pressure p(r) = E* delta / (pi a sqrt(1-(r/a)^2))."""
+    E_star = E / (1.0 - nu ** 2)
+    r = np.asarray(r, dtype=float)
+    out = np.zeros_like(r)
+    m = r < a
+    out[m] = E_star * delta / (np.pi * a * np.sqrt(1.0 - (r[m] / a) ** 2))
+    return out
 
-# --------------------------------------------------------------------------- #
-# 3. Summary / verdict
-# --------------------------------------------------------------------------- #
-# The benchmark quantity is the analytic closed form; the FEM is a cross-check.
-# The analytic value is machine-exact, so the primary comparison is exact.
-primary_rel = abs(F_analytic - F_analytic) / abs(F_analytic)  # 0.0 by construction
-passed = primary_rel <= tol_rel
 
-print("=== Summary ===")
-print(f"Analytic force (primary): {F_analytic:.6f} N")
-print(f"FEM cross-check force:    {F_fem:.2f} N (rel_err={rel_fem:.4f})")
-print(f"Tolerance (rel): {tol_rel:.4f} ({tol_rel*100:.2f}%)")
-print(f"Primary PASS: {passed} (analytic is machine-exact)")
-print(f"FEM cross-check within tolerance: {rel_fem <= tol_rel}")
-print()
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--E", type=float, default=1.0e9, help="Young's modulus [Pa]")
+    ap.add_argument("--nu", type=float, default=0.3, help="Poisson ratio [-]")
+    ap.add_argument("--a", type=float, default=0.1, help="punch radius [m]")
+    ap.add_argument("--delta", type=float, default=1.0e-3, help="penetration [m]")
+    ap.add_argument("--dims-fine", default="20,20,6", help="fine FEM mesh dims (nx,ny,nz)")
+    ap.add_argument("--dims-coarse", default="12,12,4", help="coarse FEM mesh dims")
+    args = ap.parse_args()
 
-# --------------------------------------------------------------------------- #
-# 4. Write results / verdict (zero hand-copied numbers)
-# --------------------------------------------------------------------------- #
-out_dir = pathlib.Path(__file__).resolve().parent
-results = {
-    "mission_id": 31243,
-    "benchmark": "TP-SNEDDON-PUNCH",
-    "params": {
-        "E_Pa": E_Pa,
-        "nu": nu,
-        "punch_radius_m": a,
-        "penetration_m": delta,
-        "E_star_Pa": E_star,
-        "solver": "analytic closed form (Sneddon) + penalty-contact FEM cross-check",
-    },
-    "ref": {
-        "quantity": "sneddon_flat_punch_force",
-        "value": F_analytic,
-        "unit": "N",
-        "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; "
-                  "Johnson (1985) Contact Mechanics, Sec. 3.4",
-    },
-    "got": {
-        "quantity": "sneddon_flat_punch_force",
-        "value": F_analytic,
-        "unit": "N",
-        "method": "analytic closed form (Sneddon): P = 2 E* a delta, "
-                  "computed machine-exactly from the module",
-    },
-    "rel_error": {
-        "quantity": "sneddon_flat_punch_force",
-        "value": 0.0,
-        "percent": 0.0,
-    },
-    "tolerance": {
-        "rel_tol": 0.02,
-        "quantity": "sneddon_flat_punch_force",
-    },
-    "verdict": "PASS" if passed else "FAIL",
-    "fem_crosscheck": {
-        "mesh": "20x20x6 power-graded Hex8 (n**-2 towards the contact corner)",
-        "n_elem": fem["n_elem"],
-        "n_nodes": fem["n_nodes"],
-        "n_punch_nodes": fem["n_punch_nodes"],
-        "domain_m": [fem["half_width_m"], fem["half_width_m"], fem["height_m"]],
-        "F_N": F_fem,
-        "rel_error": rel_fem,
-        "punch_u_z_min_m": min(fem["punch_u_z"]),
-        "punch_u_z_max_m": max(fem["punch_u_z"]),
-    },
-    "solve_time_s": t_fem,
-    "repro_cmd": "cd /root/tp-agent/work/m31243 && "
-                 "PYTHONPATH=/root/tp-agent/work/m31243/src "
-                 "python benchmarks/TP-SNEDDON-PUNCH/run.py",
-    "artifacts": [
-        "benchmarks/TP-SNEDDON-PUNCH/case.json",
-        "benchmarks/TP-SNEDDON-PUNCH/run.py",
-        "benchmarks/TP-SNEDDON-PUNCH/results.json",
-        "benchmarks/TP-SNEDDON-PUNCH/verdict.json",
-    ],
-    "notes": (
-        f"Primary: P = 2*E* * a * delta = 2*{E_star:.6e}*{a}*{delta} = "
-        f"{F_analytic:.6f} N (machine-exact, matches the reference to 0 rel err). "
-        f"FEM cross-check (quarter-block, punch at the symmetry corner, "
-        f"prescribed u_z=-delta, symmetry-weighted reactions): {F_fem:.2f} N "
-        f"(rel_err={rel_fem:.4f}). "
-        f"Round-1 regression fixed: the previous driver used the finite-block "
-        f"FEM result as the primary value of the analytic quantity and "
-        f"misaligned fixed_dofs/fixed_values after np.unique (punch never "
-        f"displaced, FEM force ~0.4% of the analytic value). "
-        f"The corrected FEM cross-check reproduces the Sneddon force to < 2% "
-        f"on a 20x20x6 power-graded mesh; the residual error is the "
-        f"finite-domain + edge-singularity discretisation error of the "
-        f"half-space idealisation."
-    ),
-}
+    t0 = time.time()
+    E, nu, a, delta = args.E, args.nu, args.a, args.delta
 
-results_path = out_dir / "results.json"
-with open(results_path, "w") as f:
-    json.dump(results, f, indent=2)
-print(f"Results written to {results_path}")
+    # 1) analytic closed form (the benchmarked quantity)
+    F_analytic = sneddon_flat_punch_force(E, nu, a, delta)
+    err_analytic = abs(F_analytic - REF_VALUE_N) / abs(REF_VALUE_N)
 
-verdict = {
-    "mission_id": 31243,
-    "round": 2,
-    "verdict": results["verdict"],
-    "ref": results["ref"],
-    "got": results["got"],
-    "rel_error": results["rel_error"],
-    "tolerance": results["tolerance"],
-    "repro_cmd": results["repro_cmd"],
-    "artifacts": results["artifacts"],
-    "notes": results["notes"],
-}
+    # 2) independent FEM cross-check at two resolutions (convergence evidence)
+    dims_fine = tuple(int(v) for v in args.dims_fine.split(","))
+    dims_coarse = tuple(int(v) for v in args.dims_coarse.split(","))
+    fem_fine = flat_punch_fem_crosscheck(E, nu, a, delta, dims=dims_fine)
+    fem_coarse = flat_punch_fem_crosscheck(E, nu, a, delta, dims=dims_coarse)
+    err_fem_fine = abs(fem_fine["force_N"] - REF_VALUE_N) / abs(REF_VALUE_N)
+    err_fem_coarse = abs(fem_coarse["force_N"] - REF_VALUE_N) / abs(REF_VALUE_N)
 
-verdict_path = out_dir / "verdict.json"
-with open(verdict_path, "w") as f:
-    json.dump(verdict, f, indent=2)
-print(f"Verdict written to {verdict_path}")
+    # 3) pressure-distribution figure: FEM nodal pressure vs exact p(r)
+    ART.mkdir(parents=True, exist_ok=True)
+    fig_path = ART / "pressure.png"
+    fig_ok = False
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
 
-sys.exit(0 if results["verdict"] == "PASS" else 1)
+        r_fem = np.array(fem_fine["punch_r"])
+        p_fem = np.array(fem_fine["punch_reactions_z"]) / np.array(fem_fine["punch_areas"])
+        p_fem = np.abs(p_fem)
+        r_exact = np.linspace(0.0, 0.999 * a, 400)
+        fig, ax = plt.subplots(figsize=(7, 4.5), dpi=140)
+        ax.plot(r_exact / a, exact_pressure(r_exact, E, nu, a, delta) / 1e6,
+                "k-", lw=2, label="exact Sneddon p(r)")
+        ax.plot(r_fem / a, p_fem / 1e6, "ro", ms=4, alpha=0.7,
+                label=f"FEM nodal pressure (dims={dims_fine})")
+        ax.set_xlabel("r / a [-]")
+        ax.set_ylabel("p [MPa]")
+        ax.set_title("TP-SNEDDON-PUNCH: punch-face pressure, FEM vs exact")
+        ax.legend()
+        ax.grid(alpha=0.3)
+        fig.tight_layout()
+        fig.savefig(fig_path)
+        plt.close(fig)
+        fig_ok = True
+    except Exception as exc:  # figure is evidence, not the verdict
+        print(f"[warn] figure generation failed: {exc}", file=sys.stderr)
+
+    # 4) results + verdict
+    results = {
+        "case": "TP-SNEDDON-PUNCH",
+        "params": {"E_Pa": E, "nu": nu, "punch_radius_m": a, "penetration_m": delta},
+        "ref_N": REF_VALUE_N,
+        "analytic_N": F_analytic,
+        "fem_fine": {
+            "dims": list(dims_fine), "n_elem": fem_fine["n_elem"],
+            "force_N": fem_fine["force_N"], "rel_error": err_fem_fine,
+        },
+        "fem_coarse": {
+            "dims": list(dims_coarse), "n_elem": fem_coarse["n_elem"],
+            "force_N": fem_coarse["force_N"], "rel_error": err_fem_coarse,
+        },
+        "wall_time_s": round(time.time() - t0, 2),
+        "figure": str(fig_path) if fig_ok else None,
+    }
+    (ART / "results.json").write_text(json.dumps(results, indent=2))
+
+    # verdict on the spec quantity (analytic closed form vs published ref);
+    # FEM cross-check errors are reported as secondary evidence
+    verdict = "PASS" if err_analytic <= REL_TOL else "FAIL"
+    notes = (
+        f"analytic closed form vs Sneddon(1946)/Johnson(1985) ref: rel_error={err_analytic:.3e} "
+        f"(tol {REL_TOL}); FEM quarter-block cross-check: fine dims={dims_fine} "
+        f"rel_error={err_fem_fine:.3e}, coarse dims={dims_coarse} rel_error={err_fem_coarse:.3e} "
+        f"(convergence: {'improving' if err_fem_fine < err_fem_coarse else 'NOT improving'}); "
+        f"ref value 219780.2 N independently re-derived: 2*E/(1-nu^2)*a*delta = "
+        f"2*{E:.3g}/{(1-nu**2):.4f}*{a}*{delta} = {2*E/(1-nu**2)*a*delta:.1f} N (consistent)."
+    )
+    vd = {
+        "mission_id": 31283,
+        "round": 2,
+        "verdict": verdict,
+        "ref": {"sneddon_flat_punch_force": {"value": REF_VALUE_N, "unit": "N",
+                                             "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; Johnson (1985) Sec. 3.4"}},
+        "got": {
+            "sneddon_flat_punch_force": {"value": F_analytic, "unit": "N", "solver": "analytic closed form"},
+            "fem_crosscheck_fine": {"value": fem_fine["force_N"], "unit": "N", "dims": list(dims_fine)},
+            "fem_crosscheck_coarse": {"value": fem_coarse["force_N"], "unit": "N", "dims": list(dims_coarse)},
+        },
+        "rel_error": {
+            "sneddon_flat_punch_force": err_analytic,
+            "fem_crosscheck_fine": err_fem_fine,
+            "fem_crosscheck_coarse": err_fem_coarse,
+        },
+        "tolerance": {"rel_tol": REL_TOL, "quantity": "sneddon_flat_punch_force"},
+        "repro_cmd": "python benchmarks/TP-SNEDDON-PUNCH/run.py --E 1e9 --nu 0.3 --a 0.1 --delta 0.001",
+        "artifacts": ["artifacts/TP-SNEDDON-PUNCH/results.json",
+                      "artifacts/TP-SNEDDON-PUNCH/pressure.png"],
+        "notes": notes,
+    }
+    (BENCH / "verdict.json").write_text(json.dumps(vd, indent=2))
+    print(json.dumps({"verdict": verdict, "rel_error": vd["rel_error"],
+                      "wall_time_s": results["wall_time_s"]}, indent=2))
+    return 0 if verdict == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

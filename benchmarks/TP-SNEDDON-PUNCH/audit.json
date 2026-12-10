@@ -1,0 +1,48 @@
+{
+  "mission_id": 31308,
+  "round": "R2 independent review of m31283",
+  "verdict": "PASS",
+  "rerun_got": {
+    "sneddon_flat_punch_force": {
+      "value": 219780.2197802198,
+      "unit": "N",
+      "solver": "analytic closed form (module, unmodified)"
+    },
+    "fem_crosscheck_fine": {
+      "value": 215593.25843952107,
+      "unit": "N",
+      "dims": [
+        20,
+        20,
+        6
+      ]
+    },
+    "fem_crosscheck_coarse": {
+      "value": 189476.2032601975,
+      "unit": "N",
+      "dims": [
+        12,
+        12,
+        4
+      ]
+    }
+  },
+  "rel_error": {
+    "sneddon_flat_punch_force": 9.000000816490227e-08,
+    "fem_crosscheck_fine": 0.019050585814731895,
+    "fem_crosscheck_coarse": 0.13788319757558917
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "sneddon_flat_punch_force"
+  },
+  "ref_check": "ref 219780.2 N independently re-derived WITHOUT the repo module: P = 2*E/(1-nu^2)*a*delta = 2*1e9/0.91*0.1*0.001 = 219780.2197802198 N (rel 9.0e-08 vs 219780.2). Second independent route: numerical integration of the exact Sneddon edge-singular pressure p(r)=E*delta/(pi*a*sqrt(1-(r/a)^2)) over the punch face gives 219272.74 N (0.23% low, expected trapezoid bias on the integrable 1/sqrt edge singularity), confirming P=2E*a*delta. Literature: Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260 flat-punch solution; Johnson (1985) Contact Mechanics Sec. 3.4, P = 2a*delta*E/(1-nu^2). Source consistent, no mismatch.",
+  "tamper_check": "git diff origin/main...HEAD touches ONLY benchmarks/TP-SNEDDON-PUNCH/{case.json,run.py,verdict.json}; zero changes under src/ (solver code untouched). case.json diff = suggested_command path fix only (ref value 219780.2 and rel_tol 0.02 unchanged from m31243). run.py computes got from tensorphysics.ice_indentation.analytics.sneddon_flat_punch_force and verification.flat_punch_fem_crosscheck at runtime; REF_VALUE_N=219780.2 is the only hardcoded number and equals the spec ref; no got hardcoding, no tolerance relaxation, no test edits. Rerun of the unmodified repro_cmd reproduces m31283 verdict.json bit-for-bit (all three rel_error values identical).",
+  "evidence": [
+    "benchmarks/TP-SNEDDON-PUNCH/verdict.json (rerun output, mission 31283 config unchanged)",
+    "artifacts/TP-SNEDDON-PUNCH/results.json (rerun, wall_time 46.82 s)",
+    "artifacts/TP-SNEDDON-PUNCH/pressure.png (FEM nodal pressure vs exact p(r))",
+    "git diff origin/main...HEAD --stat (3 files, benchmarks only)"
+  ],
+  "notes": "FEM cross-check is a genuine B-bar quarter-block FEM (graded mesh, symmetry-weighted reactions, sparse solve) in src/tensorphysics/ice_indentation/verification.py, unmodified by the branch. Convergence: coarse 13.79% -> fine 1.91% (improving, consistent with finite-domain + edge-singularity discretisation error). Knowledge-base endpoints (knowledge_base/negative_knowledge_ledger/oss_solutions) returned 404 on this API build; ref verification therefore rests on the two independent derivations above plus the cited literature."
+}
