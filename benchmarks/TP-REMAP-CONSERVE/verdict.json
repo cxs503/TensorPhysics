@@ -1,0 +1,50 @@
+{
+  "mission_id": 31156,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "conservation_rel_defect": {
+      "value": 0.0,
+      "unit": "dimensionless",
+      "source": "Farrell & Maddison (2011), CMAME 200:89-100 (algebraic identity)"
+    },
+    "convergence_order_cell_avg": {
+      "value": 1.0,
+      "unit": "dimensionless",
+      "source": "conservative-remapping convergence theory (1st order)"
+    },
+    "convergence_order_p1": {
+      "value": 2.0,
+      "unit": "dimensionless",
+      "source": "conservative-remapping convergence theory (2nd order)"
+    }
+  },
+  "got": {
+    "conservation_rel_defect": 7.714227967975179e-15,
+    "convergence_order_cell_avg": 1.0510247515373017,
+    "convergence_order_p1": 2.031261997386354
+  },
+  "rel_error": {
+    "conservation_rel_defect": null,
+    "convergence_order_cell_avg": 0.05102475153730168,
+    "convergence_order_p1": 0.01563099869317708
+  },
+  "abs_error": {
+    "conservation_rel_defect": 7.714227967975179e-15,
+    "convergence_order_cell_avg": 0.05102475153730168,
+    "convergence_order_p1": 0.03126199738635416
+  },
+  "tolerance": {
+    "conservation_rel_defect": 1e-09,
+    "order_avg_abs_tol": 0.1,
+    "order_p1_abs_tol": 0.1
+  },
+  "repro_cmd": "python benchmarks/TP-REMAP-CONSERVE/run.py --n_src 32 --n_tgt 48 --seed 7",
+  "artifacts": [
+    "benchmarks/TP-REMAP-CONSERVE/results.json",
+    "benchmarks/TP-REMAP-CONSERVE/verdict.json",
+    "benchmarks/TP-REMAP-CONSERVE/fig_fields.png",
+    "benchmarks/TP-REMAP-CONSERVE/fig_convergence.png"
+  ],
+  "notes": "Conservation: worst-case rel defect over {smooth,hot_spot,thermal_front} x {average,bounded} = 7.714e-15 (ref 0.0, tol 1e-9) -> PASS. Convergence reference = TRUE target cell average by sub-triangle centroid quadrature (m=14); the centroid-value reference used by acceptance.case_convergence adds an O(h^2) reference error that inflates the observed order. cell-average order measured on levels (4,6,8,12,16) = 1.051 (ref 1.0, tol 0.1) -> PASS; P1-bounded order measured on levels (8,16,24,32,48) = 2.031 (ref 2.0, tol 0.1) -> PASS. Fixed uniform target n=64. wall=19.5s."
+}

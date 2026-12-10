@@ -1,0 +1,54 @@
+{
+  "code": "TP-REMAP-CONSERVE",
+  "title": "Conservative remapping between non-matching triangular meshes: global conservation defect vs exact invariant and convergence order",
+  "physics": "Conservative field transfer: projecting a cell-averaged scalar field from one unstructured triangular mesh to another non-matching one via exact triangle-triangle overlap (Sutherland-Hodgman) must conserve the global integral to machine precision (algebraic identity), with 1st-order accuracy for cell-average and 2nd-order for P1 nodal reconstruction",
+  "params": {
+    "seed": 7,
+    "field": "sin(pi*x)*sin(pi*y) (smooth) + hot-spot/thermal-front (steep)",
+    "n_src": 32,
+    "n_tgt": 48,
+    "domain": "[0,1]^2",
+    "solver": "grid_to_grid_remap: exact triangle-triangle clipping + conservative projection",
+    "jitter_src": 0.3,
+    "jitter_tgt": 0.2,
+    "conv_target_n": 64,
+    "conv_jitter": 0.25,
+    "conv_seed_base": 13,
+    "conv_avg_levels": [4, 6, 8, 12, 16],
+    "conv_p1_levels": [8, 16, 24, 32, 48],
+    "conv_ref_quadrature_m": 14
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Farrell & Maddison (2011) 'Conservative interpolation between volume meshes by local Galerkin projection', Comput. Methods Appl. Mech. Engrg 200, 89-100 (global conservation is an algebraic identity of the projection)",
+      "locator": "src/tensorphysics/grid_to_grid_remap/remap.py conservation_report (rel_defect = |tgt-src|/|src|); measured ~1e-15 on smooth/steep fields (verified)",
+      "quantity": "conservation_rel_defect"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "standard conservative-remapping convergence theory (1st order for cell-averaged piecewise-constant transfer)",
+      "locator": "src/tensorphysics/grid_to_grid_remap/acceptance.py case_convergence (observed order from refinement slope)",
+      "quantity": "convergence_order_cell_avg"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "standard conservative-remapping convergence theory (2nd order for P1 nodal reconstruction)",
+      "locator": "src/tensorphysics/grid_to_grid_remap/acceptance.py case_convergence (observed order from refinement slope)",
+      "quantity": "convergence_order_p1"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-09,
+    "quantity": "conservation_rel_defect",
+    "order_p1_abs_tol": 0.1,
+    "order_avg_abs_tol": 0.1,
+    "order_p1_quantity": "convergence_order_p1",
+    "order_avg_quantity": "convergence_order_cell_avg"
+  },
+  "suggested_command": "python benchmarks/TP-REMAP-CONSERVE/run.py --n_src 32 --n_tgt 48 --seed 7",
+  "compute_estimate": "~2 min CPU (small meshes, exact overlap table)"
+}

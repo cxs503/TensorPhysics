@@ -1,0 +1,143 @@
+{
+  "code": "TP-REMAP-CONSERVE",
+  "params": {
+    "n_src": 32,
+    "n_tgt": 48,
+    "seed": 7,
+    "jitter_src": 0.3,
+    "jitter_tgt": 0.2,
+    "conv_target_n": 64,
+    "conv_jitter": 0.25,
+    "conv_seed_base": 13,
+    "quad_m": 14
+  },
+  "conservation": {
+    "fields": {
+      "smooth_sin": {
+        "source_integral": 0.40553835192153587,
+        "average": {
+          "conservation_rel_defect": 4.106478534143538e-16,
+          "target_integral": 0.4055383519215357
+        },
+        "bounded": {
+          "conservation_rel_defect": 0.0,
+          "target_integral": 0.40553835192153587
+        }
+      },
+      "hot_spot": {
+        "source_integral": 0.0027546972514857705,
+        "average": {
+          "conservation_rel_defect": 7.714227967975179e-15,
+          "target_integral": 0.0027546972514857493
+        },
+        "bounded": {
+          "conservation_rel_defect": 1.5743322383622815e-16,
+          "target_integral": 0.002754697251485771
+        }
+      },
+      "thermal_front": {
+        "source_integral": 0.4996554592876355,
+        "average": {
+          "conservation_rel_defect": 9.99889727600708e-16,
+          "target_integral": 0.499655459287635
+        },
+        "bounded": {
+          "conservation_rel_defect": 7.776920103561062e-16,
+          "target_integral": 0.4996554592876351
+        }
+      }
+    },
+    "conservation_rel_defect_max": 7.714227967975179e-15
+  },
+  "convergence": {
+    "target_n": 64,
+    "reference": "true target cell average (sub-triangle centroid quadrature, m=14)",
+    "cell_avg": {
+      "rows": [
+        {
+          "n_src": 4,
+          "h": 0.25,
+          "l2_abs": 0.12439731265901091,
+          "l2_rel": 0.2488299712068986
+        },
+        {
+          "n_src": 6,
+          "h": 0.16666666666666666,
+          "l2_abs": 0.08157280751533266,
+          "l2_rel": 0.1631687928898021
+        },
+        {
+          "n_src": 8,
+          "h": 0.125,
+          "l2_abs": 0.06344198430307066,
+          "l2_rel": 0.12690199482615658
+        },
+        {
+          "n_src": 12,
+          "h": 0.08333333333333333,
+          "l2_abs": 0.041673743593047353,
+          "l2_rel": 0.08335932824181073
+        },
+        {
+          "n_src": 16,
+          "h": 0.0625,
+          "l2_abs": 0.028092523883361118,
+          "l2_rel": 0.056193029894360084
+        }
+      ],
+      "observed_order": 1.0510247515373017
+    },
+    "p1_bounded": {
+      "rows": [
+        {
+          "n_src": 8,
+          "h": 0.125,
+          "l2_abs": 0.050993217089719343,
+          "l2_rel": 0.10200092324311856
+        },
+        {
+          "n_src": 16,
+          "h": 0.0625,
+          "l2_abs": 0.017441877369128143,
+          "l2_rel": 0.034888710622319324
+        },
+        {
+          "n_src": 24,
+          "h": 0.041666666666666664,
+          "l2_abs": 0.007751262961154471,
+          "l2_rel": 0.01550472834351422
+        },
+        {
+          "n_src": 32,
+          "h": 0.03125,
+          "l2_abs": 0.004849333713984199,
+          "l2_rel": 0.009700045303478061
+        },
+        {
+          "n_src": 48,
+          "h": 0.020833333333333332,
+          "l2_abs": 0.0011562583370238332,
+          "l2_rel": 0.0023128452099124668
+        }
+      ],
+      "observed_order": 2.031261997386354
+    }
+  },
+  "got": {
+    "conservation_rel_defect": 7.714227967975179e-15,
+    "convergence_order_cell_avg": 1.0510247515373017,
+    "convergence_order_p1": 2.031261997386354
+  },
+  "ref": {
+    "conservation_rel_defect": 0.0,
+    "convergence_order_cell_avg": 1.0,
+    "convergence_order_p1": 2.0
+  },
+  "pass": {
+    "conservation_rel_defect": true,
+    "convergence_order_cell_avg": true,
+    "convergence_order_p1": true
+  },
+  "verdict": "PASS",
+  "wall_s": 19.56083369255066
+}
