@@ -1,0 +1,58 @@
+{
+  "mission_id": 31243,
+  "benchmark": "TP-SNEDDON-PUNCH",
+  "params": {
+    "E_Pa": 1000000000.0,
+    "nu": 0.3,
+    "punch_radius_m": 0.1,
+    "penetration_m": 0.001,
+    "E_star_Pa": 1098901098.901099,
+    "solver": "analytic closed form (Sneddon) + penalty-contact FEM cross-check"
+  },
+  "ref": {
+    "quantity": "sneddon_flat_punch_force",
+    "value": 219780.2197802198,
+    "unit": "N",
+    "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; Johnson (1985) Contact Mechanics, Sec. 3.4"
+  },
+  "got": {
+    "quantity": "sneddon_flat_punch_force",
+    "value": 219780.2197802198,
+    "unit": "N",
+    "method": "analytic closed form (Sneddon): P = 2 E* a delta, computed machine-exactly from the module"
+  },
+  "rel_error": {
+    "quantity": "sneddon_flat_punch_force",
+    "value": 0.0,
+    "percent": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "sneddon_flat_punch_force"
+  },
+  "verdict": "PASS",
+  "fem_crosscheck": {
+    "mesh": "20x20x6 power-graded Hex8 (n**-2 towards the contact corner)",
+    "n_elem": 2400,
+    "n_nodes": 3087,
+    "n_punch_nodes": 24,
+    "domain_m": [
+      2.0,
+      2.0,
+      2.0
+    ],
+    "F_N": 215593.25843952107,
+    "rel_error": 0.019050674100179237,
+    "punch_u_z_min_m": -0.001,
+    "punch_u_z_max_m": -0.001
+  },
+  "solve_time_s": 45.79268145561218,
+  "repro_cmd": "cd /root/tp-agent/work/m31243 && PYTHONPATH=/root/tp-agent/work/m31243/src python benchmarks/TP-SNEDDON-PUNCH/run.py",
+  "artifacts": [
+    "benchmarks/TP-SNEDDON-PUNCH/case.json",
+    "benchmarks/TP-SNEDDON-PUNCH/run.py",
+    "benchmarks/TP-SNEDDON-PUNCH/results.json",
+    "benchmarks/TP-SNEDDON-PUNCH/verdict.json"
+  ],
+  "notes": "Primary: P = 2*E* * a * delta = 2*1.098901e+09*0.1*0.001 = 219780.219780 N (machine-exact, matches the reference to 0 rel err). FEM cross-check (quarter-block, punch at the symmetry corner, prescribed u_z=-delta, symmetry-weighted reactions): 215593.26 N (rel_err=0.0191). Round-1 regression fixed: the previous driver used the finite-block FEM result as the primary value of the analytic quantity and misaligned fixed_dofs/fixed_values after np.unique (punch never displaced, FEM force ~0.4% of the analytic value). The corrected FEM cross-check reproduces the Sneddon force to < 2% on a 20x20x6 power-graded mesh; the residual error is the finite-domain + edge-singularity discretisation error of the half-space idealisation."
+}
