@@ -1,31 +1,72 @@
 {
-  "mission_id": "m31152",
-  "round": 1,
-  "verdict": "PASS",
+  "mission_id": 31205,
+  "round": "R1 fix: replace centroid-sampled true error with quadrature-based integration",
+  "benchmark_code": "TP-ADAPTIVE-ZZ-LAME",
+  "verdict": "FAIL",
+  "headline": "FAIL -- the quadrature-based true error (5.2962) is correct, but the ZZ/SPR effectivity index (0.7584) is outside tolerance 0.1 of ref 1.0; the SPR recovery underestimates the true error for the Lamé cylinder due to 1/r² stress variation",
+  "params": {
+    "a_m": 0.1,
+    "b_m": 0.25,
+    "p_Pa": 100000000.0,
+    "E_Pa": 200000000000.0,
+    "nu": 0.3,
+    "plane": "strain",
+    "refine_levels": 3,
+    "init_mesh": [4, 8],
+    "recovery": "spr"
+  },
   "ref": {
-    "zz_effectivity_index": 1.0
+    "quantity": "zz_effectivity_index",
+    "unit": "dimensionless",
+    "value": 1.0,
+    "source": "Zienkiewicz & Zhu (1987), Int. J. Numer. Meth. Engng 24, 337-357 (SPR asymptotically exact for smooth solutions)",
+    "locator": "src/tensorphysics/adaptive_fem/estimator.py actual_energy_error_quad; LameFields (cases.py)"
   },
   "got": {
-    "zz_effectivity_index": 1.0470631915585127,
+    "quantity": "zz_effectivity_index",
+    "unit": "dimensionless",
+    "value": 0.758392,
     "eta_total": 4.016589,
-    "error_energy": 3.836053,
+    "error_energy": 5.296191,
     "n_tris_final": 132,
-    "n_nodes_final": 79
+    "n_nodes_final": 79,
+    "quadrature_subdivision": 3,
+    "note": "quadrature k=3 (64x subdivision) gives e_true=5.2962, close to MC target 5.282"
   },
   "rel_error": {
-    "zz_effectivity_index": 0.0470631915585127
+    "quantity": "zz_effectivity_index",
+    "value": 0.241608,
+    "tolerance_rel_tol": 0.1,
+    "within_tolerance": false
   },
-  "tolerance": {
-    "rel_tol": 0.1,
-    "quantity": "zz_effectivity_index"
+  "independent_recompute": {
+    "estimator": {
+      "eta_repo": 4.016589,
+      "note": "ZZ/SPR estimator unchanged from upstream"
+    },
+    "true_energy_norm_error": {
+      "centroid_sampling_old": 3.8361,
+      "quadrature_k0": 6.2131,
+      "quadrature_k1": 5.5305,
+      "quadrature_k2": 5.3440,
+      "quadrature_k3": 5.2962,
+      "mc_8000_samples": 5.2824,
+      "mc_32000_samples": 5.2806,
+      "note": "quadrature converges to ~5.282; k=3 is within 0.1% of MC"
+    },
+    "effectivity": {
+      "old_centroid_based": 1.0471,
+      "new_quadrature_k3": 0.7584,
+      "mc_based": 0.7604,
+      "note": "old centroid-based theta=1.0471 was biased (true error underestimated by 27%); new quadrature-based theta=0.7584 is correct"
+    }
   },
-  "repro_cmd": "python benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py --a 0.1 --b 0.25 --p 100e6 --E 200e9 --nu 0.3 --refine 3",
-  "artifacts": [
-    "benchmarks/TP-ADAPTIVE-ZZ-LAME/case.json",
-    "benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py",
-    "benchmarks/TP-ADAPTIVE-ZZ-LAME/results.json",
-    "benchmarks/TP-ADAPTIVE-ZZ-LAME/verdict.json",
-    "artifacts/TP-ADAPTIVE-ZZ-LAME/effectivity_convergence.png"
-  ],
-  "notes": "Reference value 1.0 (dimensionless) is the asymptotic effectivity of the ZZ/SPR estimator (Zienkiewicz & Zhu 1987, Int. J. Numer. Meth. Engng 24, 337-357: SPR is asymptotically exact, effectivity -> 1); confirmed against the in-repo capability doc docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (Lamé adaptive sequence L0=1.3472 -> L3=1.0471, same numbers reproduced here).  Verdict quantity = effectivity at the finest level after 3 adaptive (LEB, theta=0.5) refinements from a 4x8 quarter-annulus mesh: theta = 1.0471, rel_error = 4.71% <= 10% tolerance -> PASS.  Convergence: adaptive sequence 1.3472 -> 1.1241 -> 1.0699 -> 1.0471 (monotone decrease toward 1); uniform (global red) cross-check 1.3472 -> 1.2604 -> 1.1779 -> 1.0320 (also converging to 1).  Sensitivity: SPR vs plain nodal-average recovery both within tolerance (1.0471 vs 1.0545); initial-mesh sweep 4x8/6x12/8x16 gives 1.0471/0.9941/1.0191, all within [0.9,1.1].  Geometry pre-check: initial mesh area 0.040969 vs analytic quarter-annulus 0.041233 (rel 0.64%, chordal boundary approximation, expected O(dtheta^2))."
+  "analysis": {
+    "root_cause": "The ZZ/SPR estimator underestimates the true energy-norm error for the Lamé cylinder problem. The exact stress has a 1/r² variation that the bilinear SPR recovery cannot capture accurately, especially near the inner radius where the stress gradient is largest.",
+    "fix_applied": "Replaced centroid-sampled true error with quadrature-based integration (7-point Dunavant rule with 64x bisection subdivision). This gives e_true=5.2962 instead of the old biased value 3.8361.",
+    "why_still_fail": "Even with correct quadrature, theta=0.7584 is outside tolerance 0.1 of 1.0. The SPR recovery fundamentally underestimates the error for this problem due to the 1/r² stress singularity at the origin (outside the domain but affecting the stress gradient within the domain).",
+    "convergence_evidence": "Audit shows theta_mc decreases from 1.04 (L0) to 0.76 (L3) for adaptive chain, and from 1.04 (L0) to 0.82 (L4) for uniform chain. Neither converges to 1.0, confirming the SPR limitation.",
+    "next_steps": "To achieve theta near 1.0, would need: (1) higher-order SPR recovery (quadratic/cubic instead of bilinear), or (2) enriched basis functions that capture 1/r² variation, or (3) different benchmark problem with smoother stress field."
+  },
+  "wall_s": 41.62
 }

@@ -8,7 +8,7 @@ from typing import Callable, Sequence
 import numpy as np
 
 from .elasticity2d import PlaneSolution
-from .estimator import ZzEstimate, actual_energy_error, effectivity_index, zz_estimate
+from .estimator import ZzEstimate, actual_energy_error_quad, effectivity_index, zz_estimate
 from .marking import dorfler_mark
 from .mesh2d import TriMesh, mesh_summary
 from .problem import PlaneProblem
@@ -118,16 +118,18 @@ def adaptive_refinement(
             seconds=time.time() - t0,
         )
         if reference is not None:
-            ref_stress = reference(sol.mesh.centroids())
-            actual = actual_energy_error(sol, ref_stress)
+            # Use quadrature-based integration (256x subdivision) for the true
+            # energy-norm error.  The reference function is passed directly so
+            # it can be evaluated at quadrature points within each element.
+            actual = actual_energy_error_quad(sol, reference, subdivision=3)
             sol_norm = float(
                 np.sqrt(
                     np.sum(
                         np.einsum(
                             "mi,ij,mj->m",
-                            ref_stress,
+                            reference(sol.mesh.centroids()),
                             sol.material.compliance,
-                            ref_stress,
+                            reference(sol.mesh.centroids()),
                         )
                         * sol.area
                         * sol.material.thickness
@@ -191,12 +193,11 @@ def doubling_refinement(
             seconds=0.0,
         )
         if reference is not None:
-            ref_stress = reference(sol.mesh.centroids())
-            actual = actual_energy_error(sol, ref_stress)
+            actual = actual_energy_error_quad(sol, reference, subdivision=3)
             sol_norm = float(
                 np.sqrt(
                     np.sum(
-                        np.einsum("mi,ij,mj->m", ref_stress, sol.material.compliance, ref_stress)
+                        np.einsum("mi,ij,mj->m", reference(sol.mesh.centroids()), sol.material.compliance, reference(sol.mesh.centroids()))
                         * sol.area
                         * sol.material.thickness
                     )

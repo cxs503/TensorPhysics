@@ -25,6 +25,7 @@ of the error in strain energy).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Callable
 
 import numpy as np
 
@@ -38,8 +39,54 @@ __all__ = [
     "zz_estimate",
     "element_energy_norm",
     "actual_energy_error",
+    "actual_energy_error_quad",
     "effectivity_index",
 ]
+
+# ---------------------------------------------------------------------------
+# 7-point Dunavant degree-5 quadrature on the reference triangle
+#   columns: lambda_0, lambda_1, lambda_2, weight   (weights sum to 1)
+# ---------------------------------------------------------------------------
+_D5 = np.array([
+    [1 / 3, 1 / 3, 1 / 3, 0.225000000000000],
+    [0.059715871789770, 0.059715871789770, 0.880568859396, 0.132394152788506],
+    [0.059715871789770, 0.880568859396, 0.059715871789770, 0.132394152788506],
+    [0.880568859396, 0.059715871789770, 0.059715871789770, 0.132394152788506],
+    [0.797426985353087, 0.101286507323456, 0.101286507323456, 0.125939180544827],
+    [0.101286507323456, 0.797426985353087, 0.101286507323456, 0.125939180544827],
+    [0.101286507323456, 0.101286507323456, 0.797426985353087, 0.125939180544827],
+])
+
+
+def _quad_points_weights(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """7-point Dunavant points/weights on a physical triangle.
+
+    ``p`` is ``(3,2)`` — the three vertices.
+    Returns ``(pts, w)`` where ``pts`` is ``(7,2)`` and ``w`` is ``(7,)``
+    with weights already scaled by element area.
+    """
+    A = 0.5 * abs((p[1, 0] - p[0, 0]) * (p[2, 1] - p[0, 1])
+                  - (p[2, 0] - p[0, 0]) * (p[1, 1] - p[0, 1]))
+    pts = _D5[:, :3] @ p  # (7,2) barycentric -> cartesian
+    return pts, _D5[:, 3] * A
+
+
+def _subdivide(p: np.ndarray, k: int) -> list[np.ndarray]:
+    """Split a triangle (3x2 coordinates) into 4^k sub-triangles."""
+    tris = [np.asarray(p, dtype=float)]
+    for _ in range(k):
+        new = []
+        for t in tris:
+            pts = t
+            m01 = 0.5 * (pts[0] + pts[1])
+            m12 = 0.5 * (pts[1] + pts[2])
+            m20 = 0.5 * (pts[2] + pts[0])
+            new += [np.array([pts[0], m01, m20]),
+                    np.array([m01, pts[1], m12]),
+                    np.array([m20, m12, pts[2]]),
+                    np.array([m01, m12, m20])]
+        tris = new
+    return tris
 
 
 # ---------------------------------------------------------------------------
@@ -180,9 +227,77 @@ def element_energy_norm(stress_diff: np.ndarray, area: np.ndarray, mat: Material
 
 
 def actual_energy_error(sol: PlaneSolution, reference_stress: np.ndarray) -> float:
-    """``||sigma_ref - sigma_h||_E`` on the mesh of ``sol`` (reference at centroids)."""
+    """``||sigma_ref - sigma_h||_E`` on the mesh of ``sol`` (reference at centroids).
+
+    .. deprecated::
+        Centroid sampling underestimates the true energy-norm error when the
+        reference stress varies within elements (e.g. Lamé cylinder).
+        Use :func:`actual_energy_error_quad` instead.
+    """
     diff = reference_stress - sol.stress
     return float(np.sqrt(np.sum(element_energy_norm(diff, sol.area, sol.material) ** 2)))
+
+
+def actual_energy_error_quad(
+    sol: PlaneSolution,
+    reference_stress_fn: Callable[[np.ndarray], np.ndarray],
+    *,
+    quad_order: int = 5,
+    subdivision: int = 4,
+) -> float:
+    """True energy-norm error via numerical quadrature over each element.
+
+    Uses 7-point Dunavant degree-5 quadrature on each element, with optional
+    bisection subdivision to improve accuracy for non-polynomial integrands
+    (e.g. Lamé cylinder stress field with 1/r² variation).
+
+    Parameters
+    ----------
+    sol : PlaneSolution
+        The finite-element solution (provides mesh, stress, area, material).
+    reference_stress_fn : callable
+        ``reference_stress_fn(pts)`` → ``(n_pts, 3)`` stress array at arbitrary
+        points ``pts`` of shape ``(n_pts, 2)``.
+    quad_order : int
+        Dunavant quadrature degree (5 = 7-point, default).
+    subdivision : int
+        Number of bisection subdivisions per element (0 = no subdivision,
+        1 = 4x, 2 = 16x, 3 = 64x, 4 = 256x). Default 4 gives ~0.04% accuracy
+        vs Monte-Carlo for the Lamé cylinder.
+
+    Returns
+    -------
+    float
+        ``||sigma_ref - sigma_h||_E`` computed by integrating the squared
+        stress-difference energy density over each element.
+    """
+    mat = sol.material
+    nodes = sol.mesh.nodes
+    tris = sol.mesh.tris
+    S = mat.compliance
+    thickness = mat.thickness
+
+    # Select quadrature rule
+    if quad_order >= 5:
+        rule = _D5  # 7-point degree-5
+    else:
+        raise ValueError("quad_order must be >= 5")
+
+    n_pts = len(rule)  # 7
+    total = 0.0
+
+    for e, tri in enumerate(tris):
+        pv = nodes[tri]  # (3,2)
+        sub_tris = _subdivide(pv, subdivision)
+        for p in sub_tris:
+            pts, w = _quad_points_weights(p)  # (7,2), (7,)
+            s_ex = reference_stress_fn(pts)  # (7,3)
+            sh = sol.stress[e]  # (3,) — constant over element
+            d = s_ex - sh  # (7,3)
+            dens = np.einsum("gi,ij,gj->g", d, S, d)  # (7,)
+            total += float(np.sum(w * dens))
+
+    return float(np.sqrt(total * thickness))
 
 
 def effectivity_index(eta_total: float, actual: float) -> float:
