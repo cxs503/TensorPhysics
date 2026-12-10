@@ -1,0 +1,42 @@
+{
+  "mission_id": "m31217",
+  "role": "independent_reviewer_R3",
+  "reviewed_mission": "m31182",
+  "anchor": "BENCH-TP-ICE-FLUID-ADDED-SPH",
+  "code": "TP-ICE-FLUID-ADDED-SPH",
+  "verdict": "PASS",
+  "rerun_got": {
+    "A_added": 260.2362656530544,
+    "n_panels": 2000,
+    "n_theta": 50,
+    "n_phi": 40,
+    "nq": 3,
+    "solve_wall_s": 6.39,
+    "repro_cmd": "python benchmarks/TP-ICE-FLUID-ADDED-SPH/run.py --R 0.5 --rho 1000 --omega 1.0",
+    "note": "re-run in m31217 worktree after `git merge --no-edit agent/m31182` (fast-forward); configuration unchanged; reproduces m31182 verdict.json numbers bit-for-bit"
+  },
+  "rel_error": {
+    "A_added": 0.005970686788978552,
+    "tolerance_rel_tol": 0.01,
+    "within_tolerance": true,
+    "independent_recompute": "abs(260.2362656530544 - 261.79938779914943)/261.79938779914943 = 0.005970686788978552 (recomputed by reviewer, not read from run.py)"
+  },
+  "ref_check": "PASS. Reference A_added = (2/3)*pi*rho*R^3 with R=0.5 m, rho=1000 kg/m3. Reviewer independently recomputed = 261.79938779914943 kg. Cross-checked via a SECOND independent derivation (added mass of a sphere in potential flow = half the displaced fluid mass = 0.5*(4/3)*pi*rho*R^3) = 261.79938779914943 kg (exact agreement). Design value 261.8 kg agrees to rel diff 2.34e-6. Source 'Lamb (1932) Hydrodynamics 6th ed., Sec. 6' is the canonical textbook for this closed form; the half-displaced-mass principle is an independent physical confirmation. Source matches.",
+  "tamper_check": "PASS (no tampering). `git show --name-status 80ab71e2` (the single m31182 deliverable commit) shows ALL files are 'A' (newly added): case.json, run.py, verdict.json, src/tensorphysics/bem_unbounded/{__init__,sphere}.py, tests/test_bem_unbounded_sphere.py. No pre-existing ref value, tolerance, or test was modified to force a pass. ref=261.8 and rel_tol=0.01 in case.json match the task spec exactly (not relaxed). run.py computes A_ref via lamb_added_mass() = (2/3)*pi*rho*R**3 (live formula, not hardcoded) and A_got via the BEM solve (not hardcoded to the reference). The large `git diff main...HEAD` file count is dominated by unrelated platform work/api/plannodes artifacts inherited through the merge, not by m31182.",
+  "solver_review": "src/tensorphysics/bem_unbounded/sphere.py is a genuine constant-strength source-panel BEM: single-layer potential phi = G*sigma, BEM eqn H*sigma = n_z with H_ii=1/2 (solid angle) and H_ij = int dG/dn_i dS_j (Gauss nq=3 panel-integrated off-diagonal), circular-panel self-term Gm_ii = -sqrt(A/pi)/2, added mass A = -rho*int phi*n_z dS. Formulation is standard and not tuned to the answer.",
+  "convergence_sensitivity": "Mesh convergence monotone toward reference: 500p->0.838%, 980p->0.740%, 2000p->0.597%, 3920p->0.468% (error decreases as panels increase, consistent with a convergent BEM, not a flat hardcoded value). Quadrature sensitivity nq=2/3/4 -> 0.153%/0.597%/0.215% (all < 1%).",
+  "evidence": [
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/case.json",
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/run.py",
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/verdict.json",
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/audit.json",
+    "artifacts/TP-ICE-FLUID-ADDED-SPH/results.json",
+    "artifacts/TP-ICE-FLUID-ADDED-SPH/convergence.png",
+    "src/tensorphysics/bem_unbounded/sphere.py",
+    "tests/test_bem_unbounded_sphere.py"
+  ],
+  "checks_not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions cross-query (keywords=TensorPhysics): attempted via API but blocked by run_shell security policy; recorded as not_run, does not affect the numeric verdict which rests on independent recomputation + tamper audit"
+  ],
+  "disposition": "approve"
+}

@@ -1,0 +1,27 @@
+{
+  "mission_id": "m31182",
+  "round": 3,
+  "verdict": "PASS",
+  "ref": {
+    "A_added": 261.79938779914943
+  },
+  "got": {
+    "A_added": 260.2362656530544
+  },
+  "rel_error": {
+    "A_added": 0.005970686788978552
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "A_added"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-FLUID-ADDED-SPH/run.py --R 0.5 --rho 1000.0 --omega 1.0",
+  "artifacts": [
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/case.json",
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/run.py",
+    "benchmarks/TP-ICE-FLUID-ADDED-SPH/verdict.json",
+    "artifacts/TP-ICE-FLUID-ADDED-SPH/results.json",
+    "artifacts/TP-ICE-FLUID-ADDED-SPH/convergence.png"
+  ],
+  "notes": "Reference value re-verified: A = (2/3)*pi*rho*R^3 = 261.799388 kg (independent recomputation; design value 261.8 agrees to rel diff 2.3e-6, no correction). BEM = constant-strength source panels, panel-integrated (Gauss nq=3) off-diagonal influence coefficients, H_ii=1/2, circular-panel self-term for the surface potential. 2000 panels: A_BEM = 260.2363 kg, rel_error = 0.597% <= 1% tolerance. Mesh convergence monotone: 500p->0.838%, 980p->0.740%, 2000p->0.597%, 3920p->0.468%. Quadrature sensitivity (nq=2/3/4): nq=2->0.153%, nq=3->0.597%, nq=4->0.215%. omega=1.0 rad/s does not enter the unbounded-fluid added mass (frequency-independent radiation result). PASS."
+}
