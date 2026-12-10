@@ -83,7 +83,7 @@ from .mesh import (
     quarter_block_mesh,
     surface_nodal_areas,
 )
-from .verification import acceptance_report
+from .verification import acceptance_report, flat_punch_fem_crosscheck
 
 __all__ = [
     # constitutive
@@ -107,4 +107,5 @@ __all__ = [
     "IndentationReference",
     # verification
     "acceptance_report",
+    "flat_punch_fem_crosscheck",
 ]

@@ -38,8 +38,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
+from scipy.sparse.linalg import spsolve
 
-from ..solid_fem.material import J2Material, PlasticState
+from ..solid_fem.material import J2Material, PlasticState, isotropic_elasticity
 
 from .analytics import (
     hertz_force,
@@ -48,11 +49,12 @@ from .analytics import (
     johnson_mean_pressure,
     johnson_validity_ratio,
     reduced_modulus,
+    sneddon_flat_punch_force,
 )
 from .constitutive import shear_yield_stress, tangent_error, uniaxial_stress_response
 from .contact import SphericalIndenter
-from .indentation import simulate_indentation
-from .mesh import quarter_block_mesh
+from .indentation import _Assembler, simulate_indentation
+from .mesh import graded_box_mesh, quarter_block_mesh, surface_nodal_areas
 
 __all__ = [
     "AcceptanceConfig",
@@ -65,6 +67,7 @@ __all__ = [
     "check_ac6",
     "run_indentation_study",
     "run_elastic_hertz_study",
+    "flat_punch_fem_crosscheck",
     "acceptance_report",
 ]
 
@@ -283,6 +286,137 @@ def run_elastic_hertz_study(config: AcceptanceConfig, dims=None) -> dict:
         "relative_error": rel.tolist(),
         "max_relative_error": float(np.max(rel)),
         "contact_area_m2": areas,
+    }
+
+
+def flat_punch_fem_crosscheck(
+    E: float,
+    nu: float,
+    punch_radius: float,
+    delta: float,
+    half_width: float | None = None,
+    height: float | None = None,
+    dims: tuple = (20, 20, 6),
+    power: float = 2.0,
+) -> dict:
+    """Quarter-block linear-elastic FEM for the Sneddon rigid flat punch.
+
+    The punch is a quarter-circle at the symmetry corner ``(0, 0)`` of the
+    block ``[0, half_width] x [0, half_width] x [-height, 0]``; the punch-face
+    nodes carry the prescribed displacement ``u_z = -delta``, the base
+    ``z = -height`` is fixed (``u_z = 0``), the symmetry planes ``x = 0`` /
+    ``y = 0`` are rollers, and the far-field sides are free.  The total force
+    is the symmetry-weighted sum of the ``z``-reactions on the punch face
+    (``4x`` interior, ``2x`` on a symmetry plane, ``1x`` at the corner).
+
+    The mesh is power-graded (``n**-2`` spacing towards the contact corner),
+    which resolves the singular edge pressure ``p(r) ~ 1/sqrt(1-(r/a)^2)``
+    without paying for a uniform half-space mesh.  The Dirichlet dofs are
+    sorted *together* with their values (``np.unique`` alone would scramble
+    the alignment and silently drop the prescribed punch displacement -- the
+    regression that this function guards against).
+
+    Returns a dict with the mesh, the punch-face displacement, the FEM force
+    and the relative error against the Sneddon analytic value.
+    """
+    if half_width is None:
+        half_width = 20.0 * punch_radius
+    if height is None:
+        height = 20.0 * punch_radius
+    if punch_radius <= 0.0 or delta <= 0.0:
+        raise ValueError("punch_radius and delta must be positive")
+
+    mesh = graded_box_mesh(
+        dims=dims, lengths=(half_width, half_width, height),
+        powers=(power, power, power),  # z clusters towards the top (punch face)
+        clusters=("min", "min", "max"),
+        origin=(0.0, 0.0, -height),
+    )
+    C = isotropic_elasticity(E, nu)
+    tol = 1e-9
+
+    # punch-face nodes: z = 0 (top), r <= punch_radius from the corner (0, 0)
+    punch = [
+        i for i in range(mesh.n_nodes)
+        if abs(mesh.nodes[i, 2]) < tol
+        and np.hypot(mesh.nodes[i, 0], mesh.nodes[i, 1]) <= punch_radius * (1 + 1e-6)
+    ]
+    punch = np.array(punch, dtype=int)
+    if punch.size == 0:
+        raise ValueError("no punch-face nodes found -- mesh too coarse for the punch")
+
+    # symmetry multiplicity: 4 interior, 2 on one symmetry plane, 1 at the corner
+    w = np.full(punch.size, 4.0)
+    for k, i in enumerate(punch):
+        x, y = mesh.nodes[i, 0], mesh.nodes[i, 1]
+        if abs(x) < tol and abs(y) < tol:
+            w[k] = 1.0
+        elif abs(x) < tol or abs(y) < tol:
+            w[k] = 2.0
+
+    # Dirichlet dofs: symmetry rollers, fixed base, prescribed punch displacement
+    fixed: list[int] = []
+    vals: list[float] = []
+    for i in range(mesh.n_nodes):
+        x, y, z = mesh.nodes[i]
+        if abs(x) < tol:
+            fixed.append(3 * i + 0); vals.append(0.0)
+        if abs(y) < tol:
+            fixed.append(3 * i + 1); vals.append(0.0)
+        if abs(z - (-height)) < tol:
+            fixed.append(3 * i + 2); vals.append(0.0)
+    for i in punch:
+        fixed.append(3 * i + 2); vals.append(-delta)
+
+    # sort dofs and values together; on a duplicate dof keep the last value
+    # (the punch displacement must win over the base/roller zero)
+    fixed = np.array(fixed, dtype=int)
+    vals = np.array(vals, dtype=float)
+    order = np.argsort(fixed)
+    fixed = fixed[order]; vals = vals[order]
+    uniq, first = np.unique(fixed, return_index=True)
+    last = np.concatenate([first[1:], [len(fixed)]]) - 1
+    fixed = uniq; vals = vals[last]
+
+    # vectorised B-bar assembly + one sparse solve
+    asm = _Assembler(mesh, formulation="bbar")
+    n = mesh.n_dof
+    free = np.setdiff1d(np.arange(n), fixed)
+    u = np.zeros(n)
+    u[fixed] = vals
+    strain = asm.strains(u)
+    stress = np.einsum("...ij,...j->...i", C, strain.reshape(asm.n_elem, asm.ngp, 6))
+    Ct = np.broadcast_to(C, (asm.n_elem, asm.ngp, 6, 6))
+    _f_int, K = asm.internal_force_tangent(stress, Ct)
+    Kff = K[free][:, free].tocsc()
+    rhs = -K[free][:, fixed] @ vals
+    u[free] = spsolve(Kff, rhs)
+
+    rz = (K @ u)[3 * punch + 2]
+    F_quarter = -float(np.sum(rz))
+    F_total = -float(np.sum(rz * w))
+    F_analytic = sneddon_flat_punch_force(E, nu, punch_radius, delta)
+    # per-node pressure on the punch face (reaction / lumped nodal area)
+    _top_ids, _top_areas, _ = surface_nodal_areas(mesh, 2, 0.0, tol)
+    _area_map = {int(i): float(a) for i, a in zip(_top_ids, _top_areas)}
+    punch_areas = np.array([_area_map[int(i)] for i in punch])
+    punch_r = np.array([float(np.hypot(mesh.nodes[i, 0], mesh.nodes[i, 1]))
+                        for i in punch])
+    return {
+        "half_width_m": float(half_width),
+        "height_m": float(height),
+        "dims": tuple(int(d) for d in dims),
+        "n_elem": int(mesh.n_elem),
+        "n_nodes": int(mesh.n_nodes),
+        "n_punch_nodes": int(punch.size),
+        "punch_u_z": u[3 * punch + 2].tolist(),
+        "punch_reactions_z": rz.tolist(),
+        "punch_r": punch_r.tolist(),
+        "punch_areas": punch_areas.tolist(),
+        "force_quarter_N": F_quarter,
+        "force_N": F_total,
+        "force_analytic_N": F_analytic,
+        "relative_error": abs(F_total - F_analytic) / F_analytic,
     }
 
 

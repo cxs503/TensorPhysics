@@ -1,0 +1,28 @@
+{
+  "code": "TP-SNEDDON-PUNCH",
+  "title": "Sneddon rigid flat circular punch on an elastic half-space: contact force vs exact closed form",
+  "physics": "Elastic contact mechanics: the force P = 2 E* a delta (E* = E/(1-nu^2)) required to press a rigid flat circular punch of radius a to penetration delta into an elastic half-space, with the singular edge pressure distribution p(r) ~ 1/sqrt(1-(r/a)^2)",
+  "params": {
+    "nu": 0.3,
+    "E_Pa": 1000000000.0,
+    "solver": "analytic closed form (Sneddon) + penalty-contact FEM cross-check",
+    "geometry": "rigid flat circular punch on elastic half-space",
+    "penetration_m": 0.001,
+    "punch_radius_m": 0.1
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 219780.2,
+      "source": "Sneddon (1946) 'The distribution of stress in the neighbourhood of a crack in an elastic solid', Proc. R. Soc. Lond. A 187, 229-260 (flat-punch solution); also Johnson (1985) 'Contact Mechanics', Sec. 3.4",
+      "locator": "src/tensorphysics/ice_indentation/analytics.py sneddon_flat_punch_force = 2*E* * a * delta; E* = E/(1-nu^2) = 1e9/0.91 = 1.0989e9 Pa -> F = 2*1.0989e9*0.1*0.001 = 2.1978e5 N (computed from the module, machine-exact)",
+      "quantity": "sneddon_flat_punch_force"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "sneddon_flat_punch_force"
+  },
+  "suggested_command": "cd /root/tp-agent/work/m31153 && python benchmarks/TP-SNEDDON-PUNCH/run.py",
+  "compute_estimate": "~1 min CPU (closed form + small FEM cross-check)"
+}
