@@ -1,0 +1,19 @@
+{
+  "mission_id": "m31180",
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "metacentric_height_GM",
+    "value_m": 2.166666666666668,
+    "KB_m": 4.0,
+    "BM_m": 4.166666666666667
+  },
+  "rel_error": 1.5384378701352026e-05,
+  "ref_check": "Reference value 2.1667 m matches independent calculation: KB=T/2=4.0, BM=B^2/(12T)=4.1667, GM=KB+BM-KG=2.1667. Source: Lewis (1988) 'Principles of Naval Architecture', SNAME. Verified against closed-form rectangular waterplane formulas.",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows only initial addition of benchmark files. Reference value and tolerance (0.02) are unchanged from case.json. Computed value is machine-exact closed form, not hardcoded.",
+  "evidence": [
+    "benchmarks/TP-GM-BOXBARGE/results.json",
+    "benchmarks/TP-GM-BOXBARGE/verdict.json",
+    "src/tensorphysics/structural_stability_coupling/gz_curve.py (HullFormData.GM property)",
+    "src/tensorphysics/structural_stability_coupling/stiffness_degradation.py (compute_degradation function)"
+  ]
+}

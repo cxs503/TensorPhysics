@@ -1,0 +1,26 @@
+{
+  "mission_id": "m31157",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "metacentric_height_GM",
+    "value_m": 2.1667,
+    "source": "Lewis (1988) 'Principles of Naval Architecture', SNAME (metacentric radius of a rectangular waterplane BM = I_wp/nabla = B^2/(12T); KB = T/2 for a box)"
+  },
+  "got": {
+    "quantity": "metacentric_height_GM",
+    "value_m": 2.166666666666668,
+    "KB_m": 4.0,
+    "BM_m": 4.166666666666667
+  },
+  "rel_error": 1.5384378701352026e-05,
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "metacentric_height_GM"
+  },
+  "repro_cmd": "python benchmarks/TP-GM-BOXBARGE/run.py --L 100.0 --B 20.0 --T 8.0 --KG 6.0",
+  "artifacts": [
+    "/root/tp-agent/work/m31180/benchmarks/TP-GM-BOXBARGE/results.json"
+  ],
+  "notes": "Box barge GM = KB + BM - KG with rectangular waterplane. BM = B^2/(12T) = 4.1667 m, KB = T/2 = 4.0000 m. Two API paths (HullFormData.GM and compute_degradation) agree: True. Reference: Lewis (1988) 'Principles of Naval Architecture', SNAME (metacentric radius of a rectangular waterplane BM = I_wp/nabla = B^2/(12T); KB = T/2 for a box)"
+}
