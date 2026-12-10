@@ -1,0 +1,37 @@
+{
+  "code": "TP-ADAPTIVE-ZZ-LAME",
+  "title": "Zienkiewicz-Zhu a-posteriori error estimator: effectivity index for the Lame thick-walled cylinder vs asymptotically-exact value",
+  "physics": "2-D plane-strain elasticity: the ZZ/SPR a-posteriori error estimator on the Lame thick-walled cylinder (quarter annulus a=0.1, b=0.25, internal pressure p=100 MPa) has an effectivity index theta = ||eta||/||e_true|| that converges to 1 as the mesh is refined, because the exact Lame solution provides the true energy-norm error",
+  "params": {
+    "nu": 0.3,
+    "a_m": 0.1,
+    "b_m": 0.25,
+    "E_Pa": 200000000000.0,
+    "mesh": "3 refinement levels",
+    "p_Pa": 100000000.0,
+    "plane": "strain",
+    "solver": "FEM T3 (CST) + ZZ/SPR superconvergent patch recovery",
+    "geometry": "quarter annulus, symmetry planes on x=0 and y=0"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Zienkiewicz & Zhu (1987) 'A simple error estimator and adaptive procedure for practical engineering analysis', Int. J. Numer. Meth. Engng 24, 337-357 (SPR estimator is asymptotically exact: effectivity -> 1)",
+      "locator": "src/tensorphysics/adaptive_fem/estimator.py zz_estimate / actual_energy_error; LameFields exact solution (cases.py) supplies the true energy-norm error; theta = ||eta||/||e_true||",
+      "quantity": "zz_effectivity_index"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "zz_effectivity_index"
+  },
+  "suggested_command": "python benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py --a 0.1 --b 0.25 --p 100e6 --E 200e9 --nu 0.3 --refine 3",
+  "compute_estimate": "~2 min CPU (small 2-D T3 FEM + SPR recovery)",
+  "anchor_type": "asymptotic_convergence",
+  "ladder": {
+    "id": "TPHYS-ADAPTIVE-VERIF-LADDER",
+    "layer": "a_posteriori_estimator",
+    "layer_index": 1
+  }
+}

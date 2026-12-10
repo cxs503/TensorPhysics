@@ -1,0 +1,31 @@
+{
+  "mission_id": "m31152",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "zz_effectivity_index": 1.0
+  },
+  "got": {
+    "zz_effectivity_index": 1.0470631915585127,
+    "eta_total": 4.016589,
+    "error_energy": 3.836053,
+    "n_tris_final": 132,
+    "n_nodes_final": 79
+  },
+  "rel_error": {
+    "zz_effectivity_index": 0.0470631915585127
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "zz_effectivity_index"
+  },
+  "repro_cmd": "python benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py --a 0.1 --b 0.25 --p 100e6 --E 200e9 --nu 0.3 --refine 3",
+  "artifacts": [
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/case.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/results.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/verdict.json",
+    "artifacts/TP-ADAPTIVE-ZZ-LAME/effectivity_convergence.png"
+  ],
+  "notes": "Reference value 1.0 (dimensionless) is the asymptotic effectivity of the ZZ/SPR estimator (Zienkiewicz & Zhu 1987, Int. J. Numer. Meth. Engng 24, 337-357: SPR is asymptotically exact, effectivity -> 1); confirmed against the in-repo capability doc docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (Lamé adaptive sequence L0=1.3472 -> L3=1.0471, same numbers reproduced here).  Verdict quantity = effectivity at the finest level after 3 adaptive (LEB, theta=0.5) refinements from a 4x8 quarter-annulus mesh: theta = 1.0471, rel_error = 4.71% <= 10% tolerance -> PASS.  Convergence: adaptive sequence 1.3472 -> 1.1241 -> 1.0699 -> 1.0471 (monotone decrease toward 1); uniform (global red) cross-check 1.3472 -> 1.2604 -> 1.1779 -> 1.0320 (also converging to 1).  Sensitivity: SPR vs plain nodal-average recovery both within tolerance (1.0471 vs 1.0545); initial-mesh sweep 4x8/6x12/8x16 gives 1.0471/0.9941/1.0191, all within [0.9,1.1].  Geometry pre-check: initial mesh area 0.040969 vs analytic quarter-annulus 0.041233 (rel 0.64%, chordal boundary approximation, expected O(dtheta^2))."
+}

@@ -1,0 +1,283 @@
+{
+  "mission_id": 31177,
+  "round": "R1 independent re-check of upstream mission m31152",
+  "benchmark_code": "TP-ADAPTIVE-ZZ-LAME",
+  "verdict": "FAIL",
+  "headline": "FAIL -- the benchmark reproduces bit-exactly but its PASS rests on a biased true-error measure: the independently measured effectivity is 0.7516-0.7606 (rel 0.248-0.239 vs ref 1.0, tolerance 0.1), not the reported 1.0471 (rel 0.047)",
+  "rerun_got": {
+    "quantity": "zz_effectivity_index",
+    "unit": "dimensionless",
+    "value": 1.0470631915585127,
+    "repro_cmd": "python benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py --a 0.1 --b 0.25 --p 100e6 --E 200e9 --nu 0.3 --refine 3",
+    "reproduced_bit_identically_to_committed_results_json": true,
+    "note": "the re-run with the upstream verdict's repro_cmd reproduces the committed results.json field-for-field; only the 'seconds'/'wall_s' timing fields differ",
+    "level_3_mesh": {
+      "n_nodes": 79,
+      "n_tris": 132
+    },
+    "eta_total": 4.0165894517705345,
+    "true_error_as_measured_by_benchmark": 3.836052574622548,
+    "upstream_verdict": "PASS",
+    "upstream_rel_error": 0.0470631915585127
+  },
+  "rel_error": {
+    "quantity": "zz_effectivity_index",
+    "benchmark_definition_centroid_sampled_true_error": 0.047063191558512685,
+    "independent_converged_true_error_range": [
+      0.24839253020825225,
+      0.23936681682085614
+    ],
+    "tolerance_rel_tol": 0.1,
+    "benchmark_value_within_tolerance": true,
+    "independent_value_within_tolerance": false
+  },
+  "independent_recompute": {
+    "estimator": {
+      "eta_repo": 4.0165894517705345,
+      "eta_independent_spr_lstsq": 4.016589451770534,
+      "eta_rel_diff": 2.211275088890679e-16,
+      "note": "the ZZ/SPR estimator re-implemented independently (per-node lstsq SPR, explicit ZZ indicator) reproduces the repo value to ~1e-16: the estimator implementation is NOT the problem"
+    },
+    "true_energy_norm_error_level3": {
+      "benchmark_rule_centroid_sampling": 3.836052574622548,
+      "converged": {
+        "quadrature_16x_subdivision": 5.3439988467430135,
+        "strain_route_16x_subdivision": 5.343998846743013,
+        "monte_carlo_32000_per_element": 5.2805866751471315
+      },
+      "converged_spread_rel": 0.012008546681816399,
+      "not_converged_for_reference": {
+        "quadrature_1x": 6.213091443338306,
+        "quadrature_4x": 5.530485458899459,
+        "monte_carlo_8000_per_element": 5.282434246283802
+      },
+      "benchmark_underestimate_rel": 0.27355560838026294,
+      "note": "the centroid rule underestimates the true energy-norm error; the converged value is the one used for the verdict"
+    },
+    "effectivity_level3": {
+      "benchmark_rule": 1.0470631915585127,
+      "independent_range": [
+        0.7516074697917478,
+        0.7606331831791439
+      ]
+    },
+    "numerical_validity_checks": {
+      "quadrature_rule_self_test_rel_error": 0.00026096938260398154,
+      "quadrature_algebra_identity_residual": 1.4725318588434335e-14,
+      "strain_route_vs_stress_route_rel_diff": 1.6620108745746454e-16,
+      "note": "three independent routes for the true error (stress-field quadrature, strain-field quadrature, Monte-Carlo) plus an exact-algebra identity check and a self-tested quadrature rule"
+    }
+  },
+  "ref_check": "REF=1.0 (dimensionless), source: Zienkiewicz & Zhu (1987) 'A simple error estimator and adaptive procedure for practical engineering analysis', Int. J. Numer. Meth. Engng 24, 337-357 (SPR asymptotically exact -> effectivity -> 1). Independent in-repo source found and cross-checked: docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (mission m9415, campaign node p284w3-n03, commit d6a16316 - predates m31152). Its Lamé adaptive table is machine-parsed and matches this re-run level by level (effectivity match on 9/9 levels; eta 9.0509/6.3640/5.0315/4.0166 and effectivity 1.3472/1.1241/1.0699/1.0471 on levels 0-3), so the upstream numbers are an honest reproduction of an earlier, independent study. BUT the literature claim 'effectivity -> 1' is NOT reproduced when the true energy-norm error is evaluated consistently: with a converged true error the effectivity of the uniform chain runs 0.9968 -> 0.9657 -> 0.9178 -> 0.8098 -> 0.7975 at [64, 256, 1024, 4096, 16384] elements, i.e. it DECREASES and plateaus near 0.8 instead of approaching 1. The benchmark's apparent convergence to 1 is produced by its own 1-point-per-element true-error sampling, which offsets the estimator's own systematic underestimation (the ZZ indicator captures the element-mean stress difference only, not the intra-element stress variation). Verdict on the reference: the citation is genuine and traceable, but the value 1.0 is not comparable with the quantity as measured by this benchmark; the comparison the benchmark claims to have verified does not hold under a consistent measurement.",
+  "tamper_check": "NO fabrication signs found. (1) `git diff adc8bd9c..HEAD` (the whole m31152 range) touches only new files: benchmarks/TP-ADAPTIVE-ZZ-LAME/{case,results,run,verdict}.json, docs/m31152/TP-ADAPTIVE-ZZ-LAME-report.md, generate_tp_adaptive_zz_lame_figure.py, publish_m31152_report.py - src/ and tests/ are untouched, so neither the reference value nor the tolerance could have been edited. (2) case.json keeps rel_tol=0.1 and ref=1.0; the two m31152 commits differ only in the report and the publish script. (3) run.py derives 'got' from the live adaptive run (got_val = adaptive_eff); there is no hard-coded effectivity in the benchmark. (4) the re-run with the upstream repro_cmd reproduces the committed results.json field-for-field except the timing fields. (5) the ZZ/SPR estimator re-implemented independently matches the repo value to ~1e-16. (6) the biased true-error rule is NOT introduced by m31152: the same centroid sampling is used by scripts/run_adaptive_fem_study.py:222 and tests/test_adaptive_fem.py:215 (mission m9415) - m31152 inherited it faithfully. Conclusion: an honest reproduction of a repo-wide measurement convention; the convention is biased, so the PASS it yields is not substantiated. No evidence of a hard-coded got, a relaxed tolerance, a rewritten test or an edited reference.",
+  "failure_mode": {
+    "fail_stage": "ref_check (true-error re-measurement / reference comparability)",
+    "failure_reason": "The 'true' energy-norm error that forms the effectivity index is evaluated with a 1-point-per-element quadrature: the exact Lamé stress is sampled at the element centroid and treated as constant over the element (src/tensorphysics/adaptive_fem/estimator.py::actual_energy_error and its call sites benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py, scripts/run_adaptive_fem_study.py:222, tests/test_adaptive_fem.py:215). On the Lamé cylinder the exact stress varies strongly inside an element (intra-element deviation up to 65.8 MPa at the benchmark's finest level, comparable with the stress itself), so the centroid rule underestimates the integral of (sigma_ex-sigma_h)^T D^-1 (sigma_ex-sigma_h) dA by 27% at level 3 (3.8361 vs 5.2806-5.3440) and by 25-38% along the chains. The effectivity index is therefore inflated: the benchmark reports 1.0471 (rel 0.047, PASS) while the independently measured effectivity is 0.7516-0.7606 (rel 0.248-0.239, FAIL against the 0.1 tolerance). The bias happens to compensate the estimator's own systematic underestimation (the ZZ indicator captures only the element-mean stress difference, not the intra-element stress variation), which is why the product lands on ~1.0 and mimics the literature value. Three independent routes for the true error agree within 1.2%: 7-point Dunavant quadrature (16x subdivision), the same quadrature applied to the strain field (analytic Lamé strain instead of stress), and Monte-Carlo integration; all cross-checked against the exact algebra identity ||s_ex-s_h||^2 = ||s_ex||^2+||s_h||^2-2<s_ex,s_h> (residual 1e-14) and a self-tested quadrature rule (rel 2.6e-04).",
+    "remediation_proposed_not_applied": "(1) evaluate the true error by Gauss quadrature over each element (exact field at the Gauss points) inside actual_energy_error instead of one centroid sample; (2) re-derive the acceptance band - with a consistent true error the effectivity of this indicator plateaus near 0.8 and does not tend to 1, so the reference 1.0 and the repo's [0.8,1.2] band in tests/test_adaptive_fem.py and docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md must be re-justified from the literature or replaced by an independently derived asymptotic value; (3) that change invalidates the published effectivity tables of m9415 and its criterion (d), so it needs its own mission - it was deliberately NOT applied inside this read-only audit (no change to case.json / run.py / verdict.json / src/ / tests/)."
+  },
+  "geometry_check": {
+    "b_over_a": 2.5,
+    "mesh_area_rel_deficit_4x8": 0.006413148855794142,
+    "mesh_area_rel_deficit_24x48": 0.00017847721240925934,
+    "nodes_on_inner_arc": 9,
+    "nodes_on_outer_arc": 9,
+    "lame_A_rel_diff": 0.0,
+    "lame_B_rel_diff": 0.0,
+    "note": "geometry (b/a, arc-node counts, mesh area vs the analytic quarter annulus) and the closed-form Lamé constants A, B were re-derived independently"
+  },
+  "convergence_evidence": {
+    "adaptive_effectivity_benchmark_rule": [
+      1.3472216629675826,
+      1.1241305495012,
+      1.0698767494121006,
+      1.0470631915585127,
+      1.0549664815668998,
+      1.188211844780631,
+      1.0014535973252576,
+      0.9995597580301019,
+      1.1376074897780408
+    ],
+    "adaptive_effectivity_true_error": [
+      0.9967723904008088,
+      0.8096823580013166,
+      0.7604879480663176,
+      0.726263450400576,
+      0.7074513467038753,
+      0.7807544456474528,
+      0.6659671743454638,
+      0.6531981368467339,
+      0.7575554503350644
+    ],
+    "adaptive_effectivity_true_error_mc": [
+      1.0397183950869584,
+      0.8467145284498571,
+      0.7954750850705924,
+      0.7603671459983075,
+      0.7434001214688212,
+      0.8212730789536664,
+      0.6996401839675326,
+      0.6871703651697255,
+      0.7956801469420798
+    ],
+    "uniform_effectivity_benchmark_rule": [
+      1.3472216629675826,
+      1.2604352737603095,
+      1.1778957113735475,
+      1.031994074308822,
+      1.013807089351741
+    ],
+    "uniform_effectivity_true_error": [
+      0.9967723904008088,
+      0.9657467940517329,
+      0.9178188814216073,
+      0.8097682660630713,
+      0.7975137265128237
+    ],
+    "uniform_n_tris": [
+      64,
+      256,
+      1024,
+      4096,
+      16384
+    ],
+    "uniform_true_error": [
+      9.080236038361518,
+      4.827889735320819,
+      2.4878575713517272,
+      1.2595441788288573,
+      0.6325929166718476
+    ]
+  },
+  "independent_source_cross_check": {
+    "source": "docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (mission m9415, commit d6a16316)",
+    "levels": [
+      {
+        "level": 0,
+        "doc_n_tris": 64,
+        "rerun_n_tris": 64,
+        "doc_eta": 9.0509,
+        "rerun_eta": 9.05092858136118,
+        "doc_effectivity": 1.3472,
+        "rerun_effectivity_benchmark_rule": 1.3472216629675826,
+        "effectivity_match": true
+      },
+      {
+        "level": 1,
+        "doc_n_tris": 74,
+        "rerun_n_tris": 74,
+        "doc_eta": 6.364,
+        "rerun_eta": 6.363955782348911,
+        "doc_effectivity": 1.1241,
+        "rerun_effectivity_benchmark_rule": 1.1241305495012,
+        "effectivity_match": true
+      },
+      {
+        "level": 2,
+        "doc_n_tris": 96,
+        "rerun_n_tris": 96,
+        "doc_eta": 5.0315,
+        "rerun_eta": 5.031450626244239,
+        "doc_effectivity": 1.0699,
+        "rerun_effectivity_benchmark_rule": 1.0698767494121006,
+        "effectivity_match": true
+      },
+      {
+        "level": 3,
+        "doc_n_tris": 132,
+        "rerun_n_tris": 132,
+        "doc_eta": 4.0166,
+        "rerun_eta": 4.0165894517705345,
+        "doc_effectivity": 1.0471,
+        "rerun_effectivity_benchmark_rule": 1.0470631915585127,
+        "effectivity_match": true
+      },
+      {
+        "level": 4,
+        "doc_n_tris": 184,
+        "rerun_n_tris": 184,
+        "doc_eta": 3.2303,
+        "rerun_eta": 3.2303259340878108,
+        "doc_effectivity": 1.055,
+        "rerun_effectivity_benchmark_rule": 1.0549664815668998,
+        "effectivity_match": true
+      },
+      {
+        "level": 5,
+        "doc_n_tris": 253,
+        "rerun_n_tris": 253,
+        "doc_eta": 3.0534,
+        "rerun_eta": 3.053398509380017,
+        "doc_effectivity": 1.1882,
+        "rerun_effectivity_benchmark_rule": 1.188211844780631,
+        "effectivity_match": true
+      },
+      {
+        "level": 6,
+        "doc_n_tris": 319,
+        "rerun_n_tris": 319,
+        "doc_eta": 2.2617,
+        "rerun_eta": 2.2616601181179266,
+        "doc_effectivity": 1.0015,
+        "rerun_effectivity_benchmark_rule": 1.0014535973252576,
+        "effectivity_match": true
+      },
+      {
+        "level": 7,
+        "doc_n_tris": 481,
+        "rerun_n_tris": 481,
+        "doc_eta": 1.8036,
+        "rerun_eta": 1.8035876188488322,
+        "doc_effectivity": 0.9996,
+        "rerun_effectivity_benchmark_rule": 0.9995597580301019,
+        "effectivity_match": true
+      },
+      {
+        "level": 8,
+        "doc_n_tris": 680,
+        "rerun_n_tris": 680,
+        "doc_eta": 1.7937,
+        "rerun_eta": 1.793680564658901,
+        "doc_effectivity": 1.1376,
+        "rerun_effectivity_benchmark_rule": 1.1376074897780408,
+        "effectivity_match": true
+      }
+    ],
+    "doc_uniform_convention": "the doc's uniform Lamé chain uses structured n x 2n grids (2x4/4x8/8x16/16x32), the benchmark's uniform chain uses red-green doubling, so only the adaptive chain is directly comparable",
+    "doc_uniform_effectivity": [
+      1.3472,
+      1.1868,
+      1.1282,
+      1.0035
+    ]
+  },
+  "ecosystem_friction": [
+    "knowledge search engine 127.0.0.1:8021 offline -> GET /api/v1/tensor/knowledge/search returns {available: false, reason: engine_offline}; the in-repo doc docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (m9415) was used as the independent source instead",
+    "no TensorPhysics capability for the adaptive_fem / ZZ estimator in the capability ledger (GET /api/v1/tensor/capabilities?repo=TensorPhysics -> count=1, only thermo.heat.q4_steady_conduction): this capability is not registered in the 台账",
+    "negative_knowledge_ledger has no prior entry for this domain (one generic TensorPlatform entry only); GET /api/v1/knowledge/search (sediment store) returns 0 items for 'TensorPhysics'",
+    "artifacts/ is git-ignored by policy, so the upstream figure exists only in the m31152 worktree; this audit keeps its own artifacts under artifacts/TP-ADAPTIVE-ZZ-LAME/ (local-only) and its evidence JSONs under benchmarks/TP-ADAPTIVE-ZZ-LAME/ (committed)"
+  ],
+  "evidence": [
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/case.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/run.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/results.json (re-run of the upstream repro_cmd)",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/verdict.json (upstream m31152)",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_independent.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_independent.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_trueerror_dissection.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_trueerror_dissection.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_effectivity_convergence.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit_effectivity_convergence.json",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/build_audit.py",
+    "benchmarks/TP-ADAPTIVE-ZZ-LAME/audit.json",
+    "docs/m31177/TP-ADAPTIVE-ZZ-LAME-audit.md",
+    "artifacts/TP-ADAPTIVE-ZZ-LAME/audit_effectivity_convergence.png",
+    "docs/ADAPTIVE_FEM_ZZ_HREFINEMENT.md (independent in-repo reference, m9415)"
+  ],
+  "published_report": {
+    "report_id": 30240,
+    "mission_id": 31177,
+    "title": "FAIL audit: TP-ADAPTIVE-ZZ-LAME ZZ/SPR effectivity index independent re-check (m31177)",
+    "summary": "FAIL -- the benchmark reproduces bit-exactly but its PASS rests on a biased true-error measure: the independently measured effectivity is 0.7516-0.7606 (rel 0.248-0.239 vs ref 1.0, tolerance 0.1), not the reported 1.0471 (rel 0.047)",
+    "payload_bytes": 152042
+  }
+}
