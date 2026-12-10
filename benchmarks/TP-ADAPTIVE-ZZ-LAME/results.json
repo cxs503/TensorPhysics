@@ -24,18 +24,18 @@
   "got": {
     "quantity": "zz_effectivity_index",
     "unit": "dimensionless",
-    "value": 1.0470631915585127,
+    "value": 0.7583921235949858,
     "eta_total": 4.0165894517705345,
-    "error_energy": 3.836052574622548,
+    "error_energy": 5.296190884381557,
     "n_tris_final": 132,
     "n_nodes_final": 79
   },
-  "rel_error": 0.047063191558512685,
+  "rel_error": 0.24160787640501424,
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "zz_effectivity_index"
   },
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "adaptive_sequence": [
     {
       "level": 0,
@@ -47,11 +47,11 @@
       "min_angle_deg": 26.33004399468402,
       "area": 0.040968967623386934,
       "n_marked": 5,
-      "seconds": 0.008549213409423828,
-      "error_energy": 6.71821781830936,
-      "error_rel": 0.18970589987913256,
+      "seconds": 0.4579277038574219,
+      "error_energy": 8.73134896710247,
+      "error_rel": 0.2465517578856559,
       "solution_norm": 35.41385809608316,
-      "effectivity": 1.3472216629675826
+      "effectivity": 1.0366014020814889
     },
     {
       "level": 1,
@@ -63,11 +63,11 @@
       "min_angle_deg": 26.330043994684004,
       "area": 0.040968967623386934,
       "n_marked": 11,
-      "seconds": 0.0060541629791259766,
-      "error_energy": 5.661224832981125,
-      "error_rel": 0.15917578745360964,
+      "seconds": 0.5662920475006104,
+      "error_energy": 7.542432219418631,
+      "error_rel": 0.21206940604922625,
       "solution_norm": 35.56586666568895,
-      "effectivity": 1.1241305495012
+      "effectivity": 0.8437537915109622
     },
     {
       "level": 2,
@@ -79,11 +79,11 @@
       "min_angle_deg": 26.330043994684004,
       "area": 0.04096896762338692,
       "n_marked": 21,
-      "seconds": 0.007236003875732422,
-      "error_energy": 4.7028320122005,
-      "error_rel": 0.13162071517871388,
+      "seconds": 0.7254059314727783,
+      "error_energy": 6.345995822290455,
+      "error_rel": 0.17760883367385516,
       "solution_norm": 35.73018126983295,
-      "effectivity": 1.0698767494121006
+      "effectivity": 0.7928543867884619
     },
     {
       "level": 3,
@@ -95,11 +95,11 @@
       "min_angle_deg": 26.330043994683987,
       "area": 0.040968967623386934,
       "n_marked": 0,
-      "seconds": 0.0070879459381103516,
-      "error_energy": 3.836052574622548,
-      "error_rel": 0.10701132160649329,
+      "seconds": 0.9518947601318359,
+      "error_energy": 5.296190884381557,
+      "error_rel": 0.14774364401762638,
       "solution_norm": 35.84716567400829,
-      "effectivity": 1.0470631915585127
+      "effectivity": 0.7583921235949858
     }
   ],
   "uniform_sequence": [
@@ -113,11 +113,11 @@
       "min_angle_deg": 26.33004399468402,
       "area": 0.040968967623386934,
       "n_marked": 64,
-      "seconds": 0.005482196807861328,
-      "error_energy": 6.71821781830936,
-      "error_rel": 0.18970589987913256,
+      "seconds": 0.45569324493408203,
+      "error_energy": 8.73134896710247,
+      "error_rel": 0.2465517578856559,
       "solution_norm": 35.41385809608316,
-      "effectivity": 1.3472216629675826
+      "effectivity": 1.0366014020814889
     },
     {
       "level": 1,
@@ -129,11 +129,11 @@
       "min_angle_deg": 26.182035282503524,
       "area": 0.04116719893841545,
       "n_marked": 256,
-      "seconds": 0.010300636291503906,
-      "error_energy": 3.699134045980372,
-      "error_rel": 0.10326629415709879,
+      "seconds": 1.81368088722229,
+      "error_energy": 4.666375934087297,
+      "error_rel": 0.13026815029336256,
       "solution_norm": 35.82131106934938,
-      "effectivity": 1.2604352737603093
+      "effectivity": 0.9991734699003199
     },
     {
       "level": 2,
@@ -145,11 +145,11 @@
       "min_angle_deg": 26.067765291646502,
       "area": 0.04121684643503114,
       "n_marked": 1024,
-      "seconds": 0.031054019927978516,
-      "error_energy": 1.9385439909715236,
-      "error_rel": 0.053958101375305045,
+      "seconds": 7.189548492431641,
+      "error_energy": 2.4097243395892254,
+      "error_rel": 0.06707309754520058,
       "solution_norm": 35.92683844614917,
-      "effectivity": 1.1778957113735475
+      "effectivity": 0.9475783664381959
     },
     {
       "level": 3,
@@ -161,38 +161,38 @@
       "min_angle_deg": 26.000153929794386,
       "area": 0.041229263918492645,
       "n_marked": 0,
-      "seconds": 0.12403225898742676,
-      "error_energy": 0.9883185680142423,
-      "error_rel": 0.02748884482934598,
+      "seconds": 29.41819953918457,
+      "error_energy": 1.2209847507366403,
+      "error_rel": 0.03396016369441873,
       "solution_norm": 35.95344126498737,
-      "effectivity": 1.031994074308822
+      "effectivity": 0.8353412318251582
     }
   ],
   "sensitivity_recovery": {
     "spr": {
-      "final_effectivity": 1.0470631915585127,
+      "final_effectivity": 0.7583921235949858,
       "final_n_tris": 132,
       "final_n_nodes": 79
     },
     "average": {
-      "final_effectivity": 1.0544502680120227,
+      "final_effectivity": 0.7315894836448,
       "final_n_tris": 165,
       "final_n_nodes": 98
     }
   },
   "sensitivity_init_mesh": {
     "4x8": {
-      "final_effectivity": 1.0470631915585127,
+      "final_effectivity": 0.7583921235949858,
       "final_n_tris": 132,
       "final_n_nodes": 79
     },
     "6x12": {
-      "final_effectivity": 0.9941250592242039,
+      "final_effectivity": 0.724264883860286,
       "final_n_tris": 302,
       "final_n_nodes": 171
     },
     "8x16": {
-      "final_effectivity": 1.019130427868859,
+      "final_effectivity": 0.7382403608570437,
       "final_n_tris": 485,
       "final_n_nodes": 268
     }
@@ -202,5 +202,5 @@
     "area_mesh_m2": 0.040968967623386934,
     "area_rel_error": 0.006413148855794142
   },
-  "wall_s": 0.2191612720489502
+  "wall_s": 41.621906757354736
 }
