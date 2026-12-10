@@ -1,0 +1,32 @@
+{
+  "benchmark": "TP-GM-BOXBARGE",
+  "params": {
+    "L_m": 100.0,
+    "B_m": 20.0,
+    "T_m": 8.0,
+    "KG_m": 6.0,
+    "Cb": 1.0
+  },
+  "computed": {
+    "KB_m": 4.0,
+    "BM_m": 4.166666666666667,
+    "GM_m": 2.166666666666668,
+    "I_wp_m4": 66666.66666666667,
+    "nabla_m3": 16000.0
+  },
+  "api_consistency": {
+    "HullFormData.GM": 2.166666666666668,
+    "compute_degradation.GM_intact": 2.166666666666668,
+    "match": true
+  },
+  "reference": {
+    "GM_m": 2.1667,
+    "source": "Lewis (1988) 'Principles of Naval Architecture', SNAME (metacentric radius of a rectangular waterplane BM = I_wp/nabla = B^2/(12T); KB = T/2 for a box)"
+  },
+  "error": {
+    "rel_error": 1.5384378701352026e-05,
+    "tolerance": 0.02,
+    "passed": true
+  },
+  "verdict": "PASS"
+}

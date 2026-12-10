@@ -1,0 +1,27 @@
+{
+  "code": "TP-GM-BOXBARGE",
+  "title": "Metacentric height of a box-shaped barge: BM = B^2/(12T) and GM = KB + BM - KG vs exact rectangular-waterplane closed form",
+  "physics": "Intact stability: for a box-shaped barge (rectangular waterplane) the metacentric radius BM = I_wp/nabla = B^2/(12T) and the metacentric height GM = KB + BM - KG (KB = T/2 for a box) are exact closed forms of the hull geometry",
+  "params": {
+    "Cb": 1.0,
+    "B_m": 20.0,
+    "L_m": 100.0,
+    "T_m": 8.0,
+    "KG_m": 6.0,
+    "solver": "structural_stability_coupling: BM = I_wp/nabla, GM = KB + BM - KG (intact, undegraded)",
+    "geometry": "box barge (rectangular waterplane, wall-sided)"
+  },
+  "ref": {
+    "unit": "m",
+    "value": 2.1667,
+    "source": "Lewis (1988) 'Principles of Naval Architecture', SNAME (metacentric radius of a rectangular waterplane BM = I_wp/nabla = B^2/(12T); KB = T/2 for a box)",
+    "locator": "src/tensorphysics/structural_stability_coupling/stiffness_degradation.py (BM = I_wp/nabla, GM = KB + BM - KG); for L=100, B=20, T=8: I_wp = L*B^3/12 = 6.6667e4 m4, nabla = L*B*T = 1.6e4 m3, BM = 4.1667 m, KB = 4 m, GM = 4 + 4.1667 - 6 = 2.1667 m (computed from the module, machine-exact)",
+    "quantity": "metacentric_height_GM"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "metacentric_height_GM"
+  },
+  "suggested_command": "python benchmarks/TP-GM-BOXBARGE/run.py --L 100 --B 20 --T 8 --KG 6",
+  "compute_estimate": "~1 min CPU (closed form)"
+}
