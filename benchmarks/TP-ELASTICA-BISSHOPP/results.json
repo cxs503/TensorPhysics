@@ -1,0 +1,117 @@
+{
+  "code": "TP-ELASTICA-BISSHOPP",
+  "theta_B": 1.0,
+  "L": 1.0,
+  "EI": 1.0,
+  "ref_source": "Bisshopp & Drucker (1945), Large deflection of cantilever beams, Q. Appl. Math. 3, 272-275, Table 1 (theta_B = 1.0)",
+  "ref_audit": {
+    "P_norm": {
+      "design": 3.087002984429852,
+      "independent_mpmath": 3.0870029844336586,
+      "rel_diff": 1.233148372721063e-12,
+      "design_ok": true
+    },
+    "delta_over_L": {
+      "design": 0.6103717989245923,
+      "independent_mpmath": 0.6103717989247355,
+      "rel_diff": 2.346418534227513e-13,
+      "design_ok": true
+    }
+  },
+  "ref": {
+    "P_norm": 3.0870029844336586,
+    "delta_over_L": 0.6103717989247355
+  },
+  "exact": {
+    "P": 3.087002984429852,
+    "P_norm": 3.087002984429852,
+    "delta_over_L": 0.6103717989245923,
+    "x_tip": 0.7383564037822067,
+    "y_tip": 0.6103717989245923
+  },
+  "fem": {
+    "10": {
+      "n_elem": 10,
+      "tip_deflection": 0.6634378762805986,
+      "delta_over_L": 0.6634378762805986,
+      "converged": true,
+      "iterations": 6,
+      "strain_energy": 0.7491130675759008,
+      "external_work": 2.048034704062011
+    },
+    "20": {
+      "n_elem": 20,
+      "tip_deflection": 0.6374560950657598,
+      "delta_over_L": 0.6374560950657598,
+      "converged": true,
+      "iterations": 6,
+      "strain_energy": 0.7324905037687878,
+      "external_work": 1.967828867911
+    },
+    "40": {
+      "n_elem": 40,
+      "tip_deflection": 0.6240489042903814,
+      "delta_over_L": 0.6240489042903814,
+      "converged": true,
+      "iterations": 6,
+      "strain_energy": 0.7232560516934293,
+      "external_work": 1.9264408299745863
+    },
+    "80": {
+      "n_elem": 80,
+      "tip_deflection": 0.6172437285073195,
+      "delta_over_L": 0.6172437285073195,
+      "converged": true,
+      "iterations": 6,
+      "strain_energy": 0.7184072861025415,
+      "external_work": 1.9054332320227043
+    }
+  },
+  "got": {
+    "delta_over_L_n10": 0.6634378762805986,
+    "delta_over_L_n20": 0.6374560950657598,
+    "delta_over_L_n40": 0.6240489042903814,
+    "delta_over_L_n80": 0.6172437285073195,
+    "P_norm": 3.087002984429852
+  },
+  "rel_error": {
+    "delta_over_L_n10": 0.08694057859381318,
+    "delta_over_L_n20": 0.04437343958016663,
+    "delta_over_L_n40": 0.022407826491558532,
+    "delta_over_L_n80": 0.011258596145316591,
+    "P_norm": 1.2331483727195423e-12
+  },
+  "convergence": [
+    {
+      "n_from": 10,
+      "n_to": 20,
+      "err_from": 0.053066077355863106,
+      "err_to": 0.027084296141024367,
+      "order": 0.970333309733439
+    },
+    {
+      "n_from": 20,
+      "n_to": 40,
+      "err_from": 0.027084296141024367,
+      "err_to": 0.013677105365645925,
+      "order": 0.9856936696389349
+    },
+    {
+      "n_from": 40,
+      "n_to": 80,
+      "err_from": 0.013677105365645925,
+      "err_to": 0.00687192958258398,
+      "order": 0.9929757710988243
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "tip deflection delta/L"
+  },
+  "n_elem_list": [
+    10,
+    20,
+    40,
+    80
+  ]
+}

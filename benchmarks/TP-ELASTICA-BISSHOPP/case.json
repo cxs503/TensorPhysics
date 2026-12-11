@@ -1,0 +1,33 @@
+{
+  "code": "TP-ELASTICA-BISSHOPP",
+  "title": "Cantilever beam large deflection (elastica): discrete-link FEM tip deflection vs Bisshopp-Drucker exact elliptic-integral solution",
+  "physics": "A slender cantilever (length L, flexural rigidity EI) clamped horizontally carries a vertical end load P; for large deflection the exact tip displacement is given by the elliptic-integral elastica (Bisshopp & Drucker 1945), and the discrete-link FEM must converge to it as the number of links increases.",
+  "params": {
+    "L": 1.0,
+    "EI": 1.0,
+    "n_elem": [10, 20, 40, 80],
+    "theta_B": 1.0
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 3.087002984429852,
+      "source": "Bisshopp & Drucker (1945), Large deflection of cantilever beams, Q. Appl. Math. 3, 272-275",
+      "locator": "Table 1 (theta_B = 1.0); exact elliptic integral K(k), E(k)",
+      "quantity": "normalised end load P_norm = P L^2 / EI at theta_B = 1.0"
+    },
+    {
+      "unit": "-",
+      "value": 0.6103717989245923,
+      "source": "Bisshopp & Drucker (1945), Q. Appl. Math. 3, 272-275",
+      "locator": "Table 1 (theta_B = 1.0)",
+      "quantity": "normalised tip deflection delta/L at theta_B = 1.0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "tip deflection delta/L"
+  },
+  "suggested_command": "python benchmarks/TP-ELASTICA-BISSHOPP/run.py --theta_B 1.0 --n_elem 40",
+  "compute_estimate": "~0.5 min CPU"
+}
