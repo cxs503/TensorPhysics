@@ -1,0 +1,30 @@
+{
+  "mission_id": "m31446",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "surface_thermal_stress_Pa": 6716417.910447762
+  },
+  "got": {
+    "surface_thermal_stress_Pa": 6647703.635375957
+  },
+  "rel_error": {
+    "surface_thermal_stress": 0.010230792066246571
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "surface thermal stress"
+  },
+  "repro_cmd": "python benchmarks/TP-THERMALSTRESS-ICE/run.py --E 9e+09 --nu 0.33 --alpha 5e-05 --dT 10 --nz 100",
+  "artifacts": [
+    "benchmarks/TP-THERMALSTRESS-ICE/case.json",
+    "benchmarks/TP-THERMALSTRESS-ICE/run.py",
+    "benchmarks/TP-THERMALSTRESS-ICE/results.json",
+    "benchmarks/TP-THERMALSTRESS-ICE/verdict.json",
+    "benchmarks/TP-THERMALSTRESS-ICE/audit.json",
+    "benchmarks/TP-THERMALSTRESS-ICE/fig_stress_profile.png",
+    "benchmarks/TP-THERMALSTRESS-ICE/fig_surface_convergence.png",
+    "benchmarks/TP-THERMALSTRESS-ICE/fig_nz_convergence.png"
+  ],
+  "notes": "Reference re-verified before running (step 0): sigma = E*alpha_T*dT/(1-nu) = 6716417.910448 Pa, exact match with the design value 6716417.910448 Pa (Timoshenko & Goodier 1970, Ch. 13) -- no correction needed. Solver under test = IceThermalConduction (1-D Crank-Nicolson, surface Dirichlet -10 degC, insulated bottom) + ThermalStressSolver (plane-strain formula). At t=60 s (penetration depth 0.0081 m << H=1 m) the surface stress is 6647703.635 Pa, rel_error=0.0102 <= 0.05 -> PASS. Closed-form profile check: max pointwise rel error 0.00e+00 (self-consistent implementation); net force -3.64e-12 Pa*m (self-equilibrating). Independent semi-infinite analytical estimate 6654968.145 Pa, rel_err_vs_an=0.0011. Sensitivity: (1) nz 50/100/200 -> surface stress 6.6277, 6.6477, 6.6492 MPa (converged); (2) t 30/60/120/300 s -> surface stress 6.6825, 6.6477, 6.6247, 6.5762 MPa monotonically approaches the classical value as t->0 (early-time limit confirmed)."
+}

@@ -1,0 +1,28 @@
+{
+  "code": "TP-THERMALSTRESS-ICE",
+  "title": "Thermal stress in a cooling ice sheet: plane-strain stress profile vs closed form sigma = -E alpha_T (T - <T>)/(1 - nu)",
+  "physics": "An ice sheet (thickness H, Young's modulus E, Poisson ratio nu, thermal expansion alpha_T) cooled from the surface develops a plane-strain thermal stress profile sigma(z) = -E alpha_T (T(z) - <T>)/(1 - nu); the numerical profile must match the closed form and the surface stress must equal the classical constrained-plate value.",
+  "params": {
+    "E": 9000000000.0,
+    "H": 1.0,
+    "dT": 10.0,
+    "nu": 0.33,
+    "nz": 100,
+    "alpha_T": 5e-05
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 6716417.910447762,
+      "source": "Timoshenko & Goodier (1970), Theory of Elasticity; plane-strain constrained thermal stress",
+      "locator": "Ch. 13, thermal stress; sigma = E alpha_T dT/(1 - nu)",
+      "quantity": "surface thermal stress sigma_surface = E alpha_T dT/(1 - nu) for a uniform cooling step"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "surface thermal stress"
+  },
+  "suggested_command": "python benchmarks/TP-THERMALSTRESS-ICE/run.py --E 9e9 --nu 0.33 --alpha 50e-6 --dT 10 --nz 100",
+  "compute_estimate": "~0.2 min CPU"
+}

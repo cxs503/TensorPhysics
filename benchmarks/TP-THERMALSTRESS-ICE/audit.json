@@ -1,0 +1,37 @@
+{
+  "mission_id": "m31453",
+  "round": "R1-independent-review",
+  "case": "TP-THERMALSTRESS-ICE",
+  "verdict": "PASS",
+  "rerun_got": {
+    "surface_thermal_stress_Pa": 6647703.635375957,
+    "repro_cmd": "python benchmarks/TP-THERMALSTRESS-ICE/run.py --E 9e+09 --nu 0.33 --alpha 5e-05 --dT 10 --nz 100",
+    "reproduced": true,
+    "note": "re-run on m31453 worktree after fast-forward merge of agent/m31446; output identical to m31446 verdict.json (ref=6716417.910448, got=6647703.635376, rel_err=0.010231, wall 1.26 s)"
+  },
+  "rel_error": {
+    "surface_thermal_stress": 0.010230792066246571,
+    "tolerance": 0.05,
+    "within_tolerance": true
+  },
+  "ref_check": "PASS. ref=6716417.910447762 Pa re-derived independently as E*alpha_T*dT/(1-nu)=9e9*50e-6*10/(1-0.33) (exact match, no hand-copy). Formula independently re-derived from first principles: biaxially constrained / plane-strain body (eps_x=eps_y=0, sigma_z=0, sigma_x=sigma_y) cooled by dT gives sigma=E*alpha_T*dT/(1-nu) via the thermoelastic constitutive law. Cited source Timoshenko & Goodier (1970) Theory of Elasticity Ch.13 is the standard reference for this result; case.json ref value and rel_tol=0.05 match the task spec exactly.",
+  "tamper_check": "PASS. git diff of m31446 commit 2e835f72 vs parent: 11 files, all NEW (benchmark dir, docs/m31446, tests, publish script); 0 files under src/ modified (solver IceThermalConduction/ThermalStressSolver untouched); case.json ref value and tolerance introduced at design value, never altered; got is computed at runtime from the solver (sigma[0] of thermal_stress_profile), not hardcoded; closed-form profile check is a self-consistency check (max pointwise rel err 0.0), the external anchor is the classical reference.",
+  "independent_verification": {
+    "method": "from-scratch explicit FTCS 1-D heat solver (nz=2001, dt=4.56e-2 s, stability-limited), different scheme from the Crank-Nicolson solver under test; surface stress from sigma(0)=-E*alpha_T/(1-nu)*(T(0)-<T>)",
+    "ftcs_sigma_surface_Pa": 6654944.8126,
+    "ftcs_T_avg_degC": -0.091527,
+    "rel_err_ftcs_vs_solver": 0.001089,
+    "semi_infinite_analytical_Pa": 6654968.144642679,
+    "rel_err_solver_vs_analytical": 0.0010915918917763752,
+    "conclusion": "solver agrees with two independent estimates to ~0.11%; the 1.02% gap vs the classical value is a physical finite-time effect (thickness-averaged temperature <T> drops ~0.099 degC below initial at t=60 s, penetration depth 0.0081 m << H=1 m), not a numerical error. Early-time limit t->0 recovers the classical value, as the benchmark documents."
+  },
+  "regression_test": "pytest tests/test_benchmark_tp_thermalstress_ice.py: 4 passed",
+  "evidence": [
+    "benchmarks/TP-THERMALSTRESS-ICE/results.json (machine-generated, re-run on m31453)",
+    "benchmarks/TP-THERMALSTRESS-ICE/verdict.json (m31446, reproduced exactly)",
+    "independent FTCS re-solve (this audit, /tmp/indep_verify.py logic, 2001 nodes)",
+    "independent semi-infinite analytical estimate 6654968.14 Pa",
+    "first-principles derivation of sigma=E*alpha_T*dT/(1-nu)",
+    "git diff 2e835f72^..2e835f72 (tamper check: 0 src/ changes)"
+  ]
+}
