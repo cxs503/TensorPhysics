@@ -1,0 +1,38 @@
+{
+  "code": "TP-MOVINGLOAD-FRYBA",
+  "title": "Moving point load on a simply-supported beam: modal Newmark response vs Fryba closed-form modal series at critical speed",
+  "physics": "A point force P traverses a simply-supported Euler-Bernoulli beam at constant speed V; the classical Fryba (1972) modal series gives the exact midspan response, and the dynamic amplification factor at the critical speed V_cr = omega_1 L/pi approaches ~1.5, which the numerical Newmark solver must reproduce.",
+  "params": {
+    "L": 150.0,
+    "P": 5000000.0,
+    "V": "V_cr",
+    "EI": 3780000000000.0,
+    "dt": 0.0002,
+    "rhoA": 151536.0,
+    "n_modes": 10,
+    "n_modes_analytic": 100
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.09300595238095238,
+      "source": "Fryba (1972), Vibration of Solids and Structures under Moving Loads; standard SS-beam static result",
+      "locator": "Ch. 1, simply-supported beam, static deflection",
+      "quantity": "static midspan deflection P L^3 / (48 EI)"
+    },
+    {
+      "unit": "-",
+      "value": 1.5480736519747562,
+      "source": "Fryba (1972), Vibration of Solids and Structures under Moving Loads",
+      "locator": "Ch. 3, moving point load, DAF at critical speed (100-term modal series)",
+      "quantity": "dynamic amplification factor DAF at V = V_cr (midspan)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midspan deflection vs 100-term Fryba series"
+  },
+  "suggested_command": "python benchmarks/TP-MOVINGLOAD-FRYBA/run.py --L 150 --P 5e6 --n_modes 10 --n_modes_analytic 100 --dt 2e-4",
+  "compute_estimate": "~1 min CPU",
+  "note": "STEP-0 REF CHECK: case-spec P=1e6 is inconsistent with the ref static value 0.09300595238095238 m, which equals 5e6*L^3/(48*EI) -- i.e. the reference load reference_load_n()=5e6 N used by tensorphysics.moving_load. Verified value used: P=5e6 (DAF is P-independent)."
+}

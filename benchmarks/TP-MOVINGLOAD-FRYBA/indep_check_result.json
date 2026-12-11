@@ -1,0 +1,30 @@
+{
+  "independent_check": "from-scratch Fryba modal series (no repo analytic import)",
+  "params": {
+    "L": 150.0,
+    "EI": 3780000000000.0,
+    "rhoA": 151536.0,
+    "P": 5000000.0,
+    "n_modes": 100,
+    "n_t": 20000
+  },
+  "ref": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_analytic": 1.5480736519747562,
+    "u_analytic_m": 0.14398006435777122
+  },
+  "got": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf": 1.548073652793576,
+    "u_peak_m": 0.14398006443392633,
+    "t_peak_s": 1.4339851540449242,
+    "v_cr_m_s": 104.60359340324158,
+    "t_crossing_s": 1.4339851540449242
+  },
+  "rel_error": {
+    "static": 0.0,
+    "daf": 5.289281150692144e-10,
+    "u_peak": 5.289281563778731e-10
+  },
+  "all_within_1pct": true
+}

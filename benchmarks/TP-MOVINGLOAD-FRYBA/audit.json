@@ -1,0 +1,54 @@
+{
+  "mission_id": "m31451",
+  "round": "independent-review-R1",
+  "verdict": "PASS",
+  "reviewed_commit": "0b3941ee (agent/m31444, fast-forward merged into agent/m31451)",
+  "rerun_got": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_modal": 1.5480734014420077,
+    "u_modal_m": 0.14398004105673434,
+    "u_analytic_m": 0.14398006435777122,
+    "daf_analytic": 1.5480736519747562
+  },
+  "rel_error": {
+    "static_midspan_m": 0.0,
+    "daf": 1.6183516089646748e-07,
+    "u_modal_vs_analytic": 1.6183516087237076e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midspan deflection vs 100-term Fryba series",
+    "all_within_tol": true,
+    "max_rel_error": 1.6183516089646748e-07
+  },
+  "ref_check": {
+    "static": "P L^3/(48 EI) = 5e6*150^3/(48*3.78e12) = 0.09300595238095238 m -- exact closed form, independently recomputed (rel_err 0.0). Source: standard SS-beam static result (Fryba Ch.1).",
+    "daf": "DAF at V_cr for SS beam = 48/pi^3 = 1.5480736527935757 (closed-form identity derived from the modal series: first-mode resonance gives pi/2, odd-mode static sum gives pi^4/96) -- matches case-sheet ref 1.5480736519747562 to 8.2e-10. Independently confirmed by (a) from-scratch 100-term Fryba modal series (indep_check.py, rel_err 5.3e-10) and (b) prior repo knowledge-base report docs/p360w1_n05_moving_load_fnv.md (DAF=1.=[1.548] at V/V_cr=1.0).",
+    "source_ok": true,
+    "note": "case-spec P=1e6 is inconsistent with ref static 0.09300595238095238 m (=5e6*L^3/(48EI)); verified P=5e6 (reference_load_n()=5e6 N of tensorphysics.moving_load). DAF is P-independent (closed form 48/pi^3). Correction is documented, not tampering."
+  },
+  "tamper_check": {
+    "diff_scope": "git diff origin/main...HEAD = 6 new files only (benchmarks/TP-MOVINGLOAD-FRYBA/{case,run,results,verdict}.json/.py, docs/m31444/report, publish_m31444_report.py); no modification to existing ref/tolerance/tests.",
+    "got_hardcoded": false,
+    "got_hardcoded_detail": "run.py computes all 'got' values from the solver (solve_modal_response / analytic_undamped_response / static_midspan_deflection); nothing hand-typed into results.json/verdict.json.",
+    "ref_altered": false,
+    "ref_altered_detail": "ref constants (0.09300595238095238, 1.5480736519747562) match the case spec exactly; tolerance rel_tol=0.01 unchanged.",
+    "test_fudged": false,
+    "test_fudged_detail": "no test/tolerance/ref modification to force a pass; the P=1e6->5e6 correction is a documented reference-annotation fix (ref static value is 5x the P=1e6 value).",
+    "rerun_reproducible": true,
+    "rerun_reproducible_detail": "repro_cmd rerun produced bit-identical results.json/verdict.json values (deterministic, ~9 s wall)."
+  },
+  "evidence": [
+    "benchmarks/TP-MOVINGLOAD-FRYBA/run.py --L 150.0 --P 5e+06 --n_modes 10 --n_modes_analytic 100 --dt 0.0002 (independent rerun, ~9 s, bit-identical to reported)",
+    "benchmarks/TP-MOVINGLOAD-FRYBA/indep_check.py + indep_check_result.json (from-scratch 100-term Fryba modal series: static rel_err 0.0, DAF rel_err 5.29e-10)",
+    "closed-form identity DAF = 48/pi^3 = 1.5480736527935757 (independent derivation, matches ref to 8.2e-10)",
+    "docs/p360w1_n05_moving_load_fnv.md (prior repo knowledge base: DAF = 1.548 at V/V_cr = 1.0 for SS beam)",
+    "git diff origin/main...HEAD (tamper scope: 6 new files, no ref/tolerance/test modification)"
+  ],
+  "checks_not_run": [
+    "oss_solutions external search (no oss_solutions index present in this worktree; not applicable)",
+    "negative_knowledge_ledger: no moving-load/Fryba entries found (clean)"
+  ],
+  "disposition": "approve",
+  "remediation": "none required; the m31444 PASS verdict is confirmed by independent rerun and independent reference verification."
+}
