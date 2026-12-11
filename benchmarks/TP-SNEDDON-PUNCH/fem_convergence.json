@@ -1,0 +1,95 @@
+{
+  "mission_id": 31559,
+  "benchmark": "TP-SNEDDON-PUNCH",
+  "study": "fem_convergence",
+  "params": {
+    "E_Pa": 1000000000.0,
+    "nu": 0.3,
+    "punch_radius_m": 0.1,
+    "penetration_m": 0.001,
+    "E_star_Pa": 1098901098.901099,
+    "half_width_m": 2.0,
+    "height_m": 2.0,
+    "domain_m": [
+      2.0,
+      2.0,
+      2.0
+    ],
+    "grading_power": 2.0,
+    "solver": "linear-elastic B-bar Hex8, quarter-block symmetry, penalty contact"
+  },
+  "ref": {
+    "quantity": "sneddon_flat_punch_force",
+    "value": 219780.2197802198,
+    "unit": "N",
+    "source": "Sneddon (1946) Proc. R. Soc. Lond. A 187, 229-260; Johnson (1985) Contact Mechanics, Sec. 3.4",
+    "formula": "P = 2 * E* * a * delta"
+  },
+  "meshes": [
+    {
+      "dims": [
+        10,
+        10,
+        4
+      ],
+      "n_elem": 400,
+      "n_nodes": 605,
+      "n_punch_nodes": 8,
+      "F_N": 201327.81278200092,
+      "rel_error": 0.0839584518418959,
+      "solve_time_s": 3.6929430961608887
+    },
+    {
+      "dims": [
+        20,
+        20,
+        6
+      ],
+      "n_elem": 2400,
+      "n_nodes": 3087,
+      "n_punch_nodes": 24,
+      "F_N": 215593.25843952107,
+      "rel_error": 0.019050674100179237,
+      "solve_time_s": 22.078388690948486
+    },
+    {
+      "dims": [
+        32,
+        32,
+        10
+      ],
+      "n_elem": 10240,
+      "n_nodes": 11979,
+      "n_punch_nodes": 57,
+      "F_N": 216724.78516440987,
+      "rel_error": 0.013902227501935208,
+      "solve_time_s": 134.3042812347412
+    }
+  ],
+  "convergence": {
+    "order": 1.4979380780765186,
+    "predicted_error_finest": 0.011876032422925504,
+    "error_decreasing_monotonically": true,
+    "n_meshes": 3
+  },
+  "criteria": {
+    "force_rel_error_le_2pct": {
+      "value": 0.013902227501935208,
+      "threshold": 0.02,
+      "passed": true
+    },
+    "convergence_order_ge_1.5": {
+      "value": 1.4979380780765186,
+      "threshold": 1.5,
+      "passed": false
+    },
+    "at_least_3_meshes": {
+      "value": 3,
+      "threshold": 3,
+      "passed": true
+    }
+  },
+  "verdict": "FAIL",
+  "repro_cmd": "cd /root/tp-agent/work/m31559 && PYTHONPATH=/root/tp-agent/work/m31559/src python benchmarks/TP-SNEDDON-PUNCH/fem_convergence.py",
+  "notes": "Quarter-block FEM with power-graded Hex8 mesh (n**-2 spacing towards the contact corner). Symmetry-weighted reaction force (4\u00d7 interior, 2\u00d7 on symmetry plane, 1\u00d7 at corner). Finest mesh ([32, 32, 10]) rel error = 0.013902 (1.3902%). Convergence order = 1.4979. PASS on force criterion (\u2264 2%). FAIL on convergence order (\u2265 1.5)."
+}
