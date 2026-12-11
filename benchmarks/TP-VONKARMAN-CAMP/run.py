@@ -20,8 +20,33 @@ import time
 
 import numpy as np
 
+
+def _find_repo_src() -> str:
+    """Locate the repository ``src`` directory by walking up from this file.
+
+    The runner lives at ``<root>/benchmarks/TP-VONKARMAN-CAMP/run.py``; the
+    importable package is at ``<root>/src/tensorphysics``.  Walking up (rather
+    than hard-coding a fixed number of ``..``) keeps the repro command working
+    regardless of the current working directory or the depth of the case
+    folder.
+    """
+    d = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(8):
+        cand = os.path.join(d, "src")
+        if os.path.isdir(os.path.join(cand, "tensorphysics")):
+            return cand
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    raise RuntimeError(
+        "cannot locate repo src/tensorphysics relative to run.py; "
+        "run from a checkout of the TensorPhysics repository"
+    )
+
+
 # Add the source tree to the path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(0, _find_repo_src())
 
 from tensorphysics.geometric_nonlinear.von_karman_plate import (
     VonKarmanPlateExact,
@@ -76,6 +101,10 @@ def main():
     parser.add_argument("--nu", type=float, default=0.3, help="Poisson's ratio")
     parser.add_argument("--w0_h", type=float, default=1.0, help="Target normalised deflection w0/h")
     parser.add_argument("--n_elem", type=int, default=40, help="Number of radial elements")
+    parser.add_argument("--mission-id", default="m31487",
+                        help="Mission id stamped into results.json / verdict.json")
+    parser.add_argument("--round", type=int, default=2,
+                        help="Solver-fix round number stamped into verdict.json")
     args = parser.parse_args()
 
     # Load case parameters
@@ -128,7 +157,7 @@ def main():
 
     # Write results.json
     results = {
-        "mission_id": "m31443",
+        "mission_id": args.mission_id,
         "benchmark_code": "TP-VONKARMAN-CAMP",
         "params": {
             "E": E,
@@ -166,8 +195,8 @@ def main():
 
     # Write verdict.json
     verdict = {
-        "mission_id": "m31443",
-        "round": 1,
+        "mission_id": args.mission_id,
+        "round": args.round,
         "verdict": "PASS" if results["comparison"]["pass"] else "FAIL",
         "ref": {
             "c": float(ref["c"]),

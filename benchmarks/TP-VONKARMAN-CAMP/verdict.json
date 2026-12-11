@@ -1,6 +1,6 @@
 {
-  "mission_id": "m31443",
-  "round": 1,
+  "mission_id": "m31496",
+  "round": 2,
   "verdict": "PASS",
   "ref": {
     "c": 0.376,
@@ -8,19 +8,19 @@
     "w0_h": 1.0
   },
   "got": {
-    "w0_h": 0.9779775458826233,
+    "w0_h": 0.9774271380269253,
     "converged": true
   },
   "rel_error": {
-    "w0_h": 0.02202245411737669
+    "w0_h": 0.02257286197307473
   },
   "tolerance": {
     "rel_tol": 0.03,
     "quantity": "FEM centre deflection w0/h"
   },
-  "repro_cmd": "python benchmarks/TP-VONKARMAN-CAMP/run.py --nu 0.3 --w0_h 1.0 --n_elem 40",
+  "repro_cmd": "python benchmarks/TP-VONKARMAN-CAMP/run.py --nu 0.3 --w0_h 1.0 --n_elem 20",
   "artifacts": [
     "results.json"
   ],
-  "notes": "rel_error=0.022022 vs tolerance=0.0300"
+  "notes": "rel_error=0.022573 vs tolerance=0.0300"
 }
