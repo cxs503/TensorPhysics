@@ -1,0 +1,65 @@
+{
+  "parameters": {
+    "L": 200.0,
+    "B": 30.0,
+    "wavelength": 400.0,
+    "amplitude": 1.0,
+    "rho": 1025.0,
+    "g": 9.81,
+    "k": 0.015707963267948967,
+    "kL": 3.1415926535897936
+  },
+  "reference": {
+    "first_principles_exact_poly": 310129186.4189181,
+    "simpson_200001": -310129186.4203988,
+    "gauss_legendre_32": -310129186.41892,
+    "repo_helper_long_wave_closed_form_moment": 310129186.4189181,
+    "case_json_stored": 310129186.4189181,
+    "rerun_results_stored": 310129186.4189181,
+    "max_spread_rel": 4.774457388574023e-12
+  },
+  "got": {
+    "repo_operator_401": 310121433.1892574,
+    "own_trapezoid_401": 310129186.41891825,
+    "rerun_results_stored": 310121433.1892574
+  },
+  "rel_error": {
+    "mine_got_vs_ref": 2.500000000069932e-05,
+    "rerun_stored": 2.500000000069932e-05,
+    "rel_tol": 0.01,
+    "pass": true
+  },
+  "convergence_own_trap": [
+    {
+      "n_nodes": 101,
+      "M_mid": 310129186.4189181,
+      "rel_error": 0.0
+    },
+    {
+      "n_nodes": 201,
+      "M_mid": 310129186.41891783,
+      "rel_error": 7.687718200747159e-16
+    },
+    {
+      "n_nodes": 401,
+      "M_mid": 310129186.4189184,
+      "rel_error": 9.609647750933949e-16
+    },
+    {
+      "n_nodes": 801,
+      "M_mid": 310129186.41891795,
+      "rel_error": 3.8438591003735795e-16
+    },
+    {
+      "n_nodes": 1601,
+      "M_mid": 310129186.41891724,
+      "rel_error": 2.6907013702615057e-15
+    }
+  ],
+  "strip_solver_check": {
+    "wavelength_over_L": 50.0,
+    "M_strip": 496063.7105442854,
+    "M_closed": 496206.69827026874,
+    "rel_error": 0.00028816161990911806
+  }
+}
