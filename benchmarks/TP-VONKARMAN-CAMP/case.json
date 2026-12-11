@@ -1,0 +1,35 @@
+{
+  "code": "TP-VONKARMAN-CAMP",
+  "title": "Clamped circular plate large deflection (von Karman): Newton-Raphson FEM centre deflection vs Camp/Berger cubic load-deflection closed form",
+  "physics": "A clamped circular plate (radius a, thickness h) under a central point load P develops membrane stiffening at large deflection; the classical Camp (1949)/Berger (1955) result P a^2/(16 pi D h) = (w0/h) + c (w0/h)^3 with c = 0.376 (nu = 0.3) is the reference for the nonlinear FEM.",
+  "params": {
+    "E": 210000000000.0,
+    "a": 1.0,
+    "h": 0.01,
+    "nu": 0.3,
+    "w0_h": 1.0,
+    "n_elem": 40
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 0.376,
+      "source": "Camp (1949) / Berger (1955); Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells",
+      "locator": "Ch. 13, large-deflection circular plate; c = 0.376 for nu = 0.3",
+      "quantity": "cubic coefficient c in P a^2/(16 pi D h) = (w0/h) + c (w0/h)^3 at nu = 0.3"
+    },
+    {
+      "unit": "-",
+      "value": 1.376,
+      "source": "Camp (1949) / Berger (1955) cubic closed form",
+      "locator": "evaluated at w0/h = 1.0",
+      "quantity": "normalised load P_norm = P a^2/(16 pi D h) at w0/h = 1.0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "FEM centre deflection w0/h"
+  },
+  "suggested_command": "python benchmarks/TP-VONKARMAN-CAMP/run.py --nu 0.3 --w0_h 1.0 --n_elem 40",
+  "compute_estimate": "~0.5 min CPU"
+}

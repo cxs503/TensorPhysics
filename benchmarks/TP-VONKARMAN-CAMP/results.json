@@ -1,0 +1,31 @@
+{
+  "mission_id": "m31443",
+  "benchmark_code": "TP-VONKARMAN-CAMP",
+  "params": {
+    "E": 210000000000.0,
+    "a": 1.0,
+    "h": 0.01,
+    "nu": 0.3,
+    "w0_h_target": 1.0,
+    "n_elem": 40
+  },
+  "reference": {
+    "c": 0.376,
+    "P_norm": 1.376,
+    "P": 13301.019973352479,
+    "w0_h": 1.0
+  },
+  "fem": {
+    "w0": 0.009779775458826233,
+    "w0_h": 0.9779775458826233,
+    "converged": true,
+    "elapsed_s": 46.507325410842896
+  },
+  "comparison": {
+    "w0_h_ref": 1.0,
+    "w0_h_fem": 0.9779775458826233,
+    "rel_error": 0.02202245411737669,
+    "tolerance": 0.03,
+    "pass": true
+  }
+}
