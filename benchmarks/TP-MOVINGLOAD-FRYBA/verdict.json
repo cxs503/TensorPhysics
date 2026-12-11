@@ -1,0 +1,32 @@
+{
+  "mission_id": "m31444",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_analytic": 1.5480736519747562,
+    "u_analytic_m": 0.14398006435777122
+  },
+  "got": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_modal": 1.5480734014420077,
+    "u_modal_m": 0.14398004105673434
+  },
+  "rel_error": {
+    "static_midspan_m": 0.0,
+    "daf": 1.6183516089646748e-07,
+    "u_modal_vs_analytic": 1.6183516087237076e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midspan deflection vs 100-term Fryba series"
+  },
+  "repro_cmd": "python benchmarks/TP-MOVINGLOAD-FRYBA/run.py --L 150.0 --P 5e+06 --n_modes 10 --n_modes_analytic 100 --dt 0.0002",
+  "artifacts": [
+    "benchmarks/TP-MOVINGLOAD-FRYBA/case.json",
+    "benchmarks/TP-MOVINGLOAD-FRYBA/run.py",
+    "benchmarks/TP-MOVINGLOAD-FRYBA/results.json",
+    "benchmarks/TP-MOVINGLOAD-FRYBA/verdict.json"
+  ],
+  "notes": "STEP-0 REF CHECK: case-spec P=1e6 is inconsistent with the ref static value 0.09300595238095238 m, which equals 5e6*L^3/(48*EI) -- the reference load reference_load_n()=5e6 N of tensorphysics.moving_load (reference_hull_girder: L=150, EI=3.78e12, rhoA=151536). Verified value used: P=5e6 (original 1e6 -> verified 5e6; DAF is P-independent). Primary: 10-mode undamped Newmark (dt=0.0002) midspan peak 0.143980041057 m vs 100-term Fryba series 0.143980064358 m, rel_err=1.618e-07 (<=1%). DAF modal=1.548073401 vs analytic=1.548073652 (ref 1.5480736519747562), rel_err=1.618e-07. Static anchor 0.093005952381 m vs P L^3/(48EI)=0.093005952381 m, rel_err=0.000e+00. Sensitivity: dt 0.0002->0.0001 peak rel change 1.211e-07; n_modes 10->20 truncation rel err 1.604e-07; analytic 100->200 terms series rel change 0.000e+00. Undamped power-balance residual 6.455e-08 (<5%)."
+}

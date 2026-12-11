@@ -1,0 +1,87 @@
+{
+  "case_code": "TP-MOVINGLOAD-FRYBA",
+  "params": {
+    "L_m": 150.0,
+    "P_N": 5000000.0,
+    "EI_Nm2": 3780000000000.0,
+    "rhoA_kg_m": 151536.0,
+    "V_cr_m_s": 104.60359340324158,
+    "crossing_time_s": 1.4339851540449242,
+    "n_modes": 10,
+    "n_modes_analytic": 100,
+    "dt_s": 0.0002,
+    "dt_fine_s": 0.0001,
+    "n_modes_high": 20,
+    "n_modes_analytic_high": 200,
+    "tail_s": 0.0
+  },
+  "reference_verification": {
+    "static_midspan_m": 0.09300595238095238,
+    "ref_static_midspan_m": 0.09300595238095238,
+    "static_rel_error": 0.0,
+    "daf_analytic_100": 1.5480736519747562,
+    "ref_daf": 1.5480736519747562,
+    "daf_analytic_rel_error": 0.0,
+    "note": "case-spec P=1e6 -> verified P=5e6 (ref static 0.09300595238095238 = 5e6*L^3/(48EI); DAF is P-independent)"
+  },
+  "primary": {
+    "u_modal_m": 0.14398004105673434,
+    "u_analytic_m": 0.14398006435777122,
+    "rel_error": 1.6183516087237076e-07,
+    "daf_modal": 1.5480734014420077,
+    "daf_analytic": 1.5480736519747562,
+    "rel_error_daf": 1.6183516089646748e-07
+  },
+  "sensitivity": {
+    "dt": {
+      "dt_s": 0.0002,
+      "u_modal_m": 0.14398004105673434,
+      "daf_modal": 1.5480734014420077,
+      "dt_fine_s": 0.0001,
+      "u_modal_fine_m": 0.14398005849556977,
+      "daf_modal_fine": 1.5480735889443662,
+      "peak_rel_change": 1.2111981149101634e-07
+    },
+    "n_modes": {
+      "n_modes": 10,
+      "u_modal_m": 0.14398004105673434,
+      "n_modes_high": 20,
+      "u_modal_high_m": 0.14398006415579961,
+      "truncation_rel_error": 1.604324120351224e-07
+    },
+    "analytic_terms": {
+      "n_terms": 100,
+      "u_analytic_m": 0.14398006435777122,
+      "n_terms_high": 200,
+      "u_analytic_high_m": 0.14398006435777122,
+      "series_rel_change": 0.0
+    }
+  },
+  "energy": {
+    "relative_residual": 6.455435650823895e-08,
+    "peak_energy_j": 566093.8217082402,
+    "peak_work_j": 566093.8505308557
+  },
+  "got": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_modal": 1.5480734014420077,
+    "u_modal_m": 0.14398004105673434
+  },
+  "ref": {
+    "static_midspan_m": 0.09300595238095238,
+    "daf_analytic": 1.5480736519747562,
+    "u_analytic_m": 0.14398006435777122
+  },
+  "rel_error": {
+    "static_midspan_m": 0.0,
+    "daf": 1.6183516089646748e-07,
+    "u_modal_vs_analytic": 1.6183516087237076e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midspan deflection vs 100-term Fryba series"
+  },
+  "verdict": "PASS",
+  "all_within_tol": true,
+  "max_rel_error": 1.6183516089646748e-07
+}
