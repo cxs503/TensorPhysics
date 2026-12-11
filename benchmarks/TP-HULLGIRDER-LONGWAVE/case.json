@@ -1,0 +1,28 @@
+{
+  "code": "TP-HULLGIRDER-LONGWAVE",
+  "title": "Long-wave midship bending moment of a uniform barge: numerical shear-and-moment vs exact closed form |M(L/2)| = rho g B zeta_a k^2 L^4/384",
+  "physics": "A uniform rectangular barge (length L, breadth B) in a long cosine wave (wavenumber k, amplitude zeta_a) experiences a wave-induced hull-girder bending moment whose midship value has the exact closed form |M(L/2)| = rho g B zeta_a k^2 L^4/384; the numerical cumulative shear-and-moment must reproduce it.",
+  "params": {
+    "B": 30.0,
+    "L": 200.0,
+    "g": 9.81,
+    "rho": 1025.0,
+    "amplitude": 1.0,
+    "wavelength": 400.0
+  },
+  "ref": [
+    {
+      "unit": "N m",
+      "value": 310129186.4189181,
+      "source": "Exact long-wave limit for a uniform free-free barge (derived from static balance; see hullgirder/wave.py)",
+      "locator": "long_wave_closed_form_moment(); verified against rho g B zeta_a k^2 L^4/384",
+      "quantity": "midship bending moment |M(L/2)| = rho g B zeta_a k^2 L^4/384"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midship bending moment"
+  },
+  "suggested_command": "python benchmarks/TP-HULLGIRDER-LONGWAVE/run.py --L 200 --B 30 --wavelength 400 --amplitude 1",
+  "compute_estimate": "~0.2 min CPU"
+}

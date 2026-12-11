@@ -1,0 +1,38 @@
+{
+  "mission_id": "m31456",
+  "case_code": "TP-HULLGIRDER-LONGWAVE",
+  "round": "R1-independent-review",
+  "reviewed_branch": "agent/m31445 (merged into agent/m31456, merge commit 9971c664)",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "python benchmarks/TP-HULLGIRDER-LONGWAVE/run.py --L 200 --B 30 --wavelength 400 --amplitude 1",
+    "config_changed": false,
+    "elapsed_s": 3.2,
+    "determinism": "rerun results.json/verdict.json bit-identical to committed artifacts (excluding generated_utc/elapsed_s)"
+  },
+  "rerun_got": {
+    "midship_bending_moment_Nm": 310121433.1892574,
+    "n_nodes": 401,
+    "independent_reproduction": "direct call to tensorphysics.hullgirder.girder.shear_and_moment (support='free') on the analytic load from docs/m31456/independent_check.py -> 310121433.1892574 (bit-identical to rerun)"
+  },
+  "rel_error": {
+    "midship_bending_moment": 2.500000000069932e-05,
+    "rel_tol": 0.01,
+    "pass": true
+  },
+  "ref_check": "CONFIRMED. Reference 310129186.4189181 N m re-derived independently in docs/m31456/independent_check.py: (i) first-principles static balance of a uniform free-free barge in a long cosine wave -> exact polynomial integral |M(0)| = rho g B zeta_a k^2 L^4/384 = 310129186.4189181; (ii) own Simpson quadrature (200001 pts) |M| = 310129186.4203988 (rel 4.8e-12); (iii) own 32-pt Gauss-Legendre |M| = 310129186.41892 (rel ~1e-15); (sign negative = hogging convention, magnitude compared) (iv) repo helper long_wave_closed_form_moment (src/tensorphysics/hullgirder/wave.py) 310129186.4189181; (v) repo doc docs/HULLGIRDER_ICE_EXTREME_BENDING.md documents the same closed form and a 0.78% strip-solver cross-check at lambda=50L. Max spread across all six values 4.8e-12. Independent source requirement satisfied (own derivation + repo doc, not just the case-cited helper).",
+  "tamper_check": "CLEAN. git diff (merge-base f2c2182c..agent/m31445) is purely additive: 10 new files (case dir + docs/m31445 report + publish script + regression test), 1303 insertions, 0 deletions; no changes to src/ (solver untouched), no edits to existing tests, no ref/tolerance modification, no hardcoding of got (run.py computes everything from the operator; regression test pins case.json ref against recomputed value). Rerun reproduces stored numbers bit-for-bit.",
+  "mechanism_note": "The 2.5e-5 rel_error is fully explained and independently reproduced: the analytic long-wave load is self-balanced exactly, but its trapezoid total-load residual int_q_dx = -C L^3 h^2/12 (h=grid spacing) is removed by balance_load (free-free rigid-body step) as a constant a = int_q_dx/L, shifting the midship moment by a*L^2/8. Predicted rel_error = |a| L^2/8 / M_exact reproduces ALL six ladder points exactly (4.0000e-4, 1.0000e-4, 2.5000e-5, 6.2500e-6, 1.5625e-6, 2.5000e-9) -> genuine O(h^2) operator accuracy, not a quadrature artefact of the moment pass (own two-stage trapezoid without the balance step is exact to 5e-16).",
+  "evidence": [
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/results.json (rerun, bit-identical to committed)",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/verdict.json (rerun, identical)",
+    "docs/m31456/independent_check.py (independent re-derivation script)",
+    "docs/m31456/independent_check.json (independent numbers, zero hand-copy)",
+    "tests/test_benchmark_tp_hullgirder_longwave.py (3 passed)",
+    "docs/HULLGIRDER_ICE_EXTREME_BENDING.md (independent repo doc source for the closed form)"
+  ],
+  "checks_not_run": [
+    "no external literature (journal) cross-check of the closed form - not needed: first-principles derivation + repo doc + 4 independent quadratures agree to 4.8e-12; the formula is a textbook long-wave limit of the Froude-Krylov/static-balance strip theory documented in the repo"
+  ],
+  "generated_utc": "2026-12-11T12:01:56.964399+00:00"
+}

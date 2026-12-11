@@ -1,0 +1,28 @@
+{
+  "mission_id": "m31445",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "midship_bending_moment": 310129186.4189181
+  },
+  "got": {
+    "midship_bending_moment": 310121433.1892574
+  },
+  "rel_error": {
+    "midship_bending_moment": 2.500000000069932e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "midship_bending_moment"
+  },
+  "repro_cmd": "python benchmarks/TP-HULLGIRDER-LONGWAVE/run.py --L 200.0 --B 30.0 --wavelength 400.0 --amplitude 1.0",
+  "artifacts": [
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/case.json",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/results.json",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/verdict.json",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/figures/fig_load_and_moment.png",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/figures/fig_grid_convergence.png",
+    "benchmarks/TP-HULLGIRDER-LONGWAVE/figures/fig_solver_long_wave_limit.png"
+  ],
+  "notes": "Reference re-derived four independent ways and CONFIRMED (no correction needed): the design value 310129186.418918 N m equals rho g B zeta_a k^2 L^4/384 with rho=1025, g=9.81, B=30, L=200, zeta_a=1, k=2*pi/400 (max relative spread 2.50e-09 across algebraic closed form, analytic moment integral, 40001-node quadrature and the repo helper long_wave_closed_form_moment).  The solver under test is the numerical cumulative shear-and-moment (tensorphysics.hullgirder.girder.shear_and_moment, free-free rigid-body balance + trapezoid integration) applied to the analytic long-wave load profile q(x)=rho g B zeta_a k^2 (L^2/24 - x^2/2).  Got |M(L/2)| = 310121433.189257 N m, rel_error = 2.500e-05 <= rel_tol 0.01 -> PASS.  Secondary: trapezoid grid convergence 101->40001 nodes (0.04% -> 2.5e-7%, O(dx^2)); the full strip solver wave_moment_rao on a uniform box-waterplane barge converges to the closed form as kL->0 (wavelength/L=50: 0.03% no-Smith, 0.78% Smith).  Validity boundary (documented, not a defect): at the given wavelength=400 m (kL=pi) the full strip solver deviates 15.4% from the closed form because the closed form is the kL->0 limit; the case's primary check is the numerical integration of the analytic long-wave load profile, which is exact at any k."
+}

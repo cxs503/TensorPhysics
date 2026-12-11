@@ -1,0 +1,221 @@
+{
+  "case_code": "TP-HULLGIRDER-LONGWAVE",
+  "case_title": "Long-wave midship bending moment of a uniform barge: numerical shear-and-moment vs exact closed form |M(L/2)| = rho g B zeta_a k^2 L^4/384",
+  "mission_id": "m31445",
+  "round": 1,
+  "generated_utc": "2026-12-11T11:52:26.344281+00:00",
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "matplotlib": "3.10.8",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "deterministic": true
+  },
+  "parameters": {
+    "L_m": 200.0,
+    "B_m": 30.0,
+    "wavelength_m": 400.0,
+    "amplitude_m": 1.0,
+    "rho_kg_m3": 1025.0,
+    "g_m_s2": 9.81,
+    "draught_m": 12.0,
+    "k_rad_m": 0.015707963267948967,
+    "kL": 3.141592653589793,
+    "n_nodes_primary": 401
+  },
+  "reference": {
+    "M_closed_Nm": 310129186.4189181,
+    "four_way_rederivation": {
+      "algebraic_closed_form": 310129186.4189181,
+      "analytic_moment_integral": 310129186.4189181,
+      "fine_grid_quadrature_40001": 310129185.64359766,
+      "repo_helper_long_wave_closed_form": 310129186.4189181
+    },
+    "max_relative_spread": 2.499991760469661e-09,
+    "formula": "|M(L/2)| = rho g B zeta_a k^2 L^4 / 384, k = 2 pi / wavelength"
+  },
+  "primary_check": {
+    "quantity": "midship_bending_moment",
+    "M_numeric_Nm": 310121433.1892574,
+    "M_closed_Nm": 310129186.4189181,
+    "rel_error": 2.500000000069932e-05,
+    "rel_tol": 0.01,
+    "passed": true,
+    "V_max_Nm": 4774632.655660756,
+    "M_max_Nm": 310121433.1892574,
+    "int_q_dx_N": -310.1291864179075,
+    "int_x_q_dx_Nm": 0.0
+  },
+  "grid_convergence": [
+    {
+      "n_nodes": 101,
+      "dx_m": 2.0,
+      "M_mid_Nm": 310005134.74435043,
+      "V_max_Nm": 4774600.092096182,
+      "M_max_Nm": 310005134.74435043,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -4962.066982701479,
+      "int_x_q_dx_Nm": 2.2351741790771484e-08,
+      "rel_error": 0.0004000000000002341
+    },
+    {
+      "n_nodes": 201,
+      "dx_m": 1.0,
+      "M_mid_Nm": 310098173.50027627,
+      "V_max_Nm": 4774600.0920961825,
+      "M_max_Nm": 310098173.50027627,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -1240.5167456745403,
+      "int_x_q_dx_Nm": 0.0,
+      "rel_error": 9.999999999972219e-05
+    },
+    {
+      "n_nodes": 401,
+      "dx_m": 0.5,
+      "M_mid_Nm": 310121433.1892574,
+      "V_max_Nm": 4774632.655660756,
+      "M_max_Nm": 310121433.1892574,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -310.1291864179075,
+      "int_x_q_dx_Nm": 0.0,
+      "rel_error": 2.500000000069932e-05
+    },
+    {
+      "n_nodes": 801,
+      "dx_m": 0.25,
+      "M_mid_Nm": 310127248.111503,
+      "V_max_Nm": 4774750.698582336,
+      "M_max_Nm": 310127248.111503,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -77.53229660261422,
+      "int_x_q_dx_Nm": 5.960464477539063e-08,
+      "rel_error": 6.2499999998384914e-06
+    },
+    {
+      "n_nodes": 1601,
+      "dx_m": 0.125,
+      "M_mid_Nm": 310128701.84206444,
+      "V_max_Nm": 4774750.698582336,
+      "M_max_Nm": 310128701.84206444,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -19.383074150420725,
+      "int_x_q_dx_Nm": 0.0,
+      "rel_error": 1.5624999995271888e-06
+    },
+    {
+      "n_nodes": 40001,
+      "dx_m": 0.0049999999999954525,
+      "M_mid_Nm": 310129185.64359766,
+      "V_max_Nm": 4774751.180332381,
+      "M_max_Nm": 310129185.64359766,
+      "x_mid_m": 0.0,
+      "int_q_dx_N": -0.031012916937470436,
+      "int_x_q_dx_Nm": 0.0,
+      "rel_error": 2.499991760469661e-09
+    }
+  ],
+  "strip_solver_long_wave_limit": [
+    {
+      "wavelength_m": 400.0,
+      "kL": 3.141592653589793,
+      "omega_rad_s": 0.3925495123657389,
+      "smith": false,
+      "M_mid_Nm": 262358520.0899313,
+      "M_max_Nm": 262358520.0899313,
+      "wavelength_over_L": 2.0,
+      "M_closed_Nm": 310129186.4189181,
+      "rel_error": 0.1540347326886507
+    },
+    {
+      "wavelength_m": 400.0,
+      "kL": 3.141592653589793,
+      "omega_rad_s": 0.3925495123657389,
+      "smith": true,
+      "M_mid_Nm": 217286423.33996096,
+      "M_max_Nm": 217286423.33996096,
+      "wavelength_over_L": 2.0,
+      "M_closed_Nm": 310129186.4189181,
+      "rel_error": 0.2993680283723649
+    },
+    {
+      "wavelength_m": 800.0,
+      "kL": 1.5707963267948966,
+      "omega_rad_s": 0.27757442214528644,
+      "smith": false,
+      "M_mid_Nm": 74394174.79478604,
+      "M_max_Nm": 74394174.79478604,
+      "wavelength_over_L": 4.0,
+      "M_closed_Nm": 77532296.60472952,
+      "rel_error": 0.0404750271482614
+    },
+    {
+      "wavelength_m": 800.0,
+      "kL": 1.5707963267948966,
+      "omega_rad_s": 0.27757442214528644,
+      "smith": true,
+      "M_mid_Nm": 67702957.4361129,
+      "M_max_Nm": 67702957.4361129,
+      "wavelength_over_L": 4.0,
+      "M_closed_Nm": 77532296.60472952,
+      "rel_error": 0.1267773508468086
+    },
+    {
+      "wavelength_m": 2000.0,
+      "kL": 0.6283185307179586,
+      "omega_rad_s": 0.17555347883683728,
+      "smith": false,
+      "M_mid_Nm": 12323450.071995324,
+      "M_max_Nm": 12323450.071995324,
+      "wavelength_over_L": 10.0,
+      "M_closed_Nm": 12405167.45675672,
+      "rel_error": 0.00658736651852997
+    },
+    {
+      "wavelength_m": 2000.0,
+      "kL": 0.6283185307179586,
+      "omega_rad_s": 0.17555347883683728,
+      "smith": true,
+      "M_mid_Nm": 11867515.11833663,
+      "M_max_Nm": 11867515.11833663,
+      "wavelength_over_L": 10.0,
+      "M_closed_Nm": 12405167.45675672,
+      "rel_error": 0.04334099803926856
+    },
+    {
+      "wavelength_m": 10000.0,
+      "kL": 0.12566370614359174,
+      "omega_rad_s": 0.07850990247314778,
+      "smith": false,
+      "M_mid_Nm": 496063.7105442854,
+      "M_max_Nm": 496063.7105442854,
+      "wavelength_over_L": 50.0,
+      "M_closed_Nm": 496206.69827026874,
+      "rel_error": 0.00028816161990911806
+    },
+    {
+      "wavelength_m": 10000.0,
+      "kL": 0.12566370614359174,
+      "omega_rad_s": 0.07850990247314778,
+      "smith": true,
+      "M_mid_Nm": 492337.5432553669,
+      "M_max_Nm": 492337.5432553669,
+      "wavelength_over_L": 50.0,
+      "M_closed_Nm": 496206.69827026874,
+      "rel_error": 0.007797466314721971
+    }
+  ],
+  "design_wavelength_validity_boundary": {
+    "wavelength_m": 400.0,
+    "kL": 3.141592653589793,
+    "M_strip_Nm": 262358520.0899313,
+    "M_closed_Nm": 310129186.4189181,
+    "rel_error": 0.1540347326886507,
+    "note": "closed form is the kL->0 limit; at kL=pi the full strip solver deviates (documented validity boundary, not a solver defect)"
+  },
+  "figures": [
+    "figures/fig_load_and_moment.png",
+    "figures/fig_grid_convergence.png",
+    "figures/fig_solver_long_wave_limit.png"
+  ],
+  "elapsed_s": 1.89
+}
