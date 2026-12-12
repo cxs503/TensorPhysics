@@ -1,0 +1,33 @@
+{
+  "mission_id": 31629,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "F_d": 0.001885,
+    "unit": "N",
+    "source": "Stokes (1851)/standard result: F_d = 6*pi*mu*U*a"
+  },
+  "got": {
+    "F_d": 0.002835,
+    "unit": "N",
+    "mesh_elements": 4088,
+    "mesh_nodes": 4912,
+    "mesh_dofs": 14736,
+    "sphere_surface_nodes": 26,
+    "wall_nodes": 1538,
+    "formulation": "bbar",
+    "domain": "cube [-0.1, 0.1]^3 (10x sphere diameter)"
+  },
+  "rel_error": {
+    "F_d": 0.5038,
+    "tolerance": 0.02
+  },
+  "repro_cmd": "cd benchmarks/TP-STOKES-SPHERE && python run.py --L 0.1 --nx 16 --ny 16 --nz 16",
+  "artifacts": [
+    "benchmarks/TP-STOKES-SPHERE/case.json",
+    "benchmarks/TP-STOKES-SPHERE/run.py",
+    "benchmarks/TP-STOKES-SPHERE/results.json",
+    "src/tensorphysics/solid_fem/spherical_mesh.py"
+  ],
+  "notes": "FAIL: 相对误差 50.4% >> 2%。失败模式：使用solid_fem结构力学求解器模拟Stokes流动，通过ν=0.5的不可压缩弹性类比。主要问题：(1) 笛卡尔网格的立方域边界导致壁面效应，理论修正因子约1.25倍；(2) 网格分辨率不足，16³网格仅有26个球面节点；(3) SRI/B-bar公式对不可压缩约束的处理不够精确。收敛趋势：4x16x32球面网格3.58e-3N(90%)→6x20x40球面网格3.01e-3N(60%)→8x24x48球面网格2.77e-3N(47%)→16³笛卡尔网格2.83e-3N(50%)。需要：(1) 更细网格(32³+)；(2) 或混合速度-压力公式；(3) 或更大域(L=1.0+)减少壁面效应。生态摩擦：solid_fem仅支持结构化Hex8/Hex20，缺乏原生非结构化网格生成与复杂边界处理接口。"
+}
