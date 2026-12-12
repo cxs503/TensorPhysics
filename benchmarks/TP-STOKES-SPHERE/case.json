@@ -9,10 +9,11 @@
     "mu": 1.0,
     "nu": 0.001,
     "rho": 1000.0,
-    "domain": "cube [-0.1, 0.1]^3 (10x sphere diameter)",
-    "mesh_resolution": "10x10x10 hex8 elements",
-    "formulation": "B-bar (Hughes mean-dilatation)",
-    "penalty_lambda": 1000.0
+    "domain": "spherical shell a<=r<=L, L=2.0 (L/d = 100); sphere-in-spherical-container problem of Stokes (1851)",
+    "mesh": "structured hex8 in spherical coordinates, geometric radial grading (fine near the sphere)",
+    "mesh_resolution": "40 x 16 x 32 (radial x theta x phi), 20480 elements",
+    "formulation": "SRI (deviatoric 2x2x2 + volumetric 1-point), vectorised fast path verified vs reference kernel to 1e-16",
+    "elasticity_mapping": "incompressible elasticity with G = mu, nu = 0.4999 (E = 2*mu*(1+nu)); Stokes <-> incompressible elasticity is exact for G = mu"
   },
   "ref": [
     {
@@ -28,5 +29,5 @@
     "quantity": "drag force F_d"
   },
   "suggested_command": "cd benchmarks/TP-STOKES-SPHERE && python run.py",
-  "compute_estimate": "~1 min CPU (FEM, ~1000 DOF)"
+  "compute_estimate": "~3 min CPU (FEM, 69k DOF, vectorised SRI assembly + direct solve)"
 }
