@@ -1,0 +1,28 @@
+{
+  "mission_id": "m31613",
+  "round": 2,
+  "role": "independent_review",
+  "verdict": "PASS",
+  "rerun_got": {
+    "omega_1": 509.439679429702,
+    "omega_2": 2025.4496804227003,
+    "omega_3": 4511.95202851396
+  },
+  "rel_error": {
+    "omega_1": 0.0004929960420917895,
+    "omega_2": 0.001966257370707742,
+    "omega_3": 0.0044031721169559435
+  },
+  "ref_check": "Reference values independently recomputed from case params via the SS Timoshenko closed-form omega_n=(n*pi/L)^2*sqrt(EI/rhoA)/sqrt(1+(n*pi/L)^2*EI/(kappa*G*A)): 509.690955/2029.440082/4531.906794, matching the spec sheet (509.691/2029.44/4531.91) to <1e-4 rel (sheet rounded to 3-5 sig figs). Formula is the standard Timoshenko (1921) 'On the correction for shear...' SS-beam result, corroborated by repo docs (HULL_HYDROELASTIC_SPRINGING_WHIPPING.md) and existing tests (test_hull_hydroelastic.py). Full Timoshenko (shear+rotary) closed-form 509.440390/2025.494407/4512.447958 bounds the FEM from below, confirming the residual is the physical rotary-inertia term (<0.5% at n=3, inside the 1% gate).",
+  "tamper_check": "git diff origin/main..HEAD (m31595 commit 80d9c33e) shows ONLY 7 new benchmark files added (case.json/run.py/results.json/verdict.json/figure_freq.png/report.md/publish script); no modification to existing ref values, no loosening of tolerance (REL_TOL=0.01 == spec rel_tol), no test edits. got values are NOT hardcoded: independently re-assembled the same element and solved with scipy.linalg.eigh (generalised) -> matches committed got to ~1e-8 (machine precision); finer mesh n_elem=400 confirms convergence. run.py compares against closed_form_omega() recomputed from params (REF_OMEGA dict only feeds the verdict 'ref' reporting field).",
+  "evidence": [
+    "independent closed-form recomputation: 509.6909550532 / 2029.4400819422 / 4531.9067941466 (rad/s)",
+    "independent FEM (scipy.linalg.eigh, n_elem=80): 509.4396793327 / 2025.4496804486 / 4511.9520285243 - matches committed got to 1e-8",
+    "finer mesh n_elem=400: 509.4396184174 / 2025.4459834798 / 4511.9110382609 - converged",
+    "full Timoshenko (shear+rotary) closed-form: 509.4403896771 / 2025.4944066102 / 4512.4479576171 - FEM approaches to <0.01%",
+    "rerun of repro_cmd 'python benchmarks/TP-TIMOSHENKO-FREQ/run.py --n_elem 80 --n_modes 3' -> VERDICT: PASS, results.json byte-identical to committed",
+    "tamper scan: git diff origin/main..HEAD = 7 added files only, 815 insertions, 0 deletions"
+  ],
+  "repro_cmd": "python benchmarks/TP-TIMOSHENKO-FREQ/run.py --n_elem 80 --n_modes 3",
+  "notes": "Independent review of m31595 (round 1 PASS). All three modes pass the 1% gate with rel_err 0.049%/0.197%/0.440%. No material defect found; the residual vs the shear-only reference is the rotary-inertia contribution (physical, <0.5% at n=3), not a discretisation or tampering artefact."
+}

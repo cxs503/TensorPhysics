@@ -1,0 +1,46 @@
+{
+  "code": "TP-TIMOSHENKO-FREQ",
+  "title": "Simply-supported Timoshenko beam natural frequencies: FEM eigenvalues vs closed-form shear-deformation formula",
+  "physics": "A simply-supported Timoshenko beam (shear-deformable, rotary inertia neglected) has natural frequencies that differ from Euler-Bernoulli due to transverse shear; the closed-form formula provides the reference for the FEM eigenvalue solver.",
+  "params": {
+    "A": 0.0001,
+    "E": 210000000000.0,
+    "G": 80769230769.23,
+    "I": 1e-08,
+    "L": 1.0,
+    "nu": 0.3,
+    "rho": 7850.0,
+    "kappa": 0.8333333333,
+    "n_elem": [20, 40, 80, 160],
+    "n_modes": 3
+  },
+  "ref": [
+    {
+      "unit": "rad/s",
+      "value": 509.691,
+      "source": "Timoshenko (1921)/standard closed form: omega_n = (n*pi/L)^2 * sqrt(EI/rhoA) / sqrt(1 + (n*pi/L)^2 * EI/(kappa*G*A))",
+      "locator": "n=1, L=1.0, EI=2100, rhoA=0.785, kappa*G*A=6730833",
+      "quantity": "first natural frequency omega_1"
+    },
+    {
+      "unit": "rad/s",
+      "value": 2029.44,
+      "source": "Timoshenko (1921)/standard closed form",
+      "locator": "n=2",
+      "quantity": "second natural frequency omega_2"
+    },
+    {
+      "unit": "rad/s",
+      "value": 4531.91,
+      "source": "Timoshenko (1921)/standard closed form",
+      "locator": "n=3",
+      "quantity": "third natural frequency omega_3"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "natural frequencies omega_n (n=1,2,3)"
+  },
+  "suggested_command": "python benchmarks/TP-TIMOSHENKO-FREQ/run.py --n_elem 80 --n_modes 3",
+  "compute_estimate": "~1 min CPU (eigenvalue problem, 160 elements)"
+}
