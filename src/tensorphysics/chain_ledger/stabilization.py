@@ -107,6 +107,7 @@ def solve_interface(
     aitken_omega0: float = 0.5,
     iqn_bootstrap_omega: float = 0.5,
     iqn_memory: int = 20,
+    convergence_test=None,
 ) -> CouplingResult:
     """Iterate the interface to convergence, with an optional stabilisation.
 
@@ -117,6 +118,10 @@ def solve_interface(
         control: it diverges whenever :func:`spectral_radius` exceeds 1.
     divergence_factor : float
         Residual growth over the initial residual that is declared divergence.
+    convergence_test : callable or None
+        Optional predicate of the current acceleration. If supplied, use it
+        instead of the fixed-point norm for convergence; tol still controls
+        IQN remainder handling. Existing callers retain the original gate.
     """
     a = np.zeros(problem.n_dof) if initial is None else np.asarray(initial, dtype=float).copy()
     r = problem.residual(a)
@@ -131,7 +136,7 @@ def solve_interface(
     prev_a = a.copy()
     omega = float(aitken_omega0)
 
-    if float(np.linalg.norm(r)) <= tol:
+    if (convergence_test(a) if convergence_test is not None else float(np.linalg.norm(r)) <= tol):
         return CouplingResult(True, False, 0, hist, relax, a, scheme)
 
     for k in range(1, int(max_iterations) + 1):
@@ -179,7 +184,7 @@ def solve_interface(
         hist.append(rn)
         if not np.isfinite(rn) or rn > divergence_factor * r0 or not np.all(np.isfinite(a)):
             return CouplingResult(False, True, k, hist, relax, a, scheme)
-        if rn <= tol:
+        if (convergence_test(a) if convergence_test is not None else rn <= tol):
             return CouplingResult(True, False, k, hist, relax, a, scheme)
 
     return CouplingResult(False, False, int(max_iterations), hist, relax, a, scheme)
