@@ -1,0 +1,34 @@
+{
+  "code": "TP-BLASIUS-PLATE",
+  "title": "Blasius laminar boundary layer on a flat plate: FVM skin-friction coefficient vs closed-form Cf = 0.664/sqrt(Re_x)",
+  "physics": "A laminar boundary layer develops on a zero-pressure-gradient flat plate; the Blasius similarity solution gives the local skin-friction coefficient as a function of the local Reynolds number, which the FVM solver must reproduce.",
+  "params": {
+    "U": 1.0,
+    "nu": 1.5e-05,
+    "grid": "400x100 (baseline), 800x200 (convergence)",
+    "x_ref": 1.0,
+    "domain": "x in [0, 2.0] m, y in [0, 0.05] m"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.002572,
+      "source": "Blasius (1908)/standard result: Cf_x = 0.664/sqrt(Re_x), Re_x = U*x/nu",
+      "locator": "Re_x = 1.0*1.0/1.5e-5 = 66667, Cf_x = 0.664/sqrt(66667)",
+      "quantity": "local skin-friction coefficient Cf_x at x=1.0 m"
+    },
+    {
+      "unit": "m",
+      "value": 0.006665,
+      "source": "Blasius (1908)/standard result: delta* = 1.7208*x/sqrt(Re_x)",
+      "locator": "delta* = 1.7208*1.0/sqrt(66667)",
+      "quantity": "displacement thickness delta* at x=1.0 m"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "skin-friction coefficient Cf_x at x=1.0 m"
+  },
+  "suggested_command": "python benchmarks/TP-BLASIUS-PLATE/run.py --U 1.0 --nu 1.5e-5 --x_ref 1.0",
+  "compute_estimate": "~10 min CPU (FVM, 400x100 grid, steady-state)"
+}
