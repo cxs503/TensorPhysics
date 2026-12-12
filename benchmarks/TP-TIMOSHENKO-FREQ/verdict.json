@@ -1,0 +1,31 @@
+{
+  "mission_id": "m31595",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "omega_1": 509.691,
+    "omega_2": 2029.44,
+    "omega_3": 4531.91
+  },
+  "got": {
+    "omega_1": 509.439679429702,
+    "omega_2": 2025.4496804227003,
+    "omega_3": 4511.95202851396
+  },
+  "rel_error": {
+    "omega_1": 0.0004929960420917895,
+    "omega_2": 0.001966257370707742,
+    "omega_3": 0.0044031721169559435
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "natural frequencies omega_n (n=1,2,3)"
+  },
+  "repro_cmd": "python benchmarks/TP-TIMOSHENKO-FREQ/run.py --n_elem 80 --n_modes 3",
+  "artifacts": [
+    "benchmarks/TP-TIMOSHENKO-FREQ/case.json",
+    "benchmarks/TP-TIMOSHENKO-FREQ/run.py",
+    "benchmarks/TP-TIMOSHENKO-FREQ/results.json"
+  ],
+  "notes": "Reference values independently recomputed from the case parameters (omega_1=509.690955, omega_2=2029.440082, omega_3=4531.906794) and match the design sheet to <1e-4. FEM reuses the standard shear-flexible Timoshenko element of tensorphysics.hull_hydroelastic.timoshenko (consistent mass includes rotary inertia; the closed-form reference neglects it - the rotary contribution is <0.5% at n=3, inside the 1% tolerance). Simply-supported BCs pin w(0)=w(L)=0."
+}
