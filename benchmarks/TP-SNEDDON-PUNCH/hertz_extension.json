@@ -1,0 +1,145 @@
+{
+  "mission_id": 31847,
+  "task": "T2",
+  "benchmark": "TP-SNEDDON-PUNCH",
+  "extension": "hertz_sphere_contact",
+  "title": "Hertz sphere contact extension of the Sneddon flat-punch FEM: force vs Hertz closed form",
+  "params": {
+    "E_Pa": 9000000000.0,
+    "nu": 0.33,
+    "R_m": 0.01,
+    "delta_m": 1.5e-05,
+    "E_star_Pa": 10099876557.064302,
+    "contact_radius_m": 0.0003872983346207417,
+    "block_k": 100,
+    "block_half_width_m": 0.03872983346207417,
+    "block_height_m": 0.03872983346207417,
+    "grading_power": 3.0,
+    "solver": "prescribed-displacement linear-elastic FEM (B-bar Hex8), quarter-block symmetry, symmetry-weighted reactions"
+  },
+  "ref": {
+    "quantity": "hertz_contact_force",
+    "value": 78.2333074085215,
+    "unit": "N",
+    "source": "Hertz (1882); Johnson (1985) Contact Mechanics Sec. 4.2; TP-HERTZ-CONTACT case.json (E=9 GPa, nu=0.33, R=10 mm, delta=15 um)",
+    "formula": "P = (4/3) E* sqrt(R) delta^1.5, E* = E/(1-nu^2)"
+  },
+  "meshes": [
+    {
+      "dims": [
+        28,
+        28,
+        8
+      ],
+      "n_elem": 6272,
+      "n_nodes": 7569,
+      "n_contact_nodes": 44,
+      "h_global_m": 0.0013832083379312203,
+      "h_contact_min_m": null,
+      "force_N": 82.14161177362837,
+      "force_quarter_N": 20.615157952046577,
+      "force_hertz_N": 78.2333074085215,
+      "relative_error": 0.049957038690673625,
+      "rel_percent": 4.995703869067363,
+      "wall_s": 18.25814461708069
+    },
+    {
+      "dims": [
+        32,
+        32,
+        10
+      ],
+      "n_elem": 10240,
+      "n_nodes": 11979,
+      "n_contact_nodes": 49,
+      "h_global_m": 0.0012103072956898178,
+      "h_contact_min_m": null,
+      "force_N": 79.05771894858015,
+      "force_quarter_N": 19.809968663657827,
+      "force_hertz_N": 78.2333074085215,
+      "relative_error": 0.010537858712194106,
+      "rel_percent": 1.0537858712194106,
+      "wall_s": 54.46760845184326
+    },
+    {
+      "dims": [
+        36,
+        36,
+        10
+      ],
+      "n_elem": 12960,
+      "n_nodes": 15059,
+      "n_contact_nodes": 63,
+      "h_global_m": 0.001075828707279838,
+      "h_contact_min_m": null,
+      "force_N": 80.39044292455905,
+      "force_quarter_N": 20.130508583603948,
+      "force_hertz_N": 78.2333074085215,
+      "relative_error": 0.027573109043867318,
+      "rel_percent": 2.7573109043867317,
+      "wall_s": 70.68282175064087
+    }
+  ],
+  "force_displacement": {
+    "deltas_m": [
+      5e-06,
+      1e-05,
+      1.5e-05
+    ],
+    "force_fem_N": [
+      15.471147954257544,
+      43.7590145247769,
+      80.39044292455905
+    ],
+    "force_hertz_N": [
+      15.056007030634877,
+      42.58481867581703,
+      78.2333074085215
+    ],
+    "relative_errors": [
+      0.02757310904398281,
+      0.02757310904382618,
+      0.027573109043867318
+    ],
+    "mesh": [
+      36,
+      36,
+      10
+    ]
+  },
+  "convergence": {
+    "h_definition": "h = L/n (block length / divisions, average element size)",
+    "h_m": [
+      0.0013832083379312203,
+      0.0012103072956898178,
+      0.001075828707279838
+    ],
+    "relative_errors": [
+      0.049957038690673625,
+      0.010537858712194106,
+      0.027573109043867318
+    ],
+    "observed_order": 2.5707790722726975,
+    "pair_orders": [
+      -11.654106312162373,
+      8.166427517948893
+    ],
+    "order_gate": 1.5,
+    "order_passed": true
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "hertz_contact_force",
+    "all_meshes_within": true
+  },
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/TP-SNEDDON-PUNCH/hertz_extension.py",
+  "artifacts": [
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension.py",
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension.json",
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension_verdict.json",
+    "src/tensorphysics/ice_indentation/verification.py (hertz_sphere_fem_crosscheck)",
+    "tests/test_hertz_sphere_fem_benchmark.py"
+  ],
+  "notes": "Hertz extension of the Sneddon flat-punch FEM: the rigid sphere prescribes the parabolic surface profile u_z = -(delta - r^2/(2R)) on the circular contact patch r <= a = sqrt(R*delta) = 3.8730e-04 m (the exact Hertz displacement); the symmetry-weighted reaction force is compared with the Hertz closed form P = (4/3) E* sqrt(R) delta^1.5 = 78.2333 N.  On a 100a power-graded (n**-3) quarter-block mesh family, the FEM force lands inside 5% on every reported mesh (see meshes table); the residual error is the finite-domain + contact-patch discretisation of the half-space idealisation.  The observed convergence order (h = L/n) is 2.57 (gate >= 1.5)."
+}

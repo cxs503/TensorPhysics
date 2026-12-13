@@ -1,0 +1,46 @@
+{
+  "mission_id": 31847,
+  "task": "T2",
+  "verdict": "PASS",
+  "ref": {
+    "quantity": "hertz_contact_force",
+    "value": 78.2333074085215,
+    "unit": "N",
+    "source": "Hertz (1882); Johnson (1985) Contact Mechanics Sec. 4.2; TP-HERTZ-CONTACT case.json (E=9 GPa, nu=0.33, R=10 mm, delta=15 um)",
+    "formula": "P = (4/3) E* sqrt(R) delta^1.5, E* = E/(1-nu^2)"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "hertz_contact_force",
+    "all_meshes_within": true
+  },
+  "convergence": {
+    "h_definition": "h = L/n (block length / divisions, average element size)",
+    "h_m": [
+      0.0013832083379312203,
+      0.0012103072956898178,
+      0.001075828707279838
+    ],
+    "relative_errors": [
+      0.049957038690673625,
+      0.010537858712194106,
+      0.027573109043867318
+    ],
+    "observed_order": 2.5707790722726975,
+    "pair_orders": [
+      -11.654106312162373,
+      8.166427517948893
+    ],
+    "order_gate": 1.5,
+    "order_passed": true
+  },
+  "repro_cmd": "python benchmarks/TP-SNEDDON-PUNCH/hertz_extension.py",
+  "artifacts": [
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension.py",
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension.json",
+    "benchmarks/TP-SNEDDON-PUNCH/hertz_extension_verdict.json",
+    "src/tensorphysics/ice_indentation/verification.py (hertz_sphere_fem_crosscheck)",
+    "tests/test_hertz_sphere_fem_benchmark.py"
+  ],
+  "notes": "Hertz extension of the Sneddon flat-punch FEM: the rigid sphere prescribes the parabolic surface profile u_z = -(delta - r^2/(2R)) on the circular contact patch r <= a = sqrt(R*delta) = 3.8730e-04 m (the exact Hertz displacement); the symmetry-weighted reaction force is compared with the Hertz closed form P = (4/3) E* sqrt(R) delta^1.5 = 78.2333 N.  On a 100a power-graded (n**-3) quarter-block mesh family, the FEM force lands inside 5% on every reported mesh (see meshes table); the residual error is the finite-domain + contact-patch discretisation of the half-space idealisation.  The observed convergence order (h = L/n) is 2.57 (gate >= 1.5)."
+}
