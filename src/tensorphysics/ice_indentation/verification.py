@@ -68,6 +68,7 @@ __all__ = [
     "run_indentation_study",
     "run_elastic_hertz_study",
     "flat_punch_fem_crosscheck",
+    "hertz_sphere_fem_crosscheck",
     "acceptance_report",
 ]
 
@@ -418,6 +419,149 @@ def flat_punch_fem_crosscheck(
         "force_analytic_N": F_analytic,
         "relative_error": abs(F_total - F_analytic) / F_analytic,
     }
+
+def hertz_sphere_fem_crosscheck(
+    E: float,
+    nu: float,
+    radius: float,
+    delta: float,
+    half_width: float | None = None,
+    height: float | None = None,
+    dims: tuple = (24, 24, 8),
+    power: float = 2.0,
+) -> dict:
+    """Quarter-block linear-elastic FEM for the Hertz rigid sphere.
+
+    The Hertz analogue of :func:`flat_punch_fem_crosscheck`: instead of a
+    uniform ``u_z = -delta`` on a flat punch face, the rigid sphere prescribes
+    the *parabolic* surface profile ``u_z = -(delta - r**2/(2R))`` on the
+    circular contact patch ``r <= a = sqrt(R*delta)`` -- the exact
+    rigid-sphere displacement of the Hertz problem (Hertz 1882; Johnson 1985,
+    *Contact Mechanics*, Sec. 4.2).  The sphere is a quarter-circle at the
+    symmetry corner ``(0, 0)`` of the block
+    ``[0, half_width] x [0, half_width] x [-height, 0]``; the contact-patch
+    nodes carry the prescribed displacement, the base ``z = -height`` is
+    fixed (``u_z = 0``), the symmetry planes ``x = 0`` / ``y = 0`` are
+    rollers, and the far-field sides are free.  The total force is the
+    symmetry-weighted sum of the ``z``-reactions on the contact patch
+    (``4x`` interior, ``2x`` on a symmetry plane, ``1x`` at the corner).
+
+    The mesh is power-graded (``n**-2`` spacing towards the contact corner),
+    which resolves the small contact patch ``a = sqrt(R*delta)`` (here
+    ``a << R``) without paying for a uniform half-space mesh.  The Dirichlet
+    dofs are sorted *together* with their values (the same ``np.unique``
+    alignment guard as the flat-punch cross-check).
+
+    Returns a dict with the mesh, the contact-patch displacement, the FEM
+    force and the relative error against the Hertz analytic value
+    ``P = (4/3) E* sqrt(R) delta**1.5``.
+    """
+    if radius <= 0.0 or delta <= 0.0:
+        raise ValueError("radius and delta must be positive")
+    a = float(np.sqrt(radius * delta))  # Hertz contact radius
+    if half_width is None:
+        half_width = 20.0 * a
+    if height is None:
+        height = 20.0 * a
+
+    mesh = graded_box_mesh(
+        dims=dims, lengths=(half_width, half_width, height),
+        powers=(power, power, power),  # z clusters towards the top (contact face)
+        clusters=("min", "min", "max"),
+        origin=(0.0, 0.0, -height),
+    )
+    C = isotropic_elasticity(E, nu)
+    tol = 1e-9
+
+    # contact-patch nodes: z = 0 (top), r <= a from the corner (0, 0)
+    contact = [
+        i for i in range(mesh.n_nodes)
+        if abs(mesh.nodes[i, 2]) < tol
+        and np.hypot(mesh.nodes[i, 0], mesh.nodes[i, 1]) <= a * (1 + 1e-6)
+    ]
+    contact = np.array(contact, dtype=int)
+    if contact.size == 0:
+        raise ValueError("no contact-patch nodes found -- mesh too coarse for the patch")
+
+    # symmetry multiplicity: 4 interior, 2 on one symmetry plane, 1 at the corner
+    w = np.full(contact.size, 4.0)
+    for k, i in enumerate(contact):
+        x, y = mesh.nodes[i, 0], mesh.nodes[i, 1]
+        if abs(x) < tol and abs(y) < tol:
+            w[k] = 1.0
+        elif abs(x) < tol or abs(y) < tol:
+            w[k] = 2.0
+
+    # prescribed rigid-sphere displacement: u_z = -(delta - r^2/(2R))
+    r2 = np.array([mesh.nodes[i, 0] ** 2 + mesh.nodes[i, 1] ** 2 for i in contact])
+    u_prescribed = -(delta - r2 / (2.0 * radius))
+
+    # Dirichlet dofs: symmetry rollers, fixed base, prescribed sphere displacement
+    fixed: list[int] = []
+    vals: list[float] = []
+    for i in range(mesh.n_nodes):
+        x, y, z = mesh.nodes[i]
+        if abs(x) < tol:
+            fixed.append(3 * i + 0); vals.append(0.0)
+        if abs(y) < tol:
+            fixed.append(3 * i + 1); vals.append(0.0)
+        if abs(z - (-height)) < tol:
+            fixed.append(3 * i + 2); vals.append(0.0)
+    for k, i in enumerate(contact):
+        fixed.append(3 * i + 2); vals.append(u_prescribed[k])
+
+    # sort dofs and values together; on a duplicate dof keep the last value
+    fixed = np.array(fixed, dtype=int)
+    vals = np.array(vals, dtype=float)
+    order = np.argsort(fixed)
+    fixed = fixed[order]; vals = vals[order]
+    uniq, first = np.unique(fixed, return_index=True)
+    last = np.concatenate([first[1:], [len(fixed)]]) - 1
+    fixed = uniq; vals = vals[last]
+
+    # vectorised B-bar assembly + one sparse solve
+    asm = _Assembler(mesh, formulation="bbar")
+    n = mesh.n_dof
+    free = np.setdiff1d(np.arange(n), fixed)
+    u = np.zeros(n)
+    u[fixed] = vals
+    strain = asm.strains(u)
+    stress = np.einsum("...ij,...j->...i", C, strain.reshape(asm.n_elem, asm.ngp, 6))
+    Ct = np.broadcast_to(C, (asm.n_elem, asm.ngp, 6, 6))
+    _f_int, K = asm.internal_force_tangent(stress, Ct)
+    Kff = K[free][:, free].tocsc()
+    rhs = -K[free][:, fixed] @ vals
+    u[free] = spsolve(Kff, rhs)
+
+    rz = (K @ u)[3 * contact + 2]
+    F_quarter = -float(np.sum(rz))
+    F_total = -float(np.sum(rz * w))
+    E_star = reduced_modulus(E, nu)
+    F_analytic = hertz_force(E_star, radius, delta)
+    # per-node pressure on the contact patch (reaction / lumped nodal area)
+    _top_ids, _top_areas, _ = surface_nodal_areas(mesh, 2, 0.0, tol)
+    _area_map = {int(i): float(a) for i, a in zip(_top_ids, _top_areas)}
+    contact_areas = np.array([_area_map[int(i)] for i in contact])
+    contact_r = np.array([float(np.hypot(mesh.nodes[i, 0], mesh.nodes[i, 1]))
+                          for i in contact])
+    return {
+        "contact_radius_m": a,
+        "half_width_m": float(half_width),
+        "height_m": float(height),
+        "dims": tuple(int(d) for d in dims),
+        "n_elem": int(mesh.n_elem),
+        "n_nodes": int(mesh.n_nodes),
+        "n_contact_nodes": int(contact.size),
+        "contact_u_z": u[3 * contact + 2].tolist(),
+        "contact_reactions_z": rz.tolist(),
+        "contact_r": contact_r.tolist(),
+        "contact_areas": contact_areas.tolist(),
+        "force_quarter_N": F_quarter,
+        "force_N": F_total,
+        "force_analytic_N": F_analytic,
+        "relative_error": abs(F_total - F_analytic) / F_analytic,
+    }
+
 
 
 # --------------------------------------------------------------------------- #
