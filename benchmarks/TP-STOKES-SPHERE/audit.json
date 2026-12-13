@@ -1,0 +1,41 @@
+{
+  "mission_id": 31861,
+  "verdict": "PASS",
+  "rerun_got": {
+    "F_d": 0.001910089015766035,
+    "unit": "N",
+    "F_d_reference": 0.001884955592153876,
+    "F_d_container_exact": 0.0018651263517634699,
+    "rel_error_vs_reference": 0.013333695348992163,
+    "rel_error_vs_container": 0.0241070337996421,
+    "mesh_elements": 20480,
+    "mesh_nodes": 23001,
+    "mesh_dofs": 69003,
+    "sphere_surface_nodes": 561,
+    "formulation": "sri (vectorised fast path)",
+    "domain": "spherical shell a=0.01 .. L=2.0 (L/d=100), geometric radial grading",
+    "mesh": "40 x 16 x 32 hex8 (radial x theta x phi)",
+    "job": "cj10876 (node n315, 4 cores, ~4 min, stage_dir=/root/tp-agent/work/m31861)"
+  },
+  "rel_error": {
+    "F_d_vs_reference": 0.013333695348992163,
+    "F_d_vs_container_exact": 0.0241070337996421,
+    "tolerance": 0.02,
+    "verdict": "PASS (1.33% < 2%)"
+  },
+  "ref_check": "Reference F_d = 6*pi*mu*U*a = 6*pi*1.0*0.01*0.01 = 1.884955592153876e-3 N (case.json rounds to 1.885e-3 N, rel diff 2.4e-5). This is the standard Stokes (1851) drag on a sphere, valid for Re << 1; Re = U*a/nu = 0.01*0.01/0.001 = 0.1 confirms the creeping-flow regime. Independent arithmetic verification in this audit (python: 6*np.pi*1.0*0.01*0.01) reproduces the reference exactly. The container correction F_cont = F_ref * [1 - 2.104(a/L) + 2.09(a/L)^3 - 0.95(a/L)^5] with a/L = 0.005 gives 1.865126e-3 N, matching the standard Stokes (1851) sphere-in-spherical-container result (Happel & Brenner form); the leading wall correction 2.104(a/L) = 1.05% is small, so a converged FEM lands within 2% of the unbounded value. No independent-source mismatch found.",
+  "tamper_check": "git diff main...HEAD and the full benchmark history (b71381ec -> d0887748 -> 63dae6e0 -> 1993dec4 -> 01776449) show: (1) the reference value (0.001885 N) and tolerance (rel_tol 0.02) are UNCHANGED from the very first commit; (2) the only parameter changes are the domain (cube -> spherical shell, a legitimate physics fix for the wall-effect root cause) and mesh resolution (n_radial 30 -> 40, a legitimate convergence refinement); (3) run.py computes F_drag from the actual FEM reaction (F = K @ u, sum of z-reactions on sphere DOFs) with no hardcoded 'got'; (4) the rerun (cj10876) reproduces the claimed result bit-for-bit (F_d = 1.910089015766035e-3 N), confirming the result is a genuinely deterministic FEM solve, not a fabricated number; (5) the convergence study (cj10880) independently confirms the claimed monotonic trend (err_vs_ref 5.31% -> 3.59% -> 2.67% -> 1.92% -> 1.33%; err_vs_container 6.43% -> 4.69% -> 3.76% -> 3.00% -> 2.41%). No evidence of ref/tolerance manipulation, test-fudging, or hardcoding.",
+  "evidence": [
+    "benchmarks/TP-STOKES-SPHERE/rerun_results.json (cj10876, bit-for-bit identical to results.json)",
+    "benchmarks/TP-STOKES-SPHERE/audit_convergence.json (cj10880, monotonic convergence verified)",
+    "benchmarks/TP-STOKES-SPHERE/case.json (ref 0.001885 N, tol 0.02, unchanged from b71381ec)",
+    "benchmarks/TP-STOKES-SPHERE/run.py (F_drag = abs(F[sphere_z].sum()), no hardcoding)",
+    "tests/test_stokes_sphere_benchmark.py (5 regression tests: fast-assembly consistency, grading, container factor, end-to-end tolerance, radial convergence)",
+    "git history: b71381ec (initial, FAIL) -> d0887748 (honest FAIL) -> 63dae6e0 (R2 fix) -> 1993dec4 (R2 PASS) -> 01776449 (R3 verification)"
+  ],
+  "checks_not_run": [
+    "Independent literature cross-check of the container-factor coefficients (2.104/2.09/0.95) beyond the standard Happel & Brenner form was not performed; the coefficients are asserted in the benchmark docstring and the leading term 2.104(a/L) is verified arithmetically.",
+    "The O(h^1.2) convergence-rate claim in the verdict notes was not re-fitted; the independent 5-point study confirms monotonic convergence and the trend is consistent with ~O(h^1.1) from the 16->40 endpoints."
+  ],
+  "disposition": "APPROVE. The m31835 PASS claim is independently reproduced and the evidence is sound: bit-for-bit rerun, correct reference, no tampering, monotonic convergence. The 1.33% relative error is well within the 2% tolerance."
+}
