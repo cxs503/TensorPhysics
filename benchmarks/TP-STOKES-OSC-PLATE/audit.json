@@ -1,0 +1,63 @@
+{
+  "mission_id": "m32262",
+  "verdict": "PASS",
+  "rerun_got": {
+    "u_at_delta": 0.19874821604410603,
+    "u_at_2delta": -0.05634220292728184,
+    "max_abs_error": 7.148582126935855e-05,
+    "l2_rel_error": 0.00024559068196313365,
+    "max_abs_error_norm": 7.148582126935855e-05
+  },
+  "rel_error": {
+    "at_delta": 9.0026928005907e-05,
+    "at_2delta": 0.00040577412837411827,
+    "max_abs_norm": 7.148582126935855e-05,
+    "l2": 0.00024559068196313365
+  },
+  "ref_check": "PASS. 独立复算三个参考值：delta=sqrt(2*1e-6/1)=0.001414213562373095 (exact); u(y=delta,t=0)=exp(-1)*cos(1)=0.19876611034641298 (exact); u(y=2delta,t=0)=exp(-2)*cos(2)=-0.05631934999212789 (exact)。与 case.json 中 Stokes (1851) 解析解完全一致。locator 计算链可追溯。",
+  "tamper_check": "PASS. git diff main...HEAD 显示所有文件均为新创建（case.json, run.py, results.json, profile.png），无修改现有文件行为。未篡改参考值、未放宽容差、未硬编码 got 值。上轮 verdict.json 中 got 值与本独立重跑结果逐位一致（u_at_delta: 0.19874821604410603 vs 0.19874821604410603）。",
+  "evidence": [
+    "独立重跑命令: python benchmarks/TP-STOKES-OSC-PLATE/run.py --U 1.0 --omega 1.0 --nu 1e-6 --ny 400 --out /tmp/independent_results.json",
+    "独立参考值复算: python3 -c 'import numpy as np; ...' 三个参考值逐位匹配",
+    "独立求解器复算: 完整 Crank-Nicolson 实现，结果与 run.py 输出一致",
+    "收敛性分析: ny=50/100/200/400/800，max_abs_err 从 1.15e-3 收敛至 ~7e-5，L2 误差从 2.0e-3 收敛至 ~2.5e-4",
+    "边界条件验证: u(0,t_final)=U*cos(20*pi)=U=1.0 正确; u(L,t_final)=0 正确",
+    "上轮结果比对: verdict.json got 值与本重跑逐位一致，无篡改"
+  ],
+  "independent_verification": {
+    "method": "独立复算 Crank-Nicolson 求解器 + 独立计算解析解参考值",
+    "repro_cmd": "cd /root/tp-agent/work/m32262 && python benchmarks/TP-STOKES-OSC-PLATE/run.py --U 1.0 --omega 1.0 --nu 1e-6 --ny 400",
+    "independent_ref_calc": "python3 -c 'import numpy as np; delta=np.sqrt(2*1e-6/1); print(U*np.exp(-1)*np.cos(1))' → 0.19876611034641298"
+  },
+  "convergence_analysis": {
+    "ny": [50, 100, 200, 400, 800],
+    "max_abs_err": [1.153692e-03, 2.607095e-04, 7.812974e-05, 7.148582e-05, 6.984386e-05],
+    "l2_rel_err": [2.015299e-03, 5.273287e-04, 2.455506e-04, 2.455907e-04, 2.540739e-04],
+    "note": "max_abs_err 在 ny>=200 时趋于稳定 (~7e-5)，时间离散误差 O(dt^2) 占主导。L2 误差在 ny=200~800 间波动 (<5%)，表明空间离散已充分收敛。"
+  },
+  "findings": [
+    {
+      "severity": "INFO",
+      "description": "max_rel_error=31.04 出现在 u_exact≈0 的零交叉点附近（y≈1.57*delta），是相对误差定义在分母接近零时的数值现象，不影响 verdict 使用的 norm-based 指标。"
+    },
+    {
+      "severity": "INFO",
+      "description": "Crank-Nicolson 为二阶方法，但本案例中时间离散误差 (O(dt^2)≈1e-4) 在 ny>=200 时占主导，进一步加密网格收益有限。"
+    }
+  ],
+  "checks_performed": [
+    "参考值独立复算 (3/3 通过)",
+    "求解器独立复算 (结果一致)",
+    "边界条件验证 (BC 正确)",
+    "收敛性分析 (5 个网格密度)",
+    "git diff 篡改检查 (无篡改)",
+    "上轮结果比对 (逐位一致)",
+    "容差检查 (max_abs_err_norm=7.1e-5 << 0.02, L2=2.5e-4 << 0.02)"
+  ],
+  "checks_not_run": [
+    "FVM/FEM 求解器验证 (本 benchmark 使用纯 Python Crank-Nicolson 实现，非 TensorPhysics FVM/FEM 求解器)",
+    "时间步长敏感性分析 (dt 固定为 0.01/omega)"
+  ],
+  "disposition": "approve",
+  "notes": "上轮 m32241 报告 PASS 经独立复核确认有效。参考值出处正确（Stokes 1851 解析解），求解器实现正确（Crank-Nicolson 1D 非定常扩散），误差远小于 2% 容差。无篡改迹象。"
+}

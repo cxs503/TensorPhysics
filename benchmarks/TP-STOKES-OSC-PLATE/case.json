@@ -1,0 +1,44 @@
+{
+  "code": "TP-STOKES-OSC-PLATE",
+  "title": "Stokes second problem (oscillating flat plate): FVM/FEM velocity profile vs exact u(y,t)=U e^{-y/delta} cos(omega t - y/delta), delta=sqrt(2 nu/omega)",
+  "physics": "An infinite flat plate oscillating tangentially at u(0,t)=U cos(omega t) in a quiescent viscous fluid; the unsteady Stokes (linear) problem has an exact oscillatory boundary-layer profile with penetration depth delta=sqrt(2 nu/omega), a canonical benchmark for unsteady viscous solvers and for phase-lag accuracy.",
+  "params": {
+    "U": 1.0,
+    "bc": "u(0,t)=U cos(omega t), u(10 delta,t)=0",
+    "dt": "omega dt <= 0.01 (>=100 steps per period)",
+    "nu": 1e-06,
+    "grid": "200 points in y (baseline), 400 (convergence)",
+    "delta": 0.001414213562373095,
+    "omega": 1.0,
+    "domain": "y in [0, 10 delta], x periodic (1-D in y)"
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.19876611034641298,
+      "source": "Stokes (1851), Trans. Camb. Phil. Soc. 9, 1-16; exact u(y,t)=U exp(-y/delta) cos(omega t - y/delta)",
+      "locator": "U*exp(-1)*cos(1)=1*0.36787944117144233*0.5403023058681398=0.19876611034641298",
+      "quantity": "u at y=delta, t=0 (one penetration depth, phase lag pi/2... lag=1 rad)"
+    },
+    {
+      "unit": "m/s",
+      "value": -0.05631934999212789,
+      "source": "Stokes (1851); exact u(y,t)=U exp(-y/delta) cos(omega t - y/delta)",
+      "locator": "U*exp(-2)*cos(2)=0.1353352832366127*(-0.4161468365471424)=-0.05631934999212789 (cos(2 rad)<0: profile crosses zero between delta and 2 delta)",
+      "quantity": "u at y=2 delta, t=0"
+    },
+    {
+      "unit": "m",
+      "value": 0.001414213562373095,
+      "source": "Stokes (1851)/standard result delta=sqrt(2 nu/omega)",
+      "locator": "sqrt(2*1e-6/1)=0.001414213562373095",
+      "quantity": "penetration depth delta=sqrt(2 nu/omega)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "max relative error of u(y) over y in [0,10 delta] at t=0 (profile L2 and max norm)"
+  },
+  "suggested_command": "python benchmarks/TP-STOKES-OSC-PLATE/run.py --U 1.0 --omega 1.0 --nu 1e-6 --ny 400",
+  "compute_estimate": "~2 min CPU (1-D unsteady FVM, 400 points, 10 periods)"
+}
