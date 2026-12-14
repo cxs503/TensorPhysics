@@ -1,0 +1,35 @@
+{
+  "case": "TP-POTFLOW-CYL",
+  "params": {
+    "a": 1.0,
+    "U": 1.0,
+    "R": 10.0,
+    "n_panels": 128
+  },
+  "got": {
+    "u_theta_surface": -1.9993976376612363,
+    "u_r_farfield": 0.989895574829877,
+    "cd_drag": -3.8345088266796696e-16
+  },
+  "ref": {
+    "u_theta_surface": -2.0,
+    "u_r_farfield": 0.99,
+    "cd_drag": 0.0
+  },
+  "rel_error": {
+    "u_theta_surface": 0.0003011811693818256,
+    "u_r_farfield": 0.00010547996982120237,
+    "cd_drag": 3.8345088266796696e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "cd_abs_tol": 0.001
+  },
+  "verdict": "PASS",
+  "checks": {
+    "u_theta_surface": true,
+    "u_r_farfield": true,
+    "cd_drag": true
+  },
+  "notes": "BEM n=128, residual=1.67e-15"
+}

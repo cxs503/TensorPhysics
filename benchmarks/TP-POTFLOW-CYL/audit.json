@@ -1,0 +1,43 @@
+{
+  "mission_id": 32267,
+  "round": "R1",
+  "audited_mission": "m32242",
+  "verdict": "PASS",
+  "rerun_got": {
+    "u_theta_surface": -1.9993976376612363,
+    "u_r_farfield": 0.989895574829877,
+    "cd_drag": -3.8345088266796696e-16
+  },
+  "ref": {
+    "u_theta_surface": -2.0,
+    "u_r_farfield": 0.99,
+    "cd_drag": 0.0
+  },
+  "rel_error": {
+    "u_theta_surface": 0.0003011811693818256,
+    "u_r_farfield": 0.00010547996982120237,
+    "cd_drag": 3.8345088266796696e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "cd_abs_tol": 0.001
+  },
+  "checks": {
+    "u_theta_surface": true,
+    "u_r_farfield": true,
+    "cd_drag": true
+  },
+  "ref_check": "三个参考值全部独立复算通过（不依赖仓内代码，仅用复势 w(z)=U(z+a^2/z) 与 Bernoulli 压力环量积分）：u_theta(a,pi/2)=-2.0 精确吻合；u_r(R=10,theta=0)=0.99 精确吻合；d'Alembert 零阻力经 N=2e5 表面压力数值积分独立验证 F_drag=1.87e-13 N、F_lift=-3.78e-13 N（机器零）。出处 Milne-Thomson (1968) ch.3 与 d'Alembert (1753) 为教科书标准结果，与独立复算一致，来源对得上。",
+  "tamper_check": "m32242 分支相对主干仅 2 个提交（c6d60369、473b190b），git show --stat 确认全部为 benchmarks/TP-POTFLOW-CYL/ 下新增文件（case.json/run.py/results.json/verdict.json/figure.png/gen_figure.py/submit_report.py）；未改任何 src/、tests/、既有 ref 值或容差。run.py 中 got 全部来自 PanelMethod2D 求解器输出，grep 未发现硬编码 got 值；bem.py（246 行）为真实常强度源面板法实现（solve/velocity_field/drag_coefficient_pressure）。容差与规格一致：rel_tol=0.02、|Cd|<1e-3。同配置重跑（U=1, a=1, R=10, n_panels=128）与上轮 results.json 逐位一致。备注（非违规）：规格 suggested_command 用 FVM 网格旗标（--nr 400 --nth 72），实现为 BEM（--n-panels 128）；物理配置 U/a/R 与全部 ref/容差相同，案例标题明示 FVM/BEM 均可，属文档不一致而非配置违规，按 verdict.json 的 repro_cmd 重跑。",
+  "convergence": {
+    "n64": {"u_theta_rel_err": 0.0012045435429121065, "u_r_rel_err": 0.0002029976858932602},
+    "n128": {"u_theta_rel_err": 0.0003011811693818256, "u_r_rel_err": 0.00010547996982120237},
+    "n256": {"u_theta_rel_err": 7.529811146000931e-05, "u_r_rel_err": 5.372357375139142e-05}
+  },
+  "evidence": [
+    "重跑: cd /root/tp-agent/work/m32267 && PYTHONPATH=src python benchmarks/TP-POTFLOW-CYL/run.py --U 1.0 --a 1.0 --R 10.0 --n-panels 128（与 verdict.json repro_cmd 同配置，仅工作目录换为本工作树）→ got 与 m32242 results.json 逐位一致",
+    "独立参考值复算: 复势 w(z)=U(z+a^2/z) 求导取速度分量，u_theta=-2.0、u_r=0.99 精确吻合；Bernoulli 压力环量积分 F_drag=1.87e-13 N",
+    "收敛性: n_panels=64/128/256 三档，u_theta 相对误差 1.20e-3→3.01e-4→7.53e-5（约 O(n^-2)，符合常强度面板法预期）",
+    "造假检查: git show --stat c6d60369 473b190b 仅新增 benchmark 目录文件；grep bem.py 无硬编码基准值"
+  ]
+}
