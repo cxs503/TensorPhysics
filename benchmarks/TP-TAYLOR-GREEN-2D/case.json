@@ -1,0 +1,49 @@
+{
+  "code": "TP-TAYLOR-GREEN-2D",
+  "title": "2-D Taylor-Green vortex decay: pseudo-spectral Navier-Stokes vs exact solution u=-sin(x)cos(y)e^{-2nu t}, v=cos(x)sin(y)e^{-2nu t}",
+  "physics": "Periodic 2-D incompressible Navier-Stokes flow initialised as a Taylor-Green vortex field; the exact time-dependent solution decays as e^{-2 nu t}, giving a canonical accuracy benchmark for unsteady incompressible NS solvers (viscous decay regime, no turbulence).",
+  "solver": {
+    "module": "tensorphysics.rom.fom_ns2d",
+    "class": "NS2DSolver",
+    "method": "Fourier pseudo-spectral in space (2/3 dealiasing), RK4 in time, Fourier pressure projection (Hermitian-safe real variant run_real/step_rk4_real)",
+    "note": "Periodic [0,2pi]x[0,2pi] domain matches the Taylor-Green setup exactly. The in-repo FVM (StaggeredFVM) and LBM (LBM2D) are wall-bounded cavity solvers and do not support periodic BCs, so the pseudo-spectral NS solver is the natural in-repo tool."
+  },
+  "params": {
+    "dt": 0.01,
+    "ic": "u(x,y,0)=-sin(x)cos(y), v(x,y,0)=cos(x)sin(y), p from div(u)=0",
+    "nu": 0.01,
+    "grid": "64x64 (baseline), 128x128 (convergence)",
+    "domain": "[0,2pi]x[0,2pi], periodic in x and y",
+    "t_final": 10.0,
+    "forcing_amp": 0.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (u/U0, U0=1)",
+      "value": -0.8187307530779818,
+      "source": "Taylor & Green (1937), Proc. Cambridge Philos. Soc. 33, 16-24; exact solution u=-sin(x)cos(y)exp(-2 nu t)",
+      "locator": "exp(-2*0.01*10)=exp(-0.2)=0.8187307530779818, sign from -sin(pi/2)cos(0)=-1",
+      "quantity": "u at (x=pi/2, y=0, t=10)"
+    },
+    {
+      "unit": "dimensionless (v/U0, U0=1)",
+      "value": 0.8187307530779818,
+      "source": "Taylor & Green (1937), Proc. Cambridge Philos. Soc. 33, 16-24; exact solution v=cos(x)sin(y)exp(-2 nu t)",
+      "locator": "exp(-0.2)=0.8187307530779818, sign from cos(0)sin(pi/2)=+1",
+      "quantity": "v at (x=0, y=pi/2, t=10)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.6703200460356393,
+      "source": "Taylor & Green (1937); E(t)=E(0)exp(-4 nu t), E(0)=pi^2 on [0,2pi]^2",
+      "locator": "exp(-4*0.01*10)=exp(-0.4)=0.6703200460356393",
+      "quantity": "kinetic-energy decay ratio E(10)/E(0), E=0.5*int(u^2+v^2)dA"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "max relative error of u,v over the whole domain at t=10 (and energy decay ratio)"
+  },
+  "suggested_command": "python benchmarks/TP-TAYLOR-GREEN-2D/run.py --nu 0.01 --t 10 --nx 128 --ny 128",
+  "compute_estimate": "~5 min CPU (FVM 128x128, ~1000 timesteps; 64x64 baseline ~1 min). Measured: pseudo-spectral 128x128 x 1000 steps ~ 30 s single core."
+}
