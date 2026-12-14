@@ -1,0 +1,56 @@
+{
+  "code": "TP-ACOUSTIC-CAVITY",
+  "title": "Rectangular acoustic cavity eigenfrequencies: FEM p-mode solver vs exact f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+  "physics": "Rigid-walled rectangular cavity supporting standing acoustic modes; the exact eigenfrequencies follow from the Helmholtz equation with Neumann boundaries, a canonical benchmark for FEM acoustic (pressure) eigenmode solvers used in underwater-structure vibration-noise analysis.",
+  "params": {
+    "c": 343.0,
+    "bc": "rigid walls: dn(p)=0 on all faces (Neumann)",
+    "rho": 1000.0,
+    "mesh": "10x5x2 hex8 (baseline), 20x10x4 (coarse), 20x10x8 (convergence/pass)",
+    "domain": "[0,Lx]x[0,Ly]x[0,Lz], Lx=1.0 m, Ly=0.5 m, Lz=0.25 m",
+    "n_modes": 5
+  },
+  "ref": [
+    {
+      "unit": "Hz",
+      "value": 171.5,
+      "source": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics (5th ed., 2000), ch. 5; f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+      "locator": "(343/2)*(1/1.0)=171.5",
+      "quantity": "fundamental mode f_100"
+    },
+    {
+      "unit": "Hz",
+      "value": 343.0,
+      "source": "Kinsler et al. (2000); f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+      "locator": "(343/2)*(1/0.5)=343.0",
+      "quantity": "mode f_010"
+    },
+    {
+      "unit": "Hz",
+      "value": 686.0,
+      "source": "Kinsler et al. (2000); f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+      "locator": "(343/2)*(1/0.25)=686.0",
+      "quantity": "mode f_001"
+    },
+    {
+      "unit": "Hz",
+      "value": 383.48565814121395,
+      "source": "Kinsler et al. (2000); f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+      "locator": "(343/2)*sqrt(1+4)=171.5*sqrt(5)=383.48565814121395",
+      "quantity": "mode f_110"
+    },
+    {
+      "unit": "Hz",
+      "value": 707.1126147934287,
+      "source": "Kinsler et al. (2000); f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2)",
+      "locator": "(343/2)*sqrt(1+16)=171.5*sqrt(17)=707.1126147934287",
+      "quantity": "mode f_101"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "relative error of each of the 5 lowest eigenfrequencies (FEM vs exact)"
+  },
+  "suggested_command": "python benchmarks/TP-ACOUSTIC-CAVITY/run.py --Lx 1.0 --Ly 0.5 --Lz 0.25 --c 343.0 --n_elem 20x10x8 --n_modes 5",
+  "compute_estimate": "~3 min CPU (FEM acoustic eigenproblem, 20x10x8 hex8 = 1600 elements, 5 modes)"
+}
