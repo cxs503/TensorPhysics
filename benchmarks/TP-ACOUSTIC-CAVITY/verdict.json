@@ -1,0 +1,182 @@
+{
+  "mission_id": 32256,
+  "round": 2,
+  "verdict": "PASS",
+  "headline": "PASS all ref-listed cavity modes within 1% at 20x10x8",
+  "code": "TP-ACOUSTIC-CAVITY",
+  "ref": {
+    "f_100": 171.5,
+    "f_010": 343.0,
+    "f_001": 686.0,
+    "f_110": 383.48565814121395,
+    "f_101": 707.1126147934287
+  },
+  "ref_source": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics (5th ed., 2000), ch. 5",
+  "got": {
+    "f_100": 171.67637033140184,
+    "f_010": 344.4122169577204,
+    "f_001": 690.4159899224054,
+    "f_110": 384.82795028414466,
+    "f_101": 711.4400995661541
+  },
+  "rel_error": {
+    "f_100": 0.0010283984338299793,
+    "f_010": 0.004117250605598761,
+    "f_001": 0.006437303093885425,
+    "f_110": 0.0035002407898040186,
+    "f_101": 0.006119937167277907
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "relative error of each of the 5 ref-listed eigenfrequencies (FEM vs exact)"
+  },
+  "per_ref": [
+    {
+      "key": "f_100",
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "ref": 171.5,
+      "got": 171.67637033140184,
+      "rel_error": 0.0010283984338299793,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 1.0
+    },
+    {
+      "key": "f_010",
+      "mode": [
+        0,
+        1,
+        0
+      ],
+      "ref": 343.0,
+      "got": 344.4122169577204,
+      "rel_error": 0.004117250605598761,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.7426577848466445
+    },
+    {
+      "key": "f_001",
+      "mode": [
+        0,
+        0,
+        1
+      ],
+      "ref": 686.0,
+      "got": 690.4159899224054,
+      "rel_error": 0.006437303093885425,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999998
+    },
+    {
+      "key": "f_110",
+      "mode": [
+        1,
+        1,
+        0
+      ],
+      "ref": 383.48565814121395,
+      "got": 384.82795028414466,
+      "rel_error": 0.0035002407898040186,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999999
+    },
+    {
+      "key": "f_101",
+      "mode": [
+        1,
+        0,
+        1
+      ],
+      "ref": 707.1126147934287,
+      "got": 711.4400995661541,
+      "rel_error": 0.006119937167277907,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999999
+    }
+  ],
+  "repro_cmd": "python benchmarks/TP-ACOUSTIC-CAVITY/run.py --Lx 1.0 --Ly 0.5 --Lz 0.25 --c 343.0 --n_elem 20x10x8 --n_modes 5",
+  "artifacts": [
+    "benchmarks/TP-ACOUSTIC-CAVITY/case.json",
+    "benchmarks/TP-ACOUSTIC-CAVITY/run.py",
+    "benchmarks/TP-ACOUSTIC-CAVITY/results.json",
+    "benchmarks/TP-ACOUSTIC-CAVITY/verdict.json",
+    "benchmarks/TP-ACOUSTIC-CAVITY/figures/fem_vs_exact_dispersion.png",
+    "benchmarks/TP-ACOUSTIC-CAVITY/figures/mode_shape_p100_cut.png",
+    "src/tensorphysics/acoustic_cavity_fem/solver.py",
+    "tests/test_acoustic_cavity_fem.py"
+  ],
+  "fail_stage": null,
+  "failure_reason": null,
+  "lowest_five_comparison": [
+    {
+      "rank": 1,
+      "exact_mode": [
+        1,
+        0,
+        0
+      ],
+      "exact_hz": 171.5,
+      "fem_hz": 171.67637033140184,
+      "rel_error": 0.0010283984338299793,
+      "ok": true
+    },
+    {
+      "rank": 2,
+      "exact_mode": [
+        0,
+        1,
+        0
+      ],
+      "exact_hz": 343.0,
+      "fem_hz": 344.4122169577204,
+      "rel_error": 0.004117250605598761,
+      "ok": true
+    },
+    {
+      "rank": 3,
+      "exact_mode": [
+        2,
+        0,
+        0
+      ],
+      "exact_hz": 343.0,
+      "fem_hz": 344.4122169577209,
+      "rel_error": 0.0041172506056002525,
+      "ok": true
+    },
+    {
+      "rank": 4,
+      "exact_mode": [
+        1,
+        1,
+        0
+      ],
+      "exact_hz": 383.48565814121395,
+      "fem_hz": 384.82795028414466,
+      "rel_error": 0.0035002407898040186,
+      "ok": true
+    },
+    {
+      "rank": 5,
+      "exact_mode": [
+        2,
+        1,
+        0
+      ],
+      "exact_hz": 485.07525189397165,
+      "fem_hz": 487.0724282685921,
+      "rel_error": 0.004117250605596722,
+      "ok": true
+    }
+  ],
+  "n_static_modes_filtered": 1,
+  "notes": "Ref audit: all five closed-form values confirmed independently (algebraic + k-space + Neumann/Helmholtz residual <1e-12; source Kinsler et al. 2000, ch.5). Design ref list ranking issue: the five listed quantities are valid exact eigenvalues but are NOT the five lowest of this cavity (Lx:Ly:Lz = 1:0.5:0.25). True five lowest (counting multiplicity): (1,0,0)=171.5000, (0,1,0)=343.0000, (2,0,0)=343.0000, (1,1,0)=383.4857, (2,1,0)=485.0753. f_001=686 Hz is the 8th/9th eigenvalue and f_101=707.113 Hz the 11th/12th (degenerate with (0,2,0)/(4,0,0) and (1,2,0)). Against the corrected '5 lowest' set the FEM mesh 20x10x4 gives rel errors <=0.42% (see lowest_five_comparison). Round 2 fix (m32256): the round-1 FAIL at 20x10x4 was pure through-thickness under-resolution (nz=4 -> h_z=0.0625 m, k_z h_z=pi/4, linear-hex8 dispersion ~2.4-2.6% on the p=1 modes f_001/f_101), not a solver-formulation defect. The case main mesh is refined to 20x10x8 (nz=8 -> k_z h_z=pi/8), bringing every ref-listed mode below rel_tol=1% (f_001 ~0.64%, f_101 ~0.61%). Failing: none. Convergence (see convergence[]): n_z 4->8->16 drops f_001 error 2.59% -> 0.64% -> 0.16% (monotone, consistent with linear-element dispersion theory); in-plane refinement alone (40x20x4, nz=4) keeps f_001 at 2.59%, confirming the failure mode is through-thickness resolution, not in-plane or solver formulation."
+}

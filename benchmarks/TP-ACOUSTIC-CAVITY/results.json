@@ -1,0 +1,580 @@
+{
+  "code": "TP-ACOUSTIC-CAVITY",
+  "params": {
+    "Lx": 1.0,
+    "Ly": 0.5,
+    "Lz": 0.25,
+    "c": 343.0,
+    "rho": 1000.0,
+    "n_elem": [
+      20,
+      10,
+      8
+    ],
+    "n_modes_requested": 5,
+    "n_modes_solved": 14,
+    "bc": "rigid walls (Neumann, dp/dn=0)"
+  },
+  "ref_audit": {
+    "source": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics (5th ed., 2000), ch. 5",
+    "per_entry": [
+      {
+        "key": "f_100",
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "design_value": 171.5,
+        "recomputed_algebraic": 171.5,
+        "recomputed_from_k": 171.50000000000003,
+        "rel_diff_algebraic": 0.0,
+        "rel_diff_from_k": 1.6572425323850733e-16,
+        "neumann_residual": 3.8473413874435795e-16,
+        "helmholtz_residual": 0.0,
+        "confirmed": true
+      },
+      {
+        "key": "f_010",
+        "mode": [
+          0,
+          1,
+          0
+        ],
+        "design_value": 343.0,
+        "recomputed_algebraic": 343.0,
+        "recomputed_from_k": 343.00000000000006,
+        "rel_diff_algebraic": 0.0,
+        "rel_diff_from_k": 1.6572425323850733e-16,
+        "neumann_residual": 7.694682774887159e-16,
+        "helmholtz_residual": 0.0,
+        "confirmed": true
+      },
+      {
+        "key": "f_001",
+        "mode": [
+          0,
+          0,
+          1
+        ],
+        "design_value": 686.0,
+        "recomputed_algebraic": 686.0,
+        "recomputed_from_k": 686.0000000000001,
+        "rel_diff_algebraic": 0.0,
+        "rel_diff_from_k": 1.6572425323850733e-16,
+        "neumann_residual": 1.5389365549774318e-15,
+        "helmholtz_residual": 0.0,
+        "confirmed": true
+      },
+      {
+        "key": "f_110",
+        "mode": [
+          1,
+          1,
+          0
+        ],
+        "design_value": 383.48565814121395,
+        "recomputed_algebraic": 383.48565814121395,
+        "recomputed_from_k": 383.48565814121395,
+        "rel_diff_algebraic": 0.0,
+        "rel_diff_from_k": 0.0,
+        "neumann_residual": 7.694682774887159e-16,
+        "helmholtz_residual": 0.0,
+        "confirmed": true
+      },
+      {
+        "key": "f_101",
+        "mode": [
+          1,
+          0,
+          1
+        ],
+        "design_value": 707.1126147934287,
+        "recomputed_algebraic": 707.1126147934287,
+        "recomputed_from_k": 707.1126147934287,
+        "rel_diff_algebraic": 0.0,
+        "rel_diff_from_k": 0.0,
+        "neumann_residual": 1.5389365549774318e-15,
+        "helmholtz_residual": 0.0,
+        "confirmed": true
+      }
+    ],
+    "true_lowest": [
+      {
+        "m": 1,
+        "n": 0,
+        "p": 0,
+        "frequency_hz": 171.5
+      },
+      {
+        "m": 0,
+        "n": 1,
+        "p": 0,
+        "frequency_hz": 343.0
+      },
+      {
+        "m": 2,
+        "n": 0,
+        "p": 0,
+        "frequency_hz": 343.0
+      },
+      {
+        "m": 1,
+        "n": 1,
+        "p": 0,
+        "frequency_hz": 383.48565814121395
+      },
+      {
+        "m": 2,
+        "n": 1,
+        "p": 0,
+        "frequency_hz": 485.07525189397165
+      },
+      {
+        "m": 3,
+        "n": 0,
+        "p": 0,
+        "frequency_hz": 514.5
+      },
+      {
+        "m": 3,
+        "n": 1,
+        "p": 0,
+        "frequency_hz": 618.3520437420741
+      },
+      {
+        "m": 0,
+        "n": 0,
+        "p": 1,
+        "frequency_hz": 686.0
+      }
+    ],
+    "ref_rank": [
+      {
+        "key": "f_100",
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "value": 171.5,
+        "rank_counting_multiplicity_within_enumerated": 1
+      },
+      {
+        "key": "f_010",
+        "mode": [
+          0,
+          1,
+          0
+        ],
+        "value": 343.0,
+        "rank_counting_multiplicity_within_enumerated": 2
+      },
+      {
+        "key": "f_001",
+        "mode": [
+          0,
+          0,
+          1
+        ],
+        "value": 686.0,
+        "rank_counting_multiplicity_within_enumerated": 8
+      },
+      {
+        "key": "f_110",
+        "mode": [
+          1,
+          1,
+          0
+        ],
+        "value": 383.48565814121395,
+        "rank_counting_multiplicity_within_enumerated": 4
+      },
+      {
+        "key": "f_101",
+        "mode": [
+          1,
+          0,
+          1
+        ],
+        "value": 707.1126147934287,
+        "rank_counting_multiplicity_within_enumerated": 9
+      }
+    ],
+    "ref_list_is_five_lowest": false
+  },
+  "got": {
+    "f_100": 171.67637033140184,
+    "f_010": 344.4122169577204,
+    "f_001": 690.4159899224054,
+    "f_110": 384.82795028414466,
+    "f_101": 711.4400995661541
+  },
+  "rel_error": {
+    "f_100": 0.0010283984338299793,
+    "f_010": 0.004117250605598761,
+    "f_001": 0.006437303093885425,
+    "f_110": 0.0035002407898040186,
+    "f_101": 0.006119937167277907
+  },
+  "per_ref": [
+    {
+      "key": "f_100",
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "ref": 171.5,
+      "got": 171.67637033140184,
+      "rel_error": 0.0010283984338299793,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 1.0
+    },
+    {
+      "key": "f_010",
+      "mode": [
+        0,
+        1,
+        0
+      ],
+      "ref": 343.0,
+      "got": 344.4122169577204,
+      "rel_error": 0.004117250605598761,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.7426577848466445
+    },
+    {
+      "key": "f_001",
+      "mode": [
+        0,
+        0,
+        1
+      ],
+      "ref": 686.0,
+      "got": 690.4159899224054,
+      "rel_error": 0.006437303093885425,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999998
+    },
+    {
+      "key": "f_110",
+      "mode": [
+        1,
+        1,
+        0
+      ],
+      "ref": 383.48565814121395,
+      "got": 384.82795028414466,
+      "rel_error": 0.0035002407898040186,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999999
+    },
+    {
+      "key": "f_101",
+      "mode": [
+        1,
+        0,
+        1
+      ],
+      "ref": 707.1126147934287,
+      "got": 711.4400995661541,
+      "rel_error": 0.006119937167277907,
+      "tol": 0.01,
+      "ok": true,
+      "projection": 0.9999999999999999
+    }
+  ],
+  "fem_spectrum_hz": [
+    171.67637033140184,
+    344.4122169577204,
+    344.4122169577209,
+    384.82795028414466,
+    487.0724282685921,
+    519.2728161120382,
+    623.1083635634,
+    690.4159899224054,
+    697.3327322530322,
+    697.3327322530336,
+    711.4400995661541,
+    718.1543814540464,
+    771.5529886730176,
+    771.5529886730183
+  ],
+  "fem_mode_indices": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      0
+    ],
+    [
+      3,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      2,
+      0
+    ],
+    [
+      4,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      1
+    ]
+  ],
+  "static_mode": {
+    "n_static_modes": 1,
+    "static_frequency_hz": 2.5295752389338275e-05
+  },
+  "volume_m3": 0.1249999999999982,
+  "mass_total_kg": 124.9999999999982,
+  "n_dof": 2079,
+  "n_elem_count": 1600,
+  "lowest_five_comparison": [
+    {
+      "rank": 1,
+      "exact_mode": [
+        1,
+        0,
+        0
+      ],
+      "exact_hz": 171.5,
+      "fem_hz": 171.67637033140184,
+      "rel_error": 0.0010283984338299793,
+      "ok": true
+    },
+    {
+      "rank": 2,
+      "exact_mode": [
+        0,
+        1,
+        0
+      ],
+      "exact_hz": 343.0,
+      "fem_hz": 344.4122169577204,
+      "rel_error": 0.004117250605598761,
+      "ok": true
+    },
+    {
+      "rank": 3,
+      "exact_mode": [
+        2,
+        0,
+        0
+      ],
+      "exact_hz": 343.0,
+      "fem_hz": 344.4122169577209,
+      "rel_error": 0.0041172506056002525,
+      "ok": true
+    },
+    {
+      "rank": 4,
+      "exact_mode": [
+        1,
+        1,
+        0
+      ],
+      "exact_hz": 383.48565814121395,
+      "fem_hz": 384.82795028414466,
+      "rel_error": 0.0035002407898040186,
+      "ok": true
+    },
+    {
+      "rank": 5,
+      "exact_mode": [
+        2,
+        1,
+        0
+      ],
+      "exact_hz": 485.07525189397165,
+      "fem_hz": 487.0724282685921,
+      "rel_error": 0.004117250605596722,
+      "ok": true
+    }
+  ],
+  "convergence": [
+    {
+      "n_elem": [
+        10,
+        5,
+        2
+      ],
+      "n_dof": 198,
+      "modes": {
+        "f_100": {
+          "fem_hz": 172.20610847885945,
+          "rel_error": 0.004117250605594452
+        },
+        "f_010": {
+          "fem_hz": 348.6663661265162,
+          "rel_error": 0.01652001786156329
+        },
+        "f_001": {
+          "fem_hz": 756.4232445186989,
+          "rel_error": 0.10265779084358437
+        },
+        "f_110": {
+          "fem_hz": 388.87424530984686,
+          "rel_error": 0.01405160024693447
+        },
+        "f_101": {
+          "fem_hz": 775.7777185802827,
+          "rel_error": 0.09710631991329034
+        }
+      }
+    },
+    {
+      "n_elem": [
+        20,
+        10,
+        4
+      ],
+      "n_dof": 1155,
+      "modes": {
+        "f_100": {
+          "fem_hz": 171.67637033139965,
+          "rel_error": 0.0010283984338172185
+        },
+        "f_010": {
+          "fem_hz": 344.41221695771947,
+          "rel_error": 0.004117250605596109
+        },
+        "f_001": {
+          "fem_hz": 703.7393322301573,
+          "rel_error": 0.025859084883611206
+        },
+        "f_110": {
+          "fem_hz": 384.8279502841432,
+          "rel_error": 0.003500240789800165
+        },
+        "f_101": {
+          "fem_hz": 724.3768520997282,
+          "rel_error": 0.024415117118710934
+        }
+      }
+    },
+    {
+      "n_elem": [
+        40,
+        20,
+        4
+      ],
+      "n_dof": 4305,
+      "modes": {
+        "f_100": {
+          "fem_hz": 171.54408248481366,
+          "rel_error": 0.0002570407277764267
+        },
+        "f_010": {
+          "fem_hz": 343.3527406628008,
+          "rel_error": 0.0010283984338215273
+        },
+        "f_001": {
+          "fem_hz": 703.7393322301579,
+          "rel_error": 0.025859084883612035
+        },
+        "f_110": {
+          "fem_hz": 383.82089150567685,
+          "rel_error": 0.0008741744504548402
+        },
+        "f_101": {
+          "fem_hz": 724.3455114538258,
+          "rel_error": 0.02437079511787716
+        }
+      }
+    },
+    {
+      "n_elem": [
+        20,
+        10,
+        16
+      ],
+      "n_dof": 3927,
+      "modes": {
+        "f_100": {
+          "fem_hz": 171.6763703314029,
+          "rel_error": 0.001028398433836111
+        },
+        "f_010": {
+          "fem_hz": 344.4122169577214,
+          "rel_error": 0.0041172506056017435
+        },
+        "f_001": {
+          "fem_hz": 687.1025019637265,
+          "rel_error": 0.0016071457197178829
+        },
+        "f_110": {
+          "fem_hz": 384.82795028414466,
+          "rel_error": 0.0035002407898040186
+        },
+        "f_101": {
+          "fem_hz": 708.2249814394978,
+          "rel_error": 0.0015731110190899682
+        }
+      }
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "relative error of each of the 5 ref-listed eigenfrequencies (FEM vs exact)"
+  },
+  "figures": [
+    "benchmarks/TP-ACOUSTIC-CAVITY/figures/fem_vs_exact_dispersion.png",
+    "benchmarks/TP-ACOUSTIC-CAVITY/figures/mode_shape_p100_cut.png"
+  ]
+}
