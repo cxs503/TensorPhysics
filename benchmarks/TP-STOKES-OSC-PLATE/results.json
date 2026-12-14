@@ -1,0 +1,28 @@
+{
+  "code": "TP-STOKES-OSC-PLATE",
+  "params": {
+    "U": 1.0,
+    "omega": 1.0,
+    "nu": 1e-06,
+    "ny": 400,
+    "n_periods": 10,
+    "dt": 0.009998703544206853,
+    "dy": 3.535533905932738e-05,
+    "delta": 0.001414213562373095,
+    "L": 0.01414213562373095,
+    "n_steps": 6284,
+    "scheme": "Crank-Nicolson (1D unsteady diffusion)"
+  },
+  "u_numerical_at_delta": 0.19874821604410603,
+  "u_exact_at_delta": 0.1987661103464122,
+  "rel_error_at_delta": 9.0026928005907e-05,
+  "u_numerical_at_2delta": -0.05634220292728184,
+  "u_exact_at_2delta": -0.05631934999212819,
+  "rel_error_at_2delta": 0.00040577412837411827,
+  "max_abs_error": 7.148582126935855e-05,
+  "max_abs_error_norm": 7.148582126935855e-05,
+  "max_rel_error": 31.041318017026317,
+  "l2_rel_error": 0.00024559068196313365,
+  "tolerance": 0.02,
+  "verdict": "PASS"
+}
