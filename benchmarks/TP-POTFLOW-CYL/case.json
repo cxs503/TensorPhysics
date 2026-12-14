@@ -1,0 +1,42 @@
+{
+  "code": "TP-POTFLOW-CYL",
+  "title": "2-D potential flow past a circular cylinder: FVM/BEM velocity field and zero drag (d'Alembert) vs exact doublet+uniform solution",
+  "physics": "Inviscid incompressible potential flow of a uniform stream U past a circular cylinder of radius a; the exact solution (uniform stream + doublet) gives the full velocity field and, by d'Alembert's paradox, exactly zero net force, a canonical benchmark for potential-flow solvers and for the spurious-drag check of FVM/BEM discretisations.",
+  "params": {
+    "R": 10.0,
+    "U": 1.0,
+    "a": 1.0,
+    "bc": "no-penetration u_r(a,theta)=0; far field u->U e_x (implemented as Dirichlet u=U(1-a^2/r^2)cos(theta), v=-U(1+a^2/r^2)sin(theta) at r=R)",
+    "grid": "200x36 structured (r,theta) baseline, 400x72 convergence",
+    "domain": "annulus a<=r<=R, a=1 m, R=10 m (R/a=10)"
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": -2.0,
+      "source": "Milne-Thomson, Theoretical Hydrodynamics (4th ed., 1968), ch. 3; exact u_theta=-U sin(theta)(1+a^2/r^2)",
+      "locator": "-1*sin(pi/2)*(1+1)=-2.0",
+      "quantity": "tangential surface velocity u_theta at (r=a, theta=pi/2) (top of cylinder)"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.99,
+      "source": "Milne-Thomson (1968); exact u_r=U cos(theta)(1-a^2/r^2)",
+      "locator": "1*cos(0)*(1-1/100)=0.99",
+      "quantity": "radial velocity u_r at (r=R, theta=0) (far-field stagnation line)"
+    },
+    {
+      "unit": "N",
+      "value": 0.0,
+      "source": "d'Alembert (1753)/potential-flow theory: inviscid steady flow exerts zero net force",
+      "locator": "F_d=0 exactly; FVM/BEM must return |F_d|/ (0.5 rho U^2 * 2a) < 1e-3 (rho=1000, U=1, a=1)",
+      "quantity": "net drag force on cylinder (d'Alembert's paradox)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "max relative error of (u_r,u_theta) over the domain; spurious drag coefficient |Cd_num|"
+  },
+  "suggested_command": "python benchmarks/TP-POTFLOW-CYL/run.py --U 1.0 --a 1.0 --R 10.0 --nr 400 --nth 72",
+  "compute_estimate": "~3 min CPU (2-D potential FVM, 400x72, direct solve)"
+}

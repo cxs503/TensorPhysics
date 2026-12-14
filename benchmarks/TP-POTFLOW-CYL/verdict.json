@@ -1,0 +1,32 @@
+{
+  "mission_id": "m32242",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "u_theta_surface": -2.0,
+    "u_r_farfield": 0.99,
+    "cd_drag": 0.0
+  },
+  "got": {
+    "u_theta_surface": -1.9993976376612363,
+    "u_r_farfield": 0.989895574829877,
+    "cd_drag": -3.8345088266796696e-16
+  },
+  "rel_error": {
+    "u_theta_surface": 0.0003011811693818256,
+    "u_r_farfield": 0.00010547996982120237,
+    "cd_drag": 3.8345088266796696e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "cd_abs_tol": 0.001
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32242 && PYTHONPATH=/root/tp-agent/work/m32242/src:$PYTHONPATH python benchmarks/TP-POTFLOW-CYL/run.py --U 1.0 --a 1.0 --R 10.0 --n-panels 128 --workdir benchmarks/TP-POTFLOW-CYL",
+  "artifacts": [
+    "benchmarks/TP-POTFLOW-CYL/case.json",
+    "benchmarks/TP-POTFLOW-CYL/run.py",
+    "benchmarks/TP-POTFLOW-CYL/results.json",
+    "benchmarks/TP-POTFLOW-CYL/verdict.json"
+  ],
+  "notes": "BEM constant-strength source panel method (n=128) reproduces exact Milne-Thomson doublet+uniform solution to <0.04% relative error. d'Alembert paradox holds numerically (|Cd| ~ 1e-16). Residual normal velocity on body: 1.67e-15."
+}
