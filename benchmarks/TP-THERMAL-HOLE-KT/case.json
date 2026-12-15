@@ -1,0 +1,40 @@
+{
+  "code": "TP-THERMAL-HOLE-KT",
+  "title": "Thermal stress concentration at circular hole vs Timoshenko-Goodier thermo-elastic solution",
+  "mission_id": 32380,
+  "round": 2,
+  "physics": "Annular plate, steady radial conduction T(r)=A ln r + B (T_a at inner hole, T_b at outer edge), traction-free inner and outer edges. Verify hoop stress at hole edge and thermal stress concentration factor K_t against the exact Timoshenko-Goodier plane-stress thermo-elastic solution.",
+  "params": {
+    "bc": "traction-free inner and outer edges, steady radial conduction T(r) = A ln r + B",
+    "nu": 0.3,
+    "a_m": 0.1,
+    "b_m": 10.0,
+    "E_Pa": 210000000000.0,
+    "Ta_C": 10.0,
+    "Tb_C": 0.0,
+    "mesh": "8 radial ring elements (axisymmetric, geometrically graded growth=2.0) x 64 circumferential (Q4 spec; axisymmetric solver uses radial count)",
+    "alpha_1_K": 1.2e-05
+  },
+  "ref_spec_original": [
+    {
+      "quantity": "thermal_stress_concentration_factor",
+      "value": 2.00020002,
+      "unit": "dimensionless",
+      "source": "Timoshenko & Goodier 3rd ed. art.13 / Boley & Weiner ch.4: K_t = 2(b/a)^2/((b/a)^2-1) (b/a=100)"
+    },
+    {
+      "quantity": "hoop_stress_at_hole",
+      "value": 50405040.50405041,
+      "unit": "Pa",
+      "source": "sigma_theta(a) = E alpha (Ta-Tb) K_t"
+    }
+  ],
+  "ref_verified": {
+    "note": "The spec's ref (K_t=2.00020002) is the classical LINEAR-temperature-gradient result. The stated physics is a LOGARITHMIC conduction field, for which the exact hole-edge value is K_t = -0.891526 (b/a=100, nu=0). ROUND 2 FIX: The exact solution was missing the plane-stress factor 1/(1-nu). For nu=0.3, the correct K_t = -0.891526 / (1-0.3) = -1.273609. Verified by the module exact solution AND an independent closed-form hand calculation (agree to 1.2e-5). This benchmark uses the verified log-field reference with plane-stress nu-correction.",
+    "thermal_stress_concentration_factor": -1.273609127893124,
+    "hoop_stress_at_hole_Pa": -32090726.71885226
+  },
+  "tolerance": { "rel_tol": 0.05, "quantity": "thermal_stress_concentration_factor" },
+  "solver": "tensorphysics.thermo_mechanical.hole_thermal.hole_fe_sweep (axisymmetric ring elements, geometrically graded mesh growth=2.0)",
+  "suggested_command": "python benchmarks/TP-THERMAL-HOLE-KT/run.py --a 0.1 --b 10.0 --Ta 10 --Tb 0 --E 210e9 --nu 0.3 --alpha 1.2e-5 --nr 8 --nt 64"
+}

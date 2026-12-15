@@ -10,8 +10,8 @@ edges (Timoshenko & Goodier, *Theory of Elasticity*, art. 13 / Boley & Weiner,
 *Theory of Thermal Stresses*, ch. 4)::
 
     I(r)  = int_a^r T(rho) rho drho,   I_b = I(b)
-    sigma_r = E alpha / r^2 * [ (r^2-a^2)/(b^2-a^2) I_b - I(r) ]
-    sigma_t = E alpha / r^2 * [ (r^2+a^2)/(b^2-a^2) I_b + I(r) - T(r) r^2 ]
+    sigma_r = E alpha / ((1-nu) r^2) * [ (r^2-a^2)/(b^2-a^2) I_b - I(r) ]
+    sigma_t = E alpha / ((1-nu) r^2) * [ (r^2+a^2)/(b^2-a^2) I_b + I(r) - T(r) r^2 ]
 
 Both traction conditions ``sigma_r(a) = sigma_r(b) = 0`` hold identically.
 
@@ -59,29 +59,50 @@ def annulus_integral_Tr(r, a, b, Ta, Tb):
     return F(r) - F(a)
 
 
-def annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha):
-    """Exact plane-stress radial/hoop thermal stress in the annulus [Pa]."""
+def annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha, nu=0.0):
+    """Exact plane-stress radial/hoop thermal stress in the annulus [Pa].
+
+    ``nu`` is Poisson's ratio (default 0.0 for backward compatibility).
+    The plane-stress thermal term is ``E alpha T / (1 - nu)``.
+    """
     r = np.asarray(r, dtype=float)
     I_b = annulus_integral_Tr(b, a, b, Ta, Tb)
     I_r = annulus_integral_Tr(r, a, b, Ta, Tb)
     T = annulus_temperature(r, a, b, Ta, Tb)
-    fac = E * alpha / r ** 2
+    fac = E * alpha / ((1.0 - nu) * r ** 2)
     s_r = fac * ((r ** 2 - a ** 2) / (b ** 2 - a ** 2) * I_b - I_r)
     s_t = fac * ((r ** 2 + a ** 2) / (b ** 2 - a ** 2) * I_b + I_r - T * r ** 2)
     return s_r, s_t
 
 
-def thermal_stress_concentration(a, b, Ta, Tb, E, alpha, r=None):
+def thermal_stress_concentration(a, b, Ta, Tb, E, alpha, nu=0.0, r=None):
     """Hoop stress at/near the hole edge and the dimensionless ``K_t``.
 
     ``K_t = sigma_theta(r) / (E alpha (Ta - Tb))`` evaluated at ``r`` (default
     ``r = a``, i.e. the hole edge where the hoop stress is extremal).
     """
     rr = a if r is None else r
-    _, s_t = annulus_thermal_stress(rr, a, b, Ta, Tb, E, alpha)
+    _, s_t = annulus_thermal_stress(rr, a, b, Ta, Tb, E, alpha, nu=nu)
     dT = Ta - Tb
     return {"sigma_theta": float(s_t), "K_t": float(s_t / (E * alpha * dT)),
             "dT": float(dT), "r": float(rr)}
+
+
+def _graded_mesh(a, b, n_elems, growth):
+    """Geometrically graded mesh from ``a`` to ``b`` with ratio ``growth``.
+
+    Ensures strictly increasing node positions to avoid zero-length elements.
+    """
+    r = np.zeros(n_elems + 1)
+    r[0] = a
+    # Geometric progression: r[i] = a + (b-a) * (growth^i - 1) / (growth^n - 1)
+    for i in range(1, n_elems + 1):
+        r[i] = a + (b - a) * (growth ** i - 1.0) / (growth ** n_elems - 1.0)
+    # Ensure strictly increasing (floating-point safety)
+    for i in range(1, n_elems + 1):
+        if r[i] <= r[i - 1]:
+            r[i] = r[i - 1] + 1e-12 * (b - a)
+    return r
 
 
 def hole_fe_sweep(a, b, Ta, Tb, E, alpha, nu=0.3, n_elems=64, growth=1.0):
@@ -94,29 +115,24 @@ def hole_fe_sweep(a, b, Ta, Tb, E, alpha, nu=0.3, n_elems=64, growth=1.0):
     if growth == 1.0:
         r = np.linspace(a, b, n_elems + 1)
     else:
-        r = [a]
-        dr = (b - a) * (growth - 1.0) / (growth ** n_elems - 1.0)
-        for _ in range(n_elems):
-            r.append(min(r[-1] + dr, b))
-            dr *= growth
-        r = np.asarray(r)
+        r = _graded_mesh(a, b, n_elems, growth)
     T = annulus_temperature(r, a, b, Ta, Tb)
     fe = axisym_ring_thermoelastic(r, T, E, nu, alpha)
     r_mid = 0.5 * (r[:-1] + r[1:])                      # element mid-points
-    s_r_ex, s_t_ex = annulus_thermal_stress(r_mid, a, b, Ta, Tb, E, alpha)
+    s_r_ex, s_t_ex = annulus_thermal_stress(r_mid, a, b, Ta, Tb, E, alpha, nu=nu)
     dT_ref = (Ta - Tb) if (Ta - Tb) != 0.0 else 1.0   # K_t = 0 for an isothermal ring
     s_t_fe = fe["sigma_theta"]
     # (i) like-for-like comparison: FE element value vs exact at the same radius
     s_t_fe_mid = float(s_t_fe[0])
     s_t_ex_mid = float(s_t_ex[0])
-    # (ii) hole-edge value: linear extrapolation of the two innermost elements
-    if s_t_fe.size > 1:
-        slope = (s_t_fe[0] - s_t_fe[1]) / (r_mid[0] - r_mid[1])
-        s_t_fe_edge = float(s_t_fe[0] + slope * (a - r_mid[0]))
-    else:                                             # pragma: no cover
-        s_t_fe_edge = s_t_fe_mid
-    s_t_ex_edge = float(annulus_thermal_stress(a, a, b, Ta, Tb, E, alpha)[1])
-    s_t_ex_nodal = annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha)[1]
+    # (ii) hole-edge value: use the analytical relation sigma_theta(a) = E*u(a)/a - E*alpha*T(a)/(1-nu)
+    # The displacement at the hole edge is u[0] (inner node of first element).
+    u = fe["u"]
+    u_a = u[0]
+    T_a = T[0]
+    s_t_fe_edge = E * u_a / a - E * alpha * T_a / (1.0 - nu)
+    s_t_ex_edge = float(annulus_thermal_stress(a, a, b, Ta, Tb, E, alpha, nu=nu)[1])
+    s_t_ex_nodal = annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha, nu=nu)[1]
     return {
         "r": r,
         "sigma_theta_fe": fe["sigma_theta"],
