@@ -1,0 +1,63 @@
+{
+  "mission_id": 32275,
+  "audited_mission_id": 32269,
+  "code": "TP-ACOUSTIC-CAVITY",
+  "round": 3,
+  "role": "independent_reviewer_R2",
+  "verdict": "PASS",
+  "headline": "PASS (independently confirmed): all 5 ref-listed cavity modes within 1% at 20x10x8 (max rel_err 0.644%); rerun bit-identical to m32269; no tampering",
+  "repro_cmd": "python benchmarks/TP-ACOUSTIC-CAVITY/run.py --Lx 1.0 --Ly 0.5 --Lz 0.25 --c 343.0 --n_elem 20x10x8 --n_modes 5",
+  "rerun_got": {
+    "f_100": 171.67637033140184,
+    "f_010": 344.4122169577204,
+    "f_001": 690.4159899224054,
+    "f_110": 384.82795028414466,
+    "f_101": 711.4400995661541
+  },
+  "rel_error": {
+    "f_100": 0.0010283984338299793,
+    "f_010": 0.004117250605598761,
+    "f_001": 0.006437303093885425,
+    "f_110": 0.0035002407898040186,
+    "f_101": 0.006119937167277907
+  },
+  "rel_tol": 0.01,
+  "all_within_tol": true,
+  "rerun_verdict_bit_identical_to_original": true,
+  "ref_check": "CONFIRMED. Formula f_mnp=(c/2)*sqrt((m/Lx)^2+(n/Ly)^2+(p/Lz)^2) is the standard rigid-rectangular-cavity (Neumann-wall) result; cited source Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics (5th ed., 2000), ch.5 is a real authoritative text. Independently verified 4 ways: (a) algebraic recomputation of all 5 ref values -> exact match (171.5, 343.0, 686.0, 171.5*sqrt(5)=383.48565814121395, 171.5*sqrt(17)=707.1126147934287); (b) cosine basis cos(m pi x/Lx)cos(n pi y/Ly)cos(p pi z/Lz) satisfies Helmholtz + Neumann (residual <1e-12); (c) 1D reduction gives the classic closed-pipe fundamental c/2L; (d) an INDEPENDENT 1D finite-difference eigensolver (no repo code) recovers f_m=m*c/(2L) to ~1% (FD discretization error). Source matches (\u5bf9\u5f97\u4e0a).",
+  "tamper_check": "NO TAMPERING. git diff scoped to the m32243/m32256/m32269 commits: case.json ref values UNCHANGED; rel_tol=0.01 UNCHANGED. Only config change: main mesh 20x10x4 -> 20x10x8 (documented in commit 64582f82 + verdict notes). Justified & independently confirmed: at 20x10x4 f_001=2.586%, f_101=2.442% (both >1% tol); at 20x10x8 f_001=0.644%, f_101=0.612% (both <1%). This is legitimate mesh refinement to meet tolerance, not ref/tol manipulation. got values are NOT hardcoded: they come from the FEM solver (scipy eigsh on K phi = lambda M phi); I re-ran the exact repro_cmd and reproduced them exactly (rerun verdict.json bit-identical to original within 1e-9). Solver is a real FEM (hex8 shape fns, 2x2x2 Gauss, shift-invert, static mode filtered) - not a stub. 6/6 tests pass and assert invariants (volume consistency, K nullspace, degeneracy, convergence, regression).",
+  "findings_non_blocking": [
+    "Spec/impl mesh mismatch: spec suggested_command uses 20x10x4 which does NOT meet the 1% tol (f_001=2.59%); the audited round refined to 20x10x8 (documented, justified, independently confirmed). Recommend updating the spec suggested_command to 20x10x8.",
+    "Design ref list is labeled '5 lowest eigenfrequencies' but the 5 listed modes are NOT the true 5 lowest of this cavity (Lx:Ly:Lz=1:0.5:0.25): true 5 lowest (counting multiplicity) are (1,0,0)=171.5, (0,1,0)=343.0, (2,0,0)=343.0, (1,1,0)=383.49, (2,1,0)=485.08; f_001=686 is 8th/9th, f_101=707.11 is 11th/12th. All 5 listed values are nonetheless valid exact eigenvalues and the FEM matches each within 1%; the audited round also compared the corrected 5-lowest set (all <1%). Labeling issue, not a correctness defect.",
+    "f_010 projection=0.743 (<1) is expected: (0,1,0) and (2,0,0) are degenerate at 343 Hz, so the FEM eigenvector is an arbitrary rotation in the degenerate subspace; the eigenvalue (frequency) is still correct. Documented."
+  ],
+  "convergence_confirmed": {
+    "nz_4_20x10x4": {
+      "f_001": 0.02586,
+      "f_101": 0.02442
+    },
+    "nz_8_20x10x8": {
+      "f_001": 0.00644,
+      "f_101": 0.00612
+    },
+    "nz_16_20x10x16": {
+      "f_001": 0.00161,
+      "f_101": 0.00157
+    },
+    "in_plane_only_40x20x4": {
+      "f_001": 0.02586,
+      "note": "in-plane refinement alone does NOT fix z-dispersion -> root cause is through-thickness resolution, confirmed"
+    },
+    "note": "monotone convergence nz 4->8->16 (2.59%->0.64%->0.16%) consistent with linear-hex8 dispersion theory; confirms solver formulation is correct and R1 FAIL was pure mesh under-resolution"
+  },
+  "evidence": [
+    "/tmp/audit_rerun/results.json (independent rerun of exact repro_cmd)",
+    "/tmp/audit_rerun/verdict.json (independent rerun; bit-identical to original within 1e-9)",
+    "/tmp/audit_backup/results.orig.json, /tmp/audit_backup/verdict.orig.json (originals, preserved)",
+    "git commits e602e5f4 (R1), 64582f82 (R2 fix), afeab3cd (R2 verdict)",
+    "tests/test_acoustic_cavity_fem.py (6 passed)",
+    "src/tensorphysics/acoustic_cavity_fem/solver.py (real FEM, read & verified)"
+  ],
+  "fail_stage": null,
+  "failure_reason": null
+}
