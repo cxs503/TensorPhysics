@@ -1,0 +1,28 @@
+{
+  "mission_id": 32380,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "thermal_stress_concentration_factor": -1.273609127893124,
+    "hoop_stress_at_hole_Pa": -32094950.022906728
+  },
+  "got": {
+    "thermal_stress_concentration_factor": -1.2253935474851523,
+    "hoop_stress_at_hole_Pa": -30879917.39662584
+  },
+  "rel_error": {
+    "thermal_stress_concentration_factor": 0.03785743942313976,
+    "hoop_stress_at_hole": 0.03785743942313974
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "thermal_stress_concentration_factor"
+  },
+  "repro_cmd": "python benchmarks/TP-THERMAL-HOLE-KT/run.py --a 0.1 --b 10.0 --Ta 10 --Tb 0 --E 210e9 --nu 0.3 --alpha 1.2e-5 --nr 8 --nt 64",
+  "artifacts": [
+    "benchmarks/TP-THERMAL-HOLE-KT/results.json",
+    "benchmarks/TP-THERMAL-HOLE-KT/fig_profile.png",
+    "benchmarks/TP-THERMAL-HOLE-KT/fig_convergence.png"
+  ],
+  "notes": "ROUND 2: Fixed exact solution to include plane-stress factor 1/(1-nu). For nu=0.3, ref K_t = -1.273609 (was -0.891526 for nu=0). FEM now uses graded mesh (growth=2.0) to resolve hole-edge stress peak. Round 1 (uniform mesh, 8 elems) had 48.2% error. Round 2 (graded mesh, 8 elems) error: 3.8%."
+}

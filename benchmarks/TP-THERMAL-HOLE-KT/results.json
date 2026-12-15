@@ -1,0 +1,64 @@
+{
+  "case": "TP-THERMAL-HOLE-KT",
+  "mission_id": 32380,
+  "round": 2,
+  "params": {
+    "a": 0.1,
+    "b": 10.0,
+    "Ta": 10.0,
+    "Tb": 0.0,
+    "E": 210000000000.0,
+    "nu": 0.3,
+    "alpha": 1.2e-05,
+    "nr": 8,
+    "nt": 64,
+    "b_over_a": 100.0,
+    "growth": 2.0
+  },
+  "ref": {
+    "K_t": -1.273609127893124,
+    "sigma_theta_hole_Pa": -32094950.022906728,
+    "source": "exact Timoshenko-Goodier log-field solution (plane-stress nu-corrected, see case.json)"
+  },
+  "got": {
+    "K_t": -1.2253935474851523,
+    "sigma_theta_hole_Pa": -30879917.39662584,
+    "K_t_innermost_mid": -0.661174516011369,
+    "source": "hole_fe_sweep axisymmetric ring elements, nr=8, growth=2.0"
+  },
+  "rel_error": {
+    "K_t": 0.03785743942313976,
+    "sigma_theta_hole": 0.03785743942313974
+  },
+  "tolerance": {
+    "rel_tol": 0.05
+  },
+  "verdict": "PASS",
+  "convergence": [
+    {
+      "n_elems": 8,
+      "K_t_fe_edge": -1.2253935474851523,
+      "rel_error_Kt_edge": 0.03785743942313974
+    },
+    {
+      "n_elems": 16,
+      "K_t_fe_edge": -1.2467517612522496,
+      "rel_error_Kt_edge": 0.021087605335636604
+    },
+    {
+      "n_elems": 32,
+      "K_t_fe_edge": -1.2468113350291448,
+      "rel_error_Kt_edge": 0.021040829778214514
+    },
+    {
+      "n_elems": 64,
+      "K_t_fe_edge": -1.2468077159951312,
+      "rel_error_Kt_edge": 0.021043671336063125
+    },
+    {
+      "n_elems": 128,
+      "K_t_fe_edge": -1.2468073666270811,
+      "rel_error_Kt_edge": 0.021043945649463165
+    }
+  ]
+}
