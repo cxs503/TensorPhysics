@@ -282,6 +282,13 @@ def solve_axisym_plate_foundation(
     # --- mesh: geometric grading towards the centre -----------------------
     t = np.linspace(0.0, 1.0, n_el + 1)
     r_nodes = R_out * t**grading
+    # Place the active cohesive interface at its physical radius rather
+    # than integrating fracture work at a different, snapped radius.
+    if crack_radius is not None and not rigid_hinge:
+        if not (0.0 < crack_radius < R_out) or n_el < 2:
+            raise ValueError("cohesive crack requires an interior radius and node")
+        j = 1 + int(np.argmin(np.abs(r_nodes[1:-1] - crack_radius)))
+        r_nodes[j] = crack_radius
     le = np.diff(r_nodes)
 
     n_nodes = n_el + 1
@@ -401,8 +408,9 @@ def solve_axisym_plate_foundation(
     hist: List[Tuple[float, np.ndarray, float, float]] = []
     converged = True
     W_ext = 0.0
-    prev_S: Optional[float] = None
-    prev_lam: Optional[float] = None
+    # The virgin state is unloaded: include the origin-to-first-step work.
+    prev_S = 0.0
+    prev_lam = 0.0
 
     for step, w_target in enumerate(w_center_steps):
         lam_k = lam
@@ -429,8 +437,7 @@ def solve_axisym_plate_foundation(
         u[0] = w_target
         F, Kt, phi, diss = internal_force(u)
         S = float(f_unit @ u)
-        if prev_S is not None and prev_lam is not None:
-            W_ext += 0.5 * (lam_k * 1.0 + prev_lam) * (S - prev_S)
+        W_ext += 0.5 * (lam_k + prev_lam) * (S - prev_S)
         prev_S, prev_lam = S, lam_k
         hist.append((lam_k, u.copy(), phi, diss))
         lam = lam_k
@@ -545,11 +552,13 @@ def solve_axisym_plate_foundation(
         total_load=total_load_arr,
         w_center=w_center_arr,
         phi_history=phi_hist,
-        fracture_energy=diss,
-        W_ext=W_ext,
-        U_bending=U_bending,
-        U_foundation=U_foundation,
-        U_shear=U_shear,
+        # Assembly and work integration are per radian. Report total joules;
+        # the quadratic strain-energy integrals additionally need the 1/2.
+        fracture_energy=2.0 * np.pi * diss,
+        W_ext=2.0 * np.pi * W_ext,
+        U_bending=np.pi * U_bending,
+        U_foundation=np.pi * U_foundation,
+        U_shear=np.pi * U_shear,
         converged=converged,
         crack_radius=crack_radius,
         hinge=hinge,
