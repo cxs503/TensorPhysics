@@ -94,6 +94,12 @@ class GateReport:
 
 
 def _relative_error(producer: float, consumer: float, *, scale: float | None = None) -> float:
+    # All callers compare nonnegative physical magnitudes (area, energy,
+    # mass, volume). Invalid inputs must not disappear in a worst-face max.
+    if not all(math.isfinite(v) and v >= 0.0 for v in (producer, consumer)):
+        raise HandoffGateError("nonfinite or negative conservation measurement")
+    if scale is not None and (not math.isfinite(scale) or scale < 0.0):
+        raise HandoffGateError("nonfinite or negative conservation scale")
     denom = float(scale) if scale not in (None, 0.0) else max(abs(producer), abs(consumer))
     if denom == 0.0:
         return 0.0 if producer == consumer else math.inf
