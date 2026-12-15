@@ -132,12 +132,10 @@ def _compute_cell_gradients(mesh: TriMesh, phi_cell: np.ndarray) -> np.ndarray:
         # where A has rows (x_N - x_c) and b has entries phi_N - phi_c
         dx = centroids[neighbours] - xc  # (k, 2)
         dphi = phi_cell[neighbours] - phi_c  # (k,)
-        # Normal equations: (A^T A) g = A^T b
-        ATA = dx.T @ dx  # (2, 2)
-        ATb = dx.T @ dphi  # (2,)
-        # Solve with small regularisation for robustness
-        ATA += 1e-20 * np.eye(2)
-        grad[e] = np.linalg.solve(ATA, ATb)
+        # Solve the rectangular system directly. Boundary stencils may be
+        # rank deficient; lstsq returns the minimum-norm gradient instead of
+        # solving singular normal equations with a scale-dependent ridge.
+        grad[e] = np.linalg.lstsq(dx, dphi, rcond=None)[0]
 
     return grad
 
