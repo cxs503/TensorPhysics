@@ -21,9 +21,11 @@ import sys
 import numpy as np
 from scipy.sparse import csr_matrix
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-
-from fast_shape import GAUSS_1PT, GAUSS_2X2X2, hex8_shape_batch, inv3_batch  # noqa: E402
+if __package__:
+    from .fast_shape import GAUSS_1PT, GAUSS_2X2X2, hex8_shape_batch, inv3_batch
+else:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+    from fast_shape import GAUSS_1PT, GAUSS_2X2X2, hex8_shape_batch, inv3_batch
 
 __all__ = ["assemble_sri_fast", "verify_against_reference"]
 

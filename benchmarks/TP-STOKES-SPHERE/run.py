@@ -24,13 +24,16 @@ outer surface (``r = L``) is the container wall, held at rest.  This is the
 classical *sphere-in-a-spherical-container* problem of Stokes (1851), whose
 exact drag is
 
-    F(L) = 6 pi mu U a * [1 - 2.104 (a/L) + 2.09 (a/L)^3 - 0.95 (a/L)^5]
+    F(L) = 6 pi mu U a / M(a/L)
+
+with M = (1 - 9x/4 + 5x^3/2 - 9x^5/4 + x^6)/(1 - x^5)
+(Keh & Chou 2004, Eqs. 17-18; x = a/L). M is the mobility ratio,
+so the no-slip wall increases drag.
 
 so the FEM is checked against *both* the unbounded reference (the benchmark
 quantity) and the exact container solution (an independent validation of the
-discretisation).  The default ``L = 2.0`` makes the wall correction
-``2.104 (a/L) = 1.05 %`` so that a converged FEM lands within the 2 %
-tolerance of the unbounded value.
+discretisation).  The default ``L = 2.0`` gives a drag increase of about 1.14 %;
+the unbounded-law 2 % acceptance criterion is unchanged.
 
 Mesh
 ----
@@ -50,23 +53,19 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-sys.path.insert(0, os.path.dirname(__file__))
+if not __package__:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+    sys.path.insert(0, os.path.dirname(__file__))
 
 from tensorphysics.solid_fem.spherical_mesh import spherical_shell_mesh  # noqa: E402
 from tensorphysics.solid_fem.solver import solve_dirichlet  # noqa: E402
 from tensorphysics.solid_fem.material import isotropic_elasticity  # noqa: E402
-from fast_assembly import assemble_sri_fast  # noqa: E402
-
-
-def stokes_container_factor(a: float, L: float) -> float:
-    """Exact drag factor for a sphere in a concentric spherical container.
-
-    Stokes (1851):  F = 6 pi mu U a * [1 - 2.104 x + 2.09 x^3 - 0.95 x^5],
-    ``x = a / L``.  Tends to 1 (the unbounded Stokes law) as ``a/L -> 0``.
-    """
-    x = a / L
-    return 1.0 - 2.104 * x + 2.09 * x ** 3 - 0.95 * x ** 5
+if __package__:
+    from .fast_assembly import assemble_sri_fast
+    from .stokes_reference import stokes_container_factor
+else:
+    from fast_assembly import assemble_sri_fast
+    from stokes_reference import stokes_container_factor
 
 
 def solve_drag(a, U, mu, L, n_radial, n_theta, n_phi, nu=0.4999):
@@ -135,7 +134,7 @@ def main():
     print(f"Re = U a / nu = {Re:.3g}   (creeping-flow regime)")
     print(f"domain: spherical shell a={args.a} .. L={args.L}  "
           f"(L/d = {args.L / (2 * args.a):.1f})")
-    print(f"wall correction 2.104 (a/L) = {2.104 * args.a / args.L:.4%}")
+    print(f"wall drag increase = {stokes_container_factor(args.a, args.L) - 1:.4%}")
 
     r = solve_drag(
         args.a, args.U, args.mu, args.L,
