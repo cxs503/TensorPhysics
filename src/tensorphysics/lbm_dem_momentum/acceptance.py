@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from numbers import Real
 from dataclasses import dataclass, field
 
 __all__ = [
@@ -203,12 +204,26 @@ def _cases(record: dict) -> dict:
     return record.get("cases", {}) or {}
 
 
+def _finite_real(value):
+    # A boolean is not a physical measurement, even though bool subclasses int.
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return value if math.isfinite(value) else None
+
+
 def _max_over_cases(record: dict, key: str):
     cases = _cases(record)
     try:
-        return max(abs(cases[n][key]) for n in COUPLED_CASES)
+        values = [_finite_real(cases[n][key]) for n in COUPLED_CASES]
     except (KeyError, TypeError):
         return None
+    if any(value is None for value in values):
+        return None
+    return max(abs(value) for value in values)
 
 
 def _measure(record: dict, quantity: str):
@@ -226,7 +241,8 @@ def _measure(record: dict, quantity: str):
         if quantity == "momentum_order_p":
             return float(record["grid"]["order_p"])
         if quantity == "control_residual":
-            return float(_cases(record)["negative_control_lbm_only"]["momentum_residual"])
+            value = _finite_real(_cases(record)["negative_control_lbm_only"]["momentum_residual"])
+            return value if value is not None and value >= 0.0 else None
         if quantity == "residual_separation":
             mom = _max_over_cases(record, "momentum_residual")
             en = _max_over_cases(record, "energy_residual")
