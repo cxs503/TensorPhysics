@@ -144,6 +144,9 @@ def run_fracture_handoff(
     """
     from tensorphysics.failure_handoff import run_handoff
 
+    if not math.isfinite(density_kg_m3) or density_kg_m3 <= 0.0:
+        raise ValueError("density_kg_m3 must be finite and positive")
+
     # Run the handoff pipeline
     handoff = run_handoff(
         dims=dims,
@@ -151,27 +154,29 @@ def run_fracture_handoff(
         release_height_m=release_height_m,
         duration_s=duration_s,
         dt_s=dt_s,
+        density_kg_m3=density_kg_m3,
     )
 
     # Extract conservation criteria from the handoff run
     criteria = handoff.criteria()
 
-    # Volume/mass conservation from criteria
-    # The handoff pipeline computes these internally
-    volume_fem = criteria.get("fem_volume_m3", 1.0)  # normalized
-    volume_dem = criteria.get("dem_volume_m3", 1.0)  # normalized
-    volume_err = criteria.get("C2_volume_relative_error", 0.0)
-
+    # Producer volume comes from the sealed FEM fracture-layer packet;
+    # consumer volume and mass come from the reconstructed DEM fragments.
+    # Missing/invalid geometry cannot be silently replaced by unit volumes.
+    packet = handoff.packet
+    fragments = handoff.fragment_set
+    area_fem = float(packet["area_total_m2"])
+    thickness = float(packet["fracture_layer_thickness_m"])
+    volume_fem = area_fem * thickness
+    volume_dem = float(fragments.volume_total_m3)
     mass_fem = density_kg_m3 * volume_fem
-    mass_dem = density_kg_m3 * volume_dem
-    mass_err = abs(mass_dem - mass_fem) / mass_fem if mass_fem > 0 else 0.0
-
-    # If criteria doesn't have volume info, use area error as proxy
-    if volume_err == 0.0 and "C1_area_relative_error" in criteria:
-        # For the handoff protocol, area conservation implies volume conservation
-        # when the thickness is uniform
-        volume_err = criteria["C1_area_relative_error"]
-        mass_err = volume_err
+    mass_dem = float(fragments.mass_total_kg)
+    if not all(math.isfinite(v) and v > 0.0 for v in (
+        area_fem, thickness, volume_fem, volume_dem, mass_fem, mass_dem
+    )):
+        raise ValueError("handoff mass/volume evidence must be finite and positive")
+    volume_err = abs(volume_dem - volume_fem) / volume_fem
+    mass_err = abs(mass_dem - mass_fem) / mass_fem
 
     # Momentum conservation
     momentum_err = criteria.get("C3_momentum_relative_error", 0.0)
@@ -180,7 +185,6 @@ def run_fracture_handoff(
     energy_err = criteria.get("C4_energy_residual_elastic", 0.0)
 
     # Packet validation
-    packet = handoff.packet
     seal_valid = handoff.idempotency["equal"]
 
     return FractureHandoffResult(
@@ -196,6 +200,6 @@ def run_fracture_handoff(
         n_fragments=handoff.fragment_set.count,
         packet_version="3.0.0",
         seal_valid=seal_valid,
-        c2_pass=mass_err < 0.01,
+        c2_pass=mass_err < 0.01 and volume_err < 0.01 and seal_valid,
         criteria=criteria,
     )
