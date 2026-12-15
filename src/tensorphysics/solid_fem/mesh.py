@@ -212,6 +212,45 @@ def _arc_midpoint(mid: np.ndarray, pa: np.ndarray, pb: np.ndarray) -> np.ndarray
     return np.array([ra * direction[0], ra * direction[1], 0.5 * (pa[2] + pb[2])])
 
 
+def _close_seam(
+    mesh: "SolidMesh",
+    n_radial: int,
+    n_circ: int,
+    n_axial: int,
+) -> "SolidMesh":
+    """Coalesce the ``theta=theta_span`` seam ring into the ``theta=0`` ring.
+
+    A full-turn annulus (``theta_span = 2*pi``) is a watertight cylinder only
+    if the two seam rings (angle 0 and angle 2*pi, which coincide physically)
+    are merged into a single ring.  Without this, the mesh carries a free cut
+    surface along the seam and the "cylinder" can open up like a C, which
+    drastically under-predicts torsional / bending stiffness.
+
+    The merge is a pure node coalescence: every node at ``j = n_circ`` is
+    identified with the node at ``j = 0`` (same ``i`` and ``k``).  Element
+    connectivity is remapped accordingly; element orientation is preserved
+    because the merged node keeps its position in each element's node list.
+    """
+    nr, nc, na = n_radial, n_circ, n_axial
+
+    def nid(i: int, j: int, k: int) -> int:
+        return (k * (nc + 1) + j) * (nr + 1) + i
+
+    remap: dict[int, int] = {}
+    new_nodes: list[np.ndarray] = []
+    for k in range(na + 1):
+        for j in range(nc + 1):
+            for i in range(nr + 1):
+                old = nid(i, j, k)
+                if j == nc:
+                    remap[old] = remap[nid(i, 0, k)]
+                else:
+                    remap[old] = len(new_nodes)
+                    new_nodes.append(mesh.nodes[old])
+    conn = np.array([[remap[n] for n in row] for row in mesh.connectivity])
+    return SolidMesh(element=mesh.element, nodes=np.array(new_nodes), connectivity=conn)
+
+
 def annulus_mesh(
     a: float = 1.0,
     b: float = 2.0,
@@ -221,10 +260,20 @@ def annulus_mesh(
     n_axial: int = 1,
     element: str = "hex8",
     theta_span: float = 2.0 * np.pi,
+    closed: bool = False,
 ) -> SolidMesh:
-    """Thick-walled cylinder (annular sector) extruded along ``z``."""
+    """Thick-walled cylinder (annular sector) extruded along ``z``.
+
+    ``closed=True`` coalesces the seam rings (``theta=0`` and
+    ``theta=theta_span``) into a single ring, producing a watertight cylinder.
+    It is only meaningful for a full turn (``theta_span = 2*pi``); for a
+    sector the two seam faces are distinct physical boundaries and must stay
+    open (the default ``closed=False``).
+    """
     if not (0.0 < a < b):
         raise ValueError("require 0 < a < b")
+    if closed and abs(theta_span - 2.0 * np.pi) > 1e-9:
+        raise ValueError("closed=True requires a full-turn theta_span (2*pi)")
     rs = np.linspace(a, b, n_radial + 1)
     ts = np.linspace(0.0, theta_span, n_circ + 1)
     zs = np.linspace(0.0, length, n_axial + 1)
@@ -255,6 +304,8 @@ def annulus_mesh(
                     ]
                 )
     mesh = SolidMesh(element="hex8", nodes=nodes, connectivity=np.array(conn))
+    if closed:
+        mesh = _close_seam(mesh, n_radial, n_circ, n_axial)
     if element.lower() == "hex20":
         mesh = promote_hex8_to_hex20(mesh, project=_arc_midpoint)
     return mesh
