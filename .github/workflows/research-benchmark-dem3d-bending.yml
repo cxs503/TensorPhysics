@@ -4,12 +4,14 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - ".github/workflows/research-benchmark-dem3d-bending.yml"
       - "examples/research_benchmark_dem3d_bending.py"
       - "tests/test_research_benchmark_dem3d_bending.py"
       - "src/tensorphysics/**"
   push:
     branches: [main]
     paths:
+      - ".github/workflows/research-benchmark-dem3d-bending.yml"
       - "examples/research_benchmark_dem3d_bending.py"
       - "tests/test_research_benchmark_dem3d_bending.py"
       - "src/tensorphysics/**"
@@ -17,7 +19,7 @@ on:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,25 +27,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: cxs503/TensorDEM
+          ref: 8ca4b0f397d269e0771246c88627e0f832306d2f
           path: TensorDEM
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install projects
+        id: install
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e "TensorPhysics[test]"
           python -m pip install -e TensorDEM
-      - name: Run TensorPhysics tests
-        working-directory: TensorPhysics
-        run: python -m pytest -q
       - name: Run bending research loop
         working-directory: TensorPhysics
-        run: python examples/research_benchmark_dem3d_bending.py --tensordem-root ../TensorDEM --work-dir outputs/dem3d-bending-ci --run-id ci-dem3d-bending --steps 24
+        run: |
+          export TENSORPHYSICS_GIT_REVISION="$(git rev-parse HEAD)"
+          export TENSORDEM_GIT_REVISION="$(git -C ../TensorDEM rev-parse HEAD)"
+          python examples/research_benchmark_dem3d_bending.py --tensordem-root ../TensorDEM --work-dir outputs/dem3d-bending-ci --run-id ci-dem3d-bending --steps 24
       - name: Check evidence lineage
         working-directory: TensorPhysics
         run: |
-          python -c "import json; from pathlib import Path; p=Path('outputs/dem3d-bending-ci'); r=json.loads((p/'demo_result.json').read_text()); m=json.loads((p/'run_manifest.json').read_text()); assert r['validation_report']['status']=='passed', r; assert m['validation_status']=='passed', m; assert len(m['outputs'])==3, m; assert r['scientific_status']=='numerical_fixture_only_not_physical_validation'; print('PASS: benchmark, independent gates, manifest and evidence lineage')"
+          export TENSORPHYSICS_GIT_REVISION="$(git rev-parse HEAD)"
+          export TENSORDEM_GIT_REVISION="$(git -C ../TensorDEM rev-parse HEAD)"
+          python -c "import os, json; from pathlib import Path; p=Path('outputs/dem3d-bending-ci'); r=json.loads((p/'demo_result.json').read_text()); m=json.loads((p/'run_manifest.json').read_text()); assert r['validation_report']['status']=='passed', r; assert m['validation_status']=='passed', m; assert len(m['outputs'])==3, m; assert m['code_revisions']['cxs503/TensorPhysics']==os.environ['TENSORPHYSICS_GIT_REVISION'], m; assert m['code_revisions']['cxs503/TensorDEM']==os.environ['TENSORDEM_GIT_REVISION'], m; assert r['scientific_status']=='numerical_fixture_only_not_physical_validation'; print('PASS: benchmark, independent gates, manifest and evidence lineage')"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,3 +57,9 @@ jobs:
           name: dem3d-bending-research-evidence
           path: TensorPhysics/outputs/dem3d-bending-ci/
           if-no-files-found: warn
+      # Preserve the complete test gate, but do not let unrelated test failures
+      # prevent the scientific evidence from being collected and uploaded.
+      - name: Run TensorPhysics tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: TensorPhysics
+        run: python -m pytest -q
