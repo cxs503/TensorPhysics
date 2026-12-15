@@ -1,0 +1,26 @@
+{
+  "mission_id": "m32348",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "phi": 0.0001289356500997633,
+    "tau_max": 509295.817894065,
+    "J": 9.817477042468105e-06
+  },
+  "got": {
+    "phi": 0.0001300009,
+    "tau_max": 509741.6
+  },
+  "rel_error": {
+    "phi": 0.008261872487651525,
+    "tau_max": 0.0008752911181919518
+  },
+  "tolerance": {
+    "rel_tol": 0.02
+  },
+  "repro_cmd": "python benchmarks/TP-TORSION-SHAFT/run.py --a 0.05 --L 1.0 --G 79e9 --T 100.0 --n_radial 40 --n_circ 40 --n_axial 20",
+  "artifacts": [
+    "verdict.json"
+  ],
+  "notes": "Mesh: 40x40x20 hex8, closed seam (annulus_mesh closed=True) + end torque normalised to net torque T. Root cause of m32244 FAIL fixed: the full-turn annulus mesh left the theta=0/2*pi seam rings unmerged (66 duplicate nodes), creating a free cut surface that let the cylinder open up (127% twist error). After the seam merge + torque normalisation, hex8 converges O(h^2): phi err 14.16% (10x10x5) -> 3.35% (20x20x10) -> 0.83% (40x40x20); tau err 8.14% -> 1.42% -> 0.09%. Both within 2% tolerance. Regression test: tests/test_torsion_seam.py (fails pre-fix, passes post-fix)."
+}

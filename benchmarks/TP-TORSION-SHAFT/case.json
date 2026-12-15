@@ -1,0 +1,41 @@
+{
+ "code": "TP-TORSION-SHAFT",
+ "title": "Saint-Venant torsion of a circular shaft: FEM twist angle and max shear stress vs exact phi=T L/(G J), tau_max=T a/J, J=pi a^4/2",
+ "physics": "A circular shaft of radius a and length L, fixed at one end and subjected to end torque T; the Saint-Venant torsion problem has the exact linear twist phi=T L/(G J) and maximum shear stress tau_max=T a/J with polar moment J=pi a^4/2, a canonical benchmark for 3-D FEM elasticity (stress-function / displacement formulation).",
+ "params": {
+  "bc": "z=0 face fixed (u=v=w=0); z=L face torque T",
+  "load": "end torque T=100 N m (applied as equivalent surface traction on z=L face)",
+  "mesh": "20x20x10 hex8 (baseline), 40x40x20 (convergence)",
+  "geometry": "cylinder radius a=0.05 m, length L=1.0 m",
+  "material": "G=79 GPa (steel), nu=0.3"
+ },
+ "ref": [
+  {
+   "unit": "rad",
+   "value": 0.0001289356500997633,
+   "source": "Timoshenko & Goodier, Theory of Elasticity (3rd ed., 1970), ch. 5 (Saint-Venant torsion); phi=T L/(G J), J=pi a^4/2",
+   "locator": "J=pi*0.05^4/2=9.817477042468105e-06 m^4; phi=100*1/(79e9*9.817477042468105e-06)=1.289356500997633e-04 rad",
+   "quantity": "total twist angle phi over L"
+  },
+  {
+   "unit": "Pa",
+   "value": 509295.817894065,
+   "source": "Timoshenko & Goodier (1970); tau_max=T a/J",
+   "locator": "100*0.05/9.817477042468105e-06=509295.817894065 Pa",
+   "quantity": "maximum shear stress tau_max at surface"
+  },
+  {
+   "unit": "m^4",
+   "value": 9.817477042468105e-06,
+   "source": "standard section property J=pi a^4/2",
+   "locator": "pi*0.05^4/2=9.817477042468105e-06 m^4",
+   "quantity": "polar moment of inertia J"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "relative error of twist angle phi and max shear stress tau_max (FEM vs exact)"
+ },
+ "suggested_command": "python benchmarks/TP-TORSION-SHAFT/run.py --a 0.05 --L 1.0 --G 79e9 --T 100.0 --n_radial 40 --n_circ 40 --n_axial 20",
+ "compute_estimate": "~4 min CPU (3-D FEM elasticity, 40x40x20 hex8 = 32000 elements, direct solve)"
+}
