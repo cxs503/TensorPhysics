@@ -87,7 +87,7 @@ def run_demo(
         validation_checks=("history_finite_and_monotonic", "trajectory_finite_and_time_ordered"),
         max_runs=1,
     )
-    command = [sys.executable, "-m", "tensordem", "--nx", str(nx), "--ny", str(ny),
+    command = [sys.executable, "-m", "tensordem", "dem-2d", "--nx", str(nx), "--ny", str(ny),
                "--steps", str(steps), "--save-every", str(max(1, steps // 5)),
                "--device", "cpu", "--output", str(output)]
     completed = subprocess.run(command, check=False, capture_output=True, text=True)

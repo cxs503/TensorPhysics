@@ -31,9 +31,12 @@ jobs:
           cache: pip
       - name: Install TensorPhysics and tests
         run: python -m pip install --upgrade pip && python -m pip install -e ".[test]"
-      - name: Install TensorDEM solver
-        run: python -m pip install "git+https://github.com/cxs503/TensorDEM.git"
+      - name: Install TensorDEM solver (pinned)
+        run: python -m pip install "git+https://github.com/cxs503/TensorDEM.git@8ca4b0f397d269e0771246c88627e0f832306d2f"
       - name: Run real bounded TensorDEM research loop
+        env:
+          TENSORPHYSICS_GIT_REVISION: ${{ github.sha }}
+          TENSORDEM_GIT_REVISION: 8ca4b0f397d269e0771246c88627e0f832306d2f
         run: >-
           python examples/research_loop_dem.py
           --run-id ci-research-loop-dem-${{ github.run_id }}
@@ -56,6 +59,9 @@ jobs:
           assert report["status"] == "passed", report
           assert all(check["passed"] for check in report["checks"]), report
           assert manifest["validation_status"] == "passed"
+          import os
+          assert manifest["code_revisions"]["cxs503/TensorPhysics"] == os.environ["GITHUB_SHA"]
+          assert manifest["code_revisions"]["cxs503/TensorDEM"] == "8ca4b0f397d269e0771246c88627e0f832306d2f"
           assert manifest["validation_report"]["checksum_sha256"]
           assert len(manifest["outputs"]) == 2
           assert memory["next_action"] == "run_bounded_parameter_sweep"
