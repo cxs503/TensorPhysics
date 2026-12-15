@@ -10,7 +10,7 @@ The R2 fix had three parts, each covered here:
 * a *vectorised SRI assembly* (``fast_assembly``) that is verified against the
   reference kernel to machine precision;
 * a *large enough domain* (``L = 2.0``) that the spherical-container wall
-  correction ``2.104 (a/L)`` is small, so a converged FEM lands within the 2 %
+  drag correction is about 1.14 %, so a converged FEM lands within the 2 %
   tolerance of the unbounded Stokes law.
 
 The end-to-end drag test uses a moderate mesh so it stays a unit test; the
