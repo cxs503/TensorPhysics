@@ -59,15 +59,17 @@ def _scenario(levels, record=True):
 
 
 def _grid_block(levels, per_case_values):
-    ratio = levels[1].n / levels[0].n
+    ratio = levels[0].dx / levels[1].dx
+    fine_ratio = levels[1].dx / levels[2].dx
     block = {
         "ratio": ratio,
+        "fine_ratio": fine_ratio,
         "dx": [lv.dx for lv in levels],
         "levels": [lv.as_dict() for lv in levels],
     }
     orders = {}
     for name, values in per_case_values.items():
-        order, ref, residuals = richardson_residuals(values, ratio)
+        order, ref, residuals = richardson_residuals(values, ratio, fine_ratio=fine_ratio)
         orders[name] = {
             "values": values,
             "order_p": order,
@@ -93,7 +95,7 @@ def _grid_block(levels, per_case_values):
         d = [vals[1] - vals[0], vals[2] - vals[1]]
         if d[0] == 0.0 or d[1] == 0.0 or d[0] * d[1] <= 0.0:
             return False
-        return abs(d[1]) < abs(d[0])          # differences must shrink
+        return math.isfinite(blk['order_p']) and blk['order_p'] > 0.0
 
     primary_name = next((n for n in preference if _asymptotic(n)), preference[0])
     block.update({
