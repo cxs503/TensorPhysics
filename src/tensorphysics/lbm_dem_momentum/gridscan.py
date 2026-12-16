@@ -72,7 +72,7 @@ def refinement_levels(
     u_lat: float = 0.02,
     window: float = 0.5,
 ) -> list[RefinementLevel]:
-    """Build the three audit levels (their ratio is 1.5, used by Richardson)."""
+    """Build the three audit levels; consecutive refinement ratios may differ."""
     levels = []
     for n in ns:
         dx = length / n
@@ -90,43 +90,68 @@ def refinement_levels(
     return levels
 
 
-def richardson_order(values, ratio: float) -> float:
-    """Observed order from three solutions of the same functional.
+def _log_abs_expm1(x: float) -> float:
+    return x + math.log1p(-math.exp(-x)) if x > 50.0 else math.log(abs(math.expm1(x)))
 
-    With ``e_i = C h_i**p`` the ratio of successive differences is
-    ``(q3 - q2) / (q2 - q1) = r**(-p)``, hence ``p = -ln(ratio)/ln(r)`` (the sign
-    matters: the ``+`` form silently reports ``-p``, which turns a diverging
-    sequence into a converging one).  ``q1`` is the coarsest and ``q3`` the
-    finest grid.  Returns ``nan`` when the sequence is not monotone (the honest
-    answer: the three levels do not lie in the asymptotic range) and a negative
-    order when the differences *grow* under refinement, i.e. when the study has
-    not reached its asymptotic range at all.
+
+def richardson_order(values, ratio: float, *, fine_ratio: float | None = None) -> float:
+    """Observed order for coarse/medium and medium/fine refinement ratios.
+
+    For unequal ratios r1, r2, solve |d2/d1| =
+    |(1 - r2**(-p)) / (r1**p - 1)|; equal ratios retain the closed form.
+    Nonmonotone or nonfinite data do not establish an order.
     """
     q = [float(v) for v in values]
     if len(q) != 3:
         raise ValueError("richardson_order needs exactly three grid levels")
+    r1 = float(ratio)
+    r2 = r1 if fine_ratio is None else float(fine_ratio)
+    if not all(math.isfinite(r) and r > 1.0 for r in (r1, r2)):
+        raise ValueError("refinement ratios must be finite and greater than one")
     d1, d2 = q[1] - q[0], q[2] - q[1]
-    if d1 == 0.0 or d2 == 0.0:
+    if not all(math.isfinite(d) and d != 0.0 for d in (d1, d2)) or (d1 > 0) != (d2 > 0):
         return float("nan")
-    r = d2 / d1
-    if r <= 0.0:
+    target = math.log(abs(d2)) - math.log(abs(d1))
+    a, b = math.log(r1), math.log(r2)
+    if r1 == r2:
+        return -target / a
+
+    def log_ratio(p):
+        if p == 0.0:
+            return math.log(b) - math.log(a)
+        return _log_abs_expm1(-p * b) - _log_abs_expm1(p * a)
+
+    # The log difference ratio decreases strictly with p. Bracket, then bisect.
+    lo, hi = -1.0, 1.0
+    for _ in range(64):
+        if log_ratio(lo) >= target >= log_ratio(hi):
+            break
+        lo *= 2.0
+        hi *= 2.0
+    else:
         return float("nan")
-    return float(-math.log(r) / math.log(ratio))
+    for _ in range(100):
+        mid = (lo + hi) / 2.0
+        if log_ratio(mid) > target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
 
 
-def richardson_residuals(values, ratio: float):
-    """Return ``(order, extrapolated, residuals)``.
-
-    ``residuals[i] = |q_i - q_ref| / |q_ref|`` with ``q_ref`` the Richardson
-    extrapolation of the three values; by construction they decay like
-    ``dx**p``, which is exactly the *error bound* claim of the audit and is
-    reported next to the structural (round-off) momentum residual.
-    """
+def richardson_residuals(values, ratio: float, *, fine_ratio: float | None = None):
+    """Return order, extrapolated value and residuals using the fine ratio."""
     q = [float(v) for v in values]
-    p = richardson_order(q, ratio)
-    if not math.isfinite(p):
-        return float("nan"), float("nan"), [float("nan")] * 3
-    q_ref = q[2] + (q[2] - q[1]) / (ratio ** p - 1.0)
+    p = richardson_order(q, ratio, fine_ratio=fine_ratio)
+    if not math.isfinite(p) or abs(p) < 1e-12:
+        return p, float("nan"), [float("nan")] * 3
+    r2 = ratio if fine_ratio is None else fine_ratio
+    x = p * math.log(r2)
+    # Avoid overflow in expm1 for very large positive orders.
+    correction = 0.0 if x > 709.0 else (q[2] - q[1]) / math.expm1(x)
+    q_ref = q[2] + correction
+    if not math.isfinite(q_ref):
+        return p, float("nan"), [float("nan")] * 3
     scale = abs(q_ref) if q_ref != 0.0 else 1.0
     res = [abs(v - q_ref) / scale for v in q]
     return p, q_ref, res
