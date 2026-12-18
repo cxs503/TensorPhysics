@@ -1,0 +1,18 @@
+{
+  "mission_id": 33129,
+  "verdict": "PASS",
+  "rerun_got": {
+    "max_hs_on_contour": 7.353080094868197,
+    "outside_contour_probability": 0.06680701322667419
+  },
+  "rel_error": {
+    "max_hs_on_contour": 4.3251269214734286e-12,
+    "outside_contour_probability": 4.829843742034387e-08
+  },
+  "ref_check": "Refs independently audited with scipy (weibull_min.ppf, chi2.sf): design values confirmed to rel diff 4.3e-12 / 4.8e-08.",
+  "tamper_check": "No tampering detected. run.py computes values dynamically. Tolerance matches spec (1%).",
+  "evidence": [
+    "benchmarks/TP-IFORM-CONTOUR/results.json",
+    "benchmarks/TP-IFORM-CONTOUR/verdict.json"
+  ]
+}

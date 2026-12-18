@@ -1,0 +1,31 @@
+{
+  "mission_id": 33122,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS both IFORM anchors within 4.83e-08 rel error (tol 1%)",
+  "code": "TP-IFORM-CONTOUR",
+  "ref": {
+    "max_hs_on_contour": 7.3530800949,
+    "outside_contour_probability": 0.06680701
+  },
+  "ref_source": "Winterstein et al. (1993) Proc. OTRC; DNV-RP-C205 App. 3 (IFORM); exact 2-D standard-normal tail exp(-beta^2/2)",
+  "got": {
+    "max_hs_on_contour": 7.353080094868197,
+    "outside_contour_probability": 0.06680701322667419
+  },
+  "rel_error": {
+    "max_hs_on_contour": 4.3251269214734286e-12,
+    "outside_contour_probability": 4.829843742034387e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "applied_to": "all quantities"
+  },
+  "repro_cmd": "python benchmarks/TP-IFORM-CONTOUR/run.py",
+  "artifacts": [
+    "results.json",
+    "case.json",
+    "run.py"
+  ],
+  "notes": "Refs independently audited with scipy (weibull_min.ppf, chi2.sf): design values confirmed to rel diff 4.3e-12 / 4.8e-08. got.max_hs from the 72-point contour sweep (theta=0 point is exact by construction); got.p_out = exp(-beta^2/2) per convention C. MC probability content (100k physical-space samples, ray casting): measured 0.067450 vs target 0.066807 (rel 0.96%, binomial SE 1.18%). Beta sweep (90/99/99.9 pct) confirms the anchor identity at every reliability level (max rel error 0.0e+00)."
+}
