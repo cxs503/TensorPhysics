@@ -1,0 +1,30 @@
+{
+  "mission_id": "m33151",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "rayleigh_exceedance_Q": 0.13533528,
+    "modal_largest_wave": 7.433844
+  },
+  "got": {
+    "rayleigh_exceedance_Q": 0.1353352832366127,
+    "modal_largest_wave": 7.4338443776996765
+  },
+  "rel_error": {
+    "rayleigh_exceedance_Q": 2.391551338331671e-08,
+    "modal_largest_wave": 5.0808125226712945e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "rayleigh_exceedance_Q"
+  },
+  "repro_cmd": "python benchmarks/TP-RAYLEIGH-EXCEED/run.py",
+  "artifacts": [
+    "benchmarks/TP-RAYLEIGH-EXCEED/case.json",
+    "benchmarks/TP-RAYLEIGH-EXCEED/run.py",
+    "benchmarks/TP-RAYLEIGH-EXCEED/verdict.json",
+    "artifacts/TP-RAYLEIGH-EXCEED/results.json",
+    "artifacts/TP-RAYLEIGH-EXCEED/rayleigh_exceed.png"
+  ],
+  "notes": "Reference values independently re-verified from the closed forms Q(h)=exp(-2 h^2/H_s^2) and h_mode(N)=H_s sqrt(ln N/2) before running: Q(4)=exp(-2)=0.1353352832366127 and h_mode(1000)=7.4338443776996765 agree with the machine-inserted ref table to the quoted digits (recheck rel_error 2.39e-08 / 5.08e-08). Implementation under test: tensorphysics.design_sea_state.rayleigh_consistency (rayleigh_exceedance, modal_largest_wave). rel_error: Q=2.39e-08, h_mode=5.08e-08 vs tolerance 1% -> PASS. Secondary MC cross-checks (context only): 2e6-sample empirical exceedance rel_err=1.05e-04; module rayleigh_mc_check (4000x1000) mode_max rel_err=9.78e-03."
+}

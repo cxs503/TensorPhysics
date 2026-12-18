@@ -1,0 +1,33 @@
+{
+  "code": "TP-RAYLEIGH-EXCEED",
+  "title": "Rayleigh wave-height statistics: exceedance probability and modal largest wave vs exact closed forms",
+  "physics": "For a narrow-band Gaussian sea with significant wave height H_s, individual wave heights are Rayleigh-distributed with scale a = H_s/2; verify the exact exceedance law Q(h) = exp(-2 h^2 / H_s^2) and the modal largest wave in N waves H_s sqrt(ln N / 2).",
+  "params": {
+    "h_m": 4.0,
+    "hs_m": 4.0,
+    "n_waves": 1000.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.13533528,
+      "source": "Rayleigh (1880); Longuet-Higgins (1952) 'On the statistical distribution of the heights of sea waves', J. Mar. Res. 11 — Q(h) = exp(-2 h^2 / H_s^2)",
+      "locator": "src/tensorphysics/design_sea_state/rayleigh_consistency.py rayleigh_exceedance; Q(h = H_s = 4 m) = exp(-2) = 0.13533528",
+      "quantity": "rayleigh_exceedance_Q"
+    },
+    {
+      "unit": "m",
+      "value": 7.433844,
+      "source": "Longuet-Higgins (1952) — mode of the maximum of N Rayleigh waves = H_s sqrt(ln N / 2)",
+      "locator": "src/tensorphysics/design_sea_state/rayleigh_consistency.py modal_largest_wave; H_s = 4 m, N = 1000 -> 4*sqrt(ln(1000)/2) = 7.433844 m",
+      "quantity": "modal_largest_wave"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "rayleigh_exceedance_Q"
+  },
+  "suggested_command": "python benchmarks/TP-RAYLEIGH-EXCEED/run.py",
+  "compute_estimate": "~1 min CPU",
+  "anchor_type": "analytic_closed_form"
+}

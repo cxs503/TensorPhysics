@@ -1,0 +1,40 @@
+{
+  "mission_id": "m33158",
+  "round": 1,
+  "case": "TP-RAYLEIGH-EXCEED",
+  "verdict": "PASS",
+  "rerun_cmd": "python benchmarks/TP-RAYLEIGH-EXCEED/run.py",
+  "rerun_got": {
+    "rayleigh_exceedance_Q": 0.1353352832366127,
+    "modal_largest_wave": 7.4338443776996765
+  },
+  "independent_closed_form": {
+    "rayleigh_exceedance_Q": 0.1353352832366127,
+    "modal_largest_wave": 7.4338443776996765
+  },
+  "rel_error": {
+    "rayleigh_exceedance_Q": 2.391551338331671e-08,
+    "modal_largest_wave": 5.0808125226712945e-08
+  },
+  "rel_error_rerun_vs_independent": {
+    "rayleigh_exceedance_Q": 0.0,
+    "modal_largest_wave": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "rayleigh_exceedance_Q"
+  },
+  "ref_check": "PASS. Both refs recomputed independently from the closed forms without touching repo code: Q(h=Hs=4 m) = exp(-2) = 0.1353352832366127 (Rayleigh 1880; Longuet-Higgins 1952, J. Mar. Res. 11, 'On the statistical distribution of the heights of sea waves') and h_mode(N=1000) = Hs*sqrt(ln N/2) = 4*sqrt(ln(1000)/2) = 7.4338443776996765 m (Longuet-Higgins 1952, most-probable maximum of N Rayleigh waves). case.json ref table (0.13533528 / 7.433844) matches the independent values to the quoted 8 digits (rel_err 2.39e-08 / 5.08e-08, pure rounding). Source attribution is the standard textbook form; no discrepancy.",
+  "tamper_check": "PASS. git diff main...HEAD: benchmarks/TP-RAYLEIGH-EXCEED/* and src/tensorphysics/design_sea_state/rayleigh_consistency.py are all NEW files (single benchmark commit dba78cfc); no pre-existing ref table, tolerance, or test was modified. Tolerance rel_tol=0.01 unchanged from the machine-inserted spec. grep for the ref numerics in run.py hits only the docstring (line 13) and the verdict-notes f-string (line 166, a re-verification note) - 'got' is computed at runtime from the implementation, not hardcoded. Implementation bodies verified genuine closed forms: rayleigh_exceedance = exp(-2 h^2/hs^2) with hs>0 guard; modal_largest_wave = hs*sqrt(ln n/2) with n>1 guard. No hardcoding, no tolerance loosening, no test-fitting.",
+  "evidence": [
+    "benchmarks/TP-RAYLEIGH-EXCEED/verdict.json (rerun, PASS, wall 0.321 s)",
+    "benchmarks/TP-RAYLEIGH-EXCEED/results.json (rerun got/rel_error/MC series)",
+    "artifacts/TP-RAYLEIGH-EXCEED/results.json",
+    "artifacts/TP-RAYLEIGH-EXCEED/rayleigh_exceed.png",
+    "independent recomputation: exp(-2)=0.1353352832366127; 4*sqrt(ln(1000)/2)=7.4338443776996765 (this audit)",
+    "git diff main...HEAD -- benchmarks/TP-RAYLEIGH-EXCEED/case.json (new file, refs match closed forms)",
+    "git log main..HEAD -- benchmarks/TP-RAYLEIGH-EXCEED/ (commit dba78cfc only)",
+    "src/tensorphysics/design_sea_state/rayleigh_consistency.py lines 100-118 (genuine closed-form bodies)"
+  ],
+  "notes": "Independent re-verification of m33151 R1 (PASS). Rerun with unmodified config reproduces the previous verdict exactly (got identical to 16 digits; rel_error 2.39e-08 / 5.08e-08 vs 1% tolerance). Secondary MC context from rerun: exceedance rel_err 6.32e-03 (n=2e5) -> 1.05e-04 (n=2e6), consistent with 1/sqrt(n) MC noise; module rayleigh_mc_check mode_max rel_err 9.78e-03 (context only, not verdict)."
+}
