@@ -1,0 +1,33 @@
+{
+  "case_code": "TP-KELVIN-WAKE-ANGLE",
+  "got": {
+    "transverse_wave_half_angle_deg": 19.47122063449069,
+    "divergent_wave_cusp_angle_deg": 70.52877936550931,
+    "wake_full_opening_angle_deg": 141.05755873101862
+  },
+  "ref": {
+    "transverse_wave_half_angle_deg": 19.47122063449069,
+    "divergent_wave_cusp_angle_deg": 70.52877936550931
+  },
+  "rel_error": {
+    "transverse_wave_half_angle": 0.0,
+    "divergent_wave_cusp_angle": 0.0
+  },
+  "independent_numerical_check": {
+    "numerical_cusp_angle_deg": 70.52877936550931,
+    "numerical_transverse_angle_deg": 19.47122063449069,
+    "residual_transverse": 0.0,
+    "residual_divergent": 0.0
+  },
+  "identities": {
+    "complementarity_deg": 0.0,
+    "sin_theta_t": 0.3333333333333333,
+    "cos_theta_d": 0.33333333333333326,
+    "sin_theta_t_minus_1_3": 0.0,
+    "cos_theta_d_minus_1_3": -5.551115123125783e-17
+  },
+  "tolerance": {
+    "rel_tol": 0.001
+  },
+  "verdict": "PASS"
+}
