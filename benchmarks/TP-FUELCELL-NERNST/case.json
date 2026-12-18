@@ -1,0 +1,32 @@
+{
+  "code": "TP-FUELCELL-NERNST",
+  "title": "PEM fuel cell Nernst reversible voltage vs exact thermodynamic standard potential",
+  "physics": "The reversible (Nernst) voltage of a PEM fuel cell E = E0 + (RT/2F) ln(P_H2 sqrt(P_O2)) with E0 = 1.229 V at 25 degC must equal the standard thermodynamic potential when both reactants are at unit activity (1 atm).",
+  "params": {
+    "T_K": 298.15,
+    "E0_V": 1.229,
+    "P_H2_Pa": 101325.0,
+    "P_O2_Pa": 101325.0
+  },
+  "ref": [
+    {
+      "unit": "V",
+      "value": 1.229,
+      "source": "Larminie & Ellis (2003) 'Fuel Cell Systems Explained', 2nd ed. — standard reversible potential E0 = 1.229 V at 25 degC, 1 atm; Barbir (2012) 'PEM Fuel Cells: Theory and Practice'",
+      "locator": "src/tensorphysics/fuel_cell.py nernst_voltage (E0 = 1.229 - 0.85e-3*(T-298.15)); at T = 298.15 K, P_H2 = P_O2 = 101325 Pa the Nernst term vanishes -> E = 1.229 V exactly",
+      "quantity": "nernst_reversible_voltage"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "nernst_reversible_voltage"
+  },
+  "suggested_command": "python benchmarks/TP-FUELCELL-NERNST/run.py",
+  "compute_estimate": "~1 min CPU",
+  "anchor_type": "thermodynamic_standard_potential",
+  "ref_recheck": {
+    "date": "2026-12-18",
+    "method": "independent recomputation from standard Gibbs free energy of H2 + 1/2 O2 -> H2O(l): dG0 = 237.13 kJ/mol (LHV basis, 25 degC) -> E0 = dG0/(2F) = 1.22884 V; rounded standard value 1.229 V as cited by Larminie & Ellis (2003) and Barbir (2012). Design value confirmed, no correction needed.",
+    "design_value_kept": true
+  }
+}
