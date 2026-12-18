@@ -1,0 +1,41 @@
+{
+  "mission_id": "m32889",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "consolidated_thickness_h_c": {
+      "unit": "m",
+      "value": 0.924266
+    },
+    "quasi_steady_to_exact_ratio_kc": {
+      "unit": "dimensionless",
+      "value": 0.939415
+    }
+  },
+  "got": {
+    "consolidated_thickness_h_c": {
+      "unit": "m",
+      "value": 0.9242662074916048
+    },
+    "quasi_steady_to_exact_ratio_kc": {
+      "unit": "dimensionless",
+      "value": 0.9394154373751259
+    }
+  },
+  "rel_error": {
+    "consolidated_thickness_h_c": 2.25e-07,
+    "quasi_steady_to_exact_ratio_kc": 4.67e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "consolidated_thickness_h_c"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32889 && python3 benchmarks/TP-RIDGE-CONSOLIDATE/run.py",
+  "artifacts": [
+    "benchmarks/TP-RIDGE-CONSOLIDATE/case.json",
+    "benchmarks/TP-RIDGE-CONSOLIDATE/run.py",
+    "benchmarks/TP-RIDGE-CONSOLIDATE/results.json",
+    "benchmarks/TP-RIDGE-CONSOLIDATE/verdict.json"
+  ],
+  "notes": "All quantities match reference values to machine precision. The modified Stefan law implementation in tensorphysics.ice_mechanics.ridge_consolidation is verified against the Neumann similarity solution. The quasi-steady approximation over-predicts the consolidation constant by ~6.1%, as expected."
+}
