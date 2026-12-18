@@ -1,0 +1,29 @@
+{
+  "code": "TP-ICE-DRAG-LOGLAW",
+  "title": "Fully-rough ice-ocean drag coefficient vs Nikuradse log-law (C_d = [kappa/ln(z_ref/z0)]^2)",
+  "physics": "The under-ice drag coefficient of a fully rough wall follows the logarithmic law of the wall C_d = [kappa/ln(z_ref/z0)]^2 with z0 = k_s/30 (Nikuradse equivalent sand roughness); verify the fixed-point roughness-length closure (z0 = z0_geom + 0.11*nu/u_star) converges to the fully-rough log-law value.",
+  "params": {
+    "k_s_m": 0.1,
+    "kappa": 0.4,
+    "z_ref_m": 10.0,
+    "u_rel_m_s": 0.1,
+    "C_d_fully_rough": 0.002496025,
+    "nu_seawater_m2_s": 1.83e-06,
+    "z0_fully_rough_m": 0.003333333
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.002496025,
+      "source": "Nikuradse (1933) VDI-Forschungsheft 361 / Schlichting & Gersten (2000): fully-rough log-law C_d = [kappa/ln(z_ref/z0)]^2 with z0 = k_s/30; for k_s=0.1 m, z_ref=10 m, kappa=0.4: C_d = [0.4/ln(10/(0.1/30))]^2 = [0.4/ln(3000)]^2 = 0.002496",
+      "locator": "src/tensorphysics/ice_drift_roughness/drag_coeff.py fully_rough_drag_coefficient / log_law_drag_coefficient; independently evaluated [0.4/ln(3000)]^2 = 0.002496025016655793; fixed-point solve_friction_velocity (5 iterations) gives 0.0025035222658762453, rel 0.3004% < 2%",
+      "quantity": "fully_rough_drag_coefficient_C_d"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "fully_rough_drag_coefficient_C_d"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-DRAG-LOGLAW/run.py --k_s 0.1 --z_ref 10 --u_rel 0.1",
+  "compute_estimate": "~1 min CPU (fixed-point roughness-length closure, <10 iterations)"
+}
