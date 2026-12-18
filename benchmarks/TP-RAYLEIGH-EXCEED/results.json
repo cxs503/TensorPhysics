@@ -1,0 +1,89 @@
+{
+  "code": "TP-RAYLEIGH-EXCEED",
+  "mission_id": "m33151",
+  "round": 1,
+  "verdict": "PASS",
+  "params": {
+    "h_m": 4.0,
+    "hs_m": 4.0,
+    "n_waves": 1000.0
+  },
+  "ref": {
+    "rayleigh_exceedance_Q": 0.13533528,
+    "modal_largest_wave": 7.433844
+  },
+  "ref_sources": {
+    "rayleigh_exceedance_Q": "Rayleigh (1880); Longuet-Higgins (1952) 'On the statistical distribution of the heights of sea waves', J. Mar. Res. 11 — Q(h) = exp(-2 h^2 / H_s^2)",
+    "modal_largest_wave": "Longuet-Higgins (1952) — mode of the maximum of N Rayleigh waves = H_s sqrt(ln N / 2)"
+  },
+  "got": {
+    "rayleigh_exceedance_Q": 0.1353352832366127,
+    "modal_largest_wave": 7.4338443776996765
+  },
+  "rel_error": {
+    "rayleigh_exceedance_Q": 2.391551338331671e-08,
+    "modal_largest_wave": 5.0808125226712945e-08
+  },
+  "recheck": {
+    "rayleigh_exceedance_Q": 2.391551338331671e-08,
+    "modal_largest_wave": 5.0808125226712945e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "rayleigh_exceedance_Q"
+  },
+  "max_rel_error": 5.0808125226712945e-08,
+  "mc_exceedance_convergence": [
+    {
+      "n_samples": 200000,
+      "mc_exceedance": 0.13448,
+      "rel_err_vs_exact": 0.006319735815806319
+    },
+    {
+      "n_samples": 1000000,
+      "mc_exceedance": 0.135409,
+      "rel_err_vs_exact": 0.0005446973001003513
+    },
+    {
+      "n_samples": 2000000,
+      "mc_exceedance": 0.1353495,
+      "rel_err_vs_exact": 0.00010504846221405065
+    }
+  ],
+  "mc_audit": {
+    "hs": 4.0,
+    "n_waves": 1000.0,
+    "rayleigh_scale": 2.0,
+    "elevation_sigma_trap": 1.0,
+    "theory_mode": 2.0,
+    "mc_mode": 2.0340032679738584,
+    "mc_mode_mle": 1.9999218559485814,
+    "mode_rel_err": 3.907202570929691e-05,
+    "mode_rel_err_hist": 0.01700163398692922,
+    "theory_hs": 4.0,
+    "mc_hs": 3.999583626447664,
+    "hs_rel_err": 0.00010409338808403668,
+    "theory_mean": 2.5066282746310002,
+    "mc_mean": 2.506367351201227,
+    "mean_rel_err": 0.00010409338808398844,
+    "theory_mode_max": 7.4338443776996765,
+    "mc_mode_max": 7.506566768351087,
+    "mode_max_rel_err": 0.009782608695652258
+  },
+  "n_sensitivity": [
+    {
+      "n_waves": 100.0,
+      "modal_largest_wave": 6.069708517540586
+    },
+    {
+      "n_waves": 1000.0,
+      "modal_largest_wave": 7.4338443776996765
+    },
+    {
+      "n_waves": 10000.0,
+      "modal_largest_wave": 8.583864105157389
+    }
+  ],
+  "seed": 20261218,
+  "wall_time_s": 0.321
+}
