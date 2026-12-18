@@ -1,0 +1,27 @@
+{
+  "mission_id": "m33140",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "nernst_reversible_voltage": 1.229
+  },
+  "got": {
+    "nernst_reversible_voltage": 1.229
+  },
+  "rel_error": {
+    "nernst_reversible_voltage": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "nernst_reversible_voltage"
+  },
+  "repro_cmd": "python benchmarks/TP-FUELCELL-NERNST/run.py",
+  "artifacts": [
+    "benchmarks/TP-FUELCELL-NERNST/case.json",
+    "benchmarks/TP-FUELCELL-NERNST/run.py",
+    "benchmarks/TP-FUELCELL-NERNST/verdict.json",
+    "artifacts/TP-FUELCELL-NERNST/results.json",
+    "artifacts/TP-FUELCELL-NERNST/nernst_curve.png"
+  ],
+  "notes": "Reference re-verified (step 0): E0 = 1.229 V at 25 degC, 1 atm is the standard reversible potential (LHV basis) per Larminie & Ellis (2003) and Barbir (2012); independent recomputation from dG0 = 237.13 kJ/mol gives E0 = 1.22884 V (rel dev 1.30e-04 << 1e-3), design value kept. Implementation under test: tensorphysics.fuel_cell.nernst_voltage. At T = 298.15 K, P_H2 = P_O2 = 101325 Pa the Nernst activity term is exactly 0, so E = 1.229000 V vs ref 1.229 V, rel_error = 0.00e+00 <= rel_tol = 0.001. Sensitivity 1 (T sweep 273.15-373.15 K at 1 atm): slope = -0.8500 mV/K vs expected -0.85 mV/K, max rel_error = 0.00e+00. Sensitivity 2 (P_H2 sweep 0.25-4 atm at 298.15 K): max rel_error vs independent Nernst recomputation = 0.00e+00. PASS."
+}
