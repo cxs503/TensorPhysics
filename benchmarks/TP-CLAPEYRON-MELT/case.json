@@ -1,0 +1,42 @@
+{
+  "code": "TP-CLAPEYRON-MELT",
+  "title": "Pressure melting of ice Ih vs Clausius-Clapeyron closed form (dT/dp = -0.0742 K/MPa)",
+  "physics": "The ice Ih melting line is anomalous (melting contracts specific volume), so dT_melt/dp = T_melt*(v_water - v_ice)/L_f is negative: pressure depresses the melting point by the textbook -0.0742 K/MPa; verify the exact integral T(p) = T_ref*exp(Delta_v*(p-p_ref)/L_f) against an independent RK4 march of the Clapeyron ODE.",
+  "params": {
+    "T_ref_K": 273.15,
+    "p_end_Pa": 100000000.0,
+    "n_steps_rk4": 200,
+    "L_fusion_J_kg": 333550.0,
+    "rho_ice_kg_m3": 916.8,
+    "rho_water_kg_m3": 999.8,
+    "clapeyron_slope_K_per_MPa": -0.07415332
+  },
+  "ref": [
+    {
+      "unit": "K/MPa",
+      "value": -0.07415332,
+      "source": "Clausius-Clapeyron relation for ice Ih: dT_melt/dp = T_melt*(v_water - v_ice)/L_f = -0.0742 K/MPa at the triple point — the textbook pressure-melting coefficient of ice (Hobbs 1974 'Ice Physics'; standard value ~ -0.074 K/MPa, 1 MPa ~ 9.9 atm990)",
+      "locator": "src/tensorphysics/ice_contact/pressure_melting.py clapeyron_slope; independently evaluated with IceWaterProperties (rho_ice=916.8, rho_water=999.8, L_f=333550): 273.15*(1/999.8-1/916.8)/333550 = -7.415332e-8 K/Pa = -0.07415332 K/MPa",
+      "quantity": "clapeyron_slope_dT_dp"
+    },
+    {
+      "unit": "K",
+      "value": 265.834417,
+      "source": "Exact integral of the Clapeyron ODE with constant Delta_v and L_f: T(p) = T_ref*exp(Delta_v*(p-p_ref)/L_f); at p=100 MPa the depression is 7.3156 K (Hobbs 1974; module's analytic reference)",
+      "locator": "src/tensorphysics/ice_contact/pressure_melting.py melt_temperature / integrate_melt_temperature; independent RK4 (200 steps) reproduces T(100 MPa)=265.834417 K to rel 1.07e-15",
+      "quantity": "melt_temperature_at_100MPa"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "melt_temperature_at_100MPa"
+  },
+  "suggested_command": "python benchmarks/TP-CLAPEYRON-MELT/run.py --p_end 1e8 --n_steps 200",
+  "compute_estimate": "~1 min CPU (closed-form exponential + 200-step RK4; no grid)",
+  "anchor_type": "analytic_closed_form",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "contact",
+    "layer_index": 1
+  }
+}
