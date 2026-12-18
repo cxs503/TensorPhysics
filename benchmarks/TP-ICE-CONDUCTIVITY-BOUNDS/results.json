@@ -1,0 +1,213 @@
+{
+  "case": "TP-ICE-CONDUCTIVITY-BOUNDS",
+  "mission_id": 32898,
+  "round": 1,
+  "params": {
+    "porosity": 0.4,
+    "k_ice_w_mK": 2.1,
+    "k_brine_w_mK": 0.55
+  },
+  "module": "tensorphysics.ice_mechanics.ridge_consolidation.keel_properties",
+  "got": {
+    "geometric_mean_conductivity_k_eff": 1.2287871260823426,
+    "voigt_upper_bound_k_voigt": 1.48,
+    "reuss_lower_bound_k_reuss": 0.9871794871794871,
+    "maxwell_eucken_conductivity_k_maxwell": 1.3726256983240221
+  },
+  "ref": {
+    "geometric_mean_conductivity_k_eff": 1.2287871260823426,
+    "voigt_upper_bound_k_voigt": 1.48,
+    "reuss_lower_bound_k_reuss": 0.9871794871794871,
+    "maxwell_eucken_conductivity_k_maxwell": 1.3726256983240221
+  },
+  "rel_error": {
+    "geometric_mean_conductivity_k_eff": 0.0,
+    "voigt_upper_bound_k_voigt": 0.0,
+    "reuss_lower_bound_k_reuss": 0.0,
+    "maxwell_eucken_conductivity_k_maxwell": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "gated_quantities": [
+      "geometric_mean_conductivity_k_eff",
+      "maxwell_eucken_conductivity_k_maxwell"
+    ]
+  },
+  "checks": {
+    "tolerance_ok": true,
+    "bounds_k_eff_inside_voigt_reuss": true,
+    "bounds_k_maxwell_inside_voigt_reuss": true,
+    "sweep_bounds_ok_phi_0.30_to_0.50": true
+  },
+  "sensitivity_sweep": [
+    {
+      "porosity": 0.3,
+      "k_eff": 1.4049546730400937,
+      "k_voigt": 1.635,
+      "k_reuss": 1.1379310344827587,
+      "k_maxwell": 1.538255033557047,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.31,
+      "k_eff": 1.3862569838710501,
+      "k_voigt": 1.6195,
+      "k_reuss": 1.1208151382823872,
+      "k_maxwell": 1.5212503584743333,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.32,
+      "k_eff": 1.3678081309007617,
+      "k_voigt": 1.6039999999999999,
+      "k_reuss": 1.1042065009560231,
+      "k_maxwell": 1.5043461685093402,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.32999999999999996,
+      "k_eff": 1.349604802519261,
+      "k_voigt": 1.5885000000000002,
+      "k_reuss": 1.0880829015544042,
+      "k_maxwell": 1.487541575596313,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.33999999999999997,
+      "k_eff": 1.3316437311887888,
+      "k_voigt": 1.5730000000000002,
+      "k_reuss": 1.072423398328691,
+      "k_maxwell": 1.470835702103468,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.35,
+      "k_eff": 1.3139216928572623,
+      "k_voigt": 1.5575,
+      "k_reuss": 1.0572082379862702,
+      "k_maxwell": 1.4542276806802077,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.36,
+      "k_eff": 1.296435506379553,
+      "k_voigt": 1.542,
+      "k_reuss": 1.042418772563177,
+      "k_maxwell": 1.4377166541070086,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.37,
+      "k_eff": 1.2791820329464605,
+      "k_voigt": 1.5265000000000002,
+      "k_reuss": 1.0280373831775702,
+      "k_maxwell": 1.4213017751479289,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.38,
+      "k_eff": 1.2621581755212923,
+      "k_voigt": 1.5110000000000001,
+      "k_reuss": 1.0140474100087797,
+      "k_maxwell": 1.404982206405694,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.39,
+      "k_eff": 1.2453608782839383,
+      "k_voigt": 1.4954999999999998,
+      "k_reuss": 1.000433087916847,
+      "k_maxwell": 1.3887571201792885,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.4,
+      "k_eff": 1.2287871260823426,
+      "k_voigt": 1.48,
+      "k_reuss": 0.9871794871794871,
+      "k_maxwell": 1.3726256983240221,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.41,
+      "k_eff": 1.21243394389128,
+      "k_voigt": 1.4645000000000004,
+      "k_reuss": 0.9742724588781104,
+      "k_maxwell": 1.3565871321140097,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.42,
+      "k_eff": 1.1962983962783287,
+      "k_voigt": 1.4490000000000003,
+      "k_reuss": 0.961698584512906,
+      "k_maxwell": 1.3406406221070173,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.43,
+      "k_eff": 1.1803775868769573,
+      "k_voigt": 1.4335000000000002,
+      "k_reuss": 0.9494451294697905,
+      "k_maxwell": 1.3247853780116312,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.44,
+      "k_eff": 1.164668657866618,
+      "k_voigt": 1.4180000000000001,
+      "k_reuss": 0.9375,
+      "k_maxwell": 1.309020618556701,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.44999999999999996,
+      "k_eff": 1.1491687894597635,
+      "k_voigt": 1.4025000000000003,
+      "k_reuss": 0.9258517034068137,
+      "k_maxwell": 1.2933455713630109,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.45999999999999996,
+      "k_eff": 1.1338751993956862,
+      "k_voigt": 1.387,
+      "k_reuss": 0.9144893111638956,
+      "k_maxwell": 1.2777594728171335,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.47,
+      "k_eff": 1.1187851424410995,
+      "k_voigt": 1.3715000000000002,
+      "k_reuss": 0.9034024247164647,
+      "k_maxwell": 1.2622615679474307,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.48,
+      "k_eff": 1.10389590989736,
+      "k_voigt": 1.356,
+      "k_reuss": 0.8925811437403401,
+      "k_maxwell": 1.2468511103021478,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.49,
+      "k_eff": 1.0892048291142504,
+      "k_voigt": 1.3405000000000002,
+      "k_reuss": 0.8820160366552119,
+      "k_maxwell": 1.231527361829567,
+      "bounds_hold": true
+    },
+    {
+      "porosity": 0.5,
+      "k_eff": 1.074709263010234,
+      "k_voigt": 1.3250000000000002,
+      "k_reuss": 0.8716981132075472,
+      "k_maxwell": 1.2162895927601811,
+      "bounds_hold": true
+    }
+  ],
+  "figure": "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/figures/keel_conductivity_bounds.png"
+}

@@ -1,0 +1,36 @@
+{
+  "mission_id": 32898,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "geometric_mean_conductivity_k_eff": 1.2287871260823426,
+    "maxwell_eucken_conductivity_k_maxwell": 1.3726256983240221,
+    "voigt_upper_bound_k_voigt": 1.48,
+    "reuss_lower_bound_k_reuss": 0.9871794871794871
+  },
+  "got": {
+    "geometric_mean_conductivity_k_eff": 1.2287871260823426,
+    "maxwell_eucken_conductivity_k_maxwell": 1.3726256983240221,
+    "voigt_upper_bound_k_voigt": 1.48,
+    "reuss_lower_bound_k_reuss": 0.9871794871794871
+  },
+  "rel_error": {
+    "geometric_mean_conductivity_k_eff": 0.0,
+    "maxwell_eucken_conductivity_k_maxwell": 0.0,
+    "voigt_upper_bound_k_voigt": 0.0,
+    "reuss_lower_bound_k_reuss": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "geometric_mean_conductivity_k_eff"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/run.py --porosity 0.4 --k_ice 2.1 --k_brine 0.55",
+  "artifacts": [
+    "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/case.json",
+    "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/run.py",
+    "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/results.json",
+    "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/verdict.json",
+    "benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/figures/keel_conductivity_bounds.png"
+  ],
+  "notes": "Reference values independently re-evaluated from the closed forms (Hashin-Shtrikman-type geometric mean; Voigt/Reuss exact bounds; Maxwell-Eucken, ice matrix + spherical brine inclusions) and match the design spec to all quoted digits. Module keel_properties reproduces both gated quantities to machine precision; k_eff and k_maxwell both lie strictly inside [k_reuss, k_voigt] at phi=0.40 and across the measured keel porosity range 0.30-0.50 (21-point sweep)."
+}
