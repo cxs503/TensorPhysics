@@ -1,0 +1,35 @@
+{
+  "code": "TP-IFORM-CONTOUR",
+  "title": "IFORM environmental contour: max H_s on the beta-level contour vs exact F_H^-1(Phi(beta)) anchor and probability content",
+  "physics": "The IFORM (inverse first-order reliability method) maps a beta-radius circle in standard-normal space back to a metocean (H_s, T_z) contour; by construction the largest H_s on the contour equals the marginal return value F_H^-1(Phi(beta)) exactly and the outside-contour probability is exp(-beta^2/2).",
+  "params": {
+    "beta": 2.3263478740408408,
+    "n_contour": 72,
+    "hs_weibull_k": 1.6,
+    "annual_exceedance": 0.01,
+    "hs_weibull_alpha_m": 2.6,
+    "hs_weibull_gamma_m": 0.6
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 7.3530800949,
+      "source": "Winterstein et al. (1993) 'Springing and non-linear wave effects on extreme loads and fatigue', Proc. OTRC; DNV-RP-C205 App. 3 (IFORM) — exact anchor max H_s = F_H^-1(Phi(beta))",
+      "locator": "src/tensorphysics/design_sea_state/iform.py analytic_max_hs / api.py DEFAULT_CONFIG (3-param Weibull k=1.6, alpha=2.6 m, gamma=0.6 m); independently recomputed ppf(0.99) = 7.3530800949 m",
+      "quantity": "max_hs_on_contour"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.06680701,
+      "source": "Exact 2-D standard-normal tail P(u1^2+u2^2 > beta^2) = exp(-beta^2/2) (Winterstein et al. 1993; DNV-RP-C205)",
+      "locator": "src/tensorphysics/design_sea_state/reliability_index.py beta_contour_from_pout; exp(-2.326347874^2/2) = 0.06680701",
+      "quantity": "outside_contour_probability"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "max_hs_on_contour"
+  },
+  "suggested_command": "python benchmarks/TP-IFORM-CONTOUR/run.py",
+  "compute_estimate": "~1 min CPU"
+}
