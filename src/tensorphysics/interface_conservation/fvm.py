@@ -75,6 +75,7 @@ class StaggeredFVM:
         self._lu = None
         self.pin = (0, 0)          # pressure datum cell (any cell is equivalent)
         self.p_east = None         # optional Dirichlet pressure on the east column
+        self.body_force_y = None   # optional y-momentum body force (e.g. Boussinesq buoyancy), shape (nx, ny+1)
 
     # -- boundary conditions ---------------------------------------------------
     def set_closed_cavity(self, lid: float = 1.0) -> None:
@@ -202,10 +203,12 @@ class StaggeredFVM:
         d2y_v = (v[:, 2:] - 2.0 * v[:, 1:-1] + v[:, :-2]) / h ** 2
         v_new = v.copy()
         v_new[:, 1:-1] += dt * (-div_v + nu * (d2x_v + d2y_v))
+        if self.body_force_y is not None:
+            v_new[:, 1:-1] += dt * self.body_force_y[:, 1:-1]
 
         self.u, self.v = u_new, v_new
         self.apply_bcs()
-        self.project(dt)
+        self.project(dt, body_force_y=self.body_force_y)
 
     # -- pressure projection ---------------------------------------------------
     def _poisson(self):
@@ -240,10 +243,14 @@ class StaggeredFVM:
         return ((self.u[1:, :] - self.u[:-1, :]) / self.h
                 + (self.v[:, 1:] - self.v[:, :-1]) / self.h)
 
-    def project(self, dt: float) -> None:
+    def project(self, dt: float, body_force_y=None) -> None:
         div = self.divergence()
-        # solve  lap(phi) = div(u*) / dt   then  u <- u* - dt grad(phi),  p <- p + phi
+        # solve  lap(phi) = (div(u*) - dt*div(f)) / dt   then  u <- u* - dt grad(phi)
         rhs = ((div - div.mean()) / dt).ravel()
+        if body_force_y is not None:
+            # div(f) = d(f_y)/dy
+            df_dy = (body_force_y[:, 1:] - body_force_y[:, :-1]) / self.h
+            rhs -= (df_dy - df_dy.mean()).ravel()
         if self.p_east is not None:
             rhs[(self.nx - 1)::self.nx] = self.p_east
         phi = self._poisson().solve(rhs).reshape(self.nx, self.ny)

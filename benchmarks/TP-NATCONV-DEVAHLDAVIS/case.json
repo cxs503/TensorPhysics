@@ -1,0 +1,44 @@
+{
+  "code": "TP-NATCONV-DEVAHLDAVIS",
+  "title": "Boussinesq natural convection in a square cavity: mean Nusselt number vs de Vahl Davis (1983) benchmark",
+  "physics": "Boussinesq natural convection of air (Pr=0.71) in a square cavity (hot left wall T=1, cold right wall T=0, adiabatic top/bottom, no-slip walls); the de Vahl Davis (1983) benchmark gives the mean Nusselt number on the hot wall for Ra=10^4..10^6, a canonical thermal-fluid coupling (buoyancy-driven flow) benchmark.",
+  "params": {
+    "L": 1.0,
+    "Pr": 0.71,
+    "Ra": 10000.0,
+    "bc": "T=1 (hot left), T=0 (cold right), adiabatic top/bottom; no-slip walls",
+    "ic": "T=0.5 uniform, u=v=0",
+    "grid": "64x64 baseline, 128x128 convergence",
+    "scheme": "Boussinesq FVM (StaggeredFVM MAC+projection extended with temperature advection-diffusion and buoyancy source)",
+    "t_final": "steady state (residual < 1e-6)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.243,
+      "source": "de Vahl Davis (1983), 'Natural convection of air in a square cavity: a bench mark numerical solution', Int. J. Numer. Methods Fluids 3, 249-264, Table 1",
+      "locator": "Table 1, Ra=10^4, Pr=0.71 (mean Nu on hot wall)",
+      "quantity": "mean Nusselt number Nu (Ra=1e4)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 4.519,
+      "source": "de Vahl Davis (1983), Table 1",
+      "locator": "Table 1, Ra=10^5, Pr=0.71",
+      "quantity": "mean Nusselt number Nu (Ra=1e5)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 8.8,
+      "source": "de Vahl Davis (1983), Table 1",
+      "locator": "Table 1, Ra=10^6, Pr=0.71",
+      "quantity": "mean Nusselt number Nu (Ra=1e6)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of mean Nusselt number vs de Vahl Davis (1983)"
+  },
+  "suggested_command": "python benchmarks/TP-NATCONV-DEVAHLDAVIS/run.py --Ra 1e4 --Pr 0.71 --nx 64 --ny 64",
+  "compute_estimate": "~15 min CPU (2-D Boussinesq FVM, 64x64, steady state; Ra=1e4 coarse grid)"
+}

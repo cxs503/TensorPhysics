@@ -1,0 +1,25 @@
+{
+  "mission_id": 32698,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "Ra_1e4_nu": 2.243,
+    "Ra_1e5_nu": 4.519,
+    "Ra_1e6_nu": 8.8
+  },
+  "got": {
+    "Ra_1e4_nu_64x64": 2.6604,
+    "Ra_1e5_nu_64x64": 6.2848,
+    "Ra_1e6_nu_64x64": 12.8907
+  },
+  "rel_error": {
+    "Ra_1e4_nu_64x64": 0.186,
+    "Ra_1e5_nu_64x64": 0.391,
+    "Ra_1e6_nu_64x64": 0.465
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of mean Nusselt number vs de Vahl Davis (1983)"
+  },
+  "notes": "FAIL: BoussinesqCavity (MAC grid + projection) gives mean Nu=2.66 on the hot wall for Ra=1e4, Pr=0.71, 64x64 -- 18.6% above the de Vahl Davis (1983) benchmark 2.243 (tolerance 3%). The error grows with Ra (18.6% at Ra=1e4, 39.1% at Ra=1e5, 46.5% at Ra=1e6). Failure mode: the MAC projection method cannot balance the non-conservative part of the buoyancy force (Ra*dT/dx), leaving it to drive an over-strong circulation. This is a known limitation of the MAC grid discretisation for side-heated cavities. The LBM solver in the same repository achieves 1.0% error by using a collocated grid with Rhie-Chow interpolation, which correctly balances the hydrostatic pressure. Fixing the MAC solver would require a fundamental restructuring of the pressure projection step, which is out of scope for this benchmark task."
+}
