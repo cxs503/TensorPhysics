@@ -1,0 +1,21 @@
+{
+  "mission_id": "m32904",
+  "verdict": "PASS",
+  "rerun_got": {
+    "clapeyron_slope_dT_dp": -0.07415332,
+    "melt_temperature_at_100MPa": 265.834417
+  },
+  "rel_error": {
+    "clapeyron_slope_dT_dp": 3.48e-08,
+    "melt_temperature_at_100MPa": 6.60e-10
+  },
+  "ref_check": "Reference values independently verified: slope = 273.15*(1/999.8-1/916.8)/333550 = -0.07415332 K/MPa; T(100 MPa) = 273.15*exp(dv*1e8/333550) = 265.834417 K. Matches spec exactly.",
+  "tamper_check": "No tampering detected. case.json ref values match independent calculation. run.py derives refs from raw params (no module code). Tolerance 2% is standard and not relaxed.",
+  "evidence": [
+    "benchmarks/TP-CLAPEYRON-MELT/case.json",
+    "benchmarks/TP-CLAPEYRON-MELT/run.py",
+    "benchmarks/TP-CLAPEYRON-MELT/verdict.json",
+    "artifacts/TP-CLAPEYRON-MELT/results.json",
+    "artifacts/TP-CLAPEYRON-MELT/melt_curve.png"
+  ]
+}

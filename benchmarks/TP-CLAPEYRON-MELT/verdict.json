@@ -1,0 +1,30 @@
+{
+  "mission_id": "m32896",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "clapeyron_slope_dT_dp": -0.07415332,
+    "melt_temperature_at_100MPa": 265.834417
+  },
+  "got": {
+    "clapeyron_slope_dT_dp": -0.07415332258194282,
+    "melt_temperature_at_100MPa": 265.834416824532
+  },
+  "rel_error": {
+    "clapeyron_slope_dT_dp": 3.481897811463459e-08,
+    "melt_temperature_at_100MPa": 6.600648709898543e-10
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "melt_temperature_at_100MPa"
+  },
+  "repro_cmd": "python benchmarks/TP-CLAPEYRON-MELT/run.py --p_end 1e+08 --n_steps 200",
+  "artifacts": [
+    "benchmarks/TP-CLAPEYRON-MELT/case.json",
+    "benchmarks/TP-CLAPEYRON-MELT/run.py",
+    "benchmarks/TP-CLAPEYRON-MELT/verdict.json",
+    "artifacts/TP-CLAPEYRON-MELT/results.json",
+    "artifacts/TP-CLAPEYRON-MELT/melt_curve.png"
+  ],
+  "notes": "Reference values re-derived inside run.py from raw parameters (rho_ice=916.8, rho_water=999.8, L_f=333550 J/kg, T_ref=273.15 K) with no module code: slope = 273.15*(1/999.8-1/916.8)/333550 = -0.07415332 K/MPa (spec -0.07415332, rel 3.48e-08); T(100 MPa) = 273.15*exp(dv*1e8/L_f) = 265.834417 K (spec 265.834417, rel 6.60e-10). Module under test (tensorphysics.ice_contact.pressure_melting): slope rel_error 3.48e-08, T(100 MPa) rel_error 6.60e-10 (tolerance 2%). Independent hand-rolled RK4 (200 steps) vs module RK4: rel 0.00e+00; module RK4 vs closed form: rel 1.07e-15. RK4 convergence: n=10 rel 1.2e-14 -> n=400 rel 1.1e-15 (4th-order decay). Linear tangent approximation error at 100 MPa = 3.75e-04 (context only). PASS."
+}
