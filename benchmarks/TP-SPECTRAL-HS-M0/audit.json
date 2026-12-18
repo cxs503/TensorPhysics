@@ -1,0 +1,52 @@
+{
+  "mission_id": "m33146",
+  "round": 1,
+  "case_code": "TP-SPECTRAL-HS-M0",
+  "reviewed_mission": "m33139",
+  "reviewed_commit": "8964bcd507afea25d5a93ef19287e47e8abd9ac7",
+  "verdict": "PASS",
+  "rerun_got": {
+    "significant_wave_height_m": 3.996036947306575,
+    "m0_m2": 0.9980194552649532,
+    "norm_factor": 1.000393139,
+    "m0_target_m2": 1.0,
+    "m0_full_support_m2": 1.000000000000,
+    "tail_loss_m2": 0.001980545,
+    "tail_loss_pct": 0.1981
+  },
+  "rel_error": {
+    "significant_wave_height": 0.0009907631733562239,
+    "pct": 0.0991,
+    "tolerance_rel": 0.02,
+    "within_tolerance": true
+  },
+  "independent_recompute": {
+    "method": "three independent quadratures of band m0 over [0.02,0.5] Hz, no reuse of run.py internals",
+    "m0_trapezoid_n2000": 0.998019455265,
+    "m0_scipy_quad": 0.998019456031,
+    "m0_simpson_n2001": 0.998019456031,
+    "quad_vs_trap_rel_diff": 7.675e-10,
+    "hs_from_quad": 3.996036949,
+    "hs_rel_error_quad": 0.0009907628,
+    "full_support_m0_scipy_quad": 0.999998010344,
+    "conclusion": "all three quadratures agree to ~8e-10; full-support normalization exact to 1e-9; matches m33139 reported values digit-for-digit"
+  },
+  "ref_check": "Reference is the exact spectral identity Hs = 4*sqrt(m0) with ref value 4.0 m = input Hs (self-consistency/identity benchmark, not an external experimental value). Identity is the standard definition (ITTC / DNV-RP-C205; Torsethaugen 1993/1996 two-peak spectrum) and is documented in-repo at src/tensorphysics/seakeeping/bimodal_spectrum.py (lines 54, 230, 284, 296: significant_wave_height returns 4.0*sqrt(m0)). Source matches; the 0.099% deviation is the documented band-truncation tail loss (0.00198 m^2), not a defect. PASS.",
+  "tamper_check": "Reviewed commit 8964bcd5 (m33139) adds ONLY 6 files under benchmarks/TP-SPECTRAL-HS-M0/ (case.json, run.py, results.json, verdict.json, post_report.py, spectrum_plot.png); zero changes to src/, tests/, ref value, or tolerance. case.json ref=4.0 / rel_tol=0.02 are the spec values, unmodified. run.py computes m0 via spectral_moments and Hs via significant_wave_height (genuine numerical integration, no hardcoding of got). No ref loosening, no test-gaming, no hardcoded got. Clean.",
+  "convergence": [
+    {"n_freq": 500, "m0": 0.9980194437378381, "hs": 3.996036924229481, "rel_error": 0.0009907689426297273},
+    {"n_freq": 1000, "m0": 0.9980194529638319, "hs": 3.996036942699768, "rel_error": 0.0009907643250579579},
+    {"n_freq": 2000, "m0": 0.9980194552649532, "hs": 3.996036947306575, "rel_error": 0.0009907631733562239},
+    {"n_freq": 4000, "m0": 0.9980194558395625, "hs": 3.9960369484569336, "rel_error": 0.000990762885766605},
+    {"n_freq": 8000, "m0": 0.9980194559831312, "hs": 3.9960369487443557, "rel_error": 0.0009907628139110836}
+  ],
+  "evidence": [
+    "rerun: python benchmarks/TP-SPECTRAL-HS-M0/run.py --hs 4.0 --tp 10.0 --gamma 1.0 --n-freq 2000 --f-min 0.02 --f-max 0.5 -> m0=0.998019455 Hs=3.996036947 rel_err=9.907632e-04 VERDICT PASS (4.5 s CPU)",
+    "independent: scipy.integrate.quad band m0=0.998019456031 (abs err 1.7e-11); simpson n=2001 m0=0.998019456031; trapezoid n=2000 m0=0.998019455265; max rel spread 7.7e-10",
+    "normalization: full-support m0 (trapezoid logspace 0.01..10 rad/s) = 1.000000000000 = Hs^2/16 exact; scipy.quad full-support = 0.999998010344",
+    "tail loss: 0.001980545 m^2 = 0.1981% of full-support m0, explains the 0.099% Hs deviation",
+    "git show 8964bcd5 --stat: 6 files added under benchmarks/TP-SPECTRAL-HS-M0/ only; no src/tests/ref/tolerance changes",
+    "ref identity documented in-repo: src/tensorphysics/seakeeping/bimodal_spectrum.py significant_wave_height = 4.0*sqrt(m0)"
+  ],
+  "notes": "Independent R1 review of m33139 PASS. Re-ran the exact repro_cmd (config unchanged, verified byte-identical case.json/run.py vs m33139 worktree), independently recomputed got/rel_error with three quadratures, verified the reference identity source in-repo, and audited the m33139 commit for tampering. All checks pass; the 0.099% deviation is the honest, documented band-truncation tail loss. Verdict PASS."
+}

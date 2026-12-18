@@ -1,0 +1,28 @@
+{
+  "code": "TP-SPECTRAL-HS-M0",
+  "title": "Torsethaugen wave spectrum: significant wave height from zeroth spectral moment vs exact Hs = 4*sqrt(m0) identity",
+  "physics": "For a Torsethaugen two-peak wave spectrum normalized to m0 = Hs^2/16, the zeroth spectral moment computed by numerical integration must recover the input significant wave height through the exact identity Hs = 4*sqrt(m0).",
+  "params": {
+    "hs_m": 4.0,
+    "tp_s": 10.0,
+    "gamma": 1.0,
+    "n_freq": 2000,
+    "freq_max_hz": 0.5,
+    "freq_min_hz": 0.02
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 4.0,
+      "source": "Standard spectral definition Hs = 4*sqrt(m0) (ITTC / DNV-RP-C205; Torsethaugen (1993) two-peak spectrum)",
+      "locator": "src/tensorphysics/seakeeping/bimodal_spectrum.py significant_wave_height / TorsethaugenSpectrum._normalization_factor (m0 = Hs^2/16); computed m0 = 0.998019 m^2 -> Hs = 3.996037 m (0.099% off)",
+      "quantity": "significant_wave_height"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "significant_wave_height"
+  },
+  "suggested_command": "python benchmarks/TP-SPECTRAL-HS-M0/run.py",
+  "compute_estimate": "~1 min CPU"
+}

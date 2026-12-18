@@ -1,0 +1,64 @@
+{
+  "mission_id": "m33139",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "significant_wave_height_m": 4.0
+  },
+  "got": {
+    "significant_wave_height_m": 3.996036947306575,
+    "m0_m2": 0.9980194552649532
+  },
+  "rel_error": {
+    "significant_wave_height": 0.0009907631733562239
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "significant_wave_height"
+  },
+  "convergence": [
+    {
+      "n_freq": 500,
+      "m0": 0.9980194437378381,
+      "hs": 3.996036924229481,
+      "rel_error": 0.0009907689426297273
+    },
+    {
+      "n_freq": 1000,
+      "m0": 0.9980194529638319,
+      "hs": 3.996036942699768,
+      "rel_error": 0.0009907643250579579
+    },
+    {
+      "n_freq": 2000,
+      "m0": 0.9980194552649532,
+      "hs": 3.996036947306575,
+      "rel_error": 0.0009907631733562239
+    },
+    {
+      "n_freq": 4000,
+      "m0": 0.9980194558395625,
+      "hs": 3.9960369484569336,
+      "rel_error": 0.000990762885766605
+    },
+    {
+      "n_freq": 8000,
+      "m0": 0.9980194559831312,
+      "hs": 3.9960369487443557,
+      "rel_error": 0.0009907628139110836
+    }
+  ],
+  "sensitivity": {
+    "m0_full_support": 1.0000000000000002,
+    "m0_band": 0.9980194552649532,
+    "tail_loss_m2": 0.0019805447350470518,
+    "tail_loss_pct": 0.19805447350470512
+  },
+  "repro_cmd": "python /root/tp-agent/work/m33146/benchmarks/TP-SPECTRAL-HS-M0/run.py --hs 4.0 --tp 10.0 --gamma 1.0 --n-freq 2000 --f-min 0.02 --f-max 0.5",
+  "artifacts": [
+    "results.json",
+    "verdict.json",
+    "spectrum_plot.png"
+  ],
+  "notes": "Genuine numerical integration of the Torsethaugen spectrum (tensorphysics.seakeeping.bimodal_spectrum): spectrum normalized to m0=Hs^2/16 over full support; m0 recovered on the truncated band [0.02,0.5] Hz by trapezoidal quadrature; Hs=4*sqrt(m0) recovers the input 4.0 m to 0.099% (tail-loss truncation), inside 2% tolerance. Reference value independently re-derived (full-support normalization exact to 1e-15; band m0 converged w.r.t. n_freq; tail loss ~0.00198 m^2)."
+}
