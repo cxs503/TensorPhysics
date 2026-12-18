@@ -1,0 +1,34 @@
+{
+  "mission_id": "m32900",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "fully_rough_drag_coefficient_C_d": 0.002496025016655793,
+    "z0_fully_rough_m": 0.0033333333333333335,
+    "ln_z_ref_over_z0": 8.006367567650246
+  },
+  "got": {
+    "fully_rough_drag_coefficient_C_d": 0.0025035222658762453,
+    "u_star_m_s": 0.0050035210261137565,
+    "z0_m": 0.0033735650019821512,
+    "iterations": 5,
+    "converged": true,
+    "roughness_reynolds": 273.41644951441293,
+    "regime": "fully_rough"
+  },
+  "rel_error": {
+    "fully_rough_drag_coefficient_C_d": 0.003003675512233976
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "fully_rough_drag_coefficient_C_d"
+  },
+  "repro_cmd": "python benchmarks/TP-ICE-DRAG-LOGLAW/run.py --k_s 0.1 --z_ref 10 --u_rel 0.1",
+  "artifacts": [
+    "benchmarks/TP-ICE-DRAG-LOGLAW/case.json",
+    "benchmarks/TP-ICE-DRAG-LOGLAW/run.py",
+    "benchmarks/TP-ICE-DRAG-LOGLAW/results.json",
+    "benchmarks/TP-ICE-DRAG-LOGLAW/verdict.json"
+  ],
+  "notes": "Fully-rough ice-ocean drag coefficient vs Nikuradse log-law for k_s = 0.1 m, z_ref = 10 m, kappa = 0.4, u_rel = 0.1 m/s: fixed-point closure C_d = 0.0025035223 (u_star = 0.005004 m/s, z0 = 0.003374 m, 5 iterations, converged=True, regime=fully_rough, k_s_plus=273.4) vs the independent Nikuradse anchor 0.0024960250 (= [0.4/ln(3000)]^2), rel_error = 0.300% (<= 2% gate).  Independent log-law reference route (velocity-defect form, bisection): C_d = 0.0024973239, rel_error vs anchor = 0.052% (shares no algebra with the superposition -- criterion C2).  u_rel sensitivity sweep 0.05..0.5 m/s: all rows within 2% of the anchor, fully-rough regime throughout.  PASS."
+}

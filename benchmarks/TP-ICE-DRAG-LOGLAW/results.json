@@ -1,0 +1,87 @@
+{
+  "case": {
+    "code": "TP-ICE-DRAG-LOGLAW",
+    "k_s_m": 0.1,
+    "z_ref_m": 10.0,
+    "u_rel_m_s": 0.1,
+    "kappa": 0.4,
+    "nu_seawater_m2_s": 1.83e-06
+  },
+  "got": {
+    "fully_rough_drag_coefficient_C_d": 0.0025035222658762453,
+    "u_star_m_s": 0.0050035210261137565,
+    "z0_m": 0.0033735650019821512,
+    "iterations": 5,
+    "converged": true,
+    "roughness_reynolds": 273.41644951441293,
+    "regime": "fully_rough"
+  },
+  "ref": {
+    "fully_rough_drag_coefficient_C_d": 0.002496025016655793,
+    "z0_fully_rough_m": 0.0033333333333333335,
+    "ln_z_ref_over_z0": 8.006367567650246
+  },
+  "rel_error": {
+    "fully_rough_drag_coefficient_C_d": 0.003003675512233976
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "fully_rough_drag_coefficient_C_d"
+  },
+  "verdict": "PASS",
+  "all_within_tol": true,
+  "primary_within_tol": true,
+  "fully_rough_regime_ok": true,
+  "converged_ok": true,
+  "max_rel_error": 0.003003675512233976,
+  "law_of_wall_reference": {
+    "u_star_m_s": 0.004997323141719008,
+    "drag_coefficient": 0.0024973238582760332,
+    "z0_m": 0.0033736148989418277,
+    "iterations": 300,
+    "converged": true,
+    "roughness_reynolds": 273.0777673070496,
+    "regime": "fully_rough",
+    "rel_error_vs_fully_rough": 0.0005203640234265584
+  },
+  "sensitivity_sweep": [
+    {
+      "u_rel_m_s": 0.05,
+      "C_d_fixed_point": 0.0025109419390208225,
+      "rel_error_vs_fully_rough": 0.005976271177368058,
+      "within_2pct": true,
+      "k_s_plus": 136.91065553407418,
+      "regime": "fully_rough",
+      "iterations": 6
+    },
+    {
+      "u_rel_m_s": 0.1,
+      "C_d_fixed_point": 0.0025035222658762453,
+      "rel_error_vs_fully_rough": 0.003003675512233976,
+      "within_2pct": true,
+      "k_s_plus": 273.41644951441293,
+      "regime": "fully_rough",
+      "iterations": 5
+    },
+    {
+      "u_rel_m_s": 0.2,
+      "C_d_fixed_point": 0.0024997834707180867,
+      "rel_error_vs_fully_rough": 0.0015057757984050337,
+      "within_2pct": true,
+      "k_s_plus": 546.4244225168734,
+      "regime": "fully_rough",
+      "iterations": 5
+    },
+    {
+      "u_rel_m_s": 0.5,
+      "C_d_fixed_point": 0.002497530774639624,
+      "rel_error_vs_fully_rough": 0.0006032623766923165,
+      "within_2pct": true,
+      "k_s_plus": 1365.4454001723905,
+      "regime": "fully_rough",
+      "iterations": 4
+    }
+  ],
+  "repro_cmd": "python benchmarks/TP-ICE-DRAG-LOGLAW/run.py --k_s 0.1 --z_ref 10 --u_rel 0.1",
+  "elapsed_s": 0.0005705356597900391
+}

@@ -1,0 +1,24 @@
+{
+  "mission_id": "m32932",
+  "verdict": "PASS",
+  "rerun_got": {
+    "fully_rough_drag_coefficient_C_d": 0.0025035222658762453,
+    "u_star_m_s": 0.0050035210261137565,
+    "z0_m": 0.0033735650019821512,
+    "iterations": 5,
+    "converged": true,
+    "roughness_reynolds": 273.41644951441293,
+    "regime": "fully_rough"
+  },
+  "rel_error": {
+    "fully_rough_drag_coefficient_C_d": 0.003003675512233976
+  },
+  "ref_check": "Reference value 0.002496025016655793 derived from Nikuradse (1933) fully-rough log-law: C_d = [kappa/ln(z_ref/z0)]^2 with z0 = k_s/30. Independently verified: [0.4/ln(10/(0.1/30))]^2 = 0.002496025. Source: Schlichting & Gersten (2000), VDI-Forschungsheft 361.",
+  "tamper_check": "No tampering detected. The branch agent/m32900 introduced new files (drag_coeff.py, z0_model.py, run.py, case.json, verdict.json) implementing the physics and benchmark from scratch. No existing tests were modified to pass. The tolerance (2%) and reference value are consistent with the spec.",
+  "evidence": [
+    "benchmarks/TP-ICE-DRAG-LOGLAW/verdict.json",
+    "benchmarks/TP-ICE-DRAG-LOGLAW/results.json",
+    "src/tensorphysics/ice_drift_roughness/drag_coeff.py",
+    "src/tensorphysics/ice_drift_roughness/z0_model.py"
+  ]
+}
