@@ -1,0 +1,41 @@
+{
+  "mission_id": "m32895",
+  "audited_mission": "m32889",
+  "round": "R1-independent-review",
+  "verdict": "PASS",
+  "rerun_got": {
+    "consolidated_thickness_h_c": {
+      "unit": "m",
+      "value": 0.9242662074916048,
+      "method": "rerun of benchmarks/TP-RIDGE-CONSOLIDATE/run.py (config unchanged) + independent closed-form re-derivation with module constants (rho_ice=900 from ice/resistance.py): h_c = 2*lambda*sqrt(kappa_eff*t), lambda*exp(lambda^2)*erf(lambda)=Ste/sqrt(pi)"
+    },
+    "quasi_steady_to_exact_ratio_kc": {
+      "unit": "dimensionless",
+      "value": 0.9394154373751259,
+      "method": "kc_exact/kc_quasi_steady = 2*lambda/sqrt(2*Ste); independent bisection + scipy brentq cross-check agree to 3e-16"
+    }
+  },
+  "rel_error": {
+    "consolidated_thickness_h_c": 2.25e-07,
+    "quasi_steady_to_exact_ratio_kc": 4.67e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "consolidated_thickness_h_c",
+    "pass": true
+  },
+  "ref_check": "Reference = modified one-phase Stefan (Neumann similarity) closed form h_c(t)=2*lambda*sqrt(kappa_eff*t), lambda*exp(lambda^2)*erf(lambda)=Ste/sqrt(pi), Ste=C_vol*(T_f-T_s)/(phi*rho_ice*L_f). Independent source confirmed: (1) in-repo module docstring src/tensorphysics/ice_mechanics/ridge_consolidation.py cites Stefan (1891)/Neumann similarity solution and Carslaw & Jaeger (1959) 'Conduction of Heat in Solids' 2nd ed., ISO 19906 ridge-keel consolidation; (2) src/tensorphysics/ice_contact/stefan.py implements the identical neumann_lambda equation as the analytic reference; (3) independent re-derivation (bisection on the transcendental equation + scipy brentq cross-check, diff 3e-16) reproduces ref value 0.924266 m from the closed form with the module's actual constants (Ste=0.419789, kappa_eff=4.448179e-07, t=2.592e6 s). Source matches: PASS.",
+  "tamper_check": "git diff origin/main..HEAD (the only meaningful baseline; local 'main' is a stale pre-merge branch) = exactly 6 files: benchmarks/TP-RIDGE-CONSOLIDATE/{case.json,run.py,results.json,verdict.json}, scripts/plot_tp_ridge_consolidate.py, tmp_report.json. No modification of ref values, no loosening of tolerance (rel_tol stays 0.02), no test-fudging; run.py computes got from the live module (no hardcoded got); results.json matches the rerun output bit-for-bit. No tampering detected.",
+  "evidence": [
+    "rerun: python3 benchmarks/TP-RIDGE-CONSOLIDATE/run.py -> h_c=0.9242662074916048, h_c_state=0.9242662074916048, ratio=0.9394154373751259",
+    "independent re-derivation (module constants rho_ice=900): Ste=0.419789474385, lambda=0.4303863286 (brentq diff 3.33e-16), kc_exact=0.8607726572, kc_qs=0.9162854079, ratio=0.9394154374, kappa_eff=4.4481787040e-07, h_c=0.9242662075",
+    "ref value 0.924266 m reproduced from closed form: 2*0.4303863286*sqrt(4.448178704e-07*2592000)=0.9242662075 (matches spec's 0.924266 to 6 s.f.)",
+    "sensitivity: porosity 0.30->0.50 gives h_c 1.127->0.779 m, ratio 0.9278->0.9467 (quasi-steady over-predicts front by ~5-7%); h_c scales as sqrt(t) (15d=0.6536, 30d=0.9243, 60d=1.3071 m)",
+    "non-blocking note: case.json lists rho_ice_kg_m3=917.0 but the module uses RHO_ICE=900.0 (imported from ice/resistance.py); the listed param is not consumed by run.py. If rho_ice=917 were used, h_c=0.916223 m (0.87% off ref, still inside 2% tol but not machine-precision). Reference value is nonetheless correctly computed from the module's actual constants."
+  ],
+  "checks_not_run": [
+    "external literature fetch (Carslaw & Jaeger 1959 print edition) not performed; closed-form identity confirmed via in-repo analytic reference (stefan.py) and independent numerical re-derivation instead"
+  ],
+  "disposition": "approve",
+  "notes": "m32889's PASS verdict is upheld by independent rerun and re-derivation. The modified-Stefan implementation in tensorphysics.ice_mechanics.ridge_consolidation is a REAL closed-form implementation matching the Neumann similarity solution to machine precision. Minor documentation inconsistency (rho_ice 917 vs 900 in case.json) is non-blocking and should be corrected in a follow-up."
+}

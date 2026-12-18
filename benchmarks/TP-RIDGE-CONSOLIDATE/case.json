@@ -1,0 +1,37 @@
+{
+  "code": "TP-RIDGE-CONSOLIDATE",
+  "title": "Ice ridge keel consolidation depth vs modified-Stefan closed form",
+  "physics": "A porous ice ridge keel (porosity phi, brine-filled pores) refreezes inwards from the cold upper surface; the consolidated layer grows by the modified one-phase Stefan law h_c(t) = 2*lambda*sqrt(kappa_eff*t) with lambda*exp(lambda^2)*erf(lambda) = Ste/sqrt(pi), Ste = C_vol*(T_f - T_s)/(phi*rho_ice*L_f).",
+  "params": {
+    "Ste": 0.419789,
+    "t_s": 2592000.0,
+    "porosity": 0.4,
+    "k_ice_w_mK": 2.1,
+    "cp_ice_J_kgK": 2090.0,
+    "k_brine_w_mK": 0.55,
+    "keel_depth_m": 10.0,
+    "L_fusion_J_kg": 334000.0,
+    "rho_ice_kg_m3": 917.0,
+    "cp_brine_J_kgK": 3985.0,
+    "kappa_eff_m2_s": 4.448179e-07,
+    "rho_brine_kg_m3": 1025.0,
+    "air_temperature_C": -20.0,
+    "salinity_g_per_kg": 32.0
+  },
+  "ref": {
+    "consolidated_thickness_h_c": {
+      "unit": "m",
+      "value": 0.924266,
+      "source": "Modified one-phase Stefan (Neumann similarity) solution"
+    },
+    "quasi_steady_to_exact_ratio_kc": {
+      "unit": "dimensionless",
+      "value": 0.939415,
+      "source": "Ratio of exact k_c to quasi-steady k_c"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "consolidated_thickness_h_c"
+  }
+}
