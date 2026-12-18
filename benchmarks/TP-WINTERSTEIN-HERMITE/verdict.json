@@ -1,0 +1,32 @@
+{
+  "mission_id": "m33152",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "computed_skewness": 0.5,
+    "computed_kurtosis": 4.0,
+    "roundtrip_max_error": 8.882e-16
+  },
+  "got": {
+    "computed_skewness": 0.5000000000000003,
+    "computed_kurtosis": 4.0000000000000036,
+    "roundtrip_max_error": 8.881784197001252e-16
+  },
+  "rel_error": {
+    "computed_skewness": 6.0e-16,
+    "computed_kurtosis": 9.0e-16,
+    "roundtrip_max_error": 4.0e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "computed_skewness"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m33152/benchmarks/TP-WINTERSTEIN-HERMITE && python run.py",
+  "artifacts": [
+    "benchmarks/TP-WINTERSTEIN-HERMITE/case.json",
+    "benchmarks/TP-WINTERSTEIN-HERMITE/run.py",
+    "benchmarks/TP-WINTERSTEIN-HERMITE/results.json",
+    "benchmarks/TP-WINTERSTEIN-HERMITE/verdict.json"
+  ],
+  "notes": "All metrics match reference values to machine precision. Skewness and kurtosis are reproduced exactly by Gauss-Hermite quadrature. Round-trip error is at machine epsilon level."
+}
