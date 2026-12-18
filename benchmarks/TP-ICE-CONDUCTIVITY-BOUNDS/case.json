@@ -1,0 +1,36 @@
+{
+  "code": "TP-ICE-CONDUCTIVITY-BOUNDS",
+  "title": "Effective thermal conductivity of porous ice: geometric-mean vs exact Voigt/Reuss bounds",
+  "physics": "The brine-saturated rubble keel is a two-phase composite (ice skeleton + brine pores); the geometric-mean conductivity k_eff = k_ice^(1-phi)*k_brine^phi must lie inside the exact Voigt (parallel, upper) and Reuss (series, lower) bounds, and the Maxwell-Eucken bound must also be bracketed — verify the mixing model is bounded at a representative porosity.",
+  "params": {
+    "porosity": 0.4,
+    "k_eff_w_mK": 1.228787,
+    "k_ice_w_mK": 2.1,
+    "k_brine_w_mK": 0.55,
+    "k_reuss_w_mK": 0.987179,
+    "k_voigt_w_mK": 1.48,
+    "k_maxwell_w_mK": 1.372626
+  },
+  "ref": [
+    {
+      "unit": "W/(m K)",
+      "value": 1.228787,
+      "source": "Geometric-mean (Wiener/Hashin-Shtrikman-type) mixing of the two-phase ice+brine composite: k_eff = k_ice^(1-phi)*k_brine^phi at phi=0.40; must lie within the exact Voigt upper bound k_voigt = (1-phi)*k_ice + phi*k_brine = 1.480 and Reuss lower bound k_reuss = 1/((1-phi)/k_ice + phi/k_brine) = 0.987 (standard composite theory, e.g. Hashin & Shtrikman 1963)",
+      "locator": "src/tensorphysics/ice_mechanics/ridge_consolidation.py keel_properties; independently evaluated: k_eff=2.1^0.6*0.55^0.4=1.228787, k_voigt=0.6*2.1+0.4*0.55=1.480000, k_reuss=1/(0.6/2.1+0.4/0.55)=0.987179; k_reuss < k_eff < k_voigt holds",
+      "quantity": "geometric_mean_conductivity_k_eff"
+    },
+    {
+      "unit": "W/(m K)",
+      "value": 1.372626,
+      "source": "Maxwell-Eucken bound for an ice matrix with spherical brine inclusions at phi=0.40 (module's closed form); must also lie within [k_reuss, k_voigt]",
+      "locator": "src/tensorphysics/ice_mechanics/ridge_consolidation.py maxwell_eucken_conductivity; independently evaluated from the closed form",
+      "quantity": "maxwell_eucken_conductivity_k_maxwell"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "geometric_mean_conductivity_k_eff"
+  },
+  "suggested_command": "python benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/run.py --porosity 0.40 --k_ice 2.1 --k_brine 0.55",
+  "compute_estimate": "~1 min CPU (closed-form composite-property evaluation; no grid)"
+}

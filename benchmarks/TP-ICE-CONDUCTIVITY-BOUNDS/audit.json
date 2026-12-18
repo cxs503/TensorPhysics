@@ -1,0 +1,35 @@
+{
+  "mission_id": 32914,
+  "round": "R1-independent-review",
+  "case": "TP-ICE-CONDUCTIVITY-BOUNDS",
+  "verdict": "PASS",
+  "rerun_got": {
+    "geometric_mean_conductivity_k_eff": 1.2287871260823426,
+    "maxwell_eucken_conductivity_k_maxwell": 1.3726256983240221,
+    "voigt_upper_bound_k_voigt": 1.48,
+    "reuss_lower_bound_k_reuss": 0.9871794871794871
+  },
+  "rel_error": {
+    "geometric_mean_conductivity_k_eff": 0.0,
+    "maxwell_eucken_conductivity_k_maxwell": 0.0,
+    "voigt_upper_bound_k_voigt": 0.0,
+    "reuss_lower_bound_k_reuss": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "geometric_mean_conductivity_k_eff",
+    "gate_met": true
+  },
+  "ref_check": "Reference values independently re-evaluated from the closed-form composite theories (geometric mean k_eff=k_ice^(1-phi)*k_brine^phi; Voigt upper k_voigt=(1-phi)k_ice+phi*k_brine; Reuss lower k_reuss=1/((1-phi)/k_ice+phi/k_brine); Maxwell-Eucken ice-matrix/spherical-brine-inclusion form) in a standalone pure-math script that does NOT import the module under test. Independent values match the case.json/verdict.json spec to all quoted digits (rel diff 0.0). In-repo independent source: docs/reports/in13_w3n05/IN13_W3N05_ridge_consolidation.md (line 61) reports phi=0.40 -> k_eff=1.229, k_Voigt=1.480, k_Reuss=0.987, k_Maxwell=1.373 W/(m K), consistent with the exact values; module PARAMETER_PROVENANCE cites Timco & Weeks (2010) for k_ice=2.1 (1.6-2.3) and k_brine=0.55 (seawater ~0.56) W/(m K). Standard composite-theory provenance (Hashin & Shtrikman 1963; Maxwell 1873 / Eucken 1915) as cited in case.json. Source check: PASS.",
+  "tamper_check": "git diff --name-status 68541825 86f229ef (the m32898 branch tip vs its parent origin/main) shows ONLY 6 added files under benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/ (case.json, run.py, results.json, verdict.json, publish_report.py, figures/keel_conductivity_bounds.png); NO modification to src/tensorphysics/ice_mechanics/ridge_consolidation.py (module under test), NO change to ref values, NO relaxation of tolerance (rel_tol stays 0.02 as predeclared in case.json), NO test edits, NO hardcoded 'got' (run.py computes got from keel_properties() and ref from an independent ref_closed_form(); results.json/verdict.json are written by the script). Re-running the repro_cmd produces byte-identical results.json/verdict.json (git status clean after re-run), confirming the committed artifacts are genuine script outputs. Tamper check: PASS.",
+  "evidence": [
+    "repro_cmd: python benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/run.py --porosity 0.4 --k_ice 2.1 --k_brine 0.55 -> exit 0, verdict PASS, rel_error all 0.0",
+    "independent pure-math closed-form evaluation (no module import): k_eff=1.2287871260823426, k_voigt=1.48, k_reuss=0.9871794871794871, k_maxwell=1.3726256983240221; spec vs indep rel diff = 0.0 for all four",
+    "module keel_properties(0.4, k_ice=2.1, k_brine=0.55) returns k_eff=1.2287871260823426, k_voigt=1.48, k_reuss=0.9871794871794871, k_maxwell=1.3726256983240221 (matches independent closed form to all digits)",
+    "bounds hold: k_reuss(0.987179) < k_eff(1.228787) < k_voigt(1.48) and k_reuss < k_maxwell(1.372626) < k_voigt; also across 21-point porosity sweep 0.30-0.50 (sweep_bounds_ok=true)",
+    "tolerance gate: rel_error(k_eff)=0.0 <= rel_tol=0.02 -> PASS",
+    "in-repo reference cross-check: docs/reports/in13_w3n05/IN13_W3N05_ridge_consolidation.md line 61 (phi=0.40: k_eff=1.229, k_Voigt=1.480, k_Reuss=0.987, k_Maxwell=1.373 W/(m K))",
+    "figure regenerated: benchmarks/TP-ICE-CONDUCTIVITY-BOUNDS/figures/keel_conductivity_bounds.png (1008x672 RGBA PNG, 86572 bytes)"
+  ],
+  "notes": "Independent review of m32898 R1 PASS. Re-run via the predeclared repro_cmd (config unchanged) reproduces PASS with machine-precision agreement (rel_error=0.0) between the module under test and an independent closed-form evaluation; reference values confirmed against an in-repo report and standard composite-theory provenance; no tampering found (only benchmark files added, no source/tolerance/test changes, no hardcoded got)."
+}
