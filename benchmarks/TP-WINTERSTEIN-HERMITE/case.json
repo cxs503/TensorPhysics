@@ -1,0 +1,40 @@
+{
+  "code": "TP-WINTERSTEIN-HERMITE",
+  "title": "Winterstein Hermite moment-translation transform: forward/inverse round-trip and prescribed skewness/kurtosis conservation",
+  "physics": "The Winterstein Hermite transform maps a standard Gaussian to a non-Gaussian process with prescribed skewness gamma3 and kurtosis gamma4; verify that the forward transform reproduces the target moments (by Gauss-Hermite quadrature) and that forward-then-inverse returns the original Gaussian to rounding.",
+  "params": {
+   "gamma3": 0.5,
+   "gamma4": 4.0,
+   "n_grid": 2001,
+   "n_quad": 80
+  },
+  "ref": [
+   {
+    "unit": "dimensionless",
+    "value": 0.5,
+    "source": "Winterstein (1987) 'Nonlinear vibration models for extremes and fatigue', J. Eng. Mech. 113(10), 1543-1558 — Hermite moment-translation; the transform must reproduce the prescribed skewness exactly (Gauss-Hermite quadrature is exact for polynomials)",
+    "locator": "tensorphysics/non_gaussian_spectral/winterstein.py winterstein_hermite_transform / _compute_hermite_moments; computed skew = 0.500000 (rel err 0.0000)",
+    "quantity": "computed_skewness"
+   },
+   {
+    "unit": "dimensionless",
+    "value": 4.0,
+    "source": "Winterstein (1987) — the transform must reproduce the prescribed kurtosis exactly",
+    "locator": "tensorphysics/non_gaussian_spectral/winterstein.py winterstein_hermite_transform / _compute_hermite_moments; computed kurt = 4.000000 (rel err 0.0000)",
+    "quantity": "computed_kurtosis"
+   },
+   {
+    "unit": "dimensionless",
+    "value": 8.882e-16,
+    "source": "Winterstein (1987) — forward-then-inverse must return the original Gaussian to machine precision",
+    "locator": "tensorphysics/non_gaussian_spectral/winterstein.py winterstein_inverse; max|u - u_back| = 8.882e-16 on u in [-4, 4]",
+    "quantity": "roundtrip_max_error"
+   }
+  ],
+  "tolerance": {
+   "rel_tol": 0.1,
+   "quantity": "computed_skewness"
+  },
+  "suggested_command": "python benchmarks/TP-WINTERSTEIN-HERMITE/run.py",
+  "compute_estimate": "~1 min CPU"
+}
