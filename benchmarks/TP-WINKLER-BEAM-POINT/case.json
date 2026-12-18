@@ -1,0 +1,35 @@
+{
+  "code": "TP-WINKLER-BEAM-POINT",
+  "title": "Infinite Euler-Bernoulli beam on Winkler foundation under point load vs Hetenyi (1946) closed form",
+  "physics": "An infinite Euler-Bernoulli beam (EI) on a one-parameter Winkler foundation (k) under a point load P has the classical Hetenyi solution w(x) = P/(2*k*l_b)*exp(-|x|/l_b)*[cos(|x|/l_b)+sin(|x|/l_b)] with l_b = (4*EI/k)^(1/4); verify the FEM beam solver against the closed form at the load point and at one characteristic length.",
+  "params": {
+    "P_N": 1000.0,
+    "l_b_m": 7.952707,
+    "n_elem": 200,
+    "EI_N_m2": 1000000000.0,
+    "k_Pa_per_m": 1000000.0,
+    "half_length_m": 40.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 6.287167e-05,
+      "source": "Hetenyi (1946) 'Beams on Elastic Foundation' \u2014 infinite Winkler beam under point load: w(0) = P/(2*k*l_b), l_b = (4*EI/k)^(1/4); the classical closed form (also the module's analytic reference)",
+      "locator": "src/tensorphysics/elastic_foundation/beams.py hetenyi_beam_point_load / beam_char_length; independently evaluated: l_b=(4*1e9/1e6)^(1/4)=7.952707 m, w(0)=1000/(2*1e6*7.952707)=6.287167e-05 m; FEM (200 elements, half-length 40 m = 5.03 l_b) matches to <2e-4 rel (0.015%); the R1 case at L=20 m = 2.51 l_b gave 4.33% (mesh-converged domain-truncation error, decays exponentially in L/l_b)",
+      "quantity": "center_deflection_w0"
+    },
+    {
+      "unit": "m",
+      "value": 3.19593e-05,
+      "source": "Hetenyi (1946) closed form at x = l_b: w(l_b) = P/(2*k*l_b)*exp(-1)*[cos(1)+sin(1)] = 6.287167e-05*0.5083 = 3.195930e-05 m",
+      "locator": "src/tensorphysics/elastic_foundation/beams.py hetenyi_beam_point_load; independently evaluated at x=l_b",
+      "quantity": "deflection_at_one_char_length"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "center_deflection_w0"
+  },
+  "suggested_command": "python benchmarks/TP-WINKLER-BEAM-POINT/run.py --EI 1e9 --k 1e6 --P 1000 --n_elem 200 --half 40",
+  "compute_estimate": "~2 min CPU (1-D FEM beam on elastic foundation, 200 elements, direct solve)"
+}

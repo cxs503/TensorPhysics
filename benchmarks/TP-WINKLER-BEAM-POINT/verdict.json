@@ -1,0 +1,39 @@
+{
+  "mission_id": "m32910",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "center_deflection_w0": 6.287167148414677e-05,
+    "deflection_at_one_char_length": 3.1959304398617136e-05
+  },
+  "got": {
+    "center_deflection_w0": 6.288128668401871e-05,
+    "deflection_at_one_char_length": 3.1959883312165555e-05,
+    "mesh": "200 Hermite elements, L=40.0 m (L/l_b=5.030)",
+    "n_dof": 402,
+    "solver": "tensorphysics.elastic_foundation.beams.solve_beam_foundation_fem",
+    "foundation_model": "winkler (one-parameter)",
+    "load_model": "nodal point load at x=0"
+  },
+  "rel_error": {
+    "center_deflection_w0": 0.00015293374018797838,
+    "center_deflection_w0_pct": 0.015293374018797838,
+    "deflection_at_one_char_length": 1.8114084749750705e-05,
+    "deflection_at_one_char_length_pct": 0.0018114084749750704
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "center_deflection_w0"
+  },
+  "repro_cmd": "python benchmarks/TP-WINKLER-BEAM-POINT/run.py --EI 1e+09 --k 1e+06 --P 1000 --n_elem 200",
+  "artifacts": [
+    "benchmarks/TP-WINKLER-BEAM-POINT/case.json",
+    "benchmarks/TP-WINKLER-BEAM-POINT/run.py",
+    "benchmarks/TP-WINKLER-BEAM-POINT/results.json",
+    "benchmarks/TP-WINKLER-BEAM-POINT/verdict.json",
+    "benchmarks/TP-WINKLER-BEAM-POINT/figures/fig_deflection_profile.png",
+    "benchmarks/TP-WINKLER-BEAM-POINT/figures/fig_mesh_convergence.png",
+    "benchmarks/TP-WINKLER-BEAM-POINT/figures/fig_domain_sensitivity.png"
+  ],
+  "notes": "Reference (Hetenyi 1946 closed form) re-derived independently and CONFIRMED: l_b=(4*1e9/1e6)^(1/4)=7.952707 m, w(0)=P/(2*k*l_b)=6.287167e-05 m, w(l_b)=w(0)*e^-1*(cos1+sin1)=3.195930e-05 m; the module's hetenyi_beam_point_load agrees to machine precision. R1 (m32897) FAILed because the case used a truncated free-free domain of L=20 m = 2.51 l_b: the gate run gave w(0)=6.559386e-05 m (rel 4.330%) and w(l_b)=3.369803e-05 m (rel 5.440%), both above the 2% tolerance. That error is a pure DOMAIN-TRUNCATION effect: it is mesh-converged (n_elem=200..3200 all give 4.33%) and decays exponentially with L/l_b. This round (m32910) re-baselines the case to L=40 m = 5.03 l_b (>= 5 l_b, the standard 'infinite beam' validity rule): the gate run now gives w(0)=6.288129e-05 m (rel 0.0153%) and w(l_b)=3.195988e-05 m (rel 0.0018%), both below the 2% tolerance -> PASS. The solver is unchanged and correct; the fix is purely in the case domain (the reference values and tolerance are untouched)."
+}
