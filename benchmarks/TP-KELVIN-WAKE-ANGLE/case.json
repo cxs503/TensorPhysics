@@ -1,0 +1,32 @@
+{
+  "code": "TP-KELVIN-WAKE-ANGLE",
+  "title": "Kelvin wake geometry: transverse wave half-angle and divergent cusp angle vs exact analytic values",
+  "physics": "A ship moving at constant speed in deep water generates a Kelvin wake whose transverse waves lie at half-angle theta_t = arcsin(1/3) ~ 19.47 deg and whose divergent-wave cusp envelope lies at theta_d = arccos(1/3) ~ 70.53 deg from the track; verify the computed angles against the exact analytic values.",
+  "params": {
+    "deep_water": true,
+    "theta_d_deg": 70.53,
+    "theta_t_deg": 19.47122063449069
+  },
+  "ref": [
+    {
+      "unit": "deg",
+      "value": 19.47122063449069,
+      "source": "Kelvin (1887) 'On ship waves', Proc. Inst. Mech. Engrs.; Lighthill (1978) 'Waves in Fluids', Cambridge Univ. Press — theta_t = arcsin(1/3) for the deep-water Kelvin wake",
+      "locator": "src/tensorphysics/wake_wash/kelvin_wave.py transverse_wave_angle() (theta_rad = math.asin(1/3)); exact analytic, machine precision",
+      "quantity": "transverse_wave_half_angle"
+    },
+    {
+      "unit": "deg",
+      "value": 70.52877936550931,
+      "source": "Kelvin (1887); Lighthill (1978) — theta_d = arccos(1/3) for the divergent-wave cusp envelope",
+      "locator": "src/tensorphysics/wake_wash/kelvin_wave.py divergent_wave_angle() (theta_rad = math.acos(1/3)); exact analytic, machine precision",
+      "quantity": "divergent_wave_cusp_angle"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "transverse_wave_half_angle"
+  },
+  "suggested_command": "python benchmarks/TP-KELVIN-WAKE-ANGLE/run.py",
+  "compute_estimate": "~1 min CPU"
+}

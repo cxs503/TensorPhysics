@@ -1,0 +1,19 @@
+{
+  "mission_id": "m33126",
+  "verdict": "PASS",
+  "rerun_got": {
+    "transverse_wave_half_angle_deg": 19.47122063449069,
+    "divergent_wave_cusp_angle_deg": 70.52877936550931
+  },
+  "rel_error": {
+    "transverse_wave_half_angle": 0.0,
+    "divergent_wave_cusp_angle": 0.0
+  },
+  "ref_check": "Reference values (19.47122063449069, 70.52877936550931) match exact analytic values math.degrees(math.asin(1/3)) and math.degrees(math.acos(1/3)). Sources: Kelvin (1887), Lighthill (1978). Verified independently.",
+  "tamper_check": "git diff main...HEAD shows only new files added (run.py, case.json, verdict.json, etc.). No modifications to reference values or tolerances to cheat. Implementation uses exact math.asin(1/3) and math.acos(1/3).",
+  "evidence": [
+    "benchmarks/TP-KELVIN-WAKE-ANGLE/results.json",
+    "benchmarks/TP-KELVIN-WAKE-ANGLE/verdict.json",
+    "benchmarks/TP-KELVIN-WAKE-ANGLE/kelvin_wake_geometry.png"
+  ]
+}
