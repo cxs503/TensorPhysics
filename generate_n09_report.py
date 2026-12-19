@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
+from scripts.n09_ac8_evidence import run_ac8
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -195,9 +197,8 @@ ax.grid(True, alpha=0.3, axis='y'); fig.tight_layout()
 fig.savefig(os.path.join(OUTDIR, "n09_energy_balance.png"), dpi=150)
 plt.close(fig)
 
-# AC8
-results["AC8_total_tests"] = 67
-results["AC8_pass"] = True
+# AC8: execute the explicit regression scope and retain fresh test evidence.
+results.update(run_ac8(Path(__file__).resolve().parent, Path(RUNDIR)))
 
 results["all_pass"] = all([results[f"AC{i}_pass"] for i in range(1, 9)])
 
@@ -206,5 +207,6 @@ with open(os.path.join(RUNDIR, "n09_validation_results.json"), 'w') as f:
 
 print(f"\n=== N09 Validation Summary ===")
 for ac in ["AC1","AC2","AC3","AC4","AC5","AC6","AC7","AC8"]:
-    print(f"  {ac}: {'PASS' if results[f'{ac}_pass'] else 'FAIL'}")
+    status = results["AC8_status"] if ac == "AC8" else ("PASS" if results[f"{ac}_pass"] else "FAIL")
+    print(f"  {ac}: {status}")
 print(f"All pass: {results['all_pass']}")
