@@ -1,0 +1,94 @@
+{
+  "mission_id": 33339,
+  "code": "TP-PEKERIS-TRAPPED-MODES",
+  "review_type": "adversarial-independent-verification",
+  "parent_mission": 33331,
+  "parent_verdict": "PASS",
+  "verdict": "PASS",
+  "rerun_got": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "rerun_ref": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "rerun_rel_error": {
+    "mode1_horizontal_wavenumber": 0.0,
+    "mode2_horizontal_wavenumber": 0.0,
+    "mode3_horizontal_wavenumber": 0.0,
+    "mode4_horizontal_wavenumber": 0.0
+  },
+  "independent_reference": {
+    "mode1_horizontal_wavenumber": 0.212293002142925,
+    "mode2_horizontal_wavenumber": 0.220567686036604,
+    "mode3_horizontal_wavenumber": 0.233593465477939,
+    "mode4_horizontal_wavenumber": 0.250751689615088
+  },
+  "ref_vs_independent_rel_error": {
+    "mode1_horizontal_wavenumber": 2.61e-16,
+    "mode2_horizontal_wavenumber": 1.26e-16,
+    "mode3_horizontal_wavenumber": 1.78e-15,
+    "mode4_horizontal_wavenumber": 1.33e-15
+  },
+  "ref_check": "Design references independently recomputed by 400001-point bracket scan + 100-step bisection on pole-free form F(k) = sin(gamma0*H)*|gamma1| - (rho1/rho0)*cos(gamma0*H)*gamma0. All four match design values to <=1.78e-15 relative error (machine precision). Source: Pekeris (1948) Geol. Soc. Am. Mem. 27; Jensen et al. (2011) Computational Ocean Acoustics Ch.2. Formula verified: tan(gamma0*H) = (rho1/rho0)*gamma0/|gamma1| with gamma0=sqrt(k^2-k0^2), |gamma1|=sqrt(k1^2-k^2), k0=2*pi*f/c0, k1=2*pi*f/c1. Residual at roots: ~1e-15.",
+  "tamper_check": "case.json and run.py are NEW files in commit a453a73a (no prior existence on main). No evidence of: (1) modifying reference values post-hoc — design refs match independent recomputation to machine precision; (2) relaxing tolerances — rel_tol=0.005 unchanged from spec; (3) hardcoding got values — run.py computes solver output and independent refs at runtime; (4) modifying test logic — all checks are deterministic and parameter-bound. CLI args validated against case.json params. scan-points >= 1001 and bisect-iterations >= 20 enforced.",
+  "checks": {
+    "params_match_case": true,
+    "mode_count_expected": 4,
+    "mode_count_got": 4,
+    "mode_count_independent": 4,
+    "mode_count_ok": true,
+    "all_rel_error_within_tolerance": true,
+    "all_design_refs_match_independent": true,
+    "all_roots_in_trapped_band": true,
+    "all_solver_residuals_below_1e-10": true,
+    "reproducible_rerun": true,
+    "no_tampering_detected": true,
+    "reference_source_valid": true
+  },
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "capability_gap",
+      "description": "TensorPhysics capability ledger has no underwater-acoustic entry. Only thermo.heat.q4_steady_conduction is registered. This is a platform registration gap, not a correctness issue.",
+      "evidence": "GET /tensor/capabilities?repo=TensorPhysics returned count=1"
+    },
+    {
+      "severity": "INFO",
+      "category": "tool_bug",
+      "description": "tools/kb_probe.py oss_solutions SQL has unsubstituted %s placeholders causing PostgreSQL syntax error. Shared tool not modified per discipline.",
+      "evidence": "audit.json prework_checks.oss_solutions.status = NOT_RUN_TOOL_ERROR"
+    },
+    {
+      "severity": "INFO",
+      "category": "out_of_scope_failures",
+      "description": "Full underwater acoustic module test has 3 failures (TL monotonicity, ray/normal-mode cross-validation at 500/1000 Hz). These occur on unchanged baseline commit and are out of scope for eigenvalue verification.",
+      "evidence": "audit.json validation.full_module_pytest: 34 passed, 3 failed"
+    }
+  ],
+  "checks_not_run": [
+    "Experimental validation against at-sea measurements (out of scope for transcendental relation verification)",
+    "Transmission loss accuracy (not part of this benchmark's scope)",
+    "Range-dependent bathymetry or elastic bottom effects (not modeled in Pekeris)",
+    "Attenuation effects (not included in lossless Pekeris model)"
+  ],
+  "overstated_claims": [
+    "None detected. The previous report correctly limits scope to transcendental relation root recovery."
+  ],
+  "disposition": "approve",
+  "evidence": [
+    "benchmarks/TP-PEKERIS-TRAPPED-MODES/results.json (rerun)",
+    "benchmarks/TP-PEKERIS-TRAPPED-MODES/verdict.json (rerun)",
+    "benchmarks/TP-PEKERIS-TRAPPED-MODES/figures/pekeris_trapped_modes.png (rerun)",
+    "Independent Python computation: 400001-point bracket scan + 100-step bisection",
+    "git diff main...HEAD: case.json and run.py are new files, no modification of refs/tolerances",
+    "Dispersion relation residual verification: F(k) ~ 1e-15 at all four roots"
+  ],
+  "independence_limitations": "Independent reference computed on same hardware/Python/NumPy as parent run. Numerical results match to machine precision, confirming no systematic bias. The solver and independent reference use different dispersion forms (tan vs pole-free sin/cos) but converge to identical roots.",
+  "last_verified_date": "2026-12-19"
+}
