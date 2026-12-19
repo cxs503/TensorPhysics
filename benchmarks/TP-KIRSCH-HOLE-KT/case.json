@@ -1,0 +1,32 @@
+{
+  "code": "TP-KIRSCH-HOLE-KT",
+  "title": "Circular hole in an infinite plate under uniaxial tension: plane-stress T6 FEM stress concentration vs Kirsch exact Kt = 3",
+  "mission_id": 33340,
+  "round": 1,
+  "physics": "A quarter-annulus plane-stress finite-element model (hole radius a=10 mm, outer radius 12a, uniform far-field tension) of the Kirsch boundary-value problem must recover the exact hoop-stress concentration factor Kt = sigma_theta_max / sigma_inf = 3 at the hole crown.",
+  "params": {
+    "nu": 0.3,
+    "a_mm": 10.0,
+    "E_MPa": 210000.0,
+    "n_theta": 48,
+    "R_factor": 12.0,
+    "sigma_inf_MPa": 1.0,
+    "first_layer_frac": 0.03
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 3.0,
+      "source": "Kirsch (1898) exact solution for a circular hole in an infinite plate under uniaxial tension: sigma_theta_max / sigma_inf = 3 (Timoshenko & Goodier, 'Theory of Elasticity', 3rd ed., §4.2; Inglis 1913 elliptical-notch limit)",
+      "locator": "Kirsch (1898) Z. Ver. Deutsch. Ing.; exact analytic Kt = 3; module src/tensorphysics/fatigue/detail_maturity/plane_stress_fem.py::solve_plate_with_hole (quarter annulus with uniform far-field traction, exact Kirsch BVP)",
+      "quantity": "stress_concentration_factor_Kt"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "stress_concentration_factor_Kt"
+  },
+  "solver": "tensorphysics.fatigue.detail_maturity.plane_stress_fem.solve_plate_with_hole (T6 quadratic plane-stress triangles, 3-pt Gauss, sparse direct spsolve, nodal-averaged stress recovery)",
+  "suggested_command": "python benchmarks/TP-KIRSCH-HOLE-KT/run.py --a 10.0 --R-factor 12.0 --n-theta 48 --first-layer-frac 0.03",
+  "compute_estimate": "~1 min CPU"
+}

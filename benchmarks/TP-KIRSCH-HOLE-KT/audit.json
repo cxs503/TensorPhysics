@@ -1,0 +1,23 @@
+{
+  "mission_id": 33346,
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "stress_concentration_factor_Kt": 3.064266876624203,
+    "pole_hoop_sigma_over_s0": -1.0474018568147239
+  },
+  "rel_error": {
+    "stress_concentration_factor_Kt": 0.021422292208067645,
+    "pole_hoop_sigma": 0.047401856814723864
+  },
+  "ref_check": "Reference Kt=3 independently re-verified by closed-form Kirsch evaluation sigma_theta(a,theta)=s0-2*s0*cos(2*theta): crown (theta=90deg) gives exactly 3.0*s0, pole (theta=0) gives exactly -1.0*s0. Sources: Kirsch (1898) Z. Ver. Deutsch. Ing.; Timoshenko & Goodier 'Theory of Elasticity' 3rd ed. (circular-hole uniaxial-tension BVP); Inglis (1913) elliptical-notch limit. Spec value used as-is; no correction.",
+  "tamper_check": "git show 9fe2229c (m33340 commit) adds only new files under benchmarks/TP-KIRSCH-HOLE-KT/, docs/m33340/, publish_m33340_report.py; does NOT modify src/tensorphysics/fatigue/detail_maturity/plane_stress_fem.py (last touched by m9186, a separate earlier mission). ref_Kt=3.0 in run.py matches case.json spec; got_Kt is computed from the FEM nodal_stress array (not hardcoded); rel_tol=0.05 matches spec; no test files modified. Rerun with identical config reproduces prior got values bit-for-bit (deterministic).",
+  "evidence": [
+    "benchmarks/TP-KIRSCH-HOLE-KT/results.json (rerun, zero hand-copy)",
+    "benchmarks/TP-KIRSCH-HOLE-KT/verdict.json (rerun)",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_field.png",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_hoop_profile.png",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_convergence.png",
+    "git commit 9fe2229c (m33340) diff: 9 new files, 0 modified"
+  ]
+}
