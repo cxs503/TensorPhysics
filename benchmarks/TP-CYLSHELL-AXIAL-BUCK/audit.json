@@ -1,0 +1,70 @@
+{
+  "mission_id": 33361,
+  "anchor": "BENCH-TP-CYLSHELL-AXIAL-BUCK",
+  "audited_mission": 33328,
+  "audited_commit": "fdead9f5",
+  "verdict": "PASS",
+  "disposition": "approve_with_notes",
+  "rerun_cmd": "python benchmarks/TP-CYLSHELL-AXIAL-BUCK/run.py --R 0.5 --L 2.0 --t 0.002 --E 206000000000.0 --nu 0.3 --n-axial 32 --n-circ 100 --m-max 80",
+  "rerun_got": {
+    "sigma_cr": 522788060.1363566,
+    "m_crit": 13,
+    "n_crit": 14
+  },
+  "ref": {
+    "sigma_cr": 498707486.9190932,
+    "unit": "Pa"
+  },
+  "rel_error": {
+    "sigma_cr": 0.04828596692226934
+  },
+  "tolerance": {
+    "rel_tol": 0.06,
+    "quantity": "sigma_cr"
+  },
+  "ref_check": "PASS. Independent recomputation E/sqrt(3(1-nu^2))*t/R with E=2.06e11 Pa, nu=0.3, t=0.002 m, R=0.5 m gives 498707486.9190932 Pa, matching the case.json ref table to rel 0.0. Independent first-principles derivation: minimising the Donnell eigenvalue N_cr = D*(a^2+b^2)^2/a^2 + Et*a^2/(R^2*(a^2+b^2)^2) (D=E t^3/(12(1-nu^2)), a=m*pi/L, b=n/R) over the wave-number pair gives N_min = 2*sqrt(D*Et)/R, i.e. sigma = E t/(R sqrt(3(1-nu^2))) = 498707486.9190932 Pa exactly, so the ref is consistent with Donnell's theory and with the cited source (Timoshenko & Gere, Theory of Elastic Stability, 2nd ed., 1961, Sec. 11.2 = buckling of cylindrical shells under axial compression; same closed form also in Donnell 1933 / von Mises 1929 and the in-repo docstring of src/tensorphysics/fem_classical/analytical.py::classical_cylindrical_shell_buckling_stress). No internet access from this worktree, so the literature check relies on the standard published form plus the independent derivation above.",
+  "tamper_check": "CLEAN. git diff a7416072...fdead9f5 (m33328 relative to main) touches only benchmarks/TP-CYLSHELL-AXIAL-BUCK/{case.json,run.py,verdict.json}, docs/m33328/TP-CYLSHELL-AXIAL-BUCK-report.md and publish_m33328_report.py; zero changes to src/ or tests/. case.json tolerance rel_tol=0.06 is identical to the owner-issued mission spec, ref value 498707486.9190932 Pa is identical to the mission spec, neither was relaxed. got is not hardcoded: an independent re-implementation of the Donnell sum (docs/m33361/audit_recompute.py, no import of the benchmark) reproduces 522788060.1363566 Pa to diff 0.0 Pa and mode (13,14). Rerunning repro_cmd reproduces verdict.json byte-identically (git status clean after the rerun; direction of the difference vs ref is upward, i.e. not tuned).",
+  "evidence": [
+    "rerun: repro_cmd rc=0, wall 2.0 s, stdout 'sigma_cr ref=498707486.919093 got=522788060.136357 rel_err=4.83e-02 OK'; verdict.json unchanged after rerun",
+    "independent ref: 498707486.9190932 Pa (rel 0.0 vs table)",
+    "independent got: 522788060.1363566 Pa, mode (13,14), diff vs reported got 0.0 Pa",
+    "rel_error 0.04828596692226934 < rel_tol 0.06 -> gate PASS",
+    "continuous minimum of the expression the solver implements (C=Et/(1-nu^2)): 522787496.4969798 Pa = ref * sqrt(1/(1-nu^2)) = ref * 1.0482848367; the discrete grid min exceeds this continuous min by only 1.08e-06 rel, so the whole 4.828 % gap is the membrane coefficient offset and grid truncation contributes ~0.0001 percentage points",
+    "discrete minimum with C=Et (classical Donnell): 498709960.70222634 Pa, rel 4.96e-06 vs ref -> the scan grid (m_max=80, n_circ=100) is fully resolved",
+    "sensitivity: m_max in {10,12,13,20,40,80,160} -> min stationary at 522788060.1363566 Pa for m_max>=13; n_circ in {10,12,14,20,50,100,200} -> stationary for n_circ>=14",
+    "thickness linearity: t in {1,2,3,4} mm gives sigma/t = 2.61394e+11 Pa/m (spread 4.6e-06 rel)",
+    "artifacts: docs/m33361/audit_evidence.json, docs/m33361/audit_evidence.png, docs/m33361/audit_recompute.py, docs/m33361/independent_audit.md"
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "blocking_for_this_benchmark_gate": false,
+      "title": "In-repo Donnell membrane term uses C = E t/(1-nu^2) instead of E t; the module docstring claim of recovering the classical value is overstated",
+      "evidence": "src/tensorphysics/fem_classical/shell_cylindrical.py:67-69 C = E*t/(1-nu**2); analytical_min_buckling = 522788060.1363566 Pa, i.e. ref * 1.0482808 vs the theoretical sqrt(1/(1-nu^2)) = 1.0482848; module docstring line 10-12 states the minimum 'recovers the classical formula sigma_cr = E/sqrt(3(1-nu^2))*t/R', which is contradicted by rel_error 4.83e-02 > 3%",
+      "scope": "all cylinder axial-compression Donnell results from CylindricalShellBuckling (systematic +4.83%, independent of L, R/t)",
+      "recommendation": "defect-fix mission: set the compatibility/membrane coefficient to Et in analytical_Ncr_for_mode (or justify the (1-nu^2) factor with the consistent D), then re-run this benchmark expecting rel_error < 1e-4. Out of scope for verification round R1."
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "blocking_for_this_benchmark_gate": false,
+      "title": "Pre-existing unit test tolerance masks the defect and misattributes its cause",
+      "evidence": "tests/test_fem_classical_verification.py:216-224 uses assert err <= 0.05 with comment 'For finite L, analytical is slightly higher'; the 4.83% is not a finite-L effect (it equals sqrt(1/(1-nu^2)) for all L). Test predates m33328 and was not modified by it.",
+      "recommendation": "tighten after the F1 fix to err <= 1e-3 and correct the comment."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "blocking_for_this_benchmark_gate": false,
+      "title": "Benchmark PASS headroom is thin: the 6% tolerance is 1.24x the observed gap and the gap is entirely systematic",
+      "evidence": "rel_error 0.04829 vs rel_tol 0.06; with the corrected membrane term rel_error is 4.96e-06. The PASS therefore certifies gate compliance, not equivalence of the solver's Donnell eigenvalue with the classical formula (<3% is NOT met: 4.83% > 3%).",
+      "recommendation": "Keep R1 PASS on the owner tolerance, but flag in the benchmark ledger that after F1 fix the tolerance can be tightened to <=1%."
+    }
+  ],
+  "checks_not_run": [
+    "semi-analytical FEM path (shell_cylindrical FEM assembly) not exercised: benchmark R1 got only uses analytical_min_buckling",
+    "no network access from the worktree: literature source verified via standard published form + independent derivation, not by fetching Timoshenko & Gere text",
+    "knowledge_base / negative_knowledge_ledger / oss_solutions queries: local sqlite knowledge_base.db and knowledge.db have no tables and curl to the platform API is blocked by shell policy; recorded as ecosystem friction"
+  ]
+}

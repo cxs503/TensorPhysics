@@ -1,0 +1,30 @@
+{
+  "code": "TP-CYLSHELL-AXIAL-BUCK",
+  "title": "Thin cylindrical shell axial-compression buckling: Donnell semi-analytical eigenvalue vs classical Timoshenko-Gere formula",
+  "physics": "A thin isotropic cylindrical shell (R=0.5 m, L=2.0 m, t=2 mm, E=206 GPa, nu=0.3, simply supported ends) under uniform axial compression buckles at the Donnell eigenvalue minimised over axial half-wave m and circumferential wave n; the minimum must approach the classical asymptotic buckling stress sigma_cr = E t / (R sqrt(3(1-nu^2))).",
+  "params": {
+    "nu": 0.3,
+    "L_m": 2.0,
+    "R_m": 0.5,
+    "t_m": 0.002,
+    "E_Pa": 206000000000.0,
+    "m_max": 80,
+    "n_circ": 100,
+    "n_axial": 32
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 498707486.9190932,
+      "source": "Timoshenko & Gere (1961) 'Theory of Elastic Stability', 2nd ed., \u00a711.2: classical axial-compression buckling stress of a thin cylindrical shell sigma_cr = E t / (R sqrt(3(1-nu^2)))",
+      "locator": "Timoshenko & Gere (1961) \u00a711.2 eq.; recomputed independently as E/sqrt(3(1-nu^2))*t/R; module src/tensorphysics/fem_classical/shell_cylindrical.py::CylindricalShellBuckling.classical_buckling_stress",
+      "quantity": "sigma_cr"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.06,
+    "quantity": "sigma_cr"
+  },
+  "suggested_command": "python benchmarks/TP-CYLSHELL-AXIAL-BUCK/run.py --R 0.5 --L 2.0 --t 0.002 --E 2.06e11 --nu 0.3 --n-axial 32 --n-circ 100 --m-max 80",
+  "compute_estimate": "~1 min CPU"
+}
