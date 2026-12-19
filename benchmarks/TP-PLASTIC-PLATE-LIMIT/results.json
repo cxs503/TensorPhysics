@@ -1,0 +1,43 @@
+{
+  "case": "TP-PLASTIC-PLATE-LIMIT",
+  "params": {
+    "R_m": 1.0,
+    "a_square_m": 1.0,
+    "t_m": 0.02,
+    "sigma_y_Pa": 250000000.0,
+    "M_p_N_m_per_m": 25000.0
+  },
+  "ref": {
+    "limit_pressure_circular_Pa": 150000.0,
+    "limit_pressure_square_Pa": 600000.0,
+    "limit_pressure_strip_Pa": 200000.0
+  },
+  "got": {
+    "limit_pressure_circular_Pa": 149999.53125146482,
+    "limit_pressure_square_Pa": 600000.0000000001,
+    "limit_pressure_strip_Pa": 200000.0
+  },
+  "rel_error": {
+    "limit_pressure_circular": 3.1249902345007287e-06,
+    "limit_pressure_square": 1.940255363782247e-16,
+    "limit_pressure_strip": 0.0
+  },
+  "convergence": [
+    {
+      "n_r": 400,
+      "p_u_Pa": 149999.53125146482,
+      "rel_error": 3.1249902345007287e-06,
+      "rel_error_pct": 0.0003124990234500729
+    }
+  ],
+  "mechanism_bookkeeping": {
+    "circular_internal_work_Nm": 157079.63267948964,
+    "circular_external_work_per_unit_pressure_m3": 1.0472008236889452,
+    "square_internal_work_Nm": 200000.0
+  },
+  "elapsed_s": {
+    "circular_gate": 0.00024080276489257812,
+    "square": 0.0019121170043945312
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,73 @@
+{
+  "case": "TP-PLASTIC-PLATE-LIMIT",
+  "params": {
+    "R_m": 1.0,
+    "a_square_m": 1.0,
+    "t_m": 0.02,
+    "sigma_y_Pa": 250000000.0,
+    "M_p_N_m_per_m": 25000.0
+  },
+  "ref": {
+    "limit_pressure_circular_Pa": 150000.0,
+    "limit_pressure_square_Pa": 600000.0,
+    "limit_pressure_strip_Pa": 200000.0
+  },
+  "got": {
+    "limit_pressure_circular_Pa": 149953.13964386127,
+    "limit_pressure_square_Pa": 600000.0000000001,
+    "limit_pressure_strip_Pa": 200000.0
+  },
+  "rel_error": {
+    "limit_pressure_circular": 0.0003124023742581873,
+    "limit_pressure_square": 1.940255363782247e-16,
+    "limit_pressure_strip": 0.0
+  },
+  "convergence": [
+    {
+      "n_r": 40,
+      "p_u_Pa": 149953.13964386127,
+      "rel_error": 0.0003124023742581873,
+      "rel_error_pct": 0.03124023742581873
+    },
+    {
+      "n_r": 80,
+      "p_u_Pa": 149988.2821654558,
+      "rel_error": 7.811889696128977e-05,
+      "rel_error_pct": 0.007811889696128977
+    },
+    {
+      "n_r": 160,
+      "p_u_Pa": 149997.07036971935,
+      "rel_error": 1.9530868537646407e-05,
+      "rel_error_pct": 0.0019530868537646407
+    },
+    {
+      "n_r": 320,
+      "p_u_Pa": 149999.26758170125,
+      "rel_error": 4.882788658336116e-06,
+      "rel_error_pct": 0.00048827886583361154
+    },
+    {
+      "n_r": 640,
+      "p_u_Pa": 149999.81689475477,
+      "rel_error": 1.2207016348838806e-06,
+      "rel_error_pct": 0.00012207016348838806
+    },
+    {
+      "n_r": 1280,
+      "p_u_Pa": 149999.95422364678,
+      "rel_error": 3.051756881177425e-07,
+      "rel_error_pct": 3.0517568811774252e-05
+    }
+  ],
+  "mechanism_bookkeeping": {
+    "circular_internal_work_Nm": 157079.63267948964,
+    "circular_external_work_per_unit_pressure_m3": 1.0475248004313467,
+    "square_internal_work_Nm": 200000.0
+  },
+  "elapsed_s": {
+    "circular_gate": 0.00028586387634277344,
+    "square": 0.0018448829650878906
+  },
+  "verdict": "PASS"
+}
