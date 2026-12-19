@@ -1,0 +1,34 @@
+{
+  "code": "TP-THICKCYL-PLASTIC-LIMIT",
+  "title": "Plane-strain thick-walled cylinder plastic collapse pressure: incremental J2 FE vs exact limit pressure (2 sigma_y/sqrt(3)) ln(b/a)",
+  "physics": "A plane-strain elastic-perfectly-plastic (J2, sigma_y0=250 MPa) thick-walled cylinder with a=1 m, b=2 m is pressurised incrementally until the plastic front traverses the wall; the FE collapse pressure must equal the exact limit pressure p_L = (2 sigma_y/sqrt(3)) ln(b/a).",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "b_m": 2.0,
+    "E_Pa": 210000000000.0,
+    "n_circ": 8,
+    "element": "hex8",
+    "n_steps": 30,
+    "n_radial": 4,
+    "hardening": 0.0,
+    "formulation": "bbar",
+    "sigma_y0_Pa": 250000000.0,
+    "p_max_factor": 1.15
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 200094355.64215726,
+      "source": "Hill (1950) 'The Mathematical Theory of Plasticity', Ch. 5; Chakrabarty (1987) 'Theory of Plasticity' — elastic-perfectly-plastic J2 thick-walled cylinder limit pressure p_L = (2 sigma_y/sqrt(3)) ln(b/a) in plane strain",
+      "locator": "recomputed independently as (2*sigma_y0/sqrt(3))*ln(b/a); module src/tensorphysics/solid_fem/verification.py::lame_limit_pressure and ::cylinder_limit_pressure (2807-element-basis 4x8 mesh, 30 load increments)",
+      "quantity": "limit_pressure"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "limit_pressure"
+  },
+  "suggested_command": "python benchmarks/TP-THICKCYL-PLASTIC-LIMIT/run.py --a 1.0 --b 2.0 --sigma-y 250e6 --n-radial 4 --n-circ 8 --n-steps 30",
+  "compute_estimate": "~1 min CPU (elastoplastic Hex8 FE, 4x8 mesh, 30 increments, 7 s measured)"
+}
