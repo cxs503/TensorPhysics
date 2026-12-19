@@ -169,28 +169,47 @@ def test_load_increases_with_Gp():
 # ---------------------------------------------------------------------------
 # Energy balance
 # ---------------------------------------------------------------------------
-def test_energy_balance_intact():
-    """For an intact plate (no fracture), stored energy ≈ W_ext (within 15 %).
+@pytest.mark.parametrize("gamma", GAMMA_VALUES)
+@pytest.mark.parametrize("n_steps", (1, 4))
+def test_energy_balance_intact(gamma, n_steps):
+    """Linear elastic plate: total work equals stored energy in joules.
 
-    Note: the pre-existing energy computation has a ~13 % discrepancy due to
-    the trapezoidal rule approximation in the incremental work calculation.
-    This is a known limitation of the original implementation.
+    Independently evaluate the patch-average compliance by the Hankel
+    transform of the infinite plate, not from the solver's energy ledger.
+    The 15 % closure criterion is the documented original physical target.
+    The work reference uses the existing 5 % Pasternak comparison tolerance.
     """
-    gamma = 1.0
+    from scipy.integrate import quad
+    from scipy.special import j1
+
     G_p = gamma * math.sqrt(D * K_W)
+    steps = np.linspace(0.0, W_TARGET, n_steps + 1)[1:]
     res = solve_axisym_plate_foundation(
         D, NU_ICE, K_W, PATCH_A, total_load=1.0, n_el=60, G_p=G_p,
-        w_center_steps=W_STEPS)
+        w_center_steps=steps)
     eb = res.energy_balance()
-    # No fracture energy for intact plate
+    assert res.converged
     assert eb["fracture_energy"] == pytest.approx(0.0, abs=1e-12)
-    # U_shear should be positive for Pasternak
-    assert res.U_shear > 0.0
-    # W_ext should be positive
+    assert (res.U_shear > 0.0) if gamma > 0.0 else (res.U_shear == 0.0)
     assert eb["W_ext"] > 0.0
-    # Closure ratio: stored / W_ext should be in [1.5, 2.5]
-    # (pre-existing ~13 % discrepancy from trapezoidal rule)
-    assert 1.5 < eb["closure_ratio"] < 2.5
+    assert eb["closure_ratio"] == pytest.approx(1.0, rel=0.15)
+    assert eb["residual_rel"] < 0.15
+
+    # Unit-load patch-average deflection:
+    # C = 2/(pi*a^2*k) int J1(x*a/l_c)^2 /
+    #                         [x*(x^4+gamma*x^2+1)] dx.
+    # For a linear load ramp the reference work is P_final^2*C/2.
+    alpha = PATCH_A / L_C
+    integral, error = quad(
+        lambda x: j1(alpha*x)**2 / (x*(x**4 + gamma*x*x + 1.0)),
+        0.0, np.inf, epsabs=1e-13, epsrel=1e-9, limit=500)
+    assert integral > 0.0
+    assert error / integral < 1e-5
+    compliance = 2.0 * integral / (math.pi * PATCH_A**2 * K_W)
+    work_ref = 0.5 * float(res.total_load[-1])**2 * compliance
+    assert eb["W_ext"] == pytest.approx(work_ref, rel=0.05)
+    stored = res.U_bending + res.U_foundation + res.U_shear
+    assert stored == pytest.approx(work_ref, rel=0.05)
 
 
 def test_energy_balance_winkler():
