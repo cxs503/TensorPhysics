@@ -56,3 +56,36 @@ def test_max_hoop_stress_at_hole_edge():
     r = np.linspace(A, B, 400)
     _, s_t = annulus_thermal_stress(r, A, B, TA, TB, E, ALPHA)
     assert np.argmax(np.abs(s_t)) == 0
+
+
+@pytest.mark.parametrize("nu", [0.0, 0.2, 0.3, 0.45])
+def test_free_annulus_against_independent_equilibrium_bvp(nu):
+    """Solve equilibrium + plane-stress compliance independently of the integral formula."""
+    from scipy.integrate import solve_bvp
+
+    # State y = (radial displacement, sigma_r/E), with traction-free edges.
+    def ode(r, y):
+        u, sr = y
+        temperature = TA + (TB - TA) * np.log(r / A) / np.log(B / A)
+        st = u / r - ALPHA * temperature + nu * sr
+        return np.vstack(((1 - nu**2) * sr - nu * u / r
+                          + (1 + nu) * ALPHA * temperature, (st - sr) / r))
+
+    def bc(left, right):
+        return np.array([left[1], right[1]])
+
+    mesh = np.linspace(A, B, 150)
+    solution = solve_bvp(ode, bc, mesh, np.zeros((2, mesh.size)),
+                         tol=1e-10, max_nodes=10000)
+    assert solution.success, solution.message
+    r = np.linspace(A, B, 301)
+    u, sr = solution.sol(r)
+    temperature = TA + (TB - TA) * np.log(r / A) / np.log(B / A)
+    st = u / r - ALPHA * temperature + nu * sr
+    ref_r, ref_t = annulus_thermal_stress(r, A, B, TA, TB, E, ALPHA, nu=nu)
+    scale = E * ALPHA * (TA - TB)
+    assert np.max(np.abs(ref_r - E * sr)) / scale < 1e-7
+    assert np.max(np.abs(ref_t - E * st)) / scale < 1e-7
+    fe = hole_fe_sweep(A, B, TA, TB, E, ALPHA, nu=nu, n_elems=128)
+    # Edge stress recovered directly from independently solved displacement.
+    assert abs(fe["K_t_fe_edge"] - E * st[0] / scale) < 0.01
