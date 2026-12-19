@@ -1,0 +1,29 @@
+{
+  "mission_id": 33340,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "stress_concentration_factor_Kt": 3.0,
+    "pole_hoop_sigma_over_s0": -1.0
+  },
+  "got": {
+    "stress_concentration_factor_Kt": 3.064266876624203,
+    "pole_hoop_sigma_over_s0": -1.0474018568147239
+  },
+  "rel_error": {
+    "stress_concentration_factor_Kt": 0.021422292208067645,
+    "pole_hoop_sigma": 0.047401856814723864
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "stress_concentration_factor_Kt"
+  },
+  "repro_cmd": "python benchmarks/TP-KIRSCH-HOLE-KT/run.py --a 10.0 --R-factor 12.0 --n-theta 48 --first-layer-frac 0.03",
+  "artifacts": [
+    "benchmarks/TP-KIRSCH-HOLE-KT/results.json",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_field.png",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_hoop_profile.png",
+    "benchmarks/TP-KIRSCH-HOLE-KT/fig_convergence.png"
+  ],
+  "notes": "Reference Kt = 3 (Kirsch 1898) re-verified by independent closed-form evaluation of sigma_theta(a,theta) = s0 - 2*s0*cos(2*theta) at the crown (theta=90 deg) and pole (theta=0).  Spec value used as-is; no correction. FEM (T6 plane-stress, n_theta=48, first_layer_frac=0.03) crown Kt = 3.0643, rel error 2.14% (<= 5%)."
+}

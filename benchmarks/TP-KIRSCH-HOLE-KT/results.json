@@ -1,0 +1,80 @@
+{
+  "case": "TP-KIRSCH-HOLE-KT",
+  "mission_id": 33340,
+  "round": 1,
+  "params": {
+    "a_mm": 10.0,
+    "R_factor": 12.0,
+    "n_theta": 48,
+    "first_layer_frac": 0.03,
+    "E_MPa": 210000.0,
+    "nu": 0.3,
+    "sigma_inf_MPa": 1.0,
+    "R_over_a": 12.0,
+    "n_nodes": 5723,
+    "n_elements": 2784
+  },
+  "ref": {
+    "Kt": 3.0,
+    "pole_hoop_sigma": -1.0,
+    "source": "Kirsch (1898) exact solution, Timoshenko & Goodier 3rd ed. \u00a74.2; re-verified by closed-form sigma_theta(a,theta)=s0-2*s0*cos(2*theta)"
+  },
+  "got": {
+    "Kt": 3.064266876624203,
+    "pole_hoop_sigma": -1.0474018568147239,
+    "source": "plane_stress_fem.solve_plate_with_hole (T6, n_theta=48, first_layer_frac=0.03)"
+  },
+  "rel_error": {
+    "Kt": 0.021422292208067645,
+    "pole_hoop_sigma": 0.047401856814723864
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "stress_concentration_factor_Kt"
+  },
+  "verdict": "PASS",
+  "convergence": [
+    {
+      "n_theta": 24,
+      "Kt": 3.0677932798681637,
+      "rel_error_Kt": 0.02259775995605458
+    },
+    {
+      "n_theta": 32,
+      "Kt": 3.0656042510321377,
+      "rel_error_Kt": 0.021868083677379246
+    },
+    {
+      "n_theta": 48,
+      "Kt": 3.064266876624203,
+      "rel_error_Kt": 0.021422292208067645
+    },
+    {
+      "n_theta": 64,
+      "Kt": 3.063941530959129,
+      "rel_error_Kt": 0.02131384365304297
+    },
+    {
+      "n_theta": 96,
+      "Kt": 3.0638325189442472,
+      "rel_error_Kt": 0.02127750631474908
+    }
+  ],
+  "sensitivity": [
+    {
+      "first_layer_frac": 0.02,
+      "Kt": 3.0642707410314856,
+      "rel_error_Kt": 0.02142358034382852
+    },
+    {
+      "first_layer_frac": 0.03,
+      "Kt": 3.064266876624203,
+      "rel_error_Kt": 0.021422292208067645
+    },
+    {
+      "first_layer_frac": 0.05,
+      "Kt": 3.064951165860794,
+      "rel_error_Kt": 0.02165038862026473
+    }
+  ]
+}
