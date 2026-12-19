@@ -1,0 +1,29 @@
+{
+  "mission_id": "m33328",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "sigma_cr": 498707486.9190932
+  },
+  "got": {
+    "sigma_cr": 522788060.1363566,
+    "m_crit": 13,
+    "n_crit": 14
+  },
+  "rel_error": {
+    "sigma_cr": 0.04828596692226934
+  },
+  "tolerance": {
+    "rel_tol": 0.06,
+    "quantity": "sigma_cr"
+  },
+  "repro_cmd": "python benchmarks/TP-CYLSHELL-AXIAL-BUCK/run.py --R 0.5 --L 2.0 --t 0.002 --E 206000000000.0 --nu 0.3 --n-axial 32 --n-circ 100 --m-max 80",
+  "artifacts": [
+    "benchmarks/TP-CYLSHELL-AXIAL-BUCK/case.json",
+    "benchmarks/TP-CYLSHELL-AXIAL-BUCK/run.py",
+    "benchmarks/TP-CYLSHELL-AXIAL-BUCK/verdict.json",
+    "artifacts/TP-CYLSHELL-AXIAL-BUCK/results.json",
+    "artifacts/TP-CYLSHELL-AXIAL-BUCK/buckling_landscape.png"
+  ],
+  "notes": "Reference re-verified independently: sigma_cr = E/sqrt(3(1-nu^2))*t/R = 498707486.919093 Pa (machine table 498707486.919093 Pa, rel diff 0.00e+00). Got (Donnell discrete min over m<= 80, n<= 100, critical mode m=13, n=14) = 522788060.136357 Pa, rel_error=4.83e-02 vs tol 0.06. PASS. ROOT CAUSE of the gap (diagnostic, solver unchanged): the in-repo Donnell membrane term uses C=E*t/(1-nu^2) where the classical expression uses E*t, i.e. too large by 1/(1-nu^2); the minimum buckling load is then high by sqrt(1/(1-nu^2))=1.048285 (observed 1.048281). With the corrected membrane term the discrete minimum matches the classical value to rel 5.0e-06. Solver fix is out of scope for this verification round."
+}
