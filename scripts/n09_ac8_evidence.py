@@ -20,6 +20,36 @@ TEST_MODULES = (
 MIN_TESTS = 67
 
 
+# Scope is the code/configuration used by this regression, not generated outputs.
+SOURCE_SCOPE = (
+    "src", "tests", "scripts", "generate_n09_report.py", "pyproject.toml",
+    "setup.py", "setup.cfg", "pytest.ini", "tox.ini", "conftest.py",
+    "requirements.txt", "requirements-dev.txt", ".gitmodules",
+)
+
+
+def _source_identity(root: Path) -> dict:
+    """Bind the test run to a commit and detect changes in its source scope."""
+    git_env = {key: value for key, value in os.environ.items()
+               if not key.startswith("GIT_")}
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(root), *args], env=git_env, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15,
+        ).stdout
+
+    if Path(git("rev-parse", "--show-toplevel").strip()).resolve() != root:
+        raise ValueError("AC8 root is not the Git repository root")
+    commit = git("rev-parse", "--verify", "HEAD^{commit}").strip()
+    status = git("status", "--porcelain=v1", "-z", "--untracked-files=all",
+                 "--", *SOURCE_SCOPE)
+    # A test supplied from outside version control is not commit-bound evidence.
+    git("ls-files", "--error-unmatch", "--", *TEST_MODULES)
+    return {"commit": commit, "scope": list(SOURCE_SCOPE),
+            "changes": [entry for entry in status.split("\0") if entry]}
+
+
 def run_ac8(root: Path, run_dir: Path) -> dict:
     """Run all declared modules; never infer PASS from a previous report."""
     root = root.resolve()
@@ -31,14 +61,22 @@ def run_ac8(root: Path, run_dir: Path) -> dict:
                "junit_family=xunit2", f"--junitxml={xml_path}", *TEST_MODULES]
     env = os.environ.copy()
     env["PYTEST_ADDOPTS"] = ""
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPATH"] = str(root / "src")
     result = {
         "AC8_pass": False, "AC8_total_tests": None, "AC8_status": "WITHHELD",
         "AC8_command": command, "AC8_modules": list(TEST_MODULES),
         "AC8_evidence_dir": str(evidence.relative_to(run_dir.resolve())),
         "AC8_returncode": None, "AC8_counts": None,
+        "AC8_source_before": None, "AC8_source_after": None,
+        "AC8_source_bound": False,
     }
     try:
+        before = _source_identity(root)
+        result["AC8_source_before"] = before
+        if before["changes"]:
+            result["AC8_error"] = "source scope is dirty before test execution"
+            return result
         with log_path.open("wb") as log:
             completed = subprocess.run(command, cwd=root, env=env, stdout=log,
                                        stderr=subprocess.STDOUT, timeout=1800, check=False)
@@ -59,10 +97,16 @@ def run_ac8(root: Path, run_dir: Path) -> dict:
         result["AC8_missing_modules"] = missing
         if completed.returncode != 0 or counts["failure"] or counts["error"]:
             result["AC8_status"] = "FAIL"
-        elif not missing and not counts["skipped"] and counts["passed"] >= MIN_TESTS:
+        after = _source_identity(root)
+        result["AC8_source_after"] = after
+        result["AC8_source_bound"] = (before == after and not after["changes"])
+        if not result["AC8_source_bound"]:
+            result["AC8_error"] = "source identity changed during test execution"
+        elif (result["AC8_status"] != "FAIL" and not missing
+              and not counts["skipped"] and counts["passed"] >= MIN_TESTS):
             result["AC8_status"] = "PASS"
             result["AC8_pass"] = True
-    except (OSError, subprocess.TimeoutExpired, ET.ParseError) as exc:
+    except (OSError, subprocess.SubprocessError, ET.ParseError, ValueError) as exc:
         result["AC8_error"] = f"{type(exc).__name__}: {exc}"
     finally:
         result["AC8_sha256"] = {
