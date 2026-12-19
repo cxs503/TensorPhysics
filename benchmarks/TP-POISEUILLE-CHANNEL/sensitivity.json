@@ -1,0 +1,48 @@
+{
+  "purpose": "Auxiliary sensitivity only; primary verdict remains the ny=41, nx=4 case.",
+  "fixed_exact_peak": 0.042025,
+  "grid_refinement": [
+    {
+      "ny": 21,
+      "nx": 4,
+      "force": 7.62358276643991e-05,
+      "exact_peak": 0.042025,
+      "peak_numeric": 0.04197544626661726,
+      "peak_rel_error": 0.0011791489204696557,
+      "steps": 8208,
+      "residual": 1.0013309625911404e-12,
+      "force_scaling": "F(ny)=F(41)*(41/ny)^2 to hold exact u_max fixed"
+    },
+    {
+      "ny": 31,
+      "nx": 4,
+      "force": 3.49843912591051e-05,
+      "exact_peak": 0.042025,
+      "peak_numeric": 0.04200225917383982,
+      "peak_rel_error": 0.0005411261430144483,
+      "steps": 17140,
+      "residual": 1.0002554340360348e-12,
+      "force_scaling": "F(ny)=F(41)*(41/ny)^2 to hold exact u_max fixed"
+    },
+    {
+      "ny": 41,
+      "nx": 4,
+      "force": 2e-05,
+      "exact_peak": 0.042025,
+      "peak_numeric": 0.042011998298573855,
+      "peak_rel_error": 0.00030938016481011135,
+      "steps": 29036,
+      "residual": 1.0001374728396684e-12,
+      "force_scaling": "F(ny)=F(41)*(41/ny)^2 to hold exact u_max fixed"
+    }
+  ],
+  "nx_invariance": {
+    "nx": 8,
+    "ny": 41,
+    "peak_numeric": 0.042011998298573855,
+    "peak_rel_error": 0.00030938016481011135,
+    "steps": 29036,
+    "absolute_peak_difference_from_primary": 0.0,
+    "max_profile_difference_from_primary": 0.0
+  }
+}

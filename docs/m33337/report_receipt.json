@@ -1,0 +1,83 @@
+{
+  "post_status": 200,
+  "receipt": {
+    "id": 34577,
+    "title": "PASS — TP-POISEUILLE-CHANNEL 独立复核 R1（audit m33337）",
+    "summary": "PASS TP-POISEUILLE-CHANNEL 独立复核：D2Q9 LBM 峰值 0.0420119982986，解析值 0.042025，相对误差 3.093802e-04 < 1%；上轮 m33330 报告逐位复现，无造假迹象。",
+    "scenario_key": "TP-POISEUILLE-CHANNEL",
+    "mission_id": 33337,
+    "stage": null,
+    "tags": [
+      "TensorPhysics",
+      "benchmark",
+      "LBM",
+      "Poiseuille",
+      "verification",
+      "R1",
+      "independent-audit"
+    ],
+    "figures": [
+      {
+        "name": "profile_comparison.png",
+        "caption": "D2Q9 LBM x-average velocity strip and full profile versus exact Poiseuille parabola (independent rerun)."
+      },
+      {
+        "name": "sensitivity.png",
+        "caption": "Grid-refinement peak relative error at fixed exact peak and solver stopping steps."
+      }
+    ],
+    "status": "published",
+    "created_by": 1,
+    "created_at": "2026-12-19T05:37:17.826752+00:00",
+    "markdown": "# PASS — TP-POISEUILLE-CHANNEL 独立复核 R1（audit m33337）\n\n## 1. 问题与参考值出处\n\n本单为 benchmark 专项独立复核：不信任上轮 m33330 的 PASS 报告，独立重跑并核验。案例为两平行无滑移壁面间的稳态平面 Poiseuille 流（D2Q9 LBM），渠道高度 H=41 晶格单位，运动黏度 ν=(τ−0.5)/3=0.1，体力 F=2e-5。稳态解析解\n\n$$u(y)=\\frac{F\\,y(H-y)}{2\\nu},\\qquad u_{max}=\\frac{F H^2}{8\\nu}.$$\n\n参考值 0.042025 出处：Poiseuille (1840)；Batchelor (1967) *An Introduction to Fluid Dynamics* §4.2。**独立来源核验**：① 公式四路独立复算（float/Decimal/Fraction/τ 消元）均得 0.042025（Fraction=1681/40000）；② 仓内独立文档 `sph_lbm_anchors.py` 以 G/μ 记同一公式 `u_max = G H²/(8μ)`；③ 知识库/OSS 引擎离线（engine_offline）已如实记录。来源对得上。\n\n## 2. 方法与实现（独立复核路径）\n\n- **接力**：`git merge --no-edit agent/m33330` fast-forward（a9710f0a→7d64f36e），上轮 16 工件并入。\n- **重跑**：按 `verdict.json` 的 `repro_cmd` 原样执行（`--tol 1e-12` 与 case.json 默认一致，配置未改动）。\n- **求解器**：`lbm.py::lbm_poiseuille`——真实 D2Q9 BGK + Guo 体积力 + 周期 x + 半程反弹壁面；峰值取 x 平均剖面 max。\n- **独立探针**（复核官自加）：F=1e-5/2e-5/4e-5 力标度测试，峰值比值 4.00000024、相对误差恒定 ~3.094e-4——真实求解器而非硬编码的特征。\n\n## 3. 参数表\n\n| 参数 | 值 |\n|---|---:|\n| nx | 4 |\n| ny = H | 41 |\n| tau | 0.8 |\n| nu | 0.10000000000000002 |\n| force F | 2e-05 |\n| tol | 1e-12 |\n| max_steps | 200000 |\n| 实际停止步数 | 29036 |\n| 求解器残差 | 1.000137e-12 |\n| 重跑耗时 | 18.027 s |\n| Python / NumPy | 3.11.6 / 2.4.6 |\n\n## 4. 对照表（ref vs got + 误差判定）\n\n| 量 | 参考值 | 独立重跑 got | 相对误差 | 阈值 | 判定 |\n|---|---:|---:|---:|---:|---|\n| peak_velocity_u_max | 0.042025 | 0.0420119982986 | 3.093802e-04 | 0.01 | ✅ |\n\n**是否 <3%：是。** 相对误差 0.0309%，远小于 3%，亦满足 1% 验收阈值。上轮 m33330 报告值与本次独立重跑**逐位一致**（确定性复现），无夸大。\n\n## 5. 收敛性与敏感性（至少两点）\n\n1. **网格收敛**：固定解析峰值（F 按 (41/ny)² 缩放）下，ny=21→31→41 峰值相对误差单调下降 1.179e-3→5.411e-4→3.094e-4；停止步数 8208→17140→29036 随网格增大而增加。\n\n| ny | force | 解析峰值 | 数值峰值 | 相对误差 | 停止步数 |\n|---:|---:|---:|---:|---:|---:|\n| 21 | 7.623582766e-05 | 0.042025 | 0.0419754462666 | 1.179149e-03 | 8208 |\n| 31 | 3.498439126e-05 | 0.042025 | 0.0420022591738 | 5.411261e-04 | 17140 |\n| 41 | 2e-05 | 0.042025 | 0.0420119982986 | 3.093802e-04 | 29036 |\n\n2. **nx 不变性**：nx=4→8 峰值绝对差 0.000e+00、剖面最大差 0.000e+00；同输入重复（repeat_check）峰值差 0.0、步数差 0，完全一致。\n3. **力标度**（独立探针）：F 翻倍峰值精确翻倍（比值 4.00000024），相对误差恒定，排除硬编码。\n\n## 6. 失败模式、造假检查与工件路径\n\n- **造假检查**：`git diff a9710f0a..7d64f36e` 仅新增 16 个 benchmark 文件；求解器 `lbm.py` 0 行改动；未改 ref/容差；got 非硬编码（见 §5.3）。**未发现造假迹象**。\n- **失败模式**：无。知识库/OSS 引擎离线已如实记录为三查限制。\n- **工件**：`benchmarks/TP-POISEUILLE-CHANNEL/audit.json`、`results.json`、`verdict.json`、`profile.csv`、`sensitivity.json`、`repeat_check.json`、`figures/*.png`、`docs/m33337/REPORT.md`。\n",
+    "ownership": {
+      "mission_id": 33337,
+      "owner": "1",
+      "bypass": null,
+      "figures_checked": 2
+    },
+    "readback": {
+      "submission_id": "c5d09141a7b64c7d82cedc2e3bc967a8",
+      "report_id": 34577,
+      "ok": true,
+      "readback": {
+        "ok": true,
+        "record_missing": false,
+        "codes": [],
+        "checks": [
+          {
+            "field": "markdown",
+            "ok": true,
+            "expected_digest": "bf0ea4bc7f03dfdb1f01517700b0d7e48eec8a3a63ce4a46611707381922f17d",
+            "observed_digest": "bf0ea4bc7f03dfdb1f01517700b0d7e48eec8a3a63ce4a46611707381922f17d",
+            "code": "",
+            "detail": ""
+          },
+          {
+            "field": "figures",
+            "ok": true,
+            "expected_digest": "b4a27801dbb1846f8f749830aef9d0804cba2e6b02b09a8f8e24ef7431949698",
+            "observed_digest": "b4a27801dbb1846f8f749830aef9d0804cba2e6b02b09a8f8e24ef7431949698",
+            "code": "",
+            "detail": ""
+          },
+          {
+            "field": "mission_id",
+            "ok": true,
+            "expected_digest": "6cb190544c583a1e93e478f57d5a9c3b000b28143e9e978be7f4b567acaf88bc",
+            "observed_digest": "6cb190544c583a1e93e478f57d5a9c3b000b28143e9e978be7f4b567acaf88bc",
+            "code": "",
+            "detail": ""
+          }
+        ],
+        "checked_fields": [
+          "markdown",
+          "figures",
+          "mission_id"
+        ]
+      },
+      "ledger_ok": true,
+      "ledger_error": null
+    }
+  }
+}

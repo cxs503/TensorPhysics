@@ -1,0 +1,32 @@
+{
+  "mission_id": 33330,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "peak_velocity_u_max": 0.042025,
+    "unit": "lattice velocity units",
+    "source": "Exact steady solution of the incompressible Navier-Stokes equations for plane Poiseuille flow, u(y) = F y (H-y)/(2 nu), giving u_max = F H^2/(8 nu) (Poiseuille 1840; Batchelor 1967, 'An Introduction to Fluid Dynamics', section 4.2)",
+    "locator": "derived from steady NS balance; independently recomputed as F*H^2/(8*nu) with H=ny=41 and nu=(tau-0.5)/3; implementation src/tensorphysics/cross_solver_attribution/lbm.py::lbm_poiseuille"
+  },
+  "got": {
+    "peak_velocity_u_max": 0.042011998298573855,
+    "unit": "lattice velocity units"
+  },
+  "rel_error": {
+    "peak_velocity_u_max": 0.00030938016481011135
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "peak_velocity_u_max"
+  },
+  "repro_cmd": "python benchmarks/TP-POISEUILLE-CHANNEL/run.py --nx 4 --ny 41 --tau 0.8 --force 2e-05 --max-steps 200000 --tol 1e-12",
+  "artifacts": [
+    "benchmarks/TP-POISEUILLE-CHANNEL/case.json",
+    "benchmarks/TP-POISEUILLE-CHANNEL/run.py",
+    "benchmarks/TP-POISEUILLE-CHANNEL/results.json",
+    "benchmarks/TP-POISEUILLE-CHANNEL/profile.csv",
+    "benchmarks/TP-POISEUILLE-CHANNEL/figures/profile_comparison.png",
+    "benchmarks/TP-POISEUILLE-CHANNEL/verdict.json"
+  ],
+  "notes": "Reference confirmed by four independent recomputations; no reference correction was needed. Primary case converged in 29036 steps; solver residual=1.000137e-12. Acceptance uses only the primary peak velocity; auxiliary sensitivity does not change the verdict."
+}
