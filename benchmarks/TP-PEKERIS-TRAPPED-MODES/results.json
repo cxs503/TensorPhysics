@@ -1,0 +1,144 @@
+{
+  "code": "TP-PEKERIS-TRAPPED-MODES",
+  "mission_id": 33331,
+  "round": 1,
+  "generated_at": "2026-12-19T05:24:04.745654+00:00",
+  "params": {
+    "c0_m_s": 1500.0,
+    "c1_m_s": 1200.0,
+    "depth_m": 100.0,
+    "rho0_kg_m3": 1000.0,
+    "rho1_kg_m3": 1500.0,
+    "frequency_Hz": 50.0
+  },
+  "k0_1_m": 0.20943951023931956,
+  "k1_1_m": 0.26179938779914946,
+  "ref": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "got": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "rel_error": {
+    "mode1_horizontal_wavenumber": 0.0,
+    "mode2_horizontal_wavenumber": 0.0,
+    "mode3_horizontal_wavenumber": 0.0,
+    "mode4_horizontal_wavenumber": 0.0
+  },
+  "independent_reference": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "ref_vs_independent_rel_error": {
+    "mode1_horizontal_wavenumber": 0.0,
+    "mode2_horizontal_wavenumber": 0.0,
+    "mode3_horizontal_wavenumber": 0.0,
+    "mode4_horizontal_wavenumber": 0.0
+  },
+  "solver_pole_free_residual_1_m": {
+    "mode1_horizontal_wavenumber": 1.6167622796103842e-15,
+    "mode2_horizontal_wavenumber": -4.85722573273506e-16,
+    "mode3_horizontal_wavenumber": -8.187894806610529e-16,
+    "mode4_horizontal_wavenumber": -4.579669976578771e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "trapped_mode_horizontal_wavenumber"
+  },
+  "checks": {
+    "params_match_case": true,
+    "mode_count_expected": 4,
+    "mode_count_got": 4,
+    "mode_count_independent": 4,
+    "mode_count_ok": true,
+    "all_rel_error_within_tolerance": true,
+    "all_design_refs_match_independent": true,
+    "all_roots_in_trapped_band": true,
+    "all_solver_residuals_below_1e-10": true
+  },
+  "convergence": {
+    "bracket_scan_resolution": [
+      {
+        "scan_points": 50001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      },
+      {
+        "scan_points": 100001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      },
+      {
+        "scan_points": 400001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      }
+    ],
+    "depth_sensitivity": [
+      {
+        "depth_m": 99.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      },
+      {
+        "depth_m": 100.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      },
+      {
+        "depth_m": 101.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "matplotlib": "3.10.8",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "module_file": "/root/tp-agent/work/m33339/src/tensorphysics/domains/underwater_acoustic/pekeris.py",
+    "git_commit": "a453a73af5ed2bb099a48de8574d1dc75ad8fbbf"
+  },
+  "runtime_s": 0.9079677890986204,
+  "repro_cmd": "python benchmarks/TP-PEKERIS-TRAPPED-MODES/run.py --depth 100 --c0 1500 --c1 1200 --rho0 1000 --rho1 1500 --frequency 50",
+  "artifacts": [
+    "case.json",
+    "README.md",
+    "run.py",
+    "results.json",
+    "verdict.json",
+    "audit.json",
+    "publish_report.py",
+    "figures/pekeris_trapped_modes.png"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "mission_id": 33331,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "got": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "rel_error": {
+    "mode1_horizontal_wavenumber": 0.0,
+    "mode2_horizontal_wavenumber": 0.0,
+    "mode3_horizontal_wavenumber": 0.0,
+    "mode4_horizontal_wavenumber": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "trapped_mode_horizontal_wavenumber"
+  },
+  "repro_cmd": "python benchmarks/TP-PEKERIS-TRAPPED-MODES/run.py --depth 100 --c0 1500 --c1 1200 --rho0 1000 --rho1 1500 --frequency 50",
+  "artifacts": [
+    "case.json",
+    "README.md",
+    "run.py",
+    "results.json",
+    "verdict.json",
+    "audit.json",
+    "publish_report.py",
+    "figures/pekeris_trapped_modes.png"
+  ],
+  "notes": "Design references were independently recomputed by a 400001-point bracket scan and 100-step bisection on the pole-free form; all four match the supplied values to <=1e-12 relative error, so no reference correction was needed. The verdict checks the specified transcendental relation only; it is not an experimental validation of Pekeris acoustics. Pre-work friction: tools/kb_probe.py oss_solutions SQL uses unsubstituted %s placeholders and fails; exact Pekeris negative-knowledge search returned 0 hits; the capability ledger has no underwater-acoustic entry for TensorPhysics.",
+  "independent_reference": {
+    "mode1_horizontal_wavenumber": 0.21229300214292496,
+    "mode2_horizontal_wavenumber": 0.22056768603660404,
+    "mode3_horizontal_wavenumber": 0.2335934654779394,
+    "mode4_horizontal_wavenumber": 0.2507516896150883
+  },
+  "ref_vs_independent_rel_error": {
+    "mode1_horizontal_wavenumber": 0.0,
+    "mode2_horizontal_wavenumber": 0.0,
+    "mode3_horizontal_wavenumber": 0.0,
+    "mode4_horizontal_wavenumber": 0.0
+  },
+  "checks": {
+    "params_match_case": true,
+    "mode_count_expected": 4,
+    "mode_count_got": 4,
+    "mode_count_independent": 4,
+    "mode_count_ok": true,
+    "all_rel_error_within_tolerance": true,
+    "all_design_refs_match_independent": true,
+    "all_roots_in_trapped_band": true,
+    "all_solver_residuals_below_1e-10": true
+  },
+  "convergence": {
+    "bracket_scan_resolution": [
+      {
+        "scan_points": 50001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      },
+      {
+        "scan_points": 100001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      },
+      {
+        "scan_points": 400001,
+        "n_roots": 4,
+        "roots": [
+          0.21229300214292496,
+          0.22056768603660404,
+          0.2335934654779394,
+          0.2507516896150883
+        ],
+        "max_abs_diff_vs_400k": 0.0
+      }
+    ],
+    "depth_sensitivity": [
+      {
+        "depth_m": 99.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      },
+      {
+        "depth_m": 100.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      },
+      {
+        "depth_m": 101.0,
+        "n_roots_got": 4,
+        "n_roots_independent": 4,
+        "max_rel_error_vs_independent": 0.0
+      }
+    ]
+  }
+}

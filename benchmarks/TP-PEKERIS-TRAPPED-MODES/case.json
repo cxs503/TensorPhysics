@@ -1,0 +1,52 @@
+{
+  "code": "TP-PEKERIS-TRAPPED-MODES",
+  "title": "Pekeris shallow-water waveguide trapped modes: numerical dispersion roots vs exact transcendental relation",
+  "mission_id": 33331,
+  "round": 1,
+  "anchor": "BENCH-TP-PEKERIS-TRAPPED-MODES",
+  "physics": "A 100 m homogeneous water column (c0=1500 m/s, rho0=1000 kg/m^3) over a semi-infinite fluid bottom (c1=1200 m/s, rho1=1500 kg/m^3) supports trapped acoustic modes at 50 Hz whose horizontal wavenumbers k_n solve tan(gamma0 H) = (rho1/rho0) gamma0/|gamma1|; the numerical solver must recover all four trapped-mode wavenumbers.",
+  "params": {
+    "c0_m_s": 1500.0,
+    "c1_m_s": 1200.0,
+    "depth_m": 100.0,
+    "rho0_kg_m3": 1000.0,
+    "rho1_kg_m3": 1500.0,
+    "frequency_Hz": 50.0
+  },
+  "ref": [
+    {
+      "unit": "1/m",
+      "value": 0.21229300214292496,
+      "source": "Pekeris (1948) 'Theory of propagation of explosive sound in shallow water', Geol. Soc. Am. Mem. 27 — trapped-mode dispersion relation tan(gamma0 H) = (rho1/rho0) gamma0/|gamma1|, gamma0 = sqrt(k^2-k0^2), |gamma1| = sqrt(k1^2-k^2), k0 = 2 pi f/c0, k1 = 2 pi f/c1 (see also Jensen, Kuperman, Porter & Schmidt 2011, 'Computational Ocean Acoustics', 2nd ed., Ch. 2)",
+      "locator": "root 1 of the transcendental relation, recomputed independently by bisection on the pole-free form sin(gamma0 H)|gamma1| - (rho1/rho0) cos(gamma0 H) gamma0 (4e5-point bracket scan found exactly 4 roots); module src/tensorphysics/domains/underwater_acoustic/pekeris.py::PekerisWaveguide.mode_eigenvalues",
+      "quantity": "mode1_horizontal_wavenumber"
+    },
+    {
+      "unit": "1/m",
+      "value": 0.22056768603660404,
+      "source": "Pekeris (1948) 'Theory of propagation of explosive sound in shallow water', Geol. Soc. Am. Mem. 27 — trapped-mode dispersion relation tan(gamma0 H) = (rho1/rho0) gamma0/|gamma1|, gamma0 = sqrt(k^2-k0^2), |gamma1| = sqrt(k1^2-k^2), k0 = 2 pi f/c0, k1 = 2 pi f/c1 (see also Jensen, Kuperman, Porter & Schmidt 2011, 'Computational Ocean Acoustics', 2nd ed., Ch. 2)",
+      "locator": "root 2 of the transcendental relation, recomputed independently by bisection on the pole-free form sin(gamma0 H)|gamma1| - (rho1/rho0) cos(gamma0 H) gamma0 (4e5-point bracket scan found exactly 4 roots); module src/tensorphysics/domains/underwater_acoustic/pekeris.py::PekerisWaveguide.mode_eigenvalues",
+      "quantity": "mode2_horizontal_wavenumber"
+    },
+    {
+      "unit": "1/m",
+      "value": 0.2335934654779394,
+      "source": "Pekeris (1948) 'Theory of propagation of explosive sound in shallow water', Geol. Soc. Am. Mem. 27 — trapped-mode dispersion relation tan(gamma0 H) = (rho1/rho0) gamma0/|gamma1|, gamma0 = sqrt(k^2-k0^2), |gamma1| = sqrt(k1^2-k^2), k0 = 2 pi f/c0, k1 = 2 pi f/c1 (see also Jensen, Kuperman, Porter & Schmidt 2011, 'Computational Ocean Acoustics', 2nd ed., Ch. 2)",
+      "locator": "root 3 of the transcendental relation, recomputed independently by bisection on the pole-free form sin(gamma0 H)|gamma1| - (rho1/rho0) cos(gamma0 H) gamma0 (4e5-point bracket scan found exactly 4 roots); module src/tensorphysics/domains/underwater_acoustic/pekeris.py::PekerisWaveguide.mode_eigenvalues",
+      "quantity": "mode3_horizontal_wavenumber"
+    },
+    {
+      "unit": "1/m",
+      "value": 0.2507516896150883,
+      "source": "Pekeris (1948) 'Theory of propagation of explosive sound in shallow water', Geol. Soc. Am. Mem. 27 — trapped-mode dispersion relation tan(gamma0 H) = (rho1/rho0) gamma0/|gamma1|, gamma0 = sqrt(k^2-k0^2), |gamma1| = sqrt(k1^2-k^2), k0 = 2 pi f/c0, k1 = 2 pi f/c1 (see also Jensen, Kuperman, Porter & Schmidt 2011, 'Computational Ocean Acoustics', 2nd ed., Ch. 2)",
+      "locator": "root 4 of the transcendental relation, recomputed independently by bisection on the pole-free form sin(gamma0 H)|gamma1| - (rho1/rho0) cos(gamma0 H) gamma0 (4e5-point bracket scan found exactly 4 roots); module src/tensorphysics/domains/underwater_acoustic/pekeris.py::PekerisWaveguide.mode_eigenvalues",
+      "quantity": "mode4_horizontal_wavenumber"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "trapped_mode_horizontal_wavenumber"
+  },
+  "suggested_command": "python benchmarks/TP-PEKERIS-TRAPPED-MODES/run.py --depth 100 --c0 1500 --c1 1200 --rho0 1000 --rho1 1500 --frequency 50",
+  "compute_estimate": "~1 min CPU"
+}
