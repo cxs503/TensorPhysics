@@ -596,12 +596,13 @@ class NumpyDEM2D:
                     overlap = 2.0 * self.radius - dist
                     normal = diff / dist
                     rel_vel = self.vel[j] - self.vel[i]
-                    overlap_rate = np.dot(rel_vel, normal)
-                    # Contact force (repulsive)
-                    f_mag = self.stiffness * overlap + self.damping * max(overlap_rate, 0.0)
+                    # normal points from i to j; distance rate is positive
+                    # on separation, while compression rate has the opposite sign.
+                    compression_rate = -np.dot(rel_vel, normal)
+                    f_mag = self.stiffness * overlap + self.damping * max(compression_rate, 0.0)
                     f_vec = f_mag * normal
-                    forces[i] += f_vec
-                    forces[j] -= f_vec
+                    forces[i] -= f_vec
+                    forces[j] += f_vec
 
         # Wall contacts
         for i in range(self.n):
