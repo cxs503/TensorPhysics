@@ -61,10 +61,10 @@ def metamaterial_plate():
 
 
 @pytest.fixture
-def results_dir():
-    """Directory for storing test results."""
-    d = Path("/srv/tensor/agent/work/m7311/runs/m7311_bandgap_results")
-    d.mkdir(parents=True, exist_ok=True)
+def results_dir(tmp_path):
+    """Isolated writable output directory, including on clean CI runners."""
+    d = tmp_path / "bandgap_results"
+    d.mkdir()
     return d
 
 
@@ -467,12 +467,15 @@ class TestParameterSweep:
             json.dump(results, f, indent=2)
         
         # Verify all lower edge errors ≤ 5%
+        assert len(results) == len(mass_ratios) * len(tuning_ratios)
         for r in results:
-            if r['bandgap_lower'] > 0:
-                assert r['lower_error'] <= 0.05, (
-                    f"Lower edge error {r['lower_error']:.4f} at mr={r['mass_ratio']}, "
-                    f"tr={r['tuning_ratio']}"
-                )
+            assert 0 < r['bandgap_lower'] < r['bandgap_upper'], (
+                f"Missing or invalid bandgap at mr={r['mass_ratio']}, tr={r['tuning_ratio']}"
+            )
+            assert np.isfinite(r['lower_error']) and r['lower_error'] <= 0.05, (
+                f"Lower edge error {r['lower_error']:.4f} at mr={r['mass_ratio']}, "
+                f"tr={r['tuning_ratio']}"
+            )
         
         print(f"Parameter sweep: {len(results)} configurations tested")
         for r in results:
@@ -581,3 +584,36 @@ class TestEndToEnd:
         
         print("End-to-end test passed!")
         print(f"Detected {len(bandgaps)} bandgap(s): {bandgaps}")
+
+
+@pytest.mark.parametrize("mass_ratio", [1e-4, 1e-3, 0.05, 0.1, 0.2])
+@pytest.mark.parametrize("f_target", [400.0, 500.0, 600.0])
+def test_single_resonator_complete_bandgap_edges(mass_ratio, f_target):
+    """Independent closed-form edges and negative mass, including sub-grid gaps."""
+    mass = mass_ratio * ALUMINUM_PROPS.rho_h * UNIT_CELL_SIZE**2
+    resonator = Resonator(m_r=mass, k_r=(2 * np.pi * f_target)**2 * mass,
+                         position=(UNIT_CELL_SIZE/2, UNIT_CELL_SIZE/2))
+    meta = MetamaterialPlate(ALUMINUM_PROPS, UNIT_CELL_SIZE, [resonator], nx=6, ny=6)
+    gaps = meta.detect_bandgaps(freq_range=(0.3*f_target, 3.0*f_target))
+    assert len(gaps) == 1
+    lo, hi = gaps[0]
+    np.testing.assert_allclose([lo, hi], [f_target, f_target*np.sqrt(1+mass_ratio)],
+                               rtol=1e-8)
+    density = meta.effective_mass_density(np.array([0.9*lo, (lo+hi)/2, 1.1*hi]))
+    assert density[0] > 0 and density[1] < 0 and density[2] > 0
+
+
+@pytest.mark.parametrize("window", [(490., 500.01), (500.01, 600.), (600., 700.)])
+def test_single_resonator_returns_complete_bands_only(window):
+    mass = 0.001 * ALUMINUM_PROPS.rho_h * UNIT_CELL_SIZE**2
+    resonator = Resonator(m_r=mass, k_r=(2*np.pi*500.)**2*mass,
+                         position=(UNIT_CELL_SIZE/2, UNIT_CELL_SIZE/2))
+    meta = MetamaterialPlate(ALUMINUM_PROPS, UNIT_CELL_SIZE, [resonator], nx=6, ny=6)
+    assert meta.detect_bandgaps(freq_range=window) == []
+
+
+def test_results_directory_is_isolated_and_writable(results_dir, tmp_path):
+    assert results_dir.parent == tmp_path
+    output = results_dir / "readback.json"
+    output.write_text('{"value": 1}', encoding="utf-8")
+    assert json.loads(output.read_text(encoding="utf-8")) == {"value": 1}

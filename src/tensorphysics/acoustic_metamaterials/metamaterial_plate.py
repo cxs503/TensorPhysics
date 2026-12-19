@@ -161,6 +161,23 @@ class MetamaterialPlate:
         bandgaps : list
             List of (f_lower, f_upper) bandgap boundaries [Hz]
         """
+        # For one positive mass-spring resonator the negative-effective-mass
+        # interval is analytic: the lower edge is a pole, not a zero.
+        # A uniform scan can miss both edges of a narrow gap in one cell.
+        # Return complete bands only, as in the existing paired-edge API.
+        if len(self.resonators) == 1:
+            resonator = self.resonators[0]
+            if (np.isfinite(resonator.m_r) and resonator.m_r > 0
+                    and np.isfinite(resonator.k_r) and resonator.k_r > 0
+                    and np.isfinite(self.m_plate) and self.m_plate > 0
+                    and np.isfinite(f_min) and np.isfinite(f_max)
+                    and f_min < f_max):
+                lower = resonator.resonance_frequency
+                upper = lower * np.sqrt(1.0 + resonator.m_r / self.m_plate)
+                if np.isfinite(upper) and f_min <= lower < upper <= f_max:
+                    return [(float(lower), float(upper))]
+                return []
+
         freq = np.linspace(f_min, f_max, n_points)
         rho_eff = self.effective_mass_density(freq)
         
