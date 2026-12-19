@@ -1,0 +1,38 @@
+{
+  "mission_id": "m33329",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "limit_pressure_circular_Pa": 150000.0,
+    "limit_pressure_square_Pa": 600000.0,
+    "limit_pressure_strip_Pa": 200000.0,
+    "M_p_N_m_per_m": 25000.0
+  },
+  "got": {
+    "limit_pressure_circular_Pa": 149999.53125146482,
+    "limit_pressure_square_Pa": 600000.0000000001,
+    "limit_pressure_strip_Pa": 200000.0,
+    "M_p_N_m_per_m": 25000.0,
+    "n_r_gate": 400
+  },
+  "rel_error": {
+    "limit_pressure_circular": 3.1249902345007287e-06,
+    "limit_pressure_square": 1.940255363782247e-16,
+    "limit_pressure_strip": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "limit_pressure_circular (all quantities checked)"
+  },
+  "repro_cmd": "python benchmarks/TP-PLASTIC-PLATE-LIMIT/run.py --R 1 --a 1 --t 0.02 --sigma-y 2.5e+08",
+  "artifacts": [
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/case.json",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/run.py",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/results.json",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/verdict.json",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/figures/fig_convergence_circular.png",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/figures/fig_mechanism_work.png",
+    "benchmarks/TP-PLASTIC-PLATE-LIMIT/figures/fig_mechanism_field.png"
+  ],
+  "notes": "Reference values verified independently: M_p = 250e6*0.02^2/4 = 25000 N m/m; p_u_circular = 6*25000/1^2 = 150000 Pa (Hopkins & Wang 1955); p_u_square = 24*25000/1^2 = 600000 Pa (Chen & Han 1988 / Jones 1989). Circular mechanism uses radial midpoint quadrature (n_r=400 gate) with rel_err ~3e-6, far inside the 0.5% tolerance; square pyramid is exact (rel_err ~0). All three quantities PASS."
+}

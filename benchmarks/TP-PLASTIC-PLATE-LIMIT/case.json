@@ -1,0 +1,34 @@
+{
+  "code": "TP-PLASTIC-PLATE-LIMIT",
+  "title": "Simply-supported circular plate plastic limit pressure (conical collapse mechanism) vs exact Hopkins-Wang solution",
+  "physics": "A rigid-perfectly-plastic simply-supported circular plate (R=1 m, t=20 mm, sigma_y=250 MPa) under uniform pressure collapses at the limit pressure p_u = 6 M_p / R^2 with full plastic moment per unit width M_p = sigma_y t^2/4; the companion square plate gives the yield-line pyramid value p_u = 24 M_p / a^2.",
+  "params": {
+    "R_m": 1.0,
+    "t_m": 0.02,
+    "M_p_N": 25000.0,
+    "a_square_m": 1.0,
+    "sigma_y_Pa": 250000000.0
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 150000.0,
+      "source": "Hopkins & Wang (1955) 'Load-carrying capacities for circular plates of perfectly-plastic material with arbitrary edge supports', Proc. Cambridge Philos. Soc. 51:494-500 — exact limit pressure p_u = 6 M_p / R^2 for the simply-supported circular plate",
+      "locator": "Hopkins & Wang (1955) exact solution; recomputed independently as 6*(sigma_y t^2/4)/R^2; module src/tensorphysics/plasticity/plate_limit.py::circular_plate_mechanism",
+      "quantity": "limit_pressure_circular"
+    },
+    {
+      "unit": "Pa",
+      "value": 600000.0,
+      "source": "Chen & Han (1988) 'Plasticity for Structural Engineers', Ch. 6; Jones (1989) 'Structural Impact', Ch. 4 — yield-line pyramid (upper-bound) collapse load 24 M_p / a^2 for the simply-supported square plate under uniform pressure",
+      "locator": "recomputed independently as 24*(sigma_y t^2/4)/a^2; module src/tensorphysics/plasticity/plate_limit.py::square_plate_limit",
+      "quantity": "limit_pressure_square"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "limit_pressure_circular"
+  },
+  "suggested_command": "python benchmarks/TP-PLASTIC-PLATE-LIMIT/run.py --R 1.0 --a 1.0 --t 0.02 --sigma-y 250e6",
+  "compute_estimate": "~1 min CPU"
+}
