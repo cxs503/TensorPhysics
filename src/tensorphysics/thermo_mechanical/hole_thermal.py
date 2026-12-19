@@ -10,8 +10,8 @@ edges (Timoshenko & Goodier, *Theory of Elasticity*, art. 13 / Boley & Weiner,
 *Theory of Thermal Stresses*, ch. 4)::
 
     I(r)  = int_a^r T(rho) rho drho,   I_b = I(b)
-    sigma_r = E alpha / ((1-nu) r^2) * [ (r^2-a^2)/(b^2-a^2) I_b - I(r) ]
-    sigma_t = E alpha / ((1-nu) r^2) * [ (r^2+a^2)/(b^2-a^2) I_b + I(r) - T(r) r^2 ]
+    sigma_r = E alpha / r^2 * [ (r^2-a^2)/(b^2-a^2) I_b - I(r) ]
+    sigma_t = E alpha / r^2 * [ (r^2+a^2)/(b^2-a^2) I_b + I(r) - T(r) r^2 ]
 
 Both traction conditions ``sigma_r(a) = sigma_r(b) = 0`` hold identically.
 
@@ -62,14 +62,15 @@ def annulus_integral_Tr(r, a, b, Ta, Tb):
 def annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha, nu=0.0):
     """Exact plane-stress radial/hoop thermal stress in the annulus [Pa].
 
-    ``nu`` is Poisson's ratio (default 0.0 for backward compatibility).
-    The plane-stress thermal term is ``E alpha T / (1 - nu)``.
+    ``nu`` is retained for API compatibility. For a traction-free annulus
+    in plane stress, compatibility and radial equilibrium eliminate Poisson's
+    ratio from the stress solution (not from the displacement solution).
     """
     r = np.asarray(r, dtype=float)
     I_b = annulus_integral_Tr(b, a, b, Ta, Tb)
     I_r = annulus_integral_Tr(r, a, b, Ta, Tb)
     T = annulus_temperature(r, a, b, Ta, Tb)
-    fac = E * alpha / ((1.0 - nu) * r ** 2)
+    fac = E * alpha / r ** 2
     s_r = fac * ((r ** 2 - a ** 2) / (b ** 2 - a ** 2) * I_b - I_r)
     s_t = fac * ((r ** 2 + a ** 2) / (b ** 2 - a ** 2) * I_b + I_r - T * r ** 2)
     return s_r, s_t
@@ -125,12 +126,13 @@ def hole_fe_sweep(a, b, Ta, Tb, E, alpha, nu=0.3, n_elems=64, growth=1.0):
     # (i) like-for-like comparison: FE element value vs exact at the same radius
     s_t_fe_mid = float(s_t_fe[0])
     s_t_ex_mid = float(s_t_ex[0])
-    # (ii) hole-edge value: use the analytical relation sigma_theta(a) = E*u(a)/a - E*alpha*T(a)/(1-nu)
+    # (ii) Hole-edge value: sigma_r(a)=0, so plane-stress compliance gives
+    # sigma_theta(a) = E * (u(a)/a - alpha*T(a)).
     # The displacement at the hole edge is u[0] (inner node of first element).
     u = fe["u"]
     u_a = u[0]
     T_a = T[0]
-    s_t_fe_edge = E * u_a / a - E * alpha * T_a / (1.0 - nu)
+    s_t_fe_edge = E * (u_a / a - alpha * T_a)
     s_t_ex_edge = float(annulus_thermal_stress(a, a, b, Ta, Tb, E, alpha, nu=nu)[1])
     s_t_ex_nodal = annulus_thermal_stress(r, a, b, Ta, Tb, E, alpha, nu=nu)[1]
     return {
