@@ -1,0 +1,27 @@
+{
+  "mission_id": "m33341",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "limit_pressure": 200094355.64215726
+  },
+  "got": {
+    "limit_pressure": 199427374.45668337
+  },
+  "rel_error": {
+    "limit_pressure": 0.0033333333333334914
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "limit_pressure"
+  },
+  "repro_cmd": "python benchmarks/TP-THICKCYL-PLASTIC-LIMIT/run.py --a 1.0 --b 2.0 --sigma-y 2.5e+08 --n-radial 4 --n-circ 8 --n-steps 30",
+  "artifacts": [
+    "benchmarks/TP-THICKCYL-PLASTIC-LIMIT/case.json",
+    "benchmarks/TP-THICKCYL-PLASTIC-LIMIT/run.py",
+    "benchmarks/TP-THICKCYL-PLASTIC-LIMIT/verdict.json",
+    "artifacts/TP-THICKCYL-PLASTIC-LIMIT/results.json",
+    "artifacts/TP-THICKCYL-PLASTIC-LIMIT/load_curve.png"
+  ],
+  "notes": "Reference p_L = (2*sigma_y/sqrt(3))*ln(b/a) recomputed independently in run.py: 200094355.642157 Pa vs spec 200094355.642157 Pa (recheck rel_error 0.00e+00). FE collapse pressure (plastic front first reaching the outer wall, 4x8 Hex8 b-bar quarter model, 30 increments): 199427374.456683 Pa, rel_error 0.0033 vs tolerance 0.02. Wall time 14.3 s."
+}
