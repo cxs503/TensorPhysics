@@ -1,0 +1,58 @@
+{
+  "schema_version": "tensorphysics-benchmark-audit/1",
+  "mission_id": 33337,
+  "audited_mission_id": 33330,
+  "anchor": "BENCH-TP-POISEUILLE-CHANNEL",
+  "role": "independent_reviewer_R1",
+  "verdict": "PASS",
+  "rerun_got": {
+    "peak_velocity_u_max": 0.042011998298573855,
+    "unit": "lattice velocity units"
+  },
+  "rel_error": {
+    "peak_velocity_u_max": 0.00030938016481011135
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "peak_velocity_u_max"
+  },
+  "rerun_command": "python benchmarks/TP-POISEUILLE-CHANNEL/run.py --nx 4 --ny 41 --tau 0.8 --force 2e-05 --max-steps 200000 --tol 1e-12",
+  "rerun_environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "elapsed_seconds": 18.027,
+    "steps": 29036,
+    "residual": 1.0001374728396684e-12,
+    "converged": true
+  },
+  "ref_check": "PASS: u_max = F*H^2/(8*nu) = 2e-5 * 41^2 / (8 * 0.1) = 0.042025, independently recomputed by four methods (float 0.042025, Decimal 0.042025, Fraction 1681/40000 = 0.042025, tau-eliminated 0.04202499999999999); all agree with the design value to 1e-15. Formula confirmed by an independent in-repo source (src/tensorphysics/cross_solver_adjudication/sph_lbm_anchors.py documents the same plane-Poiseuille peak u_max = G*H^2/(8*mu)) and by the standard literature (Batchelor 1967 'An Introduction to Fluid Dynamics' section 4.2; Poiseuille 1840). nu = (tau-0.5)/3 = 0.1 matches the design parameter. No reference correction was needed.",
+  "tamper_check": "PASS: The audited commit 7d64f36e (agent/m33330) only ADDED 16 benchmark files under benchmarks/TP-POISEUILLE-CHANNEL/ and docs/m33330/; it did NOT modify the solver (git diff a9710f0a..7d64f36e -- src/tensorphysics/cross_solver_attribution/lbm.py = 0 lines), did NOT alter any pre-existing reference value or tolerance, and did NOT hardcode the 'got' value. The rerun reproduces the exact same result (got=0.042011998298573855, rel_error=3.093802e-04, steps=29036, residual=1.000137e-12) from a fresh deterministic LBM execution, and an independent force-scaling probe (F=1e-5/2e-5/4e-5) shows the peak scales linearly (ratio 4.00000024) with a constant ~3e-4 relative error, which is the signature of a genuine solver, not a hardcoded answer.",
+  "evidence": [
+    "benchmarks/TP-POISEUILLE-CHANNEL/case.json (spec: ref 0.042025, rel_tol 0.01, params nx=4 ny=41 tau=0.8 force=2e-5)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/run.py (benchmark runner: 4-way reference recomputation + D2Q9 LBM execution + verdict)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/results.json (rerun: got=0.042011998298573855, rel_error=3.093802e-04, steps=29036, residual=1.000137e-12)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/verdict.json (rerun: PASS)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/profile.csv (41-row parabolic profile, peak at y=20.5, symmetry error 2.15e-16)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/sensitivity.json (grid ny=21/31/41: rel_err 1.179e-3/5.411e-4/3.094e-4 monotone decrease; nx=8 identical to nx=4)",
+    "benchmarks/TP-POISEUILLE-CHANNEL/repeat_check.json (same-input repeat: identical, peak diff 0.0)",
+    "src/tensorphysics/cross_solver_attribution/lbm.py (real D2Q9 BGK + Guo forcing + half-way bounce-back; unmodified by audited commit)",
+    "src/tensorphysics/cross_solver_adjudication/sph_lbm_anchors.py (independent in-repo statement of the same Poiseuille peak formula)",
+    "docs/m33330/REPORT.md (previous round report; values match the independent rerun)",
+    "docs/m33330/knowledge_preflight.json (three-check record: knowledge_base/oss offline, negative_knowledge_ledger 20 hits, no Poiseuille-specific failure)"
+  ],
+  "independent_checks_performed": [
+    "reference recomputed 4 ways (float/Decimal/Fraction/tau-eliminated) before inspecting solver output",
+    "fresh rerun of the exact repro_cmd (config unchanged; --tol 1e-12 equals the case.json default)",
+    "force-scaling probe F=1e-5/2e-5/4e-5: peak ratio 4.00000024, rel_error constant 3.094e-4 (genuine solver signature)",
+    "profile shape: parabolic, symmetric to 2.15e-16, peak at channel centre y=20.5, near-zero wall velocity",
+    "git diff of audited commit vs its parent: only benchmark files added, solver and refs untouched"
+  ],
+  "checks_not_run": [
+    "knowledge_base and oss_solutions engines were offline (connection refused) at preflight time; recorded as engine_offline in docs/m33330/knowledge_preflight.json, so they could not serve as independent-source evidence (in-repo sph_lbm_anchors.py and the standard literature were used instead)",
+    "no external network fetch of Batchelor 1967 was performed; the formula is standard and independently recomputable, and the in-repo documentation states the same result"
+  ],
+  "overstated_claims_in_previous_report": "none found: the m33330 report's got/rel_error/steps/residual values all match the independent rerun exactly; its 'no reference correction needed' and 'solver unmodified' claims are confirmed by the commit diff",
+  "disposition": "approve",
+  "notes": "The previous round's PASS is confirmed by independent rerun and independent reference/tamper checks. The primary acceptance quantity (peak_velocity_u_max) agrees with the exact Poiseuille solution to 0.0309% relative error, well inside the 1% tolerance. Scope is limited to this steady, laminar, low-Mach, periodic channel verification case."
+}

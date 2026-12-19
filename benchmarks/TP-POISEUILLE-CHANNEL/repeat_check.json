@@ -1,0 +1,14 @@
+{
+  "mission_id": 33330,
+  "round": 1,
+  "purpose": "Same-input deterministic repeat of the primary benchmark; does not alter the official result.",
+  "command": "python benchmarks/TP-POISEUILLE-CHANNEL/run.py --nx 4 --ny 41 --tau 0.8 --force 2e-05 --max-steps 200000 --tol 1e-12",
+  "official_peak": 0.042011998298573855,
+  "repeat_peak": 0.042011998298573855,
+  "absolute_peak_difference": 0.0,
+  "official_steps": 29036,
+  "repeat_steps": 29036,
+  "max_profile_difference": 0.0,
+  "repeat_elapsed_seconds": 19.86737611889839,
+  "identical": true
+}

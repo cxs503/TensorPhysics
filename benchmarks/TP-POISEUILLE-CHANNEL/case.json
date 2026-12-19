@@ -1,0 +1,55 @@
+{
+  "schema_version": "tensorphysics-benchmark-case/1",
+  "code": "TP-POISEUILLE-CHANNEL",
+  "title": "Steady plane Poiseuille channel flow: D2Q9 LBM peak velocity vs exact parabolic solution",
+  "physics": "A laminar viscous flow between two parallel no-slip walls (channel height H=41 lattice units, kinematic viscosity nu=0.1, body force F=2e-5) reaches the steady Poiseuille parabola u(y) = F y (H-y)/(2 nu); the mid-channel peak velocity must equal u_max = F H^2/(8 nu) = 0.042025.",
+  "params": {
+    "nu": 0.10000000000000002,
+    "nx": 4,
+    "ny": 41,
+    "tau": 0.8,
+    "tol": 1e-12,
+    "force": 2e-05,
+    "max_steps": 200000
+  },
+  "ref": [
+    {
+      "unit": "lattice velocity units",
+      "value": 0.042025,
+      "source": "Exact steady solution of the incompressible Navier-Stokes equations for plane Poiseuille flow, u(y) = F y (H-y)/(2 nu), giving u_max = F H^2/(8 nu) (Poiseuille 1840; Batchelor 1967, 'An Introduction to Fluid Dynamics', section 4.2)",
+      "locator": "derived from steady NS balance; independently recomputed as F*H^2/(8*nu) with H=ny=41 and nu=(tau-0.5)/3; implementation src/tensorphysics/cross_solver_attribution/lbm.py::lbm_poiseuille",
+      "quantity": "peak_velocity_u_max"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "peak_velocity_u_max"
+  },
+  "suggested_command": "python benchmarks/TP-POISEUILLE-CHANNEL/run.py --nx 4 --ny 41 --tau 0.8 --force 2e-5 --max-steps 200000",
+  "compute_estimate": "About 1 minute CPU for the primary deterministic D2Q9 LBM run; measured locally in 25 s for 29036 steps.",
+  "experiment_plan": {
+    "decision": "Accept the existing TensorPhysics D2Q9 LBM Poiseuille capability for this benchmark only if its steady peak velocity agrees with the exact solution within 1% relative error.",
+    "alternatives": [
+      "H0: peak_velocity_u_max relative error <= 0.01; benchmark PASS.",
+      "H1: peak_velocity_u_max relative error > 0.01; benchmark FAIL with failure mode recorded."
+    ],
+    "hypothesis": "With halfway no-slip walls at y=0 and y=H, Guo body forcing, tau=0.8, and convergence to max|delta u_x| < 1e-12, the LBM peak velocity approximates F H^2/(8 nu) within 1%.",
+    "metrics": [
+      "Primary: peak_velocity_u_max = max_y mean_x u_x(y).",
+      "Error: rel_error = abs(got-ref)/abs(ref).",
+      "Diagnostics: solver steps, solver residual, full streamwise-averaged profile error, grid-refinement trend, and nx-invariance."
+    ],
+    "baseline_control": "The exact parabolic solution u(y)=F y (H-y)/(2 nu) with independently recomputed u_max is the control; no empirical tuning or fitted correction is used.",
+    "predeclared_thresholds_and_stopping_rule": "PASS requires rel_error <= 0.01 for the primary ny=41 case. The solver stops after step>100 when max|delta u_x| < tol, or at max_steps; reaching max_steps without meeting tol is reported as non-converged and cannot be hidden by a PASS.",
+    "variables_and_confounders": [
+      "Controlled: nx=4, ny=41, tau=0.8, force=2e-5, tol=1e-12, max_steps=200000, periodic x boundaries, halfway bounce-back walls.",
+      "Changed only in auxiliary diagnostics: ny with force scaled as (41/ny)^2 to hold u_max fixed, and nx to test streamwise invariance.",
+      "Confounders checked: nu must equal (tau-0.5)/3; wall nodes are at y=0.5 and y=ny-0.5 with walls at y=0 and y=ny; the compared peak is the x-average to suppress streamwise discretization noise."
+    ],
+    "repetition_rationale": "The primary solver is deterministic, so one official run is sufficient for the acceptance decision. A same-input repeat is used as a reproducibility check; auxiliary grid and nx runs are sensitivity diagnostics, not additional acceptance samples.",
+    "environment": "Python, NumPy, matplotlib, platform, command, timestamp, and elapsed time are recorded in results.json. The primary run is local because its measured runtime is below the 10-minute local limit.",
+    "analysis": "Compute the reference four ways (Decimal, Fraction, direct float, and tau-eliminated float), compare the design value to the checked value, then compute relative error without outlier exclusion or post-hoc tolerance changes. Sensitivity results are reported separately and do not alter the primary verdict.",
+    "safety_and_resource_limits": "No hazardous physical system is involved. Local execution is limited to the declared short benchmark; runs expected to exceed 10 minutes must be submitted to the cluster queue without selecting a node.",
+    "interpretation_limits": "This is a numerical verification of one steady, laminar, low-Mach, periodic channel case. It does not validate unsteady flows, compressibility, turbulence models, other geometries, or engineering predictive accuracy."
+  }
+}
