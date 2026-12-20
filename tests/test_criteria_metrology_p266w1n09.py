@@ -283,7 +283,9 @@ def test_negative_controls_benign_false_positives_zero():
 
 # ------------------------------------------------------------------- labels
 def test_human_label_agreement_and_kappa():
-    ls = labeling.load_label_set()
+    # The frozen labels are test data, not a regenerable runtime artifact.
+    ls = labeling.load_label_set(
+        os.path.join(ROOT, "tests", "fixtures", "criteria_metrology", "label_set.json"))
     assert len(ls["records"]) == 40
     res = labeling.score_labels(ls)
     a_clf = res["annotator_A_vs_classifier"]

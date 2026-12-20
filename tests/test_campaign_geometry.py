@@ -24,6 +24,8 @@ from tensorphysics.campaign import (
     tetrahedron_face_packet,
 )
 
+pytestmark = pytest.mark.usefixtures("in12_p6_artifacts")
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts" / "in12_p6"
 VERTICES = ((30.0, 0.0, -4.0), (38.0, -3.0, -4.0), (38.0, 3.0, -4.0), (34.0, 0.0, -1.5))

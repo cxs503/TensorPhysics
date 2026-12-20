@@ -123,6 +123,20 @@ _B1_CANDIDATE_ROOTS: Sequence[str] = tuple(
     if p)
 
 
+def _is_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+def _is_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     h.update(path.read_bytes())
@@ -170,15 +184,15 @@ def probe_b1_chain(roots: Sequence[str] = _B1_CANDIDATE_ROOTS) -> Dict[str, obje
     result: Dict[str, object] = {
         "status": "NOT_AVAILABLE",
         "probed_roots": [],
-        "merged_to_main": bool(
-            (B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale").is_dir()),
+        "merged_to_main": _is_dir(
+            B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale"),
         "main_root": str(B1_MAIN_ROOT),
     }
     for root in roots:
         rp = Path(root)
         mod_path = rp / "backend" / "modules" / "ice_fullscale" / "ice_physics.py"
         probed.append(str(rp))
-        if not mod_path.is_file():
+        if not _is_file(mod_path):
             continue
         result["probed_roots"] = probed
         added = False
@@ -206,8 +220,8 @@ def probe_b1_chain(roots: Sequence[str] = _B1_CANDIDATE_ROOTS) -> Dict[str, obje
             "contact_width_per_h": float(getattr(mod, "CONTACT_WIDTH_PER_H", float("nan"))),
             "crush_to_flex_ratio": float(getattr(mod, "ICE_CRUSH_TO_FLEX", float("nan"))),
             "functions_used": ["global_ice_force", "local_line_load"],
-            "merged_to_main": bool(
-                (B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale").is_dir()),
+            "merged_to_main": _is_dir(
+                B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale"),
             "evidence_grade": "REAL_CODE_RUN_EXTERNALLY_IMPORTED",
         })
         result["_module"] = mod

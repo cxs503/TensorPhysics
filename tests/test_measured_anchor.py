@@ -26,6 +26,7 @@ import pytest
 
 HERE = Path(__file__).resolve()
 REPO = HERE.parents[1]
+pytestmark = pytest.mark.usefixtures("measured_adjudication_artifacts")
 for _p in (str(REPO / "src"), str(REPO), str(REPO / "benchmarks" / "ice_resistance")):
     if _p not in sys.path:
         sys.path.insert(0, _p)

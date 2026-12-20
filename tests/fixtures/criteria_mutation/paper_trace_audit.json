@@ -1,0 +1,2354 @@
+{
+ "gate": "paper_trace",
+ "provenance": {
+  "module": "/root/tp-agent/work/m4938/tools/paper_gate/traceability_gate.py",
+  "platform_git": "448eb7c984db6ed0f171416f1195a499fc4523df",
+  "recorded_at_utc": "2026-11-07T16:24:59Z",
+  "source_files": {
+   "baseline": "ce1ff1b3080b0b100ff0b5cc98b8cd5892635141a5b3cd53bbca728863159b8a",
+   "hardened": "0bc0023791f4e3d79f95883c593ed6aaeaf94115e4fcb95b074b807e20223121"
+  },
+  "note": "per-mutant records produced by the external judge's own mutation audit; TensorPhysics only recomputes the kill rate"
+ },
+ "operative_run": "hardened",
+ "runs": {
+  "baseline": {
+   "tests": [
+    "/root/tp-agent/work/m4938/backend/tests/test_paper_traceability_gate.py"
+   ],
+   "total": 186,
+   "killed": 92,
+   "baseline_green": true,
+   "by_operator": {
+    "append_drop": {
+     "total": 11,
+     "killed": 8,
+     "kill_rate": 0.7273
+    },
+    "binop_swap": {
+     "total": 45,
+     "killed": 17,
+     "kill_rate": 0.3778
+    },
+    "boolop_swap": {
+     "total": 21,
+     "killed": 9,
+     "kill_rate": 0.4286
+    },
+    "cmp_swap": {
+     "total": 42,
+     "killed": 30,
+     "kill_rate": 0.7143
+    },
+    "const_scale": {
+     "total": 24,
+     "killed": 7,
+     "kill_rate": 0.2917
+    },
+    "not_removal": {
+     "total": 17,
+     "killed": 12,
+     "kill_rate": 0.7059
+    },
+    "return_empty": {
+     "total": 9,
+     "killed": 6,
+     "kill_rate": 0.6667
+    },
+    "severity_flip": {
+     "total": 17,
+     "killed": 3,
+     "kill_rate": 0.1765
+    }
+   },
+   "mutants": [
+    {
+     "id": null,
+     "operator": null,
+     "line": 76,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 88,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 114,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 122,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 122,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 124,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 134,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 136,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 138,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 138,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 139,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 139,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 142,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 167,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 167,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 168,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 169,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 172,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 175,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 180,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 190,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 190,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 191,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 193,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 194,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 194,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 197,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 197,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 192,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 199,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 213,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 214,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 219,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 222,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 222,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 223,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 224,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 226,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 227,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 225,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 230,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 266,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 267,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 266,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 270,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 270,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 279,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 280,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 278,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 283,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 293,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 297,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 298,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 296,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 301,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 311,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 312,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 313,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 319,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 320,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 318,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 324,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 329,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 330,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 332,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 331,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 336,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 344,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 348,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 350,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 354,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 354,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 359,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 361,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 362,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 360,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 366,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 366,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 371,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 372,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 370,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 377,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 389,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 389,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 411,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 416,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 420,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 425,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 429,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 429,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 431,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 432,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 432,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 430,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 437,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 444,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 448,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 449,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 449,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 447,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 453,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 465,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 468,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 469,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 469,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 471,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 483,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 483,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 517,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 525,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 525,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 527,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 527,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 528,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 528,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 529,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 529,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 532,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 535,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 535,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 540,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 540,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 556,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 557,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 564,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 566,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 587,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 590,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 591,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 593,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 593,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 596,
+     "killed": true
+    }
+   ]
+  },
+  "hardened": {
+   "tests": [
+    "/root/tp-agent/work/m4938/backend/tests/test_paper_traceability_gate.py",
+    "/root/tp-agent/work/m4938/backend/tests/test_paper_traceability_gate_kills.py",
+    "/root/tp-agent/work/m4938/backend/tests/test_paper_traceability_gate_kills_v2.py"
+   ],
+   "total": 186,
+   "killed": 172,
+   "baseline_green": true,
+   "by_operator": {
+    "append_drop": {
+     "total": 11,
+     "killed": 11,
+     "kill_rate": 1.0
+    },
+    "binop_swap": {
+     "total": 45,
+     "killed": 40,
+     "kill_rate": 0.8889
+    },
+    "boolop_swap": {
+     "total": 21,
+     "killed": 20,
+     "kill_rate": 0.9524
+    },
+    "cmp_swap": {
+     "total": 42,
+     "killed": 41,
+     "kill_rate": 0.9762
+    },
+    "const_scale": {
+     "total": 24,
+     "killed": 19,
+     "kill_rate": 0.7917
+    },
+    "not_removal": {
+     "total": 17,
+     "killed": 17,
+     "kill_rate": 1.0
+    },
+    "return_empty": {
+     "total": 9,
+     "killed": 7,
+     "kill_rate": 0.7778
+    },
+    "severity_flip": {
+     "total": 17,
+     "killed": 17,
+     "kill_rate": 1.0
+    }
+   },
+   "mutants": [
+    {
+     "id": null,
+     "operator": null,
+     "line": 76,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 88,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 114,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 115,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 122,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 122,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 123,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 124,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 134,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 135,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 136,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 138,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 138,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 139,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 139,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 142,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 167,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 167,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 168,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 169,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 172,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 173,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 174,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 175,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 177,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 180,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 184,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 187,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 189,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 190,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 190,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 191,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 193,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 194,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 194,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 197,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 197,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 192,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 199,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 213,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 214,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 215,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 218,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 219,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 221,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 222,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 222,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 223,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 224,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 226,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 227,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 225,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 230,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 244,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 265,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 266,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 267,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 266,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 270,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 270,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 272,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 279,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 280,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 278,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 283,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 293,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 297,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 298,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 296,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 301,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 311,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 312,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 313,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 319,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 320,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 318,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 324,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 328,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 329,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 330,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 332,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 331,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 336,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 344,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 348,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 350,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 354,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 354,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 359,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 361,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 362,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 360,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 366,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 366,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 371,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 372,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 370,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 377,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 389,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 389,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 411,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 416,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 420,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 425,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 429,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 429,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 431,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 432,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 432,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 430,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 437,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 444,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 448,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 449,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 449,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 447,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 453,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 465,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 468,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 469,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 469,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 471,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 483,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 483,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 517,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 525,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 525,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 527,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 527,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 528,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 528,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 529,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 529,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 532,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 535,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 535,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 540,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 540,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 556,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 557,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 564,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 566,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 587,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 590,
+     "killed": false
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 591,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 593,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 593,
+     "killed": true
+    },
+    {
+     "id": null,
+     "operator": null,
+     "line": 596,
+     "killed": true
+    }
+   ]
+  }
+ }
+}
