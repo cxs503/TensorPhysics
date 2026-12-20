@@ -33,6 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .lattice import C, CS2, E, OPP, Q, W, equilibrium, shift, strain_rate_from_noneq, viscosity
+from .moments import momentum_density
 
 __all__ = ["StepDiagnostics", "LBMFluid2D", "OUTSIDE", "FLUID"]
 
@@ -101,16 +102,19 @@ class LBMFluid2D:
 
     def macroscopic(self):
         rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
+        px, py = momentum_density(self.f)
+        fluid = self.fluid
+        if np.any(fluid & (~np.isfinite(rho) | (rho <= 0.0))):
+            raise ValueError("nonpositive or nonfinite fluid density")
+        ux = np.divide(px, rho, out=np.zeros_like(rho), where=fluid)
+        uy = np.divide(py, rho, out=np.zeros_like(rho), where=fluid)
         return rho, ux, uy
 
     def _macroscopic(self) -> None:
         self.rho, self.ux, self.uy = self.macroscopic()
 
     def momentum(self) -> np.ndarray:
-        px = np.tensordot(C[:, 0], self.f, axes=(0, 0))
-        py = np.tensordot(C[:, 1], self.f, axes=(0, 0))
+        px, py = momentum_density(self.f)
         fl = ~self.solid
         return np.array([float(px[fl].sum()), float(py[fl].sum())])
 
@@ -176,8 +180,7 @@ class LBMFluid2D:
 
         if destroyed.any():
             xs, ys = np.nonzero(destroyed)
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             ids = node_id[xs, ys]
             taken = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
@@ -202,8 +205,7 @@ class LBMFluid2D:
                 if sel.any():
                     uv[sel] = particle_velocity[k]
             self.f[:, xs, ys] = equilibrium(self.rho0, uv[:, 0], uv[:, 1])
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             given = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
                 sel = ids == k
@@ -214,9 +216,9 @@ class LBMFluid2D:
             fluid_impulse += given
             e_added = float(np.sum(0.5 * self.rho0 * np.sum(uv * uv, axis=1)))
 
-        self.solid = solid
+        self.solid = solid.copy()
         self.node_id = np.where(solid, node_id, FLUID)
-        self.particle_velocity = particle_velocity
+        self.particle_velocity = particle_velocity.copy()
         self._macroscopic()
         #: kinetic energy created / destroyed by node conversion.  This is a
         #: numerical source/sink of the moving-staircase method (momentum is
@@ -227,14 +229,13 @@ class LBMFluid2D:
 
     # ------------------------------------------------------------------ step
     def _collide(self):
-        rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
-        fx = self.body_force[:, :, 0]
-        fy = self.body_force[:, :, 1]
-        # Guo forcing: half-explicit velocity shift
-        ux = ux + 0.5 * fx / rho
-        uy = uy + 0.5 * fy / rho
+        rho, ux, uy = self.macroscopic()
+        fluid = self.fluid
+        fx = np.where(fluid, self.body_force[:, :, 0], 0.0)
+        fy = np.where(fluid, self.body_force[:, :, 1], 0.0)
+        # Guo forcing acts only on fluid nodes; solid populations have zero density.
+        ux = ux + np.divide(0.5 * fx, rho, out=np.zeros_like(rho), where=fluid)
+        uy = uy + np.divide(0.5 * fy, rho, out=np.zeros_like(rho), where=fluid)
         self.rho, self.ux, self.uy = rho, ux, uy
         feq = equilibrium(rho, ux, uy)
         omega = 1.0 / self.tau
