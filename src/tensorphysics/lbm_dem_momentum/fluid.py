@@ -103,7 +103,11 @@ class LBMFluid2D:
     def macroscopic(self):
         rho = self.f.sum(axis=0)
         px, py = momentum_density(self.f)
-        ux, uy = px / rho, py / rho
+        fluid = self.fluid
+        if np.any(fluid & (~np.isfinite(rho) | (rho <= 0.0))):
+            raise ValueError("nonpositive or nonfinite fluid density")
+        ux = np.divide(px, rho, out=np.zeros_like(rho), where=fluid)
+        uy = np.divide(py, rho, out=np.zeros_like(rho), where=fluid)
         return rho, ux, uy
 
     def _macroscopic(self) -> None:
@@ -225,14 +229,13 @@ class LBMFluid2D:
 
     # ------------------------------------------------------------------ step
     def _collide(self):
-        rho = self.f.sum(axis=0)
-        px, py = momentum_density(self.f)
-        ux, uy = px / rho, py / rho
-        fx = self.body_force[:, :, 0]
-        fy = self.body_force[:, :, 1]
-        # Guo forcing: half-explicit velocity shift
-        ux = ux + 0.5 * fx / rho
-        uy = uy + 0.5 * fy / rho
+        rho, ux, uy = self.macroscopic()
+        fluid = self.fluid
+        fx = np.where(fluid, self.body_force[:, :, 0], 0.0)
+        fy = np.where(fluid, self.body_force[:, :, 1], 0.0)
+        # Guo forcing acts only on fluid nodes; solid populations have zero density.
+        ux = ux + np.divide(0.5 * fx, rho, out=np.zeros_like(rho), where=fluid)
+        uy = uy + np.divide(0.5 * fy, rho, out=np.zeros_like(rho), where=fluid)
         self.rho, self.ux, self.uy = rho, ux, uy
         feq = equilibrium(rho, ux, uy)
         omega = 1.0 / self.tau
