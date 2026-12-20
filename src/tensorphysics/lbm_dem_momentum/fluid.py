@@ -33,6 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .lattice import C, CS2, E, OPP, Q, W, equilibrium, shift, strain_rate_from_noneq, viscosity
+from .moments import momentum_density
 
 __all__ = ["StepDiagnostics", "LBMFluid2D", "OUTSIDE", "FLUID"]
 
@@ -101,16 +102,15 @@ class LBMFluid2D:
 
     def macroscopic(self):
         rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
+        px, py = momentum_density(self.f)
+        ux, uy = px / rho, py / rho
         return rho, ux, uy
 
     def _macroscopic(self) -> None:
         self.rho, self.ux, self.uy = self.macroscopic()
 
     def momentum(self) -> np.ndarray:
-        px = np.tensordot(C[:, 0], self.f, axes=(0, 0))
-        py = np.tensordot(C[:, 1], self.f, axes=(0, 0))
+        px, py = momentum_density(self.f)
         fl = ~self.solid
         return np.array([float(px[fl].sum()), float(py[fl].sum())])
 
@@ -176,8 +176,7 @@ class LBMFluid2D:
 
         if destroyed.any():
             xs, ys = np.nonzero(destroyed)
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             ids = node_id[xs, ys]
             taken = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
@@ -202,8 +201,7 @@ class LBMFluid2D:
                 if sel.any():
                     uv[sel] = particle_velocity[k]
             self.f[:, xs, ys] = equilibrium(self.rho0, uv[:, 0], uv[:, 1])
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             given = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
                 sel = ids == k
@@ -228,8 +226,8 @@ class LBMFluid2D:
     # ------------------------------------------------------------------ step
     def _collide(self):
         rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
+        px, py = momentum_density(self.f)
+        ux, uy = px / rho, py / rho
         fx = self.body_force[:, :, 0]
         fy = self.body_force[:, :, 1]
         # Guo forcing: half-explicit velocity shift
