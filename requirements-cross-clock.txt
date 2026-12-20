@@ -1,0 +1,8 @@
+# Historical replay candidates, not rolling main. Package-root SHA256 matches
+# FROZEN_PINS in tensorphysics.cross_clock.library_binding. The existing pin
+# test also checks installed versions and signatures; do not refresh pins to
+# make a newer library pass. TensorLBM requires Python >=3.11 at this revision.
+# Keep the complete Python 3.10 suite unchanged; its incompatible LBM-dependent
+# tests remain visible failures until the supported-runtime contract is decided.
+tensorlbm @ git+https://github.com/cxs503/TensorLBM.git@cff26b630e0d0b8e704e39ef4864492227617c0a ; python_version >= "3.11"
+tensordem @ git+https://github.com/cxs503/TensorDEM.git@f5d48c8a9b79d1625cb9bb87a174c52e6c4076e2
