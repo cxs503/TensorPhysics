@@ -216,9 +216,9 @@ class LBMFluid2D:
             fluid_impulse += given
             e_added = float(np.sum(0.5 * self.rho0 * np.sum(uv * uv, axis=1)))
 
-        self.solid = solid
+        self.solid = solid.copy()
         self.node_id = np.where(solid, node_id, FLUID)
-        self.particle_velocity = particle_velocity
+        self.particle_velocity = particle_velocity.copy()
         self._macroscopic()
         #: kinetic energy created / destroyed by node conversion.  This is a
         #: numerical source/sink of the moving-staircase method (momentum is
