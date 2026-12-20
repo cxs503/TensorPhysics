@@ -39,6 +39,8 @@ from tensorphysics.failure_taxonomy.dataset import FailRecord
 from tensorphysics.failure_taxonomy.purity import assert_pure
 from tensorphysics.failure_taxonomy.view import FailRecordView, blocked_node_view
 
+pytestmark = pytest.mark.usefixtures("failure_taxonomy_external_audit")
+
 PACKAGE_DIR = Path(__file__).resolve().parents[1] / "src" / "tensorphysics" / "failure_taxonomy"
 AUDIT_JSON = Path(__file__).resolve().parents[1] / "artifacts" / "failure_taxonomy_external" / "audit.json"
 

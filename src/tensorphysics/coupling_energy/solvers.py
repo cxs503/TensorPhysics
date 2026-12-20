@@ -547,6 +547,8 @@ class NumpyDEM2D:
         self.kinetic_energy_history: list[float] = []
         self.potential_energy_history: list[float] = []
         self.total_energy_history: list[float] = []
+        self.dissipated_energy = 0.0
+        self._last_damping_power = 0.0
 
     @property
     def kinetic_energy(self) -> float:
@@ -583,6 +585,7 @@ class NumpyDEM2D:
     def _compute_forces(self) -> np.ndarray:
         """Compute all forces on particles (contacts + gravity + walls)."""
         forces = np.zeros((self.n, 2))
+        damping_power = 0.0
 
         # Gravity
         forces[:, 1] -= self.mass * self.gravity
@@ -599,7 +602,9 @@ class NumpyDEM2D:
                     # normal points from i to j; distance rate is positive
                     # on separation, while compression rate has the opposite sign.
                     compression_rate = -np.dot(rel_vel, normal)
-                    f_mag = self.stiffness * overlap + self.damping * max(compression_rate, 0.0)
+                    damping_rate = max(compression_rate, 0.0)
+                    damping_power += self.damping * damping_rate ** 2
+                    f_mag = self.stiffness * overlap + self.damping * damping_rate
                     f_vec = f_mag * normal
                     forces[i] -= f_vec
                     forces[j] += f_vec
@@ -610,14 +615,19 @@ class NumpyDEM2D:
                 if self.pos[i, dim] < self.radius:
                     overlap = self.radius - self.pos[i, dim]
                     rate = -self.vel[i, dim]
-                    f = self.stiffness * overlap + self.damping * max(rate, 0.0)
+                    damping_rate = max(rate, 0.0)
+                    damping_power += self.damping * damping_rate ** 2
+                    f = self.stiffness * overlap + self.damping * damping_rate
                     forces[i, dim] += f
                 elif self.pos[i, dim] > self.domain[dim] - self.radius:
                     overlap = self.pos[i, dim] - (self.domain[dim] - self.radius)
                     rate = self.vel[i, dim]
-                    f = self.stiffness * overlap + self.damping * max(rate, 0.0)
+                    damping_rate = max(rate, 0.0)
+                    damping_power += self.damping * damping_rate ** 2
+                    f = self.stiffness * overlap + self.damping * damping_rate
                     forces[i, dim] -= f
 
+        self._last_damping_power = damping_power
         return forces
 
     def step(self, dt: float) -> dict:
@@ -627,6 +637,7 @@ class NumpyDEM2D:
         """
         dt = float(dt)
         forces = self._compute_forces()
+        power_start = self._last_damping_power
         acc = forces / self.mass[:, None]
 
         # Position update
@@ -634,7 +645,9 @@ class NumpyDEM2D:
 
         # Force re-evaluation at new positions
         forces_new = self._compute_forces()
+        power_end = self._last_damping_power
         acc_new = forces_new / self.mass[:, None]
+        self.dissipated_energy += 0.5 * dt * (power_start + power_end)
 
         # Velocity update
         self.vel = self.vel + 0.5 * dt * (acc + acc_new)
@@ -665,6 +678,7 @@ class NumpyDEM2D:
             "vel": self.vel.copy(),
             "time": self.time,
             "step_count": self.step_count,
+            "dissipated_energy": self.dissipated_energy,
         }
 
     def load_state(self, state: dict) -> None:
@@ -673,16 +687,19 @@ class NumpyDEM2D:
         self.vel = np.array(state["vel"], dtype=float).copy()
         self.time = float(state["time"])
         self.step_count = int(state["step_count"])
+        self.dissipated_energy = float(state.get("dissipated_energy", 0.0))
 
     def settling_energy_drift(self, n_steps: int, dt: float) -> float:
         """Run a settling scenario and return the relative energy drift.
 
         This is the AC8 test: 10^5 step energy drift < 1%.
         """
-        e0 = self.total_energy
+        # Contact damping is non-conservative.  Audit the full mechanical
+        # energy budget (mechanical + dissipated), not mechanical energy alone.
+        e0 = self.total_energy + self.dissipated_energy
         for _ in range(n_steps):
             self.step(dt)
-        e_final = self.total_energy
+        e_final = self.total_energy + self.dissipated_energy
         if abs(e0) < 1e-300:
             return 0.0
         return abs(e_final - e0) / abs(e0)

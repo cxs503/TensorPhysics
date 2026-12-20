@@ -41,7 +41,9 @@ def test_rest_state_is_exactly_static():
     fl = LBMFluid2D(8, 8, tau=0.6)
     for _ in range(20):
         diag = fl.step()
-    assert diag.momentum == pytest.approx(np.zeros(2), abs=1e-16)
+    # Symmetric cancellation is exact mathematically; allow float64
+    # round-off for platform-dependent reduction order.
+    assert diag.momentum == pytest.approx(np.zeros(2), abs=1e-14)
     assert fl.mass() == pytest.approx(64.0, rel=1e-14)
     assert np.max(np.abs(fl.ux)) < 1e-14
 

@@ -36,6 +36,13 @@ U0 = 1.0e-3
 
 
 @pytest.fixture(scope="module")
+def peer_libraries():
+    """Optional peer repositories are integration dependencies, not CI installs."""
+    pytest.importorskip("tensorlbm")
+    pytest.importorskip("tensordem")
+
+
+@pytest.fixture(scope="module")
 def units():
     return UnitMap(dx=DX, dt=DT_LBM, rho0=RHO0)
 
@@ -50,6 +57,7 @@ def schedule():
 
 @pytest.fixture(scope="module")
 def dem_config():
+    pytest.importorskip("tensordem")
     from tensordem.coupling_kernel import DEMKernelConfig
 
     return DEMKernelConfig(
@@ -68,6 +76,7 @@ def dem_config():
 
 
 # --------------------------------------------------------------- anti-drift
+@pytest.mark.usefixtures("peer_libraries")
 def test_frozen_pins_match_installed_libraries():
     """No version/signature/source drift against the frozen contract."""
     assert verify_pins() == []
@@ -81,6 +90,7 @@ def test_pin_records_the_api_surface_actually_used():
             assert name.startswith(key), f"{key}: {name} is outside the pinned package"
 
 
+@pytest.mark.usefixtures("peer_libraries")
 def test_pin_drift_is_reported_not_swallowed():
     """A tampered pin must produce a named, actionable drift message."""
     good = FROZEN_PINS["tensorlbm"]
@@ -159,6 +169,7 @@ def test_window_time_is_integer_indexed_not_accumulated(schedule):
 
 
 # -------------------------------------------------------------- fluid leg
+@pytest.mark.usefixtures("peer_libraries")
 def test_lbm_leg_momentum_kick_is_exact(units, schedule):
     fluid = TensorLBMLeg("lbm", schedule.clocks["lbm"], units, nx=8, ny=4, tau=TAU,
                          initial_velocity_si=(0.0, 0.0))
@@ -173,6 +184,7 @@ def test_lbm_leg_momentum_kick_is_exact(units, schedule):
     assert rel < 1e-6
 
 
+@pytest.mark.usefixtures("peer_libraries")
 def test_lbm_leg_preserves_momentum_without_exchange(units, schedule):
     fluid = TensorLBMLeg("lbm", schedule.clocks["lbm"], units, nx=8, ny=4, tau=TAU,
                          initial_velocity_si=(U0, 0.0))
@@ -184,6 +196,7 @@ def test_lbm_leg_preserves_momentum_without_exchange(units, schedule):
     assert fluid.time == pytest.approx(20 * DT_LBM, rel=0, abs=1e-18)
 
 
+@pytest.mark.usefixtures("peer_libraries")
 def test_lbm_leg_rejects_bad_inputs(units, schedule):
     with pytest.raises(ContractError):
         TensorLBMLeg("lbm", schedule.clocks["lbm"], units, nx=1, ny=4)
@@ -216,6 +229,7 @@ def test_dem_leg_matches_stokes_relaxation(dem_config, schedule):
 
 
 # ------------------------------------------------------------- coupled run
+@pytest.mark.usefixtures("peer_libraries")
 def test_coupled_run_closes_the_ledger_on_heterogeneous_clocks(units, dem_config, schedule):
     fluid = TensorLBMLeg("lbm", schedule.clocks["lbm"], units, nx=16, ny=8, tau=TAU,
                          initial_velocity_si=(U0, 0.0))
@@ -242,6 +256,7 @@ def test_coupled_run_closes_the_ledger_on_heterogeneous_clocks(units, dem_config
     assert out["tiling_violations"] == []
 
 
+@pytest.mark.usefixtures("peer_libraries")
 def test_coupled_run_is_reproducible(units, dem_config, schedule):
     def once():
         fluid = TensorLBMLeg("lbm", schedule.clocks["lbm"], units, nx=8, ny=4, tau=TAU,

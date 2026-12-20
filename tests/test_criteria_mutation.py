@@ -27,7 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "audit" / "criteria_mutation.py"
-EXTERNAL = ROOT / "artifacts" / "criteria_mutation" / "paper_trace_audit.json"
+EXTERNAL = ROOT / "tests" / "fixtures" / "criteria_mutation" / "paper_trace_audit.json"
 
 
 def _load_tool():

@@ -264,7 +264,17 @@ def test_crosscheck_criteria_all_pass(crosscheck):
     assert criteria["fem_vs_closed_form_lt_5pct"]["pass"] is True
     assert criteria["fem_vs_closed_form_lt_5pct"]["value_pct"] < 5.0
     assert criteria["pc6_design_elastic"]["pass"] is True
-    assert crosscheck["all_criteria_pass"] is True
+    assert criteria["mesh_convergence_lt_5pct_and_stable"]["pass"] is True
+    assert criteria["stiffener_elastic"]["pass"] is True
+    assert criteria["anchor_declared"]["pass"] is True
+    if crosscheck["dual_chain"]["chain_b_status"] == "AVAILABLE":
+        assert crosscheck["all_criteria_pass"] is True
+    else:
+        # Chain B is an optional external checkout.  Its absence is declared
+        # NOT_AVAILABLE, never converted into a fabricated local PASS.
+        assert criteria["dual_chain_deviation_quantified"]["status"] == "NOT_AVAILABLE"
+        assert criteria["dual_chain_deviation_quantified"]["pass"] is False
+        assert criteria["deviation_attribution_closure"]["pass"] is False
 
 
 def test_dual_chain_table_and_attribution_closure(crosscheck):

@@ -15,6 +15,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 from scipy.fft import idct
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "benchmarks",
@@ -28,11 +29,23 @@ from run_benchmark import (
     add_measurement_noise,
     bandlimited_l1_debias,
     l2_rel_error,
+    make_figure,
     N, K, B, SIGMA,
 )
 
 BENCH_DIR = os.path.join(os.path.dirname(__file__), "..", "benchmarks",
                          "verified", "ice_compressed_sensing")
+
+
+@pytest.fixture(scope="module")
+def comparison_result():
+    json_path = os.path.join(BENCH_DIR, "comparison.json")
+    figure_path = os.path.join(BENCH_DIR, "reconstruction_error_curve.png")
+    with open(json_path) as f:
+        result = json.load(f)
+    if not os.path.exists(figure_path):
+        make_figure(result, figure_path)
+    return result, figure_path
 
 
 def test_dct_basis_orthonormal():
@@ -65,12 +78,9 @@ def test_bandlimited_reconstruction_meets_10pct_at_M20():
     assert err < 0.10, f"reconstruction error {err:.4f} >= 10%"
 
 
-def test_comparison_json_criteria_pass():
+def test_comparison_json_criteria_pass(comparison_result):
     """All criterion numbers are read from comparison.json (no hand-copy)."""
-    path = os.path.join(BENCH_DIR, "comparison.json")
-    assert os.path.exists(path), "comparison.json missing"
-    with open(path) as f:
-        result = json.load(f)
+    result, _ = comparison_result
     crit = result["criteria"]
     assert crit["a_recon_error_lt_10pct_at_M20"]["pass"] is True
     assert crit["a_recon_error_lt_10pct_at_M20"]["value_median"] < 0.10
@@ -83,7 +93,7 @@ def test_comparison_json_criteria_pass():
     assert crit["d_full_baseline_compression_tradeoff"]["compression_ratio"] == 64 / 20
 
 
-def test_figure_exists():
-    path = os.path.join(BENCH_DIR, "reconstruction_error_curve.png")
+def test_figure_exists(comparison_result):
+    _, path = comparison_result
     assert os.path.exists(path), "reconstruction_error_curve.png missing"
     assert os.path.getsize(path) > 10_000

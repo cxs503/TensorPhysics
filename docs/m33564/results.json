@@ -1,0 +1,36 @@
+{
+  "mission_id": 33564,
+  "repository": "TensorPhysics",
+  "base_commit": "14ad52d3a227121d4652ab6420b7e4676a712d51",
+  "branch": "agent/m33564",
+  "status": "HONEST-FAIL",
+  "acceptance_criterion": "tests workflow green on Python 3.10, 3.11, 3.12",
+  "full_clean_x86_64_run": {
+    "job": "cj14200",
+    "result": "4 failed, 7679 passed, 72 skipped",
+    "environment": "clean Git bundle plus editable install"
+  },
+  "remaining_failures": [
+    "tests/test_underwater_acoustic_tl.py::TestPekerisTL::test_pekeris_tl_monotonic_in_range",
+    "tests/test_underwater_acoustic_tl.py::TestCrossValidation::test_ray_normal_mode_consistency[500.0]",
+    "tests/test_underwater_acoustic_tl.py::TestCrossValidation::test_ray_normal_mode_consistency[1000.0]"
+  ],
+  "repaired_after_full_run": [
+    "tests/test_sir_phase3_contract.py::TestBaselineTriples::test_every_triple_recomputes"
+  ],
+  "focused_checks": [
+    {"name": "record/report", "result": "38 passed"},
+    {"name": "schema", "result": "55 passed"},
+    {"name": "clean artifact generation", "result": "33 + 33 passed"},
+    {"name": "frozen fixtures", "result": "56 passed, 2 skipped"},
+    {"name": "optional peer contracts", "result": "9 passed, 9 skipped"},
+    {"name": "hull ice-belt single-thread", "result": "43 passed, 2 skipped"},
+    {"name": "late x86_64 regressions", "job": "cj14177", "result": "75 passed, 1 skipped"},
+    {"name": "SIR contract", "result": "26 passed, 1 skipped"}
+  ],
+  "notes": [
+    "An attempted underwater-acoustic TL sign correction was reverted because cross-validation remained unresolved.",
+    "artifacts/ and runs/ remain ignored and are not committed.",
+    "No scientific reference value or campaign acceptance threshold was changed."
+  ]
+}

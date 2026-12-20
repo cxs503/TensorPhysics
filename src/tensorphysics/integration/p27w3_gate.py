@@ -92,7 +92,9 @@ def maturity_records(root: str | Path = ".") -> dict:
     """
     root = Path(root)
     out: dict[str, Any] = {"sources": [], "nodes": {}}
-    frozen_path = root / "artifacts" / "p27w3_contracts" / "maturity" / "maturity_records.json"
+    fixture_path = root / "tests" / "fixtures" / "p27w3_contracts" / "maturity" / "maturity_records.json"
+    artifact_path = root / "artifacts" / "p27w3_contracts" / "maturity" / "maturity_records.json"
+    frozen_path = fixture_path if fixture_path.exists() else artifact_path
     frozen = json.loads(frozen_path.read_text()) if frozen_path.exists() else {}
     out["sources"].append({"kind": "frozen_maturity_singles", "path": str(frozen_path),
                            "available": bool(frozen)})
@@ -158,7 +160,9 @@ def contract_test_inventory(root: Path) -> dict:
 def run_gate(root: str | Path = ".", *, run_dag_audit: bool = True,
              run_mc: bool = True, n_mc_samples: int = 1 << 15) -> dict:
     root = Path(root)
-    gold = root / "artifacts" / "p27w3_contracts" / "peer_goldens"
+    fixture_gold = root / "tests" / "fixtures" / "p27w3_contracts" / "peer_goldens"
+    artifact_gold = root / "artifacts" / "p27w3_contracts" / "peer_goldens"
+    gold = fixture_gold if fixture_gold.exists() else artifact_gold
 
     # ---------------- C2: RAO transfer -------------------------------------
     rao_gold = json.loads((gold / "rao_wigley_v1.json").read_text())
