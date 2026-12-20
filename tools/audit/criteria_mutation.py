@@ -1238,8 +1238,9 @@ def record_external(baseline_path: str | Path, hardened_path: str | Path, *,
 # ---------------------------------------------------------------------------
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="criteria falsifiability ledger audit")
-    ap.add_argument("--external", default=str(ARTIFACT_DIR / "paper_trace_audit.json"),
-                    help="recorded external audit (per-mutant records)")
+    ap.add_argument("--external",
+                    default=str(ROOT / "tests" / "fixtures" / "criteria_mutation" / "paper_trace_audit.json"),
+                    help="recorded external audit (per-mutant records; defaults to the tracked historical record)")
     ap.add_argument("--no-external", action="store_true")
     ap.add_argument("--no-negative-control", action="store_true")
     ap.add_argument("--gates", default="", help="comma separated subset of code gates")
