@@ -1,0 +1,28 @@
+{
+  "mission_id": 33711,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "central_deflection_coefficient": 0.00126,
+    "central_deflection_w_max": 8.34902912621359e-05
+  },
+  "got": {
+    "central_deflection_w_max": 8.366208730782238e-05
+  },
+  "rel_error": {
+    "central_deflection_w_max": 0.002057676923740579
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "central_deflection_w_max"
+  },
+  "repro_cmd": "python benchmarks/TP-PANEL-CLAMPED-VK/run.py --a 1.0 --b 1.0 --t 0.02 --q 10000 --bc clamped --n-x 21 --n-y 21",
+  "artifacts": [
+    "benchmarks/TP-PANEL-CLAMPED-VK/case.json",
+    "benchmarks/TP-PANEL-CLAMPED-VK/run.py",
+    "benchmarks/TP-PANEL-CLAMPED-VK/verdict.json",
+    "artifacts/TP-PANEL-CLAMPED-VK/results.json",
+    "artifacts/TP-PANEL-CLAMPED-VK/clamped_panel_field.png"
+  ],
+  "notes": "rel_error=0.002058 vs tolerance=0.0100; D=150915.75 N m; elastic limit sigma_vm_max=4.020e+06 Pa (eps_pl=0); mesh 41x41 -> 8.366209e-05 m (rel 0.2058%), w_modes=5 -> 8.393089e-05 m (rel 0.5277%); linearity w(q/10)/w(q)=0.100001 (ideal 0.1)."
+}

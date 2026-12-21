@@ -1,0 +1,38 @@
+{
+  "mission_id": 33714,
+  "round": 1,
+  "benchmark_code": "TP-PANEL-CLAMPED-VK",
+  "verdict": "PASS",
+  "rerun_got": {
+    "central_deflection_w_max": 8.366208730782238e-05,
+    "unit": "m",
+    "repro_cmd": "python benchmarks/TP-PANEL-CLAMPED-VK/run.py --a 1.0 --b 1.0 --t 0.02 --q 10000 --bc clamped --n-x 21 --n-y 21",
+    "matches_previous_verdict": true
+  },
+  "rel_error": {
+    "central_deflection_w_max": 0.002057676923740579,
+    "tolerance": 0.01,
+    "pass": true
+  },
+  "ref_check": "Reference alpha=0.00126 (w_max=alpha*q*a^4/D) independently confirmed by a method fully independent of the Ritz solver under review: a 9-point biharmonic finite-difference solution of D*nabla^4 w = q with fully-clamped edges (even/mirror ghost nodes for dw/dn=0). FDM alpha converges 0.0012715 (N=41) -> 0.0012670 (N=81) -> 0.0012657 (N=161), i.e. ~0.001265, within 0.45% of the 3-sig-fig reference 0.00126 (consistent with the reference being rounded). Arithmetic re-verified: D=E*t^3/(12(1-nu^2))=150915.75091575095 N m; w_ref=0.00126*1e4*1/150915.75=8.34902912621359e-05 m, matching case.json exactly. Source: Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells, Table 35 (standard clamped-square-plate uniform-load coefficient).",
+  "tamper_check": "Clean. The m33711 commit (b9615743) only ADDED 4 files (case.json, run.py, verdict.json, publish_m33711_report.py); it did NOT modify the solver (src/tensorphysics/grounding_damage/panel.py, material.py) or any existing test. case.json ref (0.00126, 8.34902912621359e-05) and tolerance (rel_tol 0.01) exactly match the task spec. run.py computes got from the solver (sol['w_center']) and reads ref from case.json; no hardcoded got, no loosened tolerance, no ref edit. Solver is a real 808-line Ritz/Newton implementation (clamped-beam-eigenfunction basis, finite-difference Jacobian), not a mock; no hardcoded deflection values in src/.",
+  "evidence": [
+    "benchmarks/TP-PANEL-CLAMPED-VK/case.json",
+    "benchmarks/TP-PANEL-CLAMPED-VK/run.py",
+    "benchmarks/TP-PANEL-CLAMPED-VK/verdict.json",
+    "benchmarks/TP-PANEL-CLAMPED-VK/audit_independent_ref.py",
+    "artifacts/TP-PANEL-CLAMPED-VK/results.json",
+    "artifacts/TP-PANEL-CLAMPED-VK/clamped_panel_field.png"
+  ],
+  "independent_fdm": {
+    "method": "9-point biharmonic FDM, clamped (even/mirror) BC, scipy.sparse spsolve",
+    "alpha_N41": 0.0012715,
+    "alpha_N81": 0.0012670,
+    "alpha_N161": 0.0012657,
+    "alpha_ref": 0.00126,
+    "spread_fdm_vs_ref": 0.004553,
+    "note": "FDM is an independent numerical method; agreement within 0.45% confirms the reference and the solver."
+  },
+  "solver_alpha_implied": 0.0012626,
+  "notes": "Rerun reproduces the previous verdict exactly (got=8.36620873e-05 m, rel_error=0.002058 < tol 0.01). Independent FDM and the Ritz solver agree within 0.25% (0.0012657 vs 0.0012626). Elastic small-load limit confirmed (eps_pl=0, sigma_vm_max=4.02e6 Pa). Linearity w(q/10)/w(q)=0.100001 (ideal 0.1). Convergence: mesh 41x41 rel 0.2058%, w_modes=5 rel 0.5277%."
+}
