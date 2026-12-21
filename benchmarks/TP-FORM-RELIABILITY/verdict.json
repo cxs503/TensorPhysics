@@ -1,0 +1,30 @@
+{
+  "mission_id": 33698,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "beta_linear_normal": 4.0,
+    "pf_linear_normal": 3.1671241833119965e-05,
+    "beta_exponential_normal": 2.0
+  },
+  "got": {
+    "beta_linear_normal": 3.9999999999999996,
+    "pf_linear_normal": 3.1671241833120046e-05,
+    "beta_exponential_normal": 2.0
+  },
+  "rel_error": {
+    "beta_linear_normal": 1.1102230246251565e-16,
+    "pf_linear_normal": 2.5674763043670144e-15,
+    "beta_exponential_normal": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "reliability_index_beta"
+  },
+  "repro_cmd": "python benchmarks/TP-FORM-RELIABILITY/run.py --mu-R 400.0 --sig-R 40.0 --mu-S 200.0 --sig-S 30.0 --max-iter 200",
+  "artifacts": [
+    "results.json",
+    "verdict.json"
+  ],
+  "notes": "FORM = radial Hasofer-Lind/Rackwitz-Fiessler in Nataf u-space (tensorphysics.structural, reused as-is; no solver changes). Reference audit (stdlib-only re-derivation) agrees with the design ref list to <1e-9 relative."
+}
