@@ -1,0 +1,29 @@
+{
+  "code": "TP-HULL-ADDED-2D",
+  "title": "2-D potential-flow added mass of a submerged circular section: section BEM panel solver vs exact rho*pi*a^2",
+  "physics": "Two-dimensional heave added mass per unit length of a deeply submerged circular cylinder (radius a=0.5 m) in ideal incompressible water, computed by the 2-D boundary-element panel solver of the wet hull-girder modal chain; must reproduce Lamb's exact result rho*pi*a^2.",
+  "params": {
+    "mode": "heave",
+    "n_panels": 120,
+    "radius_m": 0.5,
+    "rho_kg_m3": 1025.0,
+    "centre_z_m": -10.0,
+    "free_surface": false
+  },
+  "ref": [
+    {
+      "unit": "kg/m",
+      "value": 805.0331174823845,
+      "source": "Lamb, H. (1932) Hydrodynamics 6th ed., Cambridge University Press, section 71 (kinetic energy of the fluid around a translating circular cylinder gives added mass = displaced fluid mass per unit length rho*pi*a^2)",
+      "locator": "closed form 1025 * pi * 0.5^2 kg/m (module hull_hydroelastic.sections heave_added_mass)",
+      "quantity": "heave_added_mass_per_length"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "heave_added_mass_per_length"
+  },
+  "suggested_command": "python benchmarks/TP-HULL-ADDED-2D/run.py --radius 0.5 --depth -10 --rho 1025 --n-panels 120",
+  "compute_estimate": "~1 min CPU",
+  "solver": "tensorphysics.hull_hydroelastic.sections (constant-strength source panel BEM on the wetted contour, exact panel integrals, unbounded fluid when free_surface=false)"
+}

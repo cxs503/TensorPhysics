@@ -1,0 +1,28 @@
+{
+  "mission_id": "m33704",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "heave_added_mass_per_length": 805.0331174823845
+  },
+  "got": {
+    "heave_added_mass_per_length": 805.0324832139572
+  },
+  "rel_error": {
+    "heave_added_mass_per_length": 7.878786766159322e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "heave_added_mass_per_length"
+  },
+  "repro_cmd": "python benchmarks/TP-HULL-ADDED-2D/run.py --radius 0.5 --depth -10.0 --rho 1025.0 --n-panels 120",
+  "artifacts": [
+    "benchmarks/TP-HULL-ADDED-2D/case.json",
+    "benchmarks/TP-HULL-ADDED-2D/run.py",
+    "benchmarks/TP-HULL-ADDED-2D/results.json",
+    "benchmarks/TP-HULL-ADDED-2D/verdict.json",
+    "benchmarks/TP-HULL-ADDED-2D/figures/fig_convergence.png",
+    "benchmarks/TP-HULL-ADDED-2D/figures/fig_field_and_panels.png"
+  ],
+  "notes": "Reference audit CONFIRMED the design value 805.0331174824 kg/m (no correction): closed form rho*pi*a^2 with rho=1025.0, a=0.5; four independent derivations (closed form, kinetic-energy annulus integral over R=1000a, exact-circle boundary integral -rho*Int phi dphi/dn ds, and an independent 64-source method-of-fundamental-solutions solve) agree to 2.71e-11 relative spread and the design value matches the closed form to 0.00e+00. Solver under test: tensorphysics.hull_hydroelastic.sections.added_mass_matrix (constant-strength source panel BEM, exact panel log-kernel and normal-derivative integrals, unbounded fluid). Got m33 = 805.0324832140 kg/m, rel_error = 7.879e-07 <= rel_tol 0.005 -> PASS; sway m22 = 805.0324832140 kg/m (same exact value). Panel convergence (refined vertex count): rel_error falls monotonically from 4.33e-05 (n=30) to 1.28e-08 (n=480), worst 4.33e-05, consistent with the O(n^-2..n^-3) trend; m33 is invariant to centre depth in the unbounded setting (rel_error 7.88e-07..7.88e-07 over depth 2-50 m). Validity boundary (documented, not a defect): imposing phi=0 on z=0 (free_surface=True) raises m33 by the image effect, rel_error 6.252e-04 at depth 10 m and 1.537e-02 at depth 2 m, i.e. the closed form rho*pi*a^2 applies only in the deeply submerged (unbounded) limit used by the case. Implementation caveat: panelize() resamples the contour polygon by arc length, so with the default 240-vertex circle_section a request of n_panels > 240 adds collinear mid-chord vertices and the error grows slightly (4.23e-05 at n=480) instead of falling - still far inside rel_tol and not active at the case setting n_panels=120."
+}

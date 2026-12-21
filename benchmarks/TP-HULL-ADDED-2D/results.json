@@ -1,0 +1,151 @@
+{
+  "case": "TP-HULL-ADDED-2D",
+  "mission_id": "m33704",
+  "round": 1,
+  "verdict": "PASS",
+  "params": {
+    "mode": "heave",
+    "n_panels": 120,
+    "radius_m": 0.5,
+    "rho_kg_m3": 1025.0,
+    "centre_z_m": -10.0,
+    "free_surface": false
+  },
+  "ref": {
+    "heave_added_mass_per_length": 805.0331174823845
+  },
+  "got": {
+    "heave_added_mass_per_length": 805.0324832139572,
+    "sway_added_mass_per_length_kg_per_m": 805.0324832139572
+  },
+  "rel_error": {
+    "heave_added_mass_per_length": 7.878786766159322e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "heave_added_mass_per_length"
+  },
+  "reference_audit": {
+    "design_value": 805.0331174823845,
+    "ways": {
+      "closed_form_rho_pi_a2": 805.0331174823845,
+      "kinetic_energy_annulus_integral": 805.0331174605961,
+      "exact_circle_boundary_integral": 805.0331174823845,
+      "independent_mfs_solve": 805.0331174823837
+    },
+    "max_rel_spread_vs_closed_form": 2.7065109931331393e-11,
+    "design_vs_closed_form_rel": 0.0,
+    "confirmed": true
+  },
+  "panel_convergence_refined": [
+    {
+      "n_panels": 30,
+      "m33_kg_per_m": 804.9982338862322,
+      "rel_error": 4.3331877154701055e-05,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 60,
+      "m33_kg_per_m": 805.0282929334799,
+      "rel_error": 5.992981903256308e-06,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 120,
+      "m33_kg_per_m": 805.0324832139572,
+      "rel_error": 7.878786766159322e-07,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 240,
+      "m33_kg_per_m": 805.0330361752118,
+      "rel_error": 1.0099854389100636e-07,
+      "vertex_count": 480
+    },
+    {
+      "n_panels": 480,
+      "m33_kg_per_m": 805.0331071901253,
+      "rel_error": 1.2784889141526863e-08,
+      "vertex_count": 960
+    }
+  ],
+  "panel_convergence_default_section": [
+    {
+      "n_panels": 30,
+      "m33_kg_per_m": 804.9982338862322,
+      "rel_error": 4.3331877154701055e-05,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 60,
+      "m33_kg_per_m": 805.0282929334799,
+      "rel_error": 5.992981903256308e-06,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 120,
+      "m33_kg_per_m": 805.0324832139572,
+      "rel_error": 7.878786766159322e-07,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 240,
+      "m33_kg_per_m": 805.0330361752121,
+      "rel_error": 1.0099854346734613e-07,
+      "vertex_count": 240
+    },
+    {
+      "n_panels": 480,
+      "m33_kg_per_m": 804.9990286960409,
+      "rel_error": 4.234457639476109e-05,
+      "vertex_count": 240
+    }
+  ],
+  "depth_sensitivity": [
+    {
+      "centre_z_m": -2.0,
+      "m33_unbounded_kg_per_m": 805.0324832139571,
+      "rel_error_unbounded": 7.878786767571522e-07,
+      "m33_with_free_surface_kg_per_m": 792.6576769032408,
+      "rel_error_with_free_surface": 0.015372585686717944,
+      "free_surface_image_factor_2d_over_2d_gt": 1.0158730158730158
+    },
+    {
+      "centre_z_m": -3.0,
+      "m33_unbounded_kg_per_m": 805.0324832139574,
+      "rel_error_unbounded": 7.878786763334921e-07,
+      "m33_with_free_surface_kg_per_m": 799.4829696798041,
+      "rel_error_with_free_surface": 0.006894309913531958,
+      "free_surface_image_factor_2d_over_2d_gt": 1.0069930069930069
+    },
+    {
+      "centre_z_m": -5.0,
+      "m33_unbounded_kg_per_m": 805.0324832139574,
+      "rel_error_unbounded": 7.878786763334921e-07,
+      "m33_with_free_surface_kg_per_m": 803.025633244987,
+      "rel_error_with_free_surface": 0.002493666650231129,
+      "free_surface_image_factor_2d_over_2d_gt": 1.0025062656641603
+    },
+    {
+      "centre_z_m": -10.0,
+      "m33_unbounded_kg_per_m": 805.0324832139572,
+      "rel_error_unbounded": 7.878786766159322e-07,
+      "m33_with_free_surface_kg_per_m": 804.5298248101782,
+      "rel_error_with_free_surface": 0.000625182568613128,
+      "free_surface_image_factor_2d_over_2d_gt": 1.0006253908692933
+    },
+    {
+      "centre_z_m": -50.0,
+      "m33_unbounded_kg_per_m": 805.0324832139579,
+      "rel_error_unbounded": 7.878786757686117e-07,
+      "m33_with_free_surface_kg_per_m": 805.0123648000109,
+      "rel_error_with_free_surface": 2.5778669129093028e-05,
+      "free_surface_image_factor_2d_over_2d_gt": 1.0000250006250158
+    }
+  ],
+  "figures": [
+    "figures/fig_convergence.png",
+    "figures/fig_field_and_panels.png"
+  ],
+  "elapsed_s": 3.722
+}
