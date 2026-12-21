@@ -1,0 +1,45 @@
+{
+  "code": "TP-SLAB-CONV-SERIES",
+  "title": "1-D transient conduction in a finite slab with convective (Robin) boundary: FEM theta-method vs exact eigenfunction series",
+  "physics": "Transient heat conduction in a 0.1 m plane wall initially at 20 degC, one face suddenly exposed to convection (h=500 W/(m^2 K), T_inf=0 degC) and the other face insulated; dimensionless temperatures at Fo=alpha*t/L^2=0.2 (Bi=h*L/k=1.0) must match the classical plane-wall convection eigenfunction series.",
+  "params": {
+    "Bi": 1.0,
+    "Fo": 0.2,
+    "L_m": 0.1,
+    "T0_C": 20.0,
+    "theta": 1.0,
+    "k_W_mK": 50.0,
+    "T_inf_C": 0.0,
+    "bc_left": "convection h=500 T_inf=0",
+    "c_J_kgK": 500.0,
+    "h_W_m2K": 500.0,
+    "n_nodes": 41,
+    "n_steps": 200,
+    "t_end_s": 156.0,
+    "bc_right": "insulated flux=0",
+    "rho_kg_m3": 7800.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.9506417785054655,
+      "source": "Carslaw, H.S. & Jaeger, J.C. (1959) Conduction of Heat in Solids 2nd ed. section 3.4 (plane wall with convection eigenfunction series); Incropera, F.P. & DeWitt, D.P. Fundamentals of Heat and Mass Transfer section 5.4",
+      "locator": "exact series theta(X,Fo)=sum_n 4 sin(zeta_n)/(2 zeta_n + sin 2 zeta_n) exp(-zeta_n^2 Fo) cos(zeta_n X) with zeta_n tan(zeta_n)=Bi=1.0, evaluated at X=0 (insulated face), Fo=0.2 (400 roots; independently recomputed)",
+      "quantity": "theta_insulated_face"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.6433907844774378,
+      "source": "Carslaw & Jaeger (1959) section 3.4; Incropera & DeWitt section 5.4",
+      "locator": "same exact eigenfunction series evaluated at X=1 (convection face), Bi=1.0, Fo=0.2",
+      "quantity": "theta_convection_face"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "dimensionless_temperature_theta"
+  },
+  "suggested_command": "python benchmarks/TP-SLAB-CONV-SERIES/run.py --L 0.1 --k 50 --rho 7800 --c 500 --h 500 --T0 20 --Tinf 0 --Bi 1.0 --Fo 0.2 --nodes 41 --steps 200",
+  "compute_estimate": "~1 min CPU",
+  "solver": "tensorphysics.thermo_mechanical.heat.heat1d_transient (linear 1-D FEM, consistent capacitance, theta time integration, theta=1.0 backward Euler)"
+}

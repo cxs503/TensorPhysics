@@ -1,0 +1,39 @@
+{
+  "mission_id": 33695,
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "theta_insulated_face": {
+      "unit": "dimensionless",
+      "value": 0.9505404946211661,
+      "x_m": 0.0,
+      "X": 0.0
+    },
+    "theta_convection_face": {
+      "unit": "dimensionless",
+      "value": 0.643628077016116,
+      "x_m": 0.1,
+      "X": 1.0
+    }
+  },
+  "rel_error": {
+    "theta_insulated_face": 0.00010654263949839307,
+    "theta_convection_face": 0.00036881556964006297
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "dimensionless_temperature_theta"
+  },
+  "ref_check": "PASS: design ref theta_ins=0.956417785054655e-1 (0.9506417785054655), theta_conv=0.6433907844774378 independently recomputed with a FRESH Newton-Raphson eigenfunction-series implementation (analytic derivative of z*tan(z)-Bi, 400/1000/2000 roots) -> 0.9506417785054656 / 0.6433907844774378, match to ~1e-16 (n400 vs n2000 identical => series fully converged). Series also satisfies initial condition theta~1 at Fo=0. Source Carslaw & Jaeger (1959) sec 3.4 / Incropera & DeWitt sec 5.4 is the standard plane-wall convection eigenfunction series; corroborated in-repo by TP-HEAT1D-ERFC (m29983) and TP-ICE-HEAT-2D which both cite Carslaw & Jaeger for the same heat-conduction domain.",
+  "tamper_check": "PASS: commit 4d65af4c (m33692) is a pure ADD of 7 new files (case.json, run.py, results.json, verdict.json, fig_profile.png, fig_history.png, publish_m33692_report.py) relative to parent 6cb0026e; no existing file modified, no ref-value edit, no tolerance loosening, no solver change. got is NOT hardcoded: repro_cmd rerun and an independent direct call to tensorphysics.thermo_mechanical.heat.heart1d_transient both reproduce the committed got values bit-for-bit (0.9505404946211661 / 0.643628077016116); ref values in results.json are computed by run.py's own exact_theta (matches design to ~1e-16), not hardcoded.",
+  "evidence": [
+    "benchmarks/TP-SLAB-CONV-SERIES/audit_independent.py (fresh Newton-Raphson eigen-series + independent FEM rerun)",
+    "benchmarks/TP-SLAB-CONV-SERIES/audit_independent.json (machine output: ref match ~1e-16, got match bit-for-bit, rel_err 0.0107%/0.0369%)",
+    "repro_cmd rerun stdout: verdict PASS, got 0.9505404946211661 / 0.643628077016116, wall_s 0.33s",
+    "git show 4d65af4c --stat: 7 files added, 0 modified",
+    "src/tensorphysics/thermo_mechanical/heat.py heat1d_transient: real linear-1D FEM (consistent capacitance, theta=1.0 backward Euler, Robin BC) — Robin BC math verified by hand",
+    "series@Fo=0 = 0.999999 (initial condition) for X in {0,0.25,0.5,0.75,1.0}"
+  ],
+  "notes": "Non-blocking observation (already documented in m33692 verdict.json): case.json bc_left/bc_right labels are swapped relative to the run.py coordinate convention (case.json: bc_left=convection, bc_right=insulated; run.py: x=0 insulated, x=L convection). Physical setup is symmetric under x->L-x so this is a pure coordinate labelling and does not affect the physics or the reported face temperatures. Solver verified REAL (not MOCK/STUB): linear 1-D FEM with consistent capacitance and theta time integration, Robin BC implemented correctly.",
+  "independent_limitations": "Reference values verified against the analytic eigenfunction series (the same class of solution cited by the source); no external tabulated book value was available in-repo beyond the Carslaw & Jaeger citation shared by sibling benchmarks. The series is the canonical closed-form solution for this problem, and the 400-root convergence (n400==n2000 to 1e-16) plus initial-condition consistency make the reference self-validating."
+}

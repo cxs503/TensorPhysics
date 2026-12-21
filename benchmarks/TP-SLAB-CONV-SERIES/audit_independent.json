@@ -1,0 +1,61 @@
+{
+  "mission_id": 33695,
+  "independent_ref": {
+    "n400": {
+      "theta_ins": 0.9506417785054656,
+      "theta_conv": 0.6433907844774378,
+      "n_roots_found": 400
+    },
+    "n1000": {
+      "theta_ins": 0.9506417785054656,
+      "theta_conv": 0.6433907844774378,
+      "n_roots_found": 1000
+    },
+    "n2000": {
+      "theta_ins": 0.9506417785054656,
+      "theta_conv": 0.6433907844774378,
+      "n_roots_found": 2000
+    }
+  },
+  "design_ref": {
+    "theta_insulated_face": 0.9506417785054655,
+    "theta_convection_face": 0.6433907844774378
+  },
+  "ref_match_design": {
+    "n400_ins": 1.1102230246251565e-16,
+    "n400_conv": 0.0,
+    "n2000_ins": 1.1102230246251565e-16,
+    "n2000_conv": 0.0
+  },
+  "series_convergence": {
+    "ins_n400_to_n2000": 0.0,
+    "conv_n400_to_n2000": 0.0
+  },
+  "fem_got": {
+    "theta_ins": 0.9505404946211661,
+    "theta_conv": 0.643628077016116
+  },
+  "committed_got": {
+    "theta_ins": 0.9505404946211661,
+    "theta_conv": 0.643628077016116
+  },
+  "got_match_committed": {
+    "ins": 0.0,
+    "conv": 0.0
+  },
+  "rel_error_vs_design": {
+    "theta_ins": 0.00010654263949839307,
+    "theta_conv": 0.00036881556964006297
+  },
+  "tolerance": {
+    "rel_tol": 0.005
+  },
+  "verdict": "PASS",
+  "physics_sanity": {
+    "alpha_m2s": 1.282051282051282e-05,
+    "t_end_s": 156.00000000000006,
+    "Bi": 1.0,
+    "dt_s": 0.7800000000000002,
+    "dx_m": 0.0025
+  }
+}
