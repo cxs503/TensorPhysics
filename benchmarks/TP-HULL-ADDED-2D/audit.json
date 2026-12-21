@@ -1,0 +1,57 @@
+{
+  "mission_id": "m33709",
+  "benchmark_code": "TP-HULL-ADDED-2D",
+  "round": "R1 independent re-check of upstream mission m33704",
+  "verdict": "PASS",
+  "headline": "PASS -- independent re-run reproduces the committed got (805.0324832139572 kg/m, rel_error 7.879e-07 <= rel_tol 0.005); reference rho*pi*a^2 = 1025*pi*0.5^2 = 805.0331174823845 kg/m confirmed by two independent quadrature routes (spread 3e-12); no tampering found (m33704 commit adds only new benchmark artifacts, solver source and tests identical to main)",
+  "rerun_got": {
+    "quantity": "heave_added_mass_per_length",
+    "unit": "kg/m",
+    "value": 805.0324832139572,
+    "repro_cmd": "python benchmarks/TP-HULL-ADDED-2D/run.py --radius 0.5 --depth -10 --rho 1025 --n-panels 120",
+    "reproduced_bit_identically_to_committed_results_json": true,
+    "note": "independent re-run of the upstream repro_cmd reproduces the committed results.json/verdict.json field-for-field (got 805.0324832139572, rel_error 7.878786766159322e-07); only wall-clock fields differ"
+  },
+  "rel_error": {
+    "quantity": "heave_added_mass_per_length",
+    "got_vs_ref": 7.878786766159322e-07,
+    "tolerance_rel_tol": 0.005,
+    "within_tolerance": true,
+    "margin": "rel_error is 6347x below rel_tol"
+  },
+  "ref_check": {
+    "status": "PASS",
+    "design_value": 805.0331174823845,
+    "analytic_closed_form_rho_pi_a2": 805.0331174823845,
+    "independent_kinetic_energy_GL_quadrature": 805.0331174848089,
+    "independent_boundary_integral_GL_quadrature": 805.0331174821569,
+    "max_rel_spread_across_routes": 3.0116593325171316e-12,
+    "design_vs_analytic_rel": 0.0,
+    "source": "Lamb, H. (1932) Hydrodynamics 6th ed., Cambridge University Press, section 71: 2-D added mass of a translating circular cylinder = displaced fluid mass per unit length rho*pi*a^2. Canonical textbook result; also stated in the repo's own module docstring (src/tensorphysics/hull_hydroelastic/sections.py: 'the heave added mass of a deeply submerged circular cylinder must be rho pi a^2 per unit length') and asserted by tests/test_hull_hydroelastic.py::test_gate2_circle_added_mass_analytic. A sibling benchmark (TP-ICE-FLUID-ADDED-SPH) cites the same Lamb (1932) source for the 3-D sphere analogue, confirming the reference is the ecosystem's canonical textbook.",
+    "source_matches": true
+  },
+  "tamper_check": {
+    "status": "PASS",
+    "commit_under_review": "3593d1c7 (m33704)",
+    "files_changed_vs_parent": "7 files, ALL new additions (benchmarks/TP-HULL-ADDED-2D/{case,run,results,verdict}.json/.py + 2 figures + publish_m33704_report.py); NO modifications to any pre-existing file",
+    "solver_source_diff_vs_main": "src/tensorphysics/hull_hydroelastic/sections.py: 0 lines changed vs main",
+    "tests_diff_vs_main": "tests/test_hull_hydroelastic.py: 0 lines changed vs main",
+    "ref_value_unchanged": true,
+    "tolerance_unchanged": "rel_tol 0.005 as specified in case.json; not relaxed",
+    "got_not_hardcoded": "confirmed: got is computed by the real BEM solver (added_mass_matrix); independent probe shows m33 varies with n_panels (4.333e-05 @ n=30 -> 1.278e-08 @ n=480) and the same code path reproduces the ellipse analytic gates (m_heave=rho*pi*4, m_sway=rho*pi*1) with different geometry",
+    "no_test_fudging": "no test modified, no reference rewritten, no tolerance widened"
+  },
+  "evidence": [
+    "independent re-run of repro_cmd reproduces committed results.json bit-identically (got 805.0324832139572, rel_error 7.878786766159322e-07)",
+    "reference rho*pi*a^2 = 1025*pi*0.5^2 = 805.0331174823845 kg/m confirmed by analytic closed form + two independent Gauss-Legendre quadrature routes (kinetic-energy annulus integral and exact-circle boundary integral), max spread 3.01e-12",
+    "panel convergence (refined section) reproduced: rel_error falls monotonically 4.333e-05 (n=30) -> 5.993e-06 (n=60) -> 7.879e-07 (n=120) -> 1.010e-07 (n=240) -> 1.278e-08 (n=480), consistent with O(n^-2..n^-3)",
+    "non-hardcode probe: n_panels sensitivity (30/60/120/240/480) and ellipse analytic gates (m_heave=12958.49 vs rho*pi*4=12880.53 rel 0.006; m_sway=3183.38 vs rho*pi*1=3220.13 rel 0.011, both within the 5% gate) confirm the solver is a genuine boundary-element computation, not a hardcoded constant",
+    "git history: m33704 commit (3593d1c7) adds only new benchmark artifacts; solver source and tests are byte-identical to main (0-line diff); no ref/tolerance/test modification"
+  ],
+  "checks_not_run": [
+    "oss_solutions DB probe returned a psql placeholder-substitution error (tool defect, not benchmark-related); no oss_solutions rows for TensorPhysics hull/added/hydro were found via direct SQL",
+    "no independent literature fetch beyond the repo's own documentation and the sibling TP-ICE-FLUID-ADDED-SPH benchmark citing the same Lamb (1932) source"
+  ],
+  "disposition": "APPROVE",
+  "remediation": "none required; upstream m33704 PASS is confirmed. Optional (non-blocking): the documented panelize() resampling caveat at n_panels > 240 (error grows to 4.23e-05 at n=480 on the default 240-vertex section) is worth a future fix but is far inside rel_tol and not active at the case setting n_panels=120."
+}
