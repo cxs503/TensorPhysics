@@ -1,0 +1,41 @@
+{
+  "code": "TP-RAYLEIGH-PLESSET",
+  "title": "Rayleigh-Plesset bubble collapse and inertial growth: RK4 integration vs Rayleigh (1917) closed-form collapse time and growth velocity",
+  "physics": "Inertial cavitation of a spherical vapour bubble in water: collapse from rest of a 0.1 mm bubble under an overpressure of 10 kPa, and late-time inertial growth of a 1 micrometre bubble under a vapour-pressure excess of 20 kPa, must reproduce Rayleigh's (1917) closed-form collapse time and growth velocity.  The governing equation is the inertia-controlled Rayleigh-Plesset limit R d2R/dt2 + 3/2 (dR/dt)^2 = (p_v - p_inf)/rho_l (no viscosity, no surface tension, no permanent gas), integrated with classical RK4.",
+  "params": {
+    "p_v_Pa": 2339.0,
+    "mu_Pa_s": 0.0,
+    "r_stop_m": 2e-06,
+    "sigma_N_m": 0.0,
+    "dt_growth_s": 2e-08,
+    "r0_growth_m": 1e-06,
+    "rho_l_kg_m3": 998.2,
+    "dp_growth_Pa": 20000.0,
+    "dt_collapse_s": 1e-09,
+    "r0_collapse_m": 0.0001,
+    "dp_collapse_Pa": 10000.0,
+    "t_end_growth_s": 0.0004
+  },
+  "ref": [
+    {
+      "unit": "s",
+      "value": 2.8898677327789247e-05,
+      "source": "Rayleigh, Lord (1917) 'On the pressure developed in a liquid during the collapse of a spherical cavity', Philosophical Magazine 34(200):94-98 (t_c = 0.91468 R0 sqrt(rho/dp)); Brennen, C.E. (1995) Cavitation and Bubble Dynamics section 2.4",
+      "locator": "closed form 0.91468 * R0 * sqrt(rho_l / dp) with R0=1e-4 m, dp=1e4 Pa, rho_l=998.2 kg/m^3; independently re-evaluated via tensorphysics.domains.ice_cavitation_noise.cavitation.rayleigh_collapse_time(1e-4, 1e4, 998.2) = 2.8898677327789247e-05 s (machine exact)",
+      "quantity": "rayleigh_collapse_time"
+    },
+    {
+      "unit": "m/s",
+      "value": 3.6547744952641814,
+      "source": "Rayleigh (1917) inertial growth asymptote dR/dt = sqrt(2 dp / (3 rho_l)); Brennen (1995) section 2.4",
+      "locator": "closed form sqrt(2*dp/(3*rho_l)) with dp=2e4 Pa, rho_l=998.2 kg/m^3; fitted slope over t > 0.8 t_end; independently re-evaluated via tensorphysics.domains.ice_cavitation_noise.cavitation.rayleigh_growth_velocity(2e4, 998.2) = 3.6547744952641814 m/s (machine exact)",
+      "quantity": "rayleigh_growth_velocity"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "collapse_time_and_growth_velocity"
+  },
+  "suggested_command": "python benchmarks/TP-RAYLEIGH-PLESSET/run.py --r0-collapse 1e-4 --dp-collapse 1e4 --r0-growth 1e-6 --dp-growth 2e4 --dt 1e-9",
+  "compute_estimate": "~1 min CPU (two RK4 marches: 2.9e4 collapse steps at dt=1e-9, 2e4 growth steps at dt=2e-8)"
+}

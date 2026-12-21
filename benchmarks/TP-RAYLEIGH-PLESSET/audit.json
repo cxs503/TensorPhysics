@@ -1,0 +1,55 @@
+{
+  "mission_id": 33696,
+  "round": 1,
+  "code": "TP-RAYLEIGH-PLESSET",
+  "verdict": "PASS",
+  "reviewed_commit": "774a5a35a08b0104db14e7b47dbf85b8d150028e",
+  "reviewed_branch": "agent/m33693",
+  "rerun_cmd": "python benchmarks/TP-RAYLEIGH-PLESSET/run.py --r0-collapse 0.0001 --dp-collapse 10000 --r0-growth 1e-06 --dp-growth 20000 --dt 1e-09",
+  "rerun_got": {
+    "rayleigh_collapse_time": 2.8897999999986376e-05,
+    "rayleigh_growth_velocity": 3.6547744944525866
+  },
+  "ref": {
+    "rayleigh_collapse_time": 2.8898677327789247e-05,
+    "rayleigh_growth_velocity": 3.6547744952641814
+  },
+  "rel_error": {
+    "rayleigh_collapse_time": 2.3438020888911228e-05,
+    "rayleigh_growth_velocity": 2.2206425934730806e-10
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "collapse_time_and_growth_velocity"
+  },
+  "reproduced_previous_run": true,
+  "independent_reimplementation": {
+    "collapse_time": 2.8897999999986376e-05,
+    "growth_slope": 3.654774494455051,
+    "note": "standalone RK4 in /tmp/indep_rp.py with no repo imports reproduces rerun_got to full float precision (collapse) and 1e-12 relative (growth slope, OLS fit)"
+  },
+  "ref_check": "PASS. Both reference values verified by independent derivation, not by the in-repo helper alone: (1) collapse: exact integral of R R'' + 3/2 R'^2 = -dp/rho from rest gives t_c = R0 sqrt(rho/dp) * sqrt(3/2)/3 * B(5/6,1/2) = 0.9146813565 * R0 sqrt(rho/dp); the spec/ref value uses the published 4-decimal constant 0.91468 -> 2.8898677327789247e-05 s, which differs from the exact-constant value 2.8898720185523634e-05 s by 1.48e-6 relative (i.e. the 4-decimal rounding of Rayleigh 1917 / Brennen 1995 sec. 2.4), far below rel_tol 0.02. (2) growth: energy/inertial relation R'^2 = (2 dp/(3 rho)) (1 - (R0/R)^3) -> asymptote sqrt(2 dp/(3 rho)) = 3.6547744952641814 m/s with dp=2e4, rho=998.2; matches spec digits exactly. (3) in-repo docstring src/tensorphysics/domains/ice_cavitation_noise/cavitation.py states t_c = 0.91468 R0 sqrt(rho_l/dp) and RAYLEIGH_COLLAPSE_CONST = 0.91468, consistent with Rayleigh (1917) Phil. Mag. 34(200):94-98 and Brennen (1995) sec. 2.4. No reference value was altered relative to the task spec (case.json ref == spec ref, full precision).",
+  "tamper_check": "PASS. git diff origin/main...HEAD adds only 6 files (case.json, run.py, results.json, verdict.json, docs/m33693/TP-RAYLEIGH-PLESSET.md, publish_m33693_report.py); no src/ or tests/ file is modified, so the solver and test suite are untouched. case.json ref values and tolerance (rel_tol 0.02) are byte-identical to the task spec. run.py contains no hardcoded got values: it imports the solver bubble_radius_history from src/, integrates, fits the growth slope, then reads ref/tolerance from case.json and computes rel_error and verdict programmatically (verdict string not literal 'PASS'). Re-running the repro_cmd in the audit worktree reproduces results.json identically (every field except wall_seconds) and verdict.json identically except wall-time text; the previous run's numbers are therefore not stale or hand-copied.",
+  "findings": [
+    {
+      "severity": "non_blocking",
+      "text": "collapse metric is the first RK4 step at which R <= r_stop = 0.02 R0, so it is quantised to dt=1e-9 s (3.5e-5 relative) and biased low by the un-resolved final approach (exact residual 8.76e-10 s = 3.03e-5 relative). Observed rel_error 2.34e-5 is the net of these two O(1e-5) effects. Far below tol 0.02; no action needed, but the dt plateaus at 2.34e-5 for dt=2e-9 and 1e-9 confirm the error floor is r_stop/dt quantisation, not physics."
+    },
+    {
+      "severity": "note",
+      "text": "Trajectory shape check (audit): max |t_RK4 - t_exact_beta|/t_c over R > r_stop = 1.51e-6, confirming the whole collapse curve and not only the endpoint agrees with the exact Rayleigh solution."
+    }
+  ],
+  "checks_not_run": [
+    "External online literature lookup not possible in the sandbox; Rayleigh (1917)/Brennen (1995) were verified via the exact analytic integral derivation instead of fetching the paper text."
+  ],
+  "evidence": [
+    "repro run: python benchmarks/TP-RAYLEIGH-PLESSET/run.py --r0-collapse 0.0001 --dp-collapse 10000 --r0-growth 1e-06 --dp-growth 20000 --dt 1e-09 -> verdict PASS, rel_tc=2.3438020888911228e-05, rel_vg=2.2206425934730806e-10",
+    "independent RK4 (/tmp/indep_rp.py, no repo import): collapse 2.8897999999986376e-05, growth slope 3.654774494455051",
+    "exact constant sqrt(3/2)/3*B(5/6,1/2)=0.9146813565019619; exact t_c=2.8898720185523634e-05 s",
+    "results.json md5 before rerun 19078fb311ff1469715eda91f807d22b; after rerun identical except wall_seconds",
+    "git diff origin/main...HEAD --stat: 6 files added, 0 src/tests modifications",
+    "trajectory max |t_RK4 - t_exact|/t_c = 1.5064955564061102e-06",
+    "figures regenerated: artifacts/TP-RAYLEIGH-PLESSET/{collapse_Rt,growth_Rt,conv_collapse_dt,conv_growth_dt}.png"
+  ]
+}
