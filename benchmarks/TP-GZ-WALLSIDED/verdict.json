@@ -1,0 +1,54 @@
+{
+  "mission_id": 33703,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "metacentric_height_GM": {
+      "unit": "m",
+      "value": 3.5555555555555554,
+      "source": "classical wall-sided ship hydrostatics: KB = T/2, BM = B^2/(12T), GM = KB + BM - KG (Biran, A. (2003) Ship Hydrostatics and Stability, Butterworth-Heinemann)",
+      "locator": "closed form box barge B=20 m, T=6 m, KG=5 m"
+    },
+    "GZ_at_10_deg": {
+      "unit": "m",
+      "value": 0.6324127731988338,
+      "source": "wall-sided formula GZ = sin(phi) [GM + (BM/2) tan^2(phi)] (Biran 2003; Rawson & Tupper Basic Ship Theory)",
+      "locator": "phi=10 deg, GM=3.555556 m, BM=5.555556 m"
+    },
+    "GZ_at_20_deg": {
+      "unit": "m",
+      "value": 1.341929648000362,
+      "source": "wall-sided formula (Biran 2003; Rawson & Tupper)",
+      "locator": "phi=20 deg, GM=3.555556 m, BM=5.555556 m"
+    },
+    "GZ_at_30_deg": {
+      "unit": "m",
+      "value": 2.24074074074074,
+      "source": "wall-sided formula (Biran 2003; Rawson & Tupper)",
+      "locator": "phi=30 deg (deck-edge immersion at 30.96 deg, so inside wall-sided validity), GM=3.555556 m, BM=5.555556 m"
+    }
+  },
+  "got": {
+    "metacentric_height_GM": 3.5555555555555536,
+    "GZ_at_10_deg": 0.6324127731988348,
+    "GZ_at_20_deg": 1.3419296480003617,
+    "GZ_at_30_deg": 2.2407407407407445
+  },
+  "rel_error": {
+    "metacentric_height_GM": 4.996003610813204e-16,
+    "GZ_at_10_deg": 1.579981879727921e-15,
+    "GZ_at_20_deg": 1.6546665114367562e-16,
+    "GZ_at_30_deg": 1.981885729909371e-15
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "gz_righting_arm"
+  },
+  "repro_cmd": "python benchmarks/TP-GZ-WALLSIDED/run.py --L 100.0 --B 20.0 --D 12.0 --T 6.0 --KG 5.0 --cb 1.0 --angles 10.0 20.0 30.0",
+  "artifacts": [
+    "benchmarks/TP-GZ-WALLSIDED/case.json",
+    "benchmarks/TP-GZ-WALLSIDED/run.py",
+    "benchmarks/TP-GZ-WALLSIDED/verdict.json"
+  ],
+  "notes": "Rectangular box barge L=100.0m B=20.0m D=12.0m T=6.0m KG=5.0m. Section-clipping hydrostatics vs classical wall-sided formula. Deck-edge immersion at 30.9638 deg. All GZ values within 0.5% tolerance: PASS."
+}

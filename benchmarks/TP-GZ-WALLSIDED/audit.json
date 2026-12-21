@@ -1,0 +1,54 @@
+{
+  "mission_id": 33707,
+  "code": "TP-GZ-WALLSIDED",
+  "reviewed_commit": "dee1babab8091ed4101a71e0801c1478359e7b7b",
+  "verdict": "PASS",
+  "rerun_got": {
+    "metacentric_height_GM": 3.5555555555555536,
+    "GZ_at_10_deg": 0.6324127731988348,
+    "GZ_at_20_deg": 1.3419296480003617,
+    "GZ_at_30_deg": 2.2407407407407445
+  },
+  "ref": {
+    "metacentric_height_GM": 3.5555555555555554,
+    "GZ_at_10_deg": 0.6324127731988338,
+    "GZ_at_20_deg": 1.341929648000362,
+    "GZ_at_30_deg": 2.24074074074074
+  },
+  "rel_error": {
+    "metacentric_height_GM": 4.996003610813204e-16,
+    "GZ_at_10_deg": 1.579981879727921e-15,
+    "GZ_at_20_deg": 1.6546665114367562e-16,
+    "GZ_at_30_deg": 1.981885729909371e-15
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "gz_righting_arm"
+  },
+  "ref_check": "Independent recomputation in this worktree: KB=T/2=3.0 m, BM=B^2/(12T)=5.555555555555555 m, GM=KB+BM-KG=3.5555555555555554 m; wall-sided GZ=sin(phi)[GM+(BM/2)tan^2(phi)] at 10/20/30 deg reproduces the case ref to machine precision. Deck-edge immersion angle atan((D-T)/(B/2))=30.9638 deg > 30 deg, so all three angles lie inside wall-sided validity. Source (Biran 2003 Ship Hydrostatics and Stability; Rawson & Tupper Basic Ship Theory) matches the classical formula; consistent with in-repo benchmark TP-GM-BOXBARGE which uses the same BM=B^2/(12T), GM=KB+BM-KG closed form. Geometry gate in run: Cb_realised=1.000000 (target 1.0), L=100, B=20, volume=12000 m^3 = L*B*T*Cb.",
+  "tamper_check": "git show --stat dee1baba: the m33703 commit only adds 6 files under benchmarks/TP-GZ-WALLSIDED/ (case.json, run.py, verdict.json, results.json, plot_gz.py, gz_curve_comparison.png). No modification to src/tensorphysics/grounding_damage/stability.py, tests, case ref values or tolerance (case.json rel_tol=0.005 as specified). run.py computes ref from the closed-form wall-sided expression and got from the real section-clipping hydrostatics gz_curve() in stability.py (polygon half-plane clipping + shoelace + free-floating equilibrium, not hardcoded). No hardcoded got values in run.py.",
+  "evidence": [
+    "benchmarks/TP-GZ-WALLSIDED/case.json",
+    "benchmarks/TP-GZ-WALLSIDED/run.py",
+    "benchmarks/TP-GZ-WALLSIDED/verdict.json",
+    "benchmarks/TP-GZ-WALLSIDED/results.json",
+    "benchmarks/TP-GZ-WALLSIDED/gz_curve_comparison.png",
+    "src/tensorphysics/grounding_damage/stability.py",
+    "benchmarks/TP-GM-BOXBARGE/case.json",
+    "rerun: python benchmarks/TP-GZ-WALLSIDED/run.py --L 100.0 --B 20.0 --D 12.0 --T 6.0 --KG 5.0 --cb 1.0 --angles 10.0 20.0 30.0 (exit 0, Verdict PASS)",
+    "rerun with explicit PYTHONPATH=src of this worktree gave identical numbers (exit 0)"
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "description": "run.py inserts sys.path benchmarks/../src (= benchmarks/src) which does not exist; module resolves via ambient PYTHONPATH. In this environment tensorphysics imported from /root/tp-agent/work/m33564/src, content identical to this worktree (diff -q equal), and explicit PYTHONPATH=src rerun reproduces identical numbers. Non-blocking reproducibility wart."
+    },
+    {
+      "severity": "minor",
+      "description": "run.py builds result dict keys as GZ_at_{int(phi)}_deg and reads got via gz_computed[0..1..2]; valid for the specified 3-angle invocation only."
+    }
+  ],
+  "independence_limitations": "Same host/worktree family; recomputation used the repo's own hydrostatics module. Reference values independently derived from closed-form equations by hand/code and cross-checked against TP-GM-BOXBARGE.",
+  "checks_not_run": "No external literature PDF string-level verification (Biran 2003, Rawson & Tupper) beyond formula recognition; no floating-point platform cross-check (loong64) performed.",
+  "disposition": "approve (PASS)"
+}

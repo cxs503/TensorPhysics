@@ -1,0 +1,52 @@
+{
+  "code": "TP-GZ-WALLSIDED",
+  "title": "Large-angle GZ curve of a rectangular box barge via section-clipping hydrostatics vs exact wall-sided formula",
+  "physics": "Intact large-angle transverse stability of a wall-sided rectangular barge. Righting arm GZ(phi) from clipping station polygons with free-floating equilibrium must match the classical wall-sided closed form GZ = sin(phi) [GM + (BM/2) tan^2(phi)] up to the deck-edge immersion angle 30.96 deg.",
+  "params": {
+    "L_m": 100.0,
+    "B_m": 20.0,
+    "D_m": 12.0,
+    "T_m": 6.0,
+    "KG_m": 5.0,
+    "Cb": 1.0,
+    "fullness": 1000.0,
+    "trim_deg": 0.0,
+    "angles_deg": [10.0, 20.0, 30.0],
+    "flat_ratio": 1.0,
+    "n_stations": 41,
+    "bilge_height_m": 0.0,
+    "free_surface_moment_m4": 0.0
+  },
+  "ref": {
+    "metacentric_height_GM": {
+      "unit": "m",
+      "value": 3.5555555555555554,
+      "source": "classical wall-sided ship hydrostatics: KB = T/2, BM = B^2/(12T), GM = KB + BM - KG (Biran, A. (2003) Ship Hydrostatics and Stability, Butterworth-Heinemann)",
+      "locator": "closed form box barge B=20 m, T=6 m, KG=5 m; consistent with existing TP-GM-BOXBARGE"
+    },
+    "GZ_at_10_deg": {
+      "unit": "m",
+      "value": 0.6324127731988338,
+      "source": "wall-sided formula GZ = sin(phi) [GM + (BM/2) tan^2(phi)] (Biran 2003; Rawson & Tupper Basic Ship Theory), exact for a rectangular section below deck-edge immersion",
+      "locator": "phi=10 deg, GM=3.555556 m, BM=5.555556 m"
+    },
+    "GZ_at_20_deg": {
+      "unit": "m",
+      "value": 1.341929648000362,
+      "source": "wall-sided formula (Biran 2003; Rawson & Tupper)",
+      "locator": "phi=20 deg, GM=3.555556 m, BM=5.555556 m"
+    },
+    "GZ_at_30_deg": {
+      "unit": "m",
+      "value": 2.24074074074074,
+      "source": "wall-sided formula (Biran 2003; Rawson & Tupper)",
+      "locator": "phi=30 deg (deck-edge immersion at 30.96 deg, so inside wall-sided validity), GM=3.555556 m, BM=5.555556 m"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "gz_righting_arm"
+  },
+  "suggested_command": "python benchmarks/TP-GZ-WALLSIDED/run.py --L 100 --B 20 --D 12 --T 6 --KG 5 --cb 1.0 --angles 10 20 30",
+  "compute_estimate": "~1 min CPU"
+}
