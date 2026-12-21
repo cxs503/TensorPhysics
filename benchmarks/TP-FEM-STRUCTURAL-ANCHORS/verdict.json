@@ -1,0 +1,51 @@
+{
+  "mission_id": 34216,
+  "anchor": "BENCH-TP-FEM-STRUCTURAL-ANCHORS",
+  "campaign": "P147-W2-N02-FEM-STRUCTURAL",
+  "verdict": "PASS",
+  "ref": {
+    "C1_tip_deflection_point_load_m": 3.1067961165048543,
+    "C1_tip_deflection_udl_m": 1.1650485436893203,
+    "C2_slope": 2.0,
+    "C3_plate_center_deflection_m": 0.0021534413151953168,
+    "C4_shell_buckling_stress_Pa": 498707486.9190932,
+    "C5_cond_min": 100000000000000.0
+  },
+  "got": {
+    "C1_tip_deflection_point_load_m": 3.106796116504931,
+    "C1_tip_deflection_udl_m": 1.1650485436893538,
+    "C2_slope": 1.9999999999975686,
+    "C3_plate_center_deflection_m": 0.002115541997752251,
+    "C4_shell_buckling_stress_Pa": 498707489.5558519,
+    "C5_beam_cond": 2.1854645938145312e+17,
+    "C5_plate_cond": 1.3214997244578941e+18,
+    "C5_shell_cond": 5.660974276284481e+16
+  },
+  "rel_error": {
+    "C1_point_load": 2.4646951146678475e-14,
+    "C1_udl": 2.886579864025407e-14,
+    "C2_slope_abs": 2.431388423929093e-12,
+    "C3_plate": 0.017599419671034067,
+    "C4_shell": 5.287184912106113e-09
+  },
+  "criteria": {
+    "C1_cantilever_tip_deflection_point_load_m": true,
+    "C1_cantilever_tip_deflection_udl_m": true,
+    "C2_convergence_slope": true,
+    "C3_plate_center_deflection_navier_m": true,
+    "C4_shell_buckling_stress_classical_Pa": true,
+    "C5_no_bc_condition_number_min": true
+  },
+  "repro_cmd": "python benchmarks/TP-FEM-STRUCTURAL-ANCHORS/run.py",
+  "artifacts": [
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/case.json",
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/run.py",
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/verdict.json",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/results.json",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/fig1_beam_convergence.png",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/fig2_plate_convergence.png",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/fig3_shell_buckling_vs_n.png",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/fig4_mesh_and_negative_control.png"
+  ],
+  "notes": "Reference values recomputed independently in run.py from closed forms (Euler-Bernoulli delta=PL^3/3EI and qL^4/8EI; Navier double series; Sigma_cr=E/sqrt(3(1-nu^2)) t/R) and cross-checked against case.json (max rel diff 2.65e-07). C4 uses the mixed (w,Phi) cubic-Hermite strip FEM with a ring of 64 circumferential elements (Nyquist n=32, critical n=14 < 32). The Donnell membrane stiffness was corrected to C=E*t in this mission (previously E*t/(1-nu^2), which inflated the closed-form minimum by sqrt(1/(1-nu^2))=1.0483, i.e. 4.83% for nu=0.3)."
+}

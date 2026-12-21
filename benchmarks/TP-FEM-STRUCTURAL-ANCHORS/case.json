@@ -1,0 +1,90 @@
+{
+  "code": "TP-FEM-STRUCTURAL-ANCHORS",
+  "title": "FEM classical structural anchors: Euler-Bernoulli cantilever, Kirchhoff SSSS plate (Navier) and cylindrical shell axial buckling (Donnell/Timoshenko-Gere) with no-BC negative control",
+  "physics": "Three closed-form structural anchors are verified against finite-element discretisations of the beam (cubic Hermite), plate (bicubic Hermite) and shell (mixed w/Phi cubic Hermite strip with a circumferential ring of 64 elements) modules: (a) Euler-Bernoulli cantilever under end point load P and uniform load q, tip deflection and rotation plus O(h^2) bending-moment convergence; (b) simply-supported square Kirchhoff plate under uniform pressure q, centre deflection vs the Navier double Fourier series; (c) thin cylindrical shell under uniform axial compression, eigenvalue buckling vs the classical Timoshenko-Gere stress sigma_cr = E/sqrt(3(1-nu^2)) * t/R.",
+  "params": {
+    "beam": {
+      "L_m": 2.0,
+      "b_m": 0.05,
+      "h_m": 0.01,
+      "I_m4": 4.1666666666666665e-09,
+      "E_Pa": 206000000000.0,
+      "P_N": 1000.0,
+      "q_N_per_m": 500.0,
+      "n_elem_criterion": 8,
+      "n_elem_convergence": [4, 8, 16, 32, 64]
+    },
+    "plate": {
+      "a_m": 1.0,
+      "t_m": 0.01,
+      "E_Pa": 206000000000.0,
+      "nu": 0.3,
+      "q_Pa": 10000.0,
+      "n_elem_per_side": 16
+    },
+    "shell": {
+      "R_m": 0.5,
+      "L_m": 2.0,
+      "t_m": 0.002,
+      "E_Pa": 206000000000.0,
+      "nu": 0.3,
+      "n_axial": 32,
+      "n_circ_elements": 64,
+      "ring_size_sweep": [64, 128, 256]
+    }
+  },
+  "ref": [
+    {
+      "quantity": "C1_cantilever_tip_deflection_point_load_m",
+      "value": 3.106796116504854,
+      "unit": "m",
+      "source": "Euler-Bernoulli cantilever, end point load: delta = P L^3 / (3 E I) (Timoshenko & Gere 1961, Theory of Elastic Stability / elementary beam theory)",
+      "locator": "independent closed form with P=1000 N, L=2 m, E=2.06e11 Pa, I=b h^3/12=4.1666667e-9 m^4 -> 3.106796116504854 m"
+    },
+    {
+      "quantity": "C1_cantilever_tip_deflection_udl_m",
+      "value": 1.16504854368932,
+      "unit": "m",
+      "source": "Euler-Bernoulli cantilever, uniform load: delta = q L^4 / (8 E I)",
+      "locator": "independent closed form with q=500 N/m -> 1.16504854368932 m"
+    },
+    {
+      "quantity": "C2_convergence_slope",
+      "value": 2.0,
+      "unit": "1",
+      "source": "Cubic Hermite beam element: bending moment is piecewise linear (exact nodal values), quadratic exact -> L2 moment error O(h^2), log-log slope 2",
+      "locator": "acceptance window 1.9 <= slope <= 2.1"
+    },
+    {
+      "quantity": "C3_plate_center_deflection_navier_m",
+      "value": 0.002153441885747112,
+      "unit": "m",
+      "source": "Navier double Fourier series for a simply-supported square Kirchhoff plate under uniform load (Timoshenko & Woinowsky-Krieger 1959, Theory of Plates and Shells, Sec. 44): w_max = 0.00406235 q a^4 / D",
+      "locator": "sum over odd m,n = 1..81 of 16 q a^4/(pi^6 D) * (-1)^((m+n-2)/2) / (m n (m^2+n^2)^2), q=1e4 Pa, a=1 m, t=0.01 m, nu=0.3 -> 0.002153441885747112 m"
+    },
+    {
+      "quantity": "C4_shell_buckling_stress_classical_Pa",
+      "value": 498707486.9190932,
+      "unit": "Pa",
+      "source": "Timoshenko & Gere (1961) Theory of Elastic Stability, Sec. 11.2: classical axial-compression buckling stress of a thin cylindrical shell sigma_cr = E t / (R sqrt(3(1-nu^2))) (Donnell 1933, von Mises 1929)",
+      "locator": "independent recomputation E/sqrt(3(1-nu^2)) * t/R with E=2.06e11 Pa, nu=0.3, t=0.002 m, R=0.5 m -> 498707486.9190932 Pa; also equal to the minimum of D(a^2+b^2)^2/a^2 + E t a^2/(R^2 (a^2+b^2)^2) over a=m pi/L, b=n/R"
+    },
+    {
+      "quantity": "C5_no_bc_condition_number_min",
+      "value": 100000000000000.0,
+      "unit": "1",
+      "source": "negative control: removing all supports leaves the rigid-body modes of the unrestrained structure, so the stiffness matrix is singular to round-off (SVD condition number >> 1e14)",
+      "locator": "quarter criterion threshold: cond(K) > 1e14 for beam, plate and shell"
+    }
+  ],
+  "tolerance": {
+    "C1_cantilever_tip_deflection_point_load_m": {"rel_tol": 0.01},
+    "C1_cantilever_tip_deflection_udl_m": {"rel_tol": 0.01},
+    "C2_convergence_slope": {"abs_range": [1.9, 2.1]},
+    "C3_plate_center_deflection_navier_m": {"rel_tol": 0.02},
+    "C4_shell_buckling_stress_classical_Pa": {"rel_tol": 0.05},
+    "C5_no_bc_condition_number_min": {"min": 100000000000000.0}
+  },
+  "suggested_command": "python benchmarks/TP-FEM-STRUCTURAL-ANCHORS/run.py",
+  "compute_estimate": "~4 s CPU (beam Hermite solves, 16x16 plate solve, 32-element mixed shell strip scan over 32 circumferential wave numbers)"
+}
