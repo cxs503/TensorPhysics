@@ -1,0 +1,46 @@
+{
+  "code": "TP-FORM-RELIABILITY",
+  "title": "First-order reliability method (FORM, HL-RF) vs exact closed-form reliability index for linear and exponential-normal limit states",
+  "physics": "Structural reliability index beta of a ship structural component: (a) linear strength-minus-load limit state R - S with independent normal variables (mu_R=400, sigma_R=40; mu_S=200, sigma_S=30), and (b) strongly nonlinear limit state exp(2) - exp(X) with X ~ N(1, 0.5) whose failure region is the half-space X > 2.",
+  "params": {
+    "mu_R": 400.0,
+    "mu_S": 200.0,
+    "mu_X": 1.0,
+    "sigma_R": 40.0,
+    "sigma_S": 30.0,
+    "sigma_X": 0.5,
+    "g_tolerance": 1e-07,
+    "u_tolerance": 1e-07,
+    "exp_threshold": 2.0,
+    "max_iterations": 200
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 4.0,
+      "source": "Hasofer, A.M. & Lind, N.C. (1974) 'Exact and invariant second-moment code format', Journal of the Engineering Mechanics Division ASCE 100(EM1):111-121; Madsen, H.O., Krenk, S. & Lind, N.C. (1986) Methods of Structural Safety",
+      "locator": "closed form beta = (mu_R - mu_S)/sqrt(sigma_R^2 + sigma_S^2) = (400-200)/sqrt(40^2+30^2)",
+      "quantity": "beta_linear_normal"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 3.1671241833119965e-05,
+      "source": "second-moment code relation pf = Phi(-beta) for beta=4 (Hasofer & Lind 1974)",
+      "locator": "closed form standard normal CDF Phi(-4)",
+      "quantity": "pf_linear_normal"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "exact reliability index for the nonlinear-in-X limit state exp(2) - exp(X), X ~ N(1, 0.5): failure iff X > 2, so beta = (2-1)/0.5 = 2",
+      "locator": "closed form (2.0 - 1.0)/0.5; tests/test_structural_reliability.py test_form_exponential_limit_state_matches_analytic_beta",
+      "quantity": "beta_exponential_normal"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "reliability_index_beta"
+  },
+  "suggested_command": "python benchmarks/TP-FORM-RELIABILITY/run.py --mu-R 400 --sig-R 40 --mu-S 200 --sig-S 30 --max-iter 200",
+  "compute_estimate": "~1 min CPU"
+}
