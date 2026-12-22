@@ -28,6 +28,16 @@ from .density_filter import (
     checkerboard_index,
     filter_sensitivity,
 )
+from .fourier_checkerboard import (
+    fourier_checkerboard_ratio_db,
+    fourier_report,
+    power_spectrum_2d,
+)
+from .node_p495w3_n06 import (
+    h_refinement_study,
+    run_fourier_acceptance,
+    sensitivity_consistency_10x10,
+)
 from .filter_acceptance import (
     convergence_order,
     jaccard_similarity,
@@ -78,6 +88,12 @@ __all__ = [
     "sample_to_grid",
     "checkerboard_index",
     "filter_sensitivity",
+    "fourier_checkerboard_ratio_db",
+    "fourier_report",
+    "power_spectrum_2d",
+    "h_refinement_study",
+    "run_fourier_acceptance",
+    "sensitivity_consistency_10x10",
     "Q4Mesh",
     "assemble_stiffness",
     "compliance_and_displacements",
