@@ -203,3 +203,64 @@ def stress_intensity_factor(
     Y = 1.12 - 0.23 * xi + 10.6 * xi**2 - 21.7 * xi**3 + 30.4 * xi**4
     
     return sigma * math.sqrt(math.pi * a) * Y
+
+
+# ── Temperature-dependent material properties (ice Ih) ─────────────────
+# Weak linear temperature dependence, reference state T_ref = -10 °C.
+# E(T):  9.0 GPa at -10 °C, decreasing ~1e-3 /K toward melting
+#        (literature: ~8-9 GPa near 0 °C, ~10-11 GPa at -40 °C).
+# alpha_T(T): 50e-6 1/K at -10 °C, increasing ~2e-3 /K toward 0 °C
+#        (literature: ~50-60e-6 1/K for ice Ih near melting).
+# Valid range: -40 °C <= T <= 0 °C. Constant-property solution is
+# recovered exactly at T = T_ref.
+E_REF_T = -10.0          # Reference temperature (°C)
+BETA_E = -1.0e-3         # d ln E / dT (1/K)
+BETA_ALPHA_T = 2.0e-3    # d ln alpha_T / dT (1/K)
+
+
+def E_ice(T: float) -> float:
+    """Young's modulus of ice Ih (Pa), linear in T about -10 °C.
+
+    E(T) = E_ICE * (1 + BETA_E * (T - E_REF_T))
+    """
+    return E_ICE * (1.0 + BETA_E * (T - E_REF_T))
+
+
+def alpha_T_ice(T: float) -> float:
+    """Thermal expansion coefficient of ice Ih (1/K), linear in T about -10 °C.
+
+    alpha_T(T) = ALPHA_T_ICE * (1 + BETA_ALPHA_T * (T - E_REF_T))
+    """
+    return ALPHA_T_ICE * (1.0 + BETA_ALPHA_T * (T - E_REF_T))
+
+
+def thermal_stress_profile_Tdep(
+    z: np.ndarray,
+    T_profile: np.ndarray,
+    nu: float = NU_ICE,
+) -> np.ndarray:
+    """Thermal stress with temperature-dependent E(T)/alpha_T(T).
+
+    sigma(z) = -E(<T>)*alpha_T(<T>)/(1-nu) * [T(z) - <T>]
+
+    The prefactor is evaluated at the thickness-averaged temperature <T>,
+    the standard first-order treatment for weak property variation
+    (property gradients across the sheet are O(10%) or less).
+
+    Parameters
+    ----------
+    z : array
+        Depth coordinates (m).
+    T_profile : array
+        Temperature profile (°C).
+    nu : float
+        Poisson's ratio.
+
+    Returns
+    -------
+    sigma : array
+        Thermal stress (Pa). Positive = tensile.
+    """
+    T_avg = np.trapezoid(T_profile, z) / (z[-1] - z[0])
+    prefactor = -E_ice(T_avg) * alpha_T_ice(T_avg) / (1.0 - nu)
+    return prefactor * (T_profile - T_avg)
