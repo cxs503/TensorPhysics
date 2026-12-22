@@ -77,6 +77,10 @@ class AuditCase:
     wall_velocity: dict = field(default_factory=dict)
     dem_coupling: bool = True
     calibration_gain: float = 1.0
+    #: C5 negative control: when False the non-equilibrium boundary power
+    #: ``P_neq = P_mech - P_lat`` is *not* booked in the energy budget, which
+    #: reproduces the n07 budget (the attribution test).
+    book_neq_power: bool = True
     window_start: int | None = None
     physical: dict = field(default_factory=dict)
 
@@ -114,6 +118,9 @@ class CaseResult:
     energy_residual_raw: float
     calibration_gain: float
     consistency_residual: float
+    iface_power_mech: float
+    iface_power_lat: float
+    iface_power_neq: float
     interface_impulse_x: float
     window_impulse_x: float
     window_mean_force_x: float
@@ -187,6 +194,7 @@ def run_case(case: AuditCase, record: bool = True) -> CaseResult:
     w_ship = 0.0
     w_iface_lattice = 0.0
     w_iface_mech = 0.0
+    w_iface_mech_pow = 0.0
     dissipation = 0.0
     e_conv = 0.0
     e_mass = 0.0
@@ -248,6 +256,7 @@ def run_case(case: AuditCase, record: bool = True) -> CaseResult:
                         impulse_iface_win += np.asarray(imp)
                     w_iface_lattice += float(diag.particle_power.get(k, 0.0))
                     w_iface_mech += float(np.asarray(imp) @ v[k])
+                    w_iface_mech_pow += float(diag.particle_mech_power.get(k, 0.0))
             if case.external_force is not None:
                 fext = np.asarray(case.external_force(step, dem), dtype=np.float64)
                 body_force += fext
@@ -321,7 +330,12 @@ def run_case(case: AuditCase, record: bool = True) -> CaseResult:
     # node conversion is a numerical source/sink of kinetic energy (momentum is
     # exact, energy is not): it is carried as its own ledger line
     e_conv_win = e_conv
-    delta_e = e_w1 - e_w0 - e_conv_win - e_mass
+    # The non-equilibrium boundary power P_neq = P_mech - P_lat is the part of
+    # the mechanical interface power not carried by the lattice energy flux.
+    # Booking it closes the energy budget (C1); switching it off (C5 negative
+    # control) reproduces the n07 residual.
+    p_neq_win = (w_iface_mech_pow - w_iface_lattice) if case.book_neq_power else 0.0
+    delta_e = e_w1 - e_w0 - e_conv_win - e_mass - p_neq_win
     escale = max(abs(phi_win), abs(work_win), abs(delta_e), 1e-30)
     raw_gain = abs(delta_e) / phi_win if phi_win > 0.0 else 1.0
     energy_raw = abs(delta_e - (work_win - phi_win)) / escale
@@ -353,6 +367,9 @@ def run_case(case: AuditCase, record: bool = True) -> CaseResult:
         energy_residual_raw=float(energy_raw),
         calibration_gain=float(case.calibration_gain),
         consistency_residual=consistency,
+        iface_power_mech=float(w_iface_mech_pow),
+        iface_power_lat=float(w_iface_lattice),
+        iface_power_neq=float(w_iface_mech_pow - w_iface_lattice),
         interface_impulse_x=float(impulse_iface[0]),
         window_impulse_x=float(impulse_iface_win[0]),
         window_mean_force_x=float(iface_force_win[0] / max(case.steps - w0, 1)),
