@@ -31,6 +31,10 @@ paragraph" into a reproducible artifact:
   suite digest re-verified, and any later point gated without re-running the
   probe or importing the evaluators
   (:func:`~tensorphysics.applicability.artifact.gate`).
+* **stage 6 -- solver applicability mapping.**  :mod:`~tensorphysics.applicability.solver_map`
+  assembles dimensionless-parameter applicability maps (Re/Ma/Kn/Fr) for LBM,
+  FEM, and DEM solvers from the envelope machinery, with fail-closed extrapolation
+  warnings.
 
 Quick start::
 
@@ -60,6 +64,15 @@ from .probe import EnvelopeSuite, ProbeReport, ScanRecord, probe_capability, pro
 from .interaction import INTERACTION_CASES, InteractionCase, run_interaction_selfcheck, \
     scan_interactions, scan_pair, synthetic_interaction_registry
 from .refine import Boundary, bisect_boundary
+from .solver_map import (SolverMap, SolverMapEntry, SolverMapBoundary,
+                         build_solver_map, build_all_solver_maps,
+                         SOLVER_AXES, SOLVER_METRICS)
+from .solver_metrics import (
+    lbm_reynolds_error, lbm_mach_error, lbm_knudsen_error,
+    fem_reynolds_error, fem_mach_error, fem_froude_error,
+    dem_reynolds_error, dem_froude_error, dem_knudsen_error,
+    combined_solver_error,
+)
 
 __all__ = [
     "ARTIFACT_SCHEMA",
@@ -116,4 +129,23 @@ __all__ = [
     "probe_capability",
     "probe_registry",
     "suite_digest",
+    # Solver mapping
+    "SolverMap",
+    "SolverMapEntry",
+    "SolverMapBoundary",
+    "build_solver_map",
+    "build_all_solver_maps",
+    "SOLVER_AXES",
+    "SOLVER_METRICS",
+    # Solver metrics
+    "lbm_reynolds_error",
+    "lbm_mach_error",
+    "lbm_knudsen_error",
+    "fem_reynolds_error",
+    "fem_mach_error",
+    "fem_froude_error",
+    "dem_reynolds_error",
+    "dem_froude_error",
+    "dem_knudsen_error",
+    "combined_solver_error",
 ]
