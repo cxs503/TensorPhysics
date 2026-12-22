@@ -50,6 +50,8 @@ class StepDiagnostics:
     wall_power: float                 # lattice energy handed to the outer walls
     wall_work: float                  # mechanical work done by the outer walls on the fluid
     particle_power: dict              # {particle index: lattice energy handed to it}
+    particle_mech_power: dict         # {particle index: mechanical power dP.u_w}
+    wall_mech_power: float            # mechanical power of the outer walls (dP.u_w)
     collision_energy_loss: float      # exact BGK lattice energy removed by collision
     kinetic_energy: float             # sum 0.5 rho |u|^2 over fluid nodes
     dissipation: float                # sum 2 mu S:S (independent estimate)
@@ -286,6 +288,8 @@ class LBMFluid2D:
         wall_work = 0.0
         part_imp = {k: np.zeros(2) for k in range(n_part)}
         part_pow = {k: 0.0 for k in range(n_part)}
+        part_mech = {k: 0.0 for k in range(n_part)}
+        wall_mech = 0.0
 
         # the rest population does not stream
         fnew[0] = np.where(fluid, fpost[0], 0.0)
@@ -323,9 +327,14 @@ class LBMFluid2D:
             mx = 2.0 * C[i, 0] * fpost[i] - corr * C[i, 0]
             my = 2.0 * C[i, 1] * fpost[i] - corr * C[i, 1]
             pw = E[i] * corr
+            # mechanical power dP.u_w (continuum quantity); the lattice energy
+            # flux pw is the part actually carried by the populations, the
+            # difference is the non-equilibrium boundary power (power_identity)
+            pm = mx * uwx + my * uwy
             if outside.any():
                 wall_imp += np.array([mx[outside].sum(), my[outside].sum()])
                 wall_pow += float(pw[outside].sum())
+                wall_mech += float(pm[outside].sum())
                 # mechanical work of the wall on the fluid: -(momentum taken by
                 # the wall) . u_wall ; identically zero for a stationary wall
                 wall_work -= float(np.sum((mx[outside] * uwx[outside]
@@ -335,6 +344,7 @@ class LBMFluid2D:
                 if sel.any():
                     part_imp[k] += np.array([mx[sel].sum(), my[sel].sum()])
                     part_pow[k] += float(pw[sel].sum())
+                    part_mech[k] += float(pm[sel].sum())
 
         self.f, self.f_new = fnew, self.f
         self._macroscopic()
@@ -345,6 +355,8 @@ class LBMFluid2D:
             wall_power=wall_pow,
             wall_work=wall_work,
             particle_power=part_pow,
+            particle_mech_power=part_mech,
+            wall_mech_power=wall_mech,
             collision_energy_loss=loss,
             kinetic_energy=self.kinetic_energy(),
             dissipation=self.dissipation(),
