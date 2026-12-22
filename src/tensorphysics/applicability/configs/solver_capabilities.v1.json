@@ -1,0 +1,473 @@
+{
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "capability_id": "lbm-reynolds-applicability",
+      "labels": {
+        "title": "LBM: Reynolds number applicability domain",
+        "quantity": "dimensionless error proxy vs Re",
+        "solver": "LBM",
+        "parameter": "Reynolds number (Re)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:lbm_reynolds_error",
+        "kwargs": {"amplitude": 1.0, "low": 1.0, "high": 3000.0},
+        "axis_kwargs": {"Re": "Re"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Re",
+          "low": 0.1,
+          "high": 10000.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 100.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Re": {
+          "low": 1.0,
+          "high": 3000.0,
+          "slack": 0.05,
+          "source": "solver_metrics:lbm_reynolds_error",
+          "note": "LBM continuum assumption valid for Re >= 1; turbulence requires subgrid models above Re ~ 3000"
+        }
+      }
+    },
+    {
+      "capability_id": "lbm-mach-applicability",
+      "labels": {
+        "title": "LBM: Mach number applicability domain",
+        "quantity": "dimensionless error proxy vs Ma",
+        "solver": "LBM",
+        "parameter": "Mach number (Ma)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:lbm_mach_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.0, "high": 0.3},
+        "axis_kwargs": {"Ma": "Ma"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Ma",
+          "low": 0.001,
+          "high": 1.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 0.1
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Ma": {
+          "low": 0.0,
+          "high": 0.3,
+          "slack": 0.05,
+          "source": "solver_metrics:lbm_mach_error",
+          "note": "LBM weakly compressible; Ma > 0.3 introduces significant compressibility errors"
+        }
+      }
+    },
+    {
+      "capability_id": "lbm-knudsen-applicability",
+      "labels": {
+        "title": "LBM: Knudsen number applicability domain",
+        "quantity": "dimensionless error proxy vs Kn",
+        "solver": "LBM",
+        "parameter": "Knudsen number (Kn)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:lbm_knudsen_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.0, "high": 0.01},
+        "axis_kwargs": {"Kn": "Kn"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Kn",
+          "low": 1e-6,
+          "high": 0.1,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 0.001
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Kn": {
+          "low": 0.0,
+          "high": 0.01,
+          "slack": 0.05,
+          "source": "solver_metrics:lbm_knudsen_error",
+          "note": "LBM continuum assumption; Kn > 0.01 means molecular effects dominate"
+        }
+      }
+    },
+    {
+      "capability_id": "fem-reynolds-applicability",
+      "labels": {
+        "title": "FEM: Reynolds number applicability domain",
+        "quantity": "dimensionless error proxy vs Re",
+        "solver": "FEM",
+        "parameter": "Reynolds number (Re)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:fem_reynolds_error",
+        "kwargs": {"amplitude": 1.0, "low": 1.0, "high": 1000000.0},
+        "axis_kwargs": {"Re": "Re"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Re",
+          "low": 0.01,
+          "high": 10000000.0,
+          "scale": "log",
+          "samples": 25,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 1000.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Re": {
+          "low": 1.0,
+          "high": 1000000.0,
+          "slack": 0.05,
+          "source": "solver_metrics:fem_reynolds_error",
+          "note": "FEM Navier-Stokes valid across wide Re; above 1e6 requires LES/DNS"
+        }
+      }
+    },
+    {
+      "capability_id": "fem-mach-applicability",
+      "labels": {
+        "title": "FEM: Mach number applicability domain",
+        "quantity": "dimensionless error proxy vs Ma",
+        "solver": "FEM",
+        "parameter": "Mach number (Ma)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:fem_mach_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.0, "high": 5.0},
+        "axis_kwargs": {"Ma": "Ma"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Ma",
+          "low": 0.001,
+          "high": 10.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 1.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Ma": {
+          "low": 0.0,
+          "high": 5.0,
+          "slack": 0.05,
+          "source": "solver_metrics:fem_mach_error",
+          "note": "FEM compressible NS handles Ma up to ~5 with shock-capturing"
+        }
+      }
+    },
+    {
+      "capability_id": "fem-froude-applicability",
+      "labels": {
+        "title": "FEM: Froude number applicability domain",
+        "quantity": "dimensionless error proxy vs Fr",
+        "solver": "FEM",
+        "parameter": "Froude number (Fr)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:fem_froude_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.1, "high": 3.0},
+        "axis_kwargs": {"Fr": "Fr"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Fr",
+          "low": 0.01,
+          "high": 10.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 1.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Fr": {
+          "low": 0.1,
+          "high": 3.0,
+          "slack": 0.05,
+          "source": "solver_metrics:fem_froude_error",
+          "note": "FEM free-surface (VOF/LevelSet) valid for Fr ~ 0.1-3"
+        }
+      }
+    },
+    {
+      "capability_id": "dem-reynolds-applicability",
+      "labels": {
+        "title": "DEM: Reynolds number applicability domain",
+        "quantity": "dimensionless error proxy vs Re",
+        "solver": "DEM",
+        "parameter": "Reynolds number (Re)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:dem_reynolds_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.01, "high": 1000.0},
+        "axis_kwargs": {"Re": "Re"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Re",
+          "low": 0.001,
+          "high": 10000.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 10.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Re": {
+          "low": 0.01,
+          "high": 1000.0,
+          "slack": 0.05,
+          "source": "solver_metrics:dem_reynolds_error",
+          "note": "DEM particle-scale Re; moderate Re range for continuum coupling"
+        }
+      }
+    },
+    {
+      "capability_id": "dem-froude-applicability",
+      "labels": {
+        "title": "DEM: Froude number applicability domain",
+        "quantity": "dimensionless error proxy vs Fr",
+        "solver": "DEM",
+        "parameter": "Froude number (Fr)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:dem_froude_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.01, "high": 100.0},
+        "axis_kwargs": {"Fr": "Fr"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Fr",
+          "low": 0.001,
+          "high": 1000.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 1.0
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Fr": {
+          "low": 0.01,
+          "high": 100.0,
+          "slack": 0.05,
+          "source": "solver_metrics:dem_froude_error",
+          "note": "DEM granular flow Fr; particle velocity vs gravity scaling"
+        }
+      }
+    },
+    {
+      "capability_id": "dem-knudsen-applicability",
+      "labels": {
+        "title": "DEM: Knudsen number applicability domain",
+        "quantity": "dimensionless error proxy vs Kn",
+        "solver": "DEM",
+        "parameter": "Knudsen number (Kn)"
+      },
+      "evaluator": {
+        "target": "tensorphysics.applicability.solver_metrics:dem_knudsen_error",
+        "kwargs": {"amplitude": 1.0, "low": 0.0, "high": 0.1},
+        "axis_kwargs": {"Kn": "Kn"},
+        "value_key": "value",
+        "reference_key": "reference",
+        "flags_key": "flags"
+      },
+      "axes": [
+        {
+          "name": "Kn",
+          "low": 1e-6,
+          "high": 1.0,
+          "scale": "log",
+          "samples": 21,
+          "distribution": "geometric",
+          "monotone": "none",
+          "monotone_slack": 0.5,
+          "floor": null,
+          "nominal": 0.01
+        }
+      ],
+      "policy": {
+        "criterion": {
+          "kind": "abs",
+          "reference": 0.0,
+          "tolerance": 0.5
+        },
+        "pathology": {
+          "flags": {"finite": false},
+          "nan": true
+        },
+        "order_window": null
+      },
+      "declared": {
+        "Kn": {
+          "low": 0.0,
+          "high": 0.1,
+          "slack": 0.05,
+          "source": "solver_metrics:dem_knudsen_error",
+          "note": "DEM particle-gas Kn; continuum coupling valid below Kn ~ 0.1"
+        }
+      }
+    }
+  ]
+}
