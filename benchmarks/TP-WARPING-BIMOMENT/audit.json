@@ -1,0 +1,27 @@
+{
+  "mission_id": "m34911",
+  "round": 1,
+  "verdict": "FAIL",
+  "rerun_got": {
+    "fixed_end": -1000.0,
+    "midspan": -412.26307247834296,
+    "free_end": -268.05805343314677
+  },
+  "rel_error": {
+    "fixed_end": 1.13686837721616e-16,
+    "midspan": 1.251549288736132e-05,
+    "free_end": 0.0
+  },
+  "ref_check": "Reference values are internally consistent with the benchmark closed form B(x)=B0*cosh(lam*(L-x))/cosh(lam*L) (independent recomputation agrees to <1e-6). HOWEVER, this closed form does NOT solve the stated boundary-value problem (fixed at x=0, free at x=L, end bimoment B0 at the free end x=L). An independent numerical BVP solve (scipy.integrate.solve_bvp, converged) with the stated BCs [theta(0)=0, theta'(0)=0, T(L)=0, B(L)=B0] gives B(0)=268.0581, B(L/2)=412.2579, B(L)=1000.0000, which is the MIRROR IMAGE of the benchmark closed form. The benchmark closed form places B0 at the fixed end (x=0) and decays toward the free end, i.e. it solves a different physical problem. The correct profile for the stated problem is B(x)=B0*cosh(lam*x)/cosh(lam*L). Source 'Vlasov (1961)' is a real reference for the cosh-decay family, but the specific closed form used here is the wrong branch for the stated loading.",
+  "tamper_check": "The m34903 commit (6f3b8ed7) only adds 5 files: benchmarks/TP-WARPING-BIMOMENT/{bimoment_comparison.png,case.json,run.py,verdict.json} and tmp_report_m34903.json at repo root. No changes to src/, no modification of ref values, no tolerance relaxation, no hardcoding of got. run.py computes all values from the warping module. CRITICAL METHODOLOGICAL DEFECT: the 'numerical ODE solution' (vlasov_ode_solution in src/tensorphysics/structural_mechanics/warping.py) is NOT a numerical ODE solver — it returns the same closed-form cosh profile with a sign flip (bimoment = -B0*cosh(lam*(L-x))/cosh(lam*L), derivatives computed analytically). The benchmark therefore compares |−f(x)| vs |f(x)|, a tautology. The midspan 'error' of 1.25e-05 is purely linear-interpolation error from np.interp on a 200-point grid (x=5 is not a grid node), not a solver error. The benchmark cannot detect any error in a numerical ODE solver because no numerical ODE solver is exercised.",
+  "evidence": [
+    "Rerun of repro_cmd reproduces the previous verdict exactly: ref={1000.0, 412.257913, 268.058053}, got={-1000.0, -412.263072, -268.058053}, rel_error={1.14e-16, 1.25e-05, 0.0}, verdict=PASS.",
+    "Independent closed-form recomputation (numpy) agrees with the benchmark ref values to <1e-6 at all three probe points.",
+    "Independent numerical BVP solve (scipy.integrate.solve_bvp, max_nodes=20000, converged) with the stated BCs gives B(0)=268.0581, B(L/2)=412.2579, B(L)=1000.0000 — the mirror image of the benchmark closed form, confirming the physical inconsistency.",
+    "Code inspection of vlasov_ode_solution: the 'ODE solution' is the closed-form cosh profile with a sign flip; no numerical integration is performed.",
+    "git show 6f3b8ed7 --stat: only 5 files added, all in the benchmark directory plus one stray tmp_report json at repo root; no src/ changes, no ref/tolerance modifications."
+  ],
+  "fail_stage": "ref_check + method",
+  "failure_reason": "The benchmark is tautological (the 'numerical ODE solution' is the same closed form with a sign flip, so the comparison |−f| vs |f| can never fail) AND the closed form used does not match the stated physical problem (it is the mirror image; B0 is placed at the fixed end instead of the free end). The PASS verdict from m34903 is therefore not a valid verification of a numerical ODE solver against an independent closed form.",
+  "recommendation": "Replace vlasov_ode_solution's closed-form shortcut with a genuine numerical ODE/BVP solve (e.g. scipy.integrate.solve_bvp or a finite-difference discretization of E*Iw*theta'''' - G*J*theta'' = 0) and correct the closed form to B(x)=B0*cosh(lam*x)/cosh(lam*L) for the stated fixed-free beam with end bimoment at the free end. Then the benchmark will actually verify a numerical solver against an independent analytical reference."
+}
