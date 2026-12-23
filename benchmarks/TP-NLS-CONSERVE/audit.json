@@ -1,0 +1,50 @@
+{
+  "mission_id": "m34915",
+  "reviewed_mission": "m34904",
+  "code": "TP-NLS-CONSERVE",
+  "round": 2,
+  "verdict": "PASS",
+  "rerun_got": {
+    "nls_mass_initial": 6.415524943262048,
+    "nls_momentum_initial": -3.0679615757716255e-05,
+    "nls_energy_initial": -2.996904391418519,
+    "nls_mass_final": 6.415524943262457,
+    "nls_momentum_final": -6.315781283974589e-05,
+    "nls_energy_final": -2.976309228935218
+  },
+  "rel_error": {
+    "note": "These are ABSOLUTE invariant drifts |final - initial| (the quantity the tolerance gates on), not relative errors. The benchmark's verdict.json field is misnamed 'rel_error'.",
+    "mass_drift": 4.0945025148175773e-13,
+    "momentum_drift": 3.2478197082029634e-05,
+    "energy_drift": 0.020595162483301177
+  },
+  "tolerance": {
+    "mass": 1e-06,
+    "momentum": 0.0001,
+    "energy": 0.2
+  },
+  "checks": {
+    "mass": "4.09e-13 <= 1e-6 PASS",
+    "momentum": "3.25e-05 <= 1e-4 PASS",
+    "energy": "2.06e-02 <= 0.2 PASS"
+  },
+  "ref_check": "PASS. Reference values are self-defined (exact NLS invariants M/P/E evaluated on the initial condition A0=1+0.1*exp(-x^2/0.5) on [0,2*pi], n_x=256, spectral derivative) - NOT from external literature. Independent from-scratch recomputation (docs/m34915/independent_ref.py, no import of run.py or the solver) reproduces all three exactly: M0 mine=6.415524943262 vs ref=6.4155249433; P0 mine=-3.067961575772e-05 vs ref=-3.0679615758e-05; E0 mine=-2.996904391419 vs ref=-2.9969043914. Analytic continuous mass cross-check (scipy quad, tail->inf) = 6.417378990166, consistent with the discrete 6.4155 (difference = discrete sum vs continuous integral + non-periodic boundary). Ref values are correctly computed and physically reasonable.",
+  "tamper_check": "PASS - no tampering. (1) m34904 commit ef3d45c1 only ADDS benchmark files (case.json, run.py, results.json, verdict.json, 2 pngs, docs report, post_m34904_report.py, tmp_report.json); it does NOT modify the solver (src/tensorphysics/nls_breather/nls_solver.py last changed in m13910, already in main), does NOT modify any pre-existing ref/tolerance, and does NOT hardcode the got values (computed from the live simulation). (2) Independent from-scratch Strang split-step solver (docs/m34915/independent_solver.py, no import of TensorPhysics) reproduces the drift EXACTLY: dM=4.0945025148e-13, dP=3.2478197082e-05, dE=2.0595162483e-02 - confirming the conservation result is genuine physics, not a stub/hardcode. (3) Re-run with the exact repro_cmd (python benchmarks/TP-NLS-CONSERVE/run.py --nx 256 --dt 0.01 --steps 2000) is bit-identical to m34904's results.json and verdict.json (diff clean).",
+  "caveats": [
+    "Ref values are self-defined discrete invariants on the same grid, not external literature. The 'exact invariant' label is slightly misleading: the non-periodic IC makes P0 and E0 resolution-dependent.",
+    "The IC A0=1+0.1*exp(-x^2/0.5) is NOT periodic on [0,2*pi] (jumps 1.1 at x=0 to ~1.0 at x=2pi), contaminating the spectral derivative (Gibbs/Nyquist). E0 does NOT converge with resolution (nx=256: -2.997 -> nx=4096: +1.242); P0 is a Nyquist artifact (should be ~0 for a real IC). Design weakness, but does NOT invalidate the conservation test because E0 and E_final are computed at the same resolution.",
+    "The 'rel_error' field in verdict.json actually contains absolute drift values, not relative errors (naming inconsistency).",
+    "Documentation error in case.json tolerance note: claims 'energy 0.168 over 200 steps' but the actual 200-step energy drift is 1.56e-03 (100x smaller, verified in docs/m34915/energy_time_check.py). The energy gate 0.2 is therefore much looser than the note implies. Does not affect the PASS verdict (2000-step drift 0.0206 <= 0.2)."
+  ],
+  "evidence": [
+    "docs/m34915/independent_ref.py",
+    "docs/m34915/independent_solver.py",
+    "docs/m34915/energy_time_check.py",
+    "docs/m34915/m34904_snapshot/results.json",
+    "docs/m34915/m34904_snapshot/verdict.json",
+    "benchmarks/TP-NLS-CONSERVE/results.json",
+    "benchmarks/TP-NLS-CONSERVE/verdict.json"
+  ],
+  "repro_cmd": "python benchmarks/TP-NLS-CONSERVE/run.py --nx 256 --dt 0.01 --steps 2000",
+  "reviewer": "m34915 (independent re-review, round 2)"
+}
