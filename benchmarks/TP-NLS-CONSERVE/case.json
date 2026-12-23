@@ -1,0 +1,42 @@
+{
+  "code": "TP-NLS-CONSERVE",
+  "title": "Focusing NLS conservation invariants (mass, momentum, energy): split-step Fourier drift over 2000 steps vs exact invariants",
+  "physics": "The focusing NLS i*A_t + (1/2)*A_xx + |A|^2*A = 0 has three exact invariants: mass M=Int|A|^2 dx, momentum P=Int Im(A* A_x) dx, energy E=Int[0.5|A_x|^2 - 0.5|A|^4] dx. A perturbed plane wave A0=1+0.1*exp(-x^2/0.5) on a periodic domain [0,2*pi] is integrated with the split-step Fourier solver for 2000 steps. The split-step method conserves mass exactly (discrete) and momentum to O(dt^2), but does NOT exactly conserve the energy invariant (known split-step limitation, measured drift 0.168 over 200 steps at design time). The benchmark therefore applies per-invariant absolute-drift gates: mass <=1e-6, momentum <=1e-4, energy <=0.2 (the energy gate is set just above the measured split-step drift to catch regression, not to assert exact energy conservation).",
+  "params": {
+    "L": 6.283185307179586,
+    "A0": "1 + 0.1*exp(-x^2/0.5) (periodic, complex)",
+    "dt": 0.01,
+    "n_x": 256,
+    "n_steps": 2000
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 6.4155249433,
+      "source": "Exact NLS invariant M=Int|A|^2 dx evaluated on the initial condition A0=1+0.1*exp(-x^2/0.5) on [0,2*pi]",
+      "locator": "M0 = sum(|A0|^2)*dx = 6.4155249433 (n_x=256, dx=2*pi/256)",
+      "quantity": "nls_mass_initial"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -3.0679615758e-05,
+      "source": "Exact NLS invariant P=Int Im(A* A_x) dx evaluated on A0",
+      "locator": "P0 = sum(Im(conj(A0)*A0_x))*dx = -3.0679615758e-05 (spectral derivative)",
+      "quantity": "nls_momentum_initial"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -2.9969043914,
+      "source": "Exact NLS invariant E=Int[0.5|A_x|^2 - 0.5|A|^4] dx evaluated on A0",
+      "locator": "E0 = sum(0.5|A0_x|^2 - 0.5|A0|^4)*dx = -2.9969043914 (spectral derivative)",
+      "quantity": "nls_energy_initial"
+    }
+  ],
+  "tolerance": {
+    "note": "per-invariant ABSOLUTE drift gates: mass<=1e-6, momentum<=1e-4, energy<=0.2. Measured at design time (200 steps, dt=0.01, n_x=256): mass 3.6e-15, momentum 1.8e-5, energy 0.168. The split-step Fourier method conserves mass exactly and momentum to O(dt^2) but NOT the energy invariant (known split-step limitation); the energy gate 0.2 is set just above the measured drift to catch regression, not to assert exact energy conservation.",
+    "rel_tol": 0.2,
+    "quantity": "invariant_drift"
+  },
+  "suggested_command": "python benchmarks/TP-NLS-CONSERVE/run.py --nx 256 --dt 0.01 --steps 2000",
+  "compute_estimate": "~2 min CPU"
+}

@@ -1,0 +1,36 @@
+{
+  "mission_id": "m34904",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "nls_mass_initial": 6.4155249433,
+    "nls_momentum_initial": -3.0679615758e-05,
+    "nls_energy_initial": -2.9969043914
+  },
+  "got": {
+    "nls_mass_initial": 6.415524943262048,
+    "nls_momentum_initial": -3.0679615757716255e-05,
+    "nls_energy_initial": -2.996904391418519,
+    "nls_mass_final": 6.415524943262457,
+    "nls_momentum_final": -6.315781283974589e-05,
+    "nls_energy_final": -2.976309228935218
+  },
+  "rel_error": {
+    "mass_drift": 4.0945025148175773e-13,
+    "momentum_drift": 3.2478197082029634e-05,
+    "energy_drift": 0.020595162483301177
+  },
+  "tolerance": {
+    "mass": 1e-06,
+    "momentum": 0.0001,
+    "energy": 0.2
+  },
+  "repro_cmd": "python benchmarks/TP-NLS-CONSERVE/run.py --nx 256 --dt 0.01 --steps 2000",
+  "artifacts": [
+    "results.json",
+    "verdict.json",
+    "fig_invariant_drift.png",
+    "fig_field_evolution.png"
+  ],
+  "notes": "Split-step Fourier method conserves mass exactly (discrete) and momentum to O(dt^2), but does NOT exactly conserve energy (known limitation). Energy drift 0.020595 over 2000 steps."
+}

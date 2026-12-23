@@ -1,0 +1,31 @@
+{
+  "n_x": 256,
+  "dt": 0.01,
+  "n_steps": 2000,
+  "initial": {
+    "mass": 6.415524943262048,
+    "momentum": -3.0679615757716255e-05,
+    "energy": -2.996904391418519
+  },
+  "final": {
+    "mass": 6.415524943262457,
+    "momentum": -6.315781283974589e-05,
+    "energy": -2.976309228935218
+  },
+  "drift": {
+    "mass": 4.0945025148175773e-13,
+    "momentum": 3.2478197082029634e-05,
+    "energy": 0.020595162483301177
+  },
+  "tolerance": {
+    "mass": 1e-06,
+    "momentum": 0.0001,
+    "energy": 0.2
+  },
+  "verdict": "PASS",
+  "checks": {
+    "mass": true,
+    "momentum": true,
+    "energy": true
+  }
+}
