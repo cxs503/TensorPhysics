@@ -47,6 +47,10 @@ from .interference_verification import (
     run_spacing_decay,
     run_tug_towed_verification,
 )
+from ..bem_freq.wigley import (
+    michell_integral,
+    wigley_iii_wave_resistance,
+)
 
 __all__ = [
     # Analytical interference
@@ -74,4 +78,7 @@ __all__ = [
     'run_interference_scan',
     'run_spacing_decay',
     'run_tug_towed_verification',
+    # Utilities
+    'michell_integral',
+    'wigley_iii_wave_resistance',
 ]
