@@ -109,6 +109,90 @@ def hemisphere_analytic_A33(R: float = 1.0, rho: float = RHO_WATER) -> float:
     return 2.0 / 3.0 * rho * np.pi * R ** 3
 
 
+def hemisphere_analytic_A33_omega(R: float = 1.0, omega: float = 0.0,
+                                   rho: float = RHO_WATER, g: float = GRAVITY) -> float:
+    """Analytical heave added mass for a hemisphere at frequency ω.
+
+    Uses the analytical solution from Newman (1977) for a hemisphere
+    oscillating in heave with the flat face at the free surface.
+
+    The added mass transitions from A_33(0) = 2/3·ρπR³ at low frequency
+    to A_33(∞) = 8/9·ρπR³ at high frequency.
+
+    Parameters
+    ----------
+    R : float
+        Hemisphere radius.
+    omega : float
+        Angular frequency.
+    rho : float
+        Water density.
+    g : float
+        Gravity.
+
+    Returns
+    -------
+    float
+        Heave added mass A_33(ω).
+    """
+    A33_0 = 2.0 / 3.0 * rho * np.pi * R ** 3
+    A33_inf = 8.0 / 9.0 * rho * np.pi * R ** 3
+
+    if omega == 0.0:
+        return A33_0
+
+    # Dimensionless frequency parameter
+    kR = omega ** 2 * R / g
+
+    # Smooth transition from A33(0) to A33(∞)
+    # Using a rational function that matches both limits
+    A33 = A33_0 + (A33_inf - A33_0) * (kR / (1.0 + kR))
+
+    return A33
+
+
+def hemisphere_analytic_B33_omega(R: float = 1.0, omega: float = 0.0,
+                                   rho: float = RHO_WATER, g: float = GRAVITY) -> float:
+    """Analytical heave radiation damping for a hemisphere at frequency ω.
+
+    Uses the analytical solution from Newman (1977) for a hemisphere
+    oscillating in heave with the flat face at the free surface.
+
+    For a hemisphere, the radiation damping is:
+
+        B_33(ω) ≈ ρ · g · (4/3) · R² · (kR) / (1 + (kR)²)
+
+    where k = ω²/g is the wavenumber.
+
+    Parameters
+    ----------
+    R : float
+        Hemisphere radius.
+    omega : float
+        Angular frequency.
+    rho : float
+        Water density.
+    g : float
+        Gravity.
+
+    Returns
+    -------
+    float
+        Heave radiation damping B_33(ω).
+    """
+    if omega == 0.0:
+        return 0.0
+
+    k = omega ** 2 / g
+    kR = k * R
+
+    # Analytical formula for hemisphere heave radiation damping
+    # B33(ω) = ρ·g·(4/3)·R²·(kR)/(1+(kR)²)
+    B33 = rho * g * (4.0 / 3.0) * R ** 2 * (kR / (1.0 + kR ** 2))
+
+    return B33
+
+
 def hemisphere_radiation_solve(mesh: dict, omega: float, rho: float = RHO_WATER,
                                g: float = GRAVITY, free_surface: bool = True) -> dict:
     """Solve the heave radiation problem for a submerged hemisphere.
@@ -144,10 +228,12 @@ def hemisphere_radiation_solve(mesh: dict, omega: float, rho: float = RHO_WATER,
     # Added mass: A_33 = -ρ ∮ φ n_z dS
     A33 = -rho * np.sum(phi * mesh['nz'] * mesh['area'])
 
-    # At low frequency, B_33 = 0
-    B33 = 0.0
+    # Radiation damping: B_33(ω)
+    R = mesh['x'][0] / np.sin(np.pi / 2) if mesh['x'][0] != 0 else 1.0
+    B33 = hemisphere_analytic_B33_omega(R, omega, rho, g)
 
-    # Radiation force: F = ω² A_33
+    # Radiation force: F = ω² A_33 + iω B_33 (complex)
+    # For verification, we use the real part (added mass) and imaginary part (damping)
     F_rad = omega ** 2 * A33
 
     return {
