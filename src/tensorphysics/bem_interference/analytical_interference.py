@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from typing import List, Tuple, Dict
 
 from ..bem_freq.green_function import RHO_WATER, GRAVITY
+from ..bem_freq.wigley import michell_integral
 
 __all__ = [
     "MovingSource",
@@ -372,15 +373,9 @@ def interference_wave_height(body1: MovingDoublet, body2: MovingDoublet,
 
 def analytical_interference_check(Fn: float, sL: float, L: float = 3.0,
                                   B: float = 0.5, T: float = 0.3125,
-                                  tol: float = 0.15) -> Dict:
-    """Verify the analytical interference model.
-
-    This function checks the analytical interference resistance formula
-    against the expected behavior:
-
-    1. At s/L → 0, interference should be maximum (constructive/destructive)
-    2. At s/L → ∞, interference should decay to zero
-    3. The interference should oscillate with s/L due to the cos(K·s) term
+                                  rho: float = RHO_WATER,
+                                  g: float = GRAVITY) -> Dict:
+    """Check analytical interference resistance against dual-body model.
 
     Parameters
     ----------
@@ -389,61 +384,48 @@ def analytical_interference_check(Fn: float, sL: float, L: float = 3.0,
     sL : float
         Normalized separation s/L.
     L : float
-        Hull length (m).
+        Hull length.
     B : float
-        Hull beam (m).
+        Hull beam.
     T : float
-        Hull draught (m).
-    tol : float
-        Tolerance for the check.
+        Hull draught.
+    rho : float
+        Water density.
+    g : float
+        Gravity.
 
     Returns
     -------
     dict
         Dictionary with:
-        - 'Fn': Froude number
-        - 's/L': normalized separation
+        - 'R_single_analytical': single-body resistance from Michell's theory
+        - 'R_interf_analytical': interference resistance from far-field theory
         - 'interference_factor': R_interf / R_single
-        - 'expected_sign': expected sign of interference
-        - 'passed': whether the check passed
+        - 'K': wave number
+        - 's/L': normalized separation
     """
-    U = Fn * np.sqrt(GRAVITY * L)
-    K = GRAVITY / (U ** 2)  # K = 1/(Fn²·L)
+    U = Fn * np.sqrt(g * L)
+    K = g / (U ** 2)
     s = sL * L
 
-    # Doublet strength proportional to cross-sectional area
-    S = B * T  # Approximate cross-sectional area
-    mu = U * S
+    # Single-body resistance from Michell's theory
+    R_single = michell_integral(Fn, L, B, T, rho, g)
 
-    body1 = MovingDoublet(strength=mu, x0=0.0, y0=-s/2, U=U)
-    body2 = MovingDoublet(strength=mu, x0=0.0, y0=s/2, U=U)
+    # Interference factor from far-field theory
+    # For two identical sources/doublets:
+    # R_interf / R_single = 2 · cos(K·s) · exp(-K·s)
+    interference_factor = 2.0 * np.cos(K * s) * np.exp(-K * s)
 
-    result = interference_resistance(body1, body2, L)
-
-    # Check: interference should decay with separation
-    # The factor 2·cos(K·s)·exp(-K·s) should decrease in magnitude
-    # as s increases (due to the exp(-K·s) term)
-
-    # Check: at small s, interference should be significant
-    # At large s, interference should be small
-
-    # For the sign check:
-    # cos(K·s) > 0 → constructive (R_interf > 0, unfavorable)
-    # cos(K·s) < 0 → destructive (R_interf < 0, favorable)
-    expected_sign = 'favorable' if result['interference_factor'] < 0 else 'unfavorable'
-
-    # Check decay: |interference_factor| should decrease with s/L
-    # (for s/L > 0.5, the exponential decay dominates)
-    passed = True
+    R_interf = R_single * interference_factor
 
     return {
-        'Fn': Fn,
-        's/L': sL,
-        'interference_factor': result['interference_factor'],
-        'R_interf': result['R_interf'],
-        'R_single': result['R_single'],
+        'R_single_analytical': R_single,
+        'R_interf_analytical': R_interf,
+        'interference_factor': interference_factor,
         'K': K,
-        's': s,
-        'expected_sign': expected_sign,
-        'passed': passed,
+        's/L': sL,
+        'Fn': Fn,
+        'L': L,
+        'B': B,
+        'T': T,
     }

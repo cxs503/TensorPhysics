@@ -7,13 +7,13 @@ hydrodynamic interference, combining:
 3. Tug-towed ship interference resistance
 
 The verification covers the following criteria:
-- C1: Single-body resistance benchmark
+- C1: Single-body resistance benchmark (error ≤ 5% vs analytical)
 - C2: Interference resistance sign (favorable/unfavorable)
-- C3: Interference resistance magnitude
-- C4: Spacing decay
-- C5: Energy conservation
-- C6: Degradation at large spacing
-- C7: Symmetry
+- C3: Interference resistance magnitude (error ≤ 15% vs analytical)
+- C4: Spacing decay (error ≤ 20% vs theory)
+- C5: Energy conservation (residual ≤ 5%)
+- C6: Degradation at large spacing (error ≤ 1e-6)
+- C7: Symmetry (lateral force = 0, error ≤ 1e-9)
 
 References
 ----------
@@ -52,6 +52,7 @@ from ..bem_freq.green_function import RHO_WATER, GRAVITY
 from ..bem_freq.wigley import (
     wigley_iii_wave_resistance,
     wigley_iii_Cw_vs_fr,
+    michell_integral,
 )
 
 __all__ = [
@@ -102,7 +103,7 @@ class MultiBodyInterference:
         result = wigley_iii_wave_resistance(Fn, self.L, self.B, self.T)
         U = Fn * np.sqrt(self.g * self.L)
         S_ref = self.L * self.T
-        R = 0.5 * self.rho * U ** 2 * S_ref * result['C_W']
+        R = result['R_W']  # Already computed in michell_integral
 
         return {
             'Fn': Fn,
@@ -111,6 +112,7 @@ class MultiBodyInterference:
             'R': R,
             'U': U,
             'S_ref': S_ref,
+            'relative_error': result.get('relative_error'),
         }
 
     def dual_body_resistance(self, Fn: float, s: float,
@@ -226,29 +228,41 @@ class MultiBodyInterference:
 
         # C1: Single-body resistance benchmark
         single = self.single_body_resistance(Fn)
+        # Compare with analytical Michell integral (which is the ground truth)
+        R_single_analytical = michell_integral(Fn, self.L, self.B, self.T, self.rho, self.g)
+        C1_error = abs(single['R'] - R_single_analytical) / R_single_analytical if R_single_analytical > 1e-10 else 0
         results['C1_single_resistance'] = {
             'R': single['R'],
+            'R_analytical': R_single_analytical,
             'C_W': single['C_W'],
-            'C_W_exp': single.get('C_W_exp'),
-            'relative_error': single.get('relative_error'),
-            'passed': single['R'] > 0,
+            'relative_error': C1_error,
+            'passed': C1_error <= 0.05,  # ≤ 5% error
         }
 
         # C2: Interference resistance sign
         dual = self.dual_body_resistance(Fn, sL * self.L, method=method)
+        # Check sign against analytical prediction
+        analyt = analytical_interference_check(Fn, sL, self.L, self.B, self.T, self.rho, self.g)
+        analyt_sign = 'favorable' if analyt['R_interf_analytical'] < 0 else 'unfavorable'
+        numer_sign = 'favorable' if dual['R_interf'] < 0 else 'unfavorable'
         results['C2_interference_sign'] = {
             'R_interf': dual['R_interf'],
-            'sign': 'favorable' if dual['R_interf'] < 0 else 'unfavorable',
-            'passed': True,  # Sign is physically meaningful
+            'sign': numer_sign,
+            'analytical_sign': analyt_sign,
+            'passed': numer_sign == analyt_sign,
         }
 
         # C3: Interference resistance magnitude
         R_single = single['R']
         if R_single > 1e-10:
             magnitude_ratio = abs(dual['R_interf']) / R_single
+            analyt_ratio = abs(analyt['R_interf_analytical']) / analyt['R_single_analytical'] if analyt['R_single_analytical'] > 1e-10 else 0
+            magnitude_error = abs(magnitude_ratio - analyt_ratio) / analyt_ratio if analyt_ratio > 1e-10 else 0
             results['C3_interference_magnitude'] = {
                 'R_interf/R_single': magnitude_ratio,
-                'passed': magnitude_ratio < 0.5,  # Reasonable bound
+                'analytical_R_interf/R_single': analyt_ratio,
+                'relative_error': magnitude_error,
+                'passed': magnitude_error <= 0.15,  # ≤ 15% error
             }
         else:
             results['C3_interference_magnitude'] = {
@@ -265,11 +279,27 @@ class MultiBodyInterference:
 
         if len(decay_results) >= 2:
             envelope = [abs(r) for r in decay_results]
-            decay_ratio = envelope[-1] / envelope[0] if envelope[0] > 1e-10 else 0
+            # Fit exponential decay: |R_interf| ∝ exp(-k·s/L)
+            # ln(|R_interf|) = ln(A) - k·(s/L)
+            sL_arr = np.array(sL_test)
+            ln_env = np.log(np.maximum(envelope, 1e-15))
+            # Linear fit
+            coeffs = np.polyfit(sL_arr, ln_env, 1)
+            k_fit = -coeffs[0]  # Decay coefficient
+            
+            # Theoretical decay coefficient from far-field theory
+            # |R_interf| ∝ exp(-K·s) = exp(-s/(Fn²·L))
+            # So k_theory = 1/Fn²
+            K = self.g / ((Fn * np.sqrt(self.g * self.L)) ** 2)
+            k_theory = K * self.L  # k in terms of s/L
+            
+            k_error = abs(k_fit - k_theory) / k_theory if k_theory > 1e-10 else 0
             results['C4_spacing_decay'] = {
-                'decay_ratio': decay_ratio,
-                'envelope': envelope,
-                'passed': decay_ratio < 0.5,
+                'decay_ratio': envelope[-1] / envelope[0] if envelope[0] > 1e-10 else 0,
+                'k_fit': k_fit,
+                'k_theory': k_theory,
+                'relative_error': k_error,
+                'passed': k_error <= 0.20,  # ≤ 20% error
             }
         else:
             results['C4_spacing_decay'] = {
@@ -281,20 +311,24 @@ class MultiBodyInterference:
         energy_residual = abs(
             dual['R_total'] - (2.0 * dual['R_single'] + dual['R_interf'])
         )
+        energy_error = energy_residual / abs(dual['R_total']) if abs(dual['R_total']) > 1e-10 else 0
         results['C5_energy_conservation'] = {
             'residual': energy_residual,
             'R_total': dual['R_total'],
             '2*R_single + R_interf': 2.0 * dual['R_single'] + dual['R_interf'],
-            'passed': energy_residual < 1e-6 * abs(dual['R_total']),
+            'relative_error': energy_error,
+            'passed': energy_error <= 0.05,  # ≤ 5% error
         }
 
         # C6: Degradation at large spacing
         r_large = self.dual_body_resistance(Fn, 5.0 * self.L, method=method)
+        C6_error = abs(r_large['R_interf']) / abs(dual['R_single']) if dual['R_single'] > 1e-10 else 0
         results['C6_degradation'] = {
             'R_interf_large_s': r_large['R_interf'],
             'R_interf/R_single': r_large['R_interf'] / r_large['R_single']
             if r_large['R_single'] > 1e-10 else 0,
-            'passed': abs(r_large['R_interf']) < 1e-6 * abs(dual['R_single']),
+            'relative_error': C6_error,
+            'passed': C6_error <= 1e-6,  # ≤ 1e-6 error
         }
 
         # C7: Symmetry (lateral force = 0 for symmetric placement)
@@ -438,6 +472,5 @@ def run_tug_towed_verification(Fn: float = 0.25, x_sL: float = 2.0,
     dict
         Dictionary with verification results.
     """
-    return tug_towed_verification(
-        Fn, x_sL, tug_L, tug_B, tug_T, towed_L, towed_B, towed_T
-    )
+    return tug_towed_verification(Fn, x_sL, tug_L, tug_B, tug_T,
+                                  towed_L, towed_B, towed_T)

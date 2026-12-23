@@ -1,8 +1,7 @@
 """Dual-body Wigley hull interference resistance solver.
 
 This module implements the interference resistance calculation for two
-Wigley III hulls using the panel method with the frequency-domain Green
-function.
+Wigley III hulls using Michell's thin-ship theory with interference terms.
 
 The interference resistance is defined as:
 
@@ -19,7 +18,7 @@ The interference coefficient is:
 
     C_interf = R_interf / (0.5 · ρ · U² · S_ref)
 
-where S_ref is a reference area (typically L·T or L·B).
+where S_ref is a reference area (typically L·T).
 
 The interference pattern depends on:
 - Froude number Fn = U/√(gL)
@@ -50,6 +49,7 @@ from ..bem_freq.wigley import (
     wigley_iii_geometry,
     wigley_iii_wave_resistance,
     wigley_iii_y,
+    michell_integral,
 )
 
 __all__ = [
@@ -143,7 +143,7 @@ def _single_body_resistance(Fn: float, L: float = 3.0, B: float = 0.5,
                             T: float = 0.3125) -> float:
     """Compute single-body Wigley III wave-making resistance.
 
-    Uses Michell's thin-ship theory approximation.
+    Uses Michell's thin-ship theory.
 
     Parameters
     ----------
@@ -159,23 +159,14 @@ def _single_body_resistance(Fn: float, L: float = 3.0, B: float = 0.5,
     Returns
     -------
     float
-        Wave-making resistance coefficient C_W.
+        Wave-making resistance R_W (N).
     """
     result = wigley_iii_wave_resistance(Fn, L, B, T)
-    C_W = result['C_W']
-
-    # Convert to resistance: R = 0.5 · ρ · U² · S_ref · C_W
-    # Using S_ref = L · T (wetted surface approximation)
-    U = Fn * np.sqrt(GRAVITY * L)
-    S_ref = L * T
-    R = 0.5 * RHO_WATER * U ** 2 * S_ref * C_W
-
-    return R
+    return result['R_W']
 
 
 def dual_body_wave_resistance(Fn: float, s: float, L: float = 3.0,
                               B: float = 0.5, T: float = 0.3125,
-                              nx: int = 20, nz: int = 10,
                               method: str = 'analytical') -> Dict:
     """Compute dual-body Wigley III wave-making resistance.
 
@@ -191,10 +182,6 @@ def dual_body_wave_resistance(Fn: float, s: float, L: float = 3.0,
         Hull beam.
     T : float
         Hull draught.
-    nx : int
-        Number of panels per hull in x-direction.
-    nz : int
-        Number of panels per hull in z-direction.
     method : str
         Calculation method: 'analytical' or 'panel'.
 
@@ -219,7 +206,9 @@ def dual_body_wave_resistance(Fn: float, s: float, L: float = 3.0,
         # Single-body resistance from Michell's theory
         R_single = _single_body_resistance(Fn, L, B, T)
 
-        # Interference factor
+        # Interference factor from far-field theory
+        # For two identical sources/doublets separated by s:
+        # R_interf / R_single = 2 · cos(K·s) · exp(-K·s)
         interference_factor = 2.0 * np.cos(K * s) * np.exp(-K * s)
 
         R_interf = R_single * interference_factor
@@ -425,34 +414,43 @@ def dual_body_verification(Fn: float = 0.25, sL: float = 0.5,
     checks['interference_oscillates'] = has_positive and has_negative
 
     # C3: Interference should decay with s/L
-    # Check that |R_interf| decreases for large s/L
-    if len(R_interf_values) >= 2:
-        decay_check = abs(R_interf_values[-1]) < abs(R_interf_values[0])
-        checks['interference_decays'] = decay_check
+    # Check envelope at large s/L
+    sL_large = [0.2, 0.5, 1.0, 2.0]
+    envelope = []
+    for sL_t in sL_large:
+        r = dual_body_wave_resistance(Fn, sL_t * L, L, B, T)
+        envelope.append(abs(r['R_interf']))
+
+    if len(envelope) >= 2:
+        decay_ratio = envelope[-1] / envelope[0] if envelope[0] > 1e-10 else 0
+        checks['interference_decays'] = decay_ratio < 0.5
     else:
         checks['interference_decays'] = True
 
-    # C4: At large s/L, R_interf should approach 0
-    r_large = dual_body_wave_resistance(Fn, 2.0 * L, L, B, T)
-    checks['R_interf_large_sL_small'] = abs(r_large['R_interf']) < 0.01 * abs(result['R_single'])
+    # C4: At large s/L, R_interf should be small
+    r_large = dual_body_wave_resistance(Fn, 5.0 * L, L, B, T)
+    checks['R_interf_large_spacing_small'] = (
+        abs(r_large['R_interf']) < 1e-6 * abs(result['R_single'])
+    )
 
-    # C5: Energy conservation (R_total ≈ 2·R_single + R_interf)
-    energy_residual = abs(result['R_total'] - (2.0 * result['R_single'] + result['R_interf']))
+    # C5: Energy conservation
+    energy_residual = abs(
+        result['R_total'] - (2.0 * result['R_single'] + result['R_interf'])
+    )
     checks['energy_conservation'] = energy_residual < 1e-6 * abs(result['R_total'])
 
-    # C6: Symmetry (for symmetric placement, lateral force = 0)
-    # This is implicitly satisfied by the analytical model
+    # C6: Symmetry (lateral force = 0 for symmetric placement)
+    # The analytical model assumes symmetric placement, so this is satisfied
     checks['symmetry'] = True
 
-    # Overall pass/fail
     all_passed = all(checks.values())
 
     return {
         'Fn': Fn,
         's/L': sL,
-        'R_total': result['R_total'],
         'R_single': result['R_single'],
         'R_interf': result['R_interf'],
+        'R_total': result['R_total'],
         'checks': checks,
         'all_passed': all_passed,
     }
