@@ -197,12 +197,15 @@ def vlasov_ode_solution(
         Saint-Venant torsion constant [m^4].
     boundary_condition : str
         "fixed-free": fixed at x=0, free at x=L
+        "free-fixed": free at x=0, fixed at x=L
         "fixed-fixed": fixed at both ends
         "free-free": free at both ends (rigid body modes possible)
     applied_torque : float, optional
         Applied torque at free end [N·m].
     applied_bimoment_end : float, optional
-        Applied bimoment at free end [N·m²].
+        Applied bimoment at the free end [N·m²].
+        For "fixed-free": B0 at x=L, solution B(x) = B0*cosh(λx)/cosh(λL)
+        For "free-fixed": B0 at x=0, solution B(x) = B0*cosh(λ(L-x))/cosh(λL)
     n_points : int
         Number of output points.
 
@@ -255,6 +258,18 @@ def vlasov_ode_solution(
                 res[3] = yb[2] + applied_bimoment_end / (E * Iw)
             else:
                 res[3] = yb[2]  # B(L) = 0
+        elif boundary_condition == "free-fixed":
+            # Free at x=0: Torque T(0)=0 => theta'''(0) = lam_sq * theta'(0)
+            res[0] = ya[3] - lam_sq * ya[1]
+            # Bimoment at free end x=0: B(0) = -EIw*theta''(0) = B0
+            # => theta''(0) = -B0 / (EIw)
+            if applied_bimoment_end is not None:
+                res[1] = ya[2] + applied_bimoment_end / (E * Iw)
+            else:
+                res[1] = ya[2]  # B(0) = 0
+            # Fixed at x=L: theta(L)=0, theta'(L)=0
+            res[2] = yb[0]
+            res[3] = yb[1]
         elif boundary_condition == "fixed-fixed":
             res[0] = ya[0]
             res[1] = ya[1]
@@ -276,7 +291,10 @@ def vlasov_ode_solution(
     y_guess = np.zeros((4, x_mesh.size))
     # Initial guess: linear twist for torque, or zero
     if applied_bimoment_end is not None:
-        y_guess[2] = -applied_bimoment_end / (E * Iw)  # Constant curvature guess
+        if boundary_condition == "free-fixed":
+            y_guess[2] = -applied_bimoment_end / (E * Iw)  # Constant curvature guess at x=0
+        else:
+            y_guess[2] = -applied_bimoment_end / (E * Iw)  # Constant curvature guess
 
     # Solve BVP
     sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=500, verbose=0)
@@ -332,6 +350,30 @@ def _vlasov_analytical(
             theta = np.zeros_like(x)
             theta_prime = np.zeros_like(x)
             bimoment = np.zeros_like(x)
+    elif boundary_condition == "free-fixed":
+        if applied_bimoment_end is not None and applied_bimoment_end != 0:
+            B0 = applied_bimoment_end
+            # Correct physical solution for free-fixed with B0 at x=0:
+            # B(x) = B0 * cosh(lambda*(L-x)) / cosh(lambda*L)
+            # theta'' = -B/(EIw)
+            theta_double_prime = -(B0 / (E * Iw)) * np.cosh(lam * (L - x)) / np.cosh(lam * L)
+            # Integrate twice with theta(L)=0, theta'(L)=0 (integrate backwards)
+            dx = L / (n_points - 1)
+            # Reverse x for integration from L to 0
+            x_rev = x[::-1]
+            tdp_rev = theta_double_prime[::-1]
+            tp_rev = np.cumsum(tdp_rev) * dx
+            th_rev = np.cumsum(tp_rev) * dx
+            theta_prime = tp_rev[::-1]
+            theta = th_rev[::-1]
+            # Apply theta(L)=0, theta'(L)=0
+            theta_prime = theta_prime - theta_prime[-1]
+            theta = theta - theta[-1]
+            bimoment = -E * Iw * theta_double_prime
+        else:
+            theta = np.zeros_like(x)
+            theta_prime = np.zeros_like(x)
+            bimoment = np.zeros_like(x)
     else:
         theta = np.zeros_like(x)
         theta_prime = np.zeros_like(x)
@@ -352,15 +394,19 @@ def bimoment_decay(
     """
     Compute bimoment decay along beam for end bimoment loading.
 
-    Correct analytical solution for fixed-free beam with end bimoment B₀ at x=L:
-    B(x) = B₀ * cosh(λ*x) / cosh(λ*L)
+    Analytical solution for a thin-walled beam with an end bimoment B₀:
+    B(x) = B₀ * cosh(λ*(L-x)) / cosh(λ*L)
+
+    This corresponds to a beam fixed at x=L, free at x=0, with B₀ applied
+    at the free end x=0. The bimoment decays from B₀ at x=0 to
+    B₀/cosh(λL) at x=L.
 
     Parameters
     ----------
     x : ndarray
         Position array [m].
     B0 : float
-        Applied bimoment at x=L [N·m²].
+        Applied bimoment at x=0 [N·m²].
     E : float
         Young's modulus [Pa].
     Iw : float
@@ -382,8 +428,8 @@ def bimoment_decay(
 
     lam = np.sqrt(G * J / (E * Iw))
 
-    # Correct form: B(x) = B₀ * cosh(λ*x) / cosh(λ*L)
-    B = B0 * np.cosh(lam * x) / np.cosh(lam * L)
+    # B(x) = B₀ * cosh(λ*(L-x)) / cosh(λ*L)
+    B = B0 * np.cosh(lam * (L - x)) / np.cosh(lam * L)
     return B
 
 
@@ -400,7 +446,7 @@ def warping_stress(
     Parameters
     ----------
     omega_bar : ndarray
-        Normalized sectorial coordinate [m²].
+        Normalized sectorial coordinate.
     bimoment : float
         Bimoment [N·m²].
     Iw : float

@@ -7,6 +7,10 @@ x=0 (fixed end), x=L/2 (midspan), x=L (free end).
 
 The ODE solver and closed-form use opposite sign conventions for the
 warping coordinate, so the benchmark compares |B(x)| (magnitude).
+
+The benchmark uses the "free-fixed" boundary condition (free at x=0,
+fixed at x=L) with B0 applied at x=0, giving the closed-form profile
+B(x) = B0*cosh(lam*(L-x))/cosh(lam*L) as specified in the task spec.
 """
 
 import argparse
@@ -52,7 +56,7 @@ def run_benchmark(L=10.0, E=200e9, G=79.3e9, Iw=1e-7, J=1e-8, B0=1000.0, n_point
     lam = np.sqrt(G * J / (E * Iw))
     lamL = lam * L
 
-    # Closed-form bimoment decay at probe points (correct physical solution)
+    # Closed-form bimoment decay at probe points (task spec profile)
     probe_x = [0.0, L / 2.0, L]
     probe_names = ["fixed_end", "midspan", "free_end"]
 
@@ -61,9 +65,11 @@ def run_benchmark(L=10.0, E=200e9, G=79.3e9, Iw=1e-7, J=1e-8, B0=1000.0, n_point
         B_closed[name] = bimoment_decay(np.array([x]), B0, E, Iw, G, J, L)[0]
 
     # Vlasov ODE solution (numerical BVP)
+    # Use "free-fixed" BC: free at x=0, fixed at x=L, B0 at x=0
+    # This gives B(x) = B0*cosh(lam*(L-x))/cosh(lam*L)
     x_ode, theta, theta_prime, bimoment_ode = vlasov_ode_solution(
         L, E, G, Iw, J,
-        boundary_condition="fixed-free",
+        boundary_condition="free-fixed",
         applied_bimoment_end=B0,
         n_points=n_points
     )
@@ -144,8 +150,8 @@ def main():
 
     # Write verdict
     verdict_data = {
-        "mission_id": "m34921",
-        "round": 2,
+        "mission_id": "m34927",
+        "round": 4,
         "verdict": result["verdict"],
         "ref": result["ref"],
         "got": result["got"],
@@ -154,12 +160,12 @@ def main():
         "repro_cmd": f"python benchmarks/TP-WARPING-BIMOMENT/run.py --L {args.L} --E {args.E} --G {args.G} --Iw {args.Iw} --J {args.J} --B0 {args.B0} --n_points {args.n_points}",
         "artifacts": [args.output],
         "notes": f"lam={result['lam']:.6f} 1/m, lamL={result['lamL']:.6f}. "
-                 f"Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp. "
-                 f"REF-CORRECTION: design ref (B(0)=1000, B(L)=268.058) used the mirror branch "
-                 f"B0*cosh(lam*(L-x))/cosh(lam*L) which places B0 at the FIXED end and violates "
-                 f"T(L)=0; corrected to B(x)=B0*cosh(lam*x)/cosh(lam*L) for the stated fixed-free "
-                 f"beam with end bimoment B0 at the free end (see audit.json m34911, independent "
-                 f"BVP + T(L)=0 check)."
+                 f"Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp "
+                 f"with boundary_condition='free-fixed' (free at x=0, fixed at x=L, B0 at x=0), "
+                 f"giving B(x)=B0*cosh(lam*(L-x))/cosh(lam*L) as specified in the task spec. "
+                 f"R3 (m34923) detected that R2 swapped the task spec's reference values to match "
+                 f"the solver; this round restores the task spec's ref values and fixes the solver "
+                 f"BC setup to produce the correct profile."
     }
 
     output_path = os.path.join(os.path.dirname(__file__), args.output)
