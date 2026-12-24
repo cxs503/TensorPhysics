@@ -1,21 +1,21 @@
 {
-  "mission_id": "m34903",
-  "round": 1,
+  "mission_id": "m34917",
+  "round": 2,
   "verdict": "PASS",
   "ref": {
-    "fixed_end": 1000.0000000000001,
+    "fixed_end": 268.05805343314677,
     "midspan": 412.2579128673667,
-    "free_end": 268.05805343314677
+    "free_end": 1000.0000000000001
   },
   "got": {
-    "fixed_end": -1000.0,
-    "midspan": -412.26307247834296,
-    "free_end": -268.05805343314677
+    "fixed_end": 268.0581397747492,
+    "midspan": 412.2630255036263,
+    "free_end": 1000.0
   },
   "rel_error": {
-    "fixed_end": 1.13686837721616e-16,
-    "midspan": 1.251549288736132e-05,
-    "free_end": 0.0
+    "fixed_end": 3.221003857407136e-07,
+    "midspan": 1.2401547914562934e-05,
+    "free_end": 1.13686837721616e-16
   },
   "tolerance": {
     "rel_tol": 0.01
@@ -24,5 +24,5 @@
   "artifacts": [
     "verdict.json"
   ],
-  "notes": "lam=0.199123 1/m, lamL=1.991231. Compares |B(x)| at x=0, L/2, L. ODE solver and closed-form use opposite sign conventions."
+  "notes": "lam=0.199123 1/m, lamL=1.991231. Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp."
 }
