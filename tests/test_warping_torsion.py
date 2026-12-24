@@ -545,3 +545,119 @@ class TestAllCriteria:
         assert results['rigid_body_warping_stress'] < 1e-10
         assert results['mesh_convergence_order'] >= 1.8
         assert results['bimoment_decay_vs_analytical'] < 0.05
+
+
+# =============================================================================
+# Regression test: TP-WARPING-BIMOMENT R4 (m34927)
+# =============================================================================
+
+class TestWarpingBimomentRegression:
+    """
+    Regression test for TP-WARPING-BIMOMENT benchmark (m34927).
+
+    Verifies that:
+    1. bimoment_decay produces B(x) = B0*cosh(lam*(L-x))/cosh(lam*L)
+    2. vlasov_ode_solution with "free-fixed" BC produces the same profile
+    3. The ODE solution matches the closed form at probe points x=0, L/2, L
+
+    This test fails on the pre-fix code (which used "fixed-free" with B0 at x=L,
+    giving B(x) = B0*cosh(lam*x)/cosh(lam*L)) and passes on the fixed code.
+    """
+
+    def test_bimoment_decay_task_spec_profile(self):
+        """bimoment_decay must produce B(x) = B0*cosh(lam*(L-x))/cosh(lam*L)."""
+        L, E, G, Iw, J, B0 = 10.0, 200e9, 79.3e9, 1e-7, 1e-8, 1000.0
+        lam = np.sqrt(G * J / (E * Iw))
+        x = np.linspace(0, L, 100)
+
+        B_computed = bimoment_decay(x, B0, E, Iw, G, J, L)
+        B_expected = B0 * np.cosh(lam * (L - x)) / np.cosh(lam * L)
+
+        max_err = np.max(np.abs(B_computed - B_expected)) / B0
+        assert max_err < 1e-10, (
+            f"bimoment_decay does not match task spec profile. "
+            f"Max relative error: {max_err:.2e}"
+        )
+
+    def test_bimoment_decay_probe_points(self):
+        """bimoment_decay must give B(0)=B0, B(L)=B0/cosh(lamL)."""
+        L, E, G, Iw, J, B0 = 10.0, 200e9, 79.3e9, 1e-7, 1e-8, 1000.0
+        lam = np.sqrt(G * J / (E * Iw))
+
+        B_at_0 = bimoment_decay(np.array([0.0]), B0, E, Iw, G, J, L)[0]
+        B_at_L = bimoment_decay(np.array([L]), B0, E, Iw, G, J, L)[0]
+
+        assert abs(B_at_0 - B0) / B0 < 1e-10, (
+            f"B(0)={B_at_0:.6f}, expected B0={B0}"
+        )
+        B_L_expected = B0 / np.cosh(lam * L)
+        assert abs(B_at_L - B_L_expected) / B_L_expected < 1e-10, (
+            f"B(L)={B_at_L:.6f}, expected {B_L_expected:.6f}"
+        )
+
+    def test_vlasov_ode_free_fixed_matches_closed_form(self):
+        """
+        vlasov_ode_solution with boundary_condition='free-fixed' and
+        applied_bimoment_end=B0 must reproduce B(x) = B0*cosh(lam*(L-x))/cosh(lam*L)
+        at x=0, L/2, L within 1% relative error.
+        """
+        L, E, G, Iw, J, B0 = 10.0, 200e9, 79.3e9, 1e-7, 1e-8, 1000.0
+        lam = np.sqrt(G * J / (E * Iw))
+
+        x_ode, theta, theta_prime, B_ode = vlasov_ode_solution(
+            L, E, G, Iw, J,
+            boundary_condition="free-fixed",
+            applied_bimoment_end=B0,
+            n_points=200
+        )
+
+        probe_x = [0.0, L / 2.0, L]
+        for x_probe in probe_x:
+            B_got = np.interp(x_probe, x_ode, B_ode)
+            B_ref = B0 * np.cosh(lam * (L - x_probe)) / np.cosh(lam * L)
+            rel_err = abs(B_got - B_ref) / abs(B_ref)
+            assert rel_err < 0.01, (
+                f"ODE solution at x={x_probe}: got={B_got:.6f}, "
+                f"ref={B_ref:.6f}, rel_err={rel_err:.2e} >= 1%"
+            )
+
+    def test_vlasov_ode_free_fixed_bc_consistency(self):
+        """
+        For 'free-fixed' with B0 at x=0:
+        - M_x(0) = T(0) + B'(0) = 0 (free end, no applied total torque)
+        - B(0) = B0 (applied bimoment)
+        - theta(L) = 0, theta'(L) = 0 (fixed end)
+        """
+        L, E, G, Iw, J, B0 = 10.0, 200e9, 79.3e9, 1e-7, 1e-8, 1000.0
+
+        x_ode, theta, theta_prime, B_ode = vlasov_ode_solution(
+            L, E, G, Iw, J,
+            boundary_condition="free-fixed",
+            applied_bimoment_end=B0,
+            n_points=200
+        )
+
+        # M_x(0) = G*J*theta'(0) - E*Iw*theta'''(0) should be ~0
+        # theta'''(0) = -B'(0)/(E*Iw)
+        dx = x_ode[1] - x_ode[0]
+        B_prime_0 = (B_ode[1] - B_ode[0]) / dx
+        theta_ddd_0 = -B_prime_0 / (E * Iw)
+        Mx_0 = G * J * theta_prime[0] - E * Iw * theta_ddd_0
+        scale = max(abs(G * J * theta_prime[0]), abs(E * Iw * theta_ddd_0), 1e-30)
+        assert abs(Mx_0) / scale < 0.05, (
+            f"M_x(0)={Mx_0:.6f} N.m, scale={scale:.6f}, "
+            f"ratio={abs(Mx_0)/scale:.4f} (free end should have M_x=0)"
+        )
+
+        # B(0) should be B0
+        assert abs(B_ode[0] - B0) / B0 < 0.01, (
+            f"B(0)={B_ode[0]:.6f}, expected B0={B0}"
+        )
+
+        # theta(L) and theta'(L) should be ~0 (fixed end)
+        assert abs(theta[-1]) < 1e-6, (
+            f"theta(L)={theta[-1]:.2e}, expected ~0 (fixed end)"
+        )
+        assert abs(theta_prime[-1]) < 1e-6, (
+            f"theta'(L)={theta_prime[-1]:.2e}, expected ~0 (fixed end)"
+        )
