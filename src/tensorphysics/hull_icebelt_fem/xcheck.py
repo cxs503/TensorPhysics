@@ -179,20 +179,44 @@ def probe_b1_chain(roots: Sequence[str] = _B1_CANDIDATE_ROOTS) -> Dict[str, obje
     the JSON view) or ``NOT_AVAILABLE`` with the paths that were probed.
     """
     import importlib
+    import stat
+
+    probe_errors: List[dict] = []
+
+    def record_error(path: Path, exc: OSError) -> None:
+        probe_errors.append({"path": str(path), "error": type(exc).__name__,
+                             "errno": exc.errno})
+
+    def path_kind(path: Path, predicate):
+        # Explicit stat distinguishes absent from inaccessible on every Python
+        # version (Path.is_file/is_dir error handling varies by version).
+        try:
+            return predicate(path.stat().st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        except OSError as exc:
+            record_error(path, exc)
+            return None
 
     probed: List[str] = []
     result: Dict[str, object] = {
         "status": "NOT_AVAILABLE",
         "probed_roots": [],
-        "merged_to_main": _is_dir(
-            B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale"),
+        "merged_to_main": path_kind(
+            B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale", stat.S_ISDIR),
+        "probe_errors": probe_errors,
         "main_root": str(B1_MAIN_ROOT),
     }
     for root in roots:
         rp = Path(root)
         mod_path = rp / "backend" / "modules" / "ice_fullscale" / "ice_physics.py"
         probed.append(str(rp))
-        if not _is_file(mod_path):
+        if path_kind(mod_path, stat.S_ISREG) is not True:
+            continue
+        try:
+            module_sha256 = _sha256(mod_path)
+        except OSError as exc:
+            record_error(mod_path, exc)
             continue
         result["probed_roots"] = probed
         added = False
@@ -215,13 +239,11 @@ def probe_b1_chain(roots: Sequence[str] = _B1_CANDIDATE_ROOTS) -> Dict[str, obje
             "status": "AVAILABLE",
             "root": str(rp),
             "module_file": str(mod_path),
-            "module_sha256": _sha256(mod_path),
+            "module_sha256": module_sha256,
             "module_commit": _git(["rev-parse", "HEAD"], rp),
             "contact_width_per_h": float(getattr(mod, "CONTACT_WIDTH_PER_H", float("nan"))),
             "crush_to_flex_ratio": float(getattr(mod, "ICE_CRUSH_TO_FLEX", float("nan"))),
             "functions_used": ["global_ice_force", "local_line_load"],
-            "merged_to_main": _is_dir(
-                B1_MAIN_ROOT / "backend" / "modules" / "ice_fullscale"),
             "evidence_grade": "REAL_CODE_RUN_EXTERNALLY_IMPORTED",
         })
         result["_module"] = mod
