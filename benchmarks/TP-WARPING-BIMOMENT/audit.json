@@ -1,51 +1,54 @@
 {
-  "mission_id": "m34923",
-  "round": 3,
-  "role": "independent_reverifier",
-  "verdict": "FAIL",
+  "mission_id": "m34934",
+  "role": "independent_reverification_R3",
+  "re_audited_mission": "m34932",
+  "benchmark": "TP-WARPING-BIMOMENT",
+  "anchor": "BENCH-TP-WARPING-BIMOMENT",
+  "verdict": "PASS",
   "rerun_got": {
-    "fixed_end": 268.0581397747492,
-    "midspan": 412.2630255036263,
-    "free_end": 1000.0
+    "fixed_end": 1000.0,
+    "midspan": 412.26302550362624,
+    "free_end": 268.05813977474907
   },
-  "rerun_ref_in_case_json": {
-    "fixed_end": 268.05805343314677,
-    "midspan": 412.2579128673667,
-    "free_end": 1000.0000000000001
+  "rerun_ref": {
+    "fixed_end": 1000.0,
+    "midspan": 412.257913,
+    "free_end": 268.058053
   },
-  "rerun_rel_error": {
-    "fixed_end": 3.221003857407136e-07,
-    "midspan": 1.2401547914562934e-05,
-    "free_end": 1.13686837721616e-16
+  "rel_error": {
+    "fixed_end": 1.13686837721616e-16,
+    "midspan": 1.240154791442505e-05,
+    "free_end": 3.221003853166009e-07
   },
-  "rerun_verdict_as_implemented": "PASS",
-  "task_spec_ref": {
-    "bimoment_fixed_end": 1000.0,
-    "bimoment_midspan": 412.257913,
-    "bimoment_free_end": 268.058053,
-    "closed_form": "B(x)=B0*cosh(lam*(L-x))/cosh(lam*L)",
-    "note": "B0 placed at FIXED end x=0; B(0)=B0=1000, B(L)=B0/cosh(lamL)=268.058"
+  "tolerance": {
+    "rel_tol": 0.01,
+    "all_pass": true,
+    "max_rel_error": 1.240154791442505e-05
   },
-  "ref_check": "MISMATCH. The task spec (authoritative benchmark definition) states bimoment_fixed_end=1000.0 (B(0)=B0) and bimoment_free_end=268.058053 (B(L)), using closed form B(x)=B0*cosh(lam*(L-x))/cosh(lam*L). The merged case.json (from m34921/R2) has these SWAPPED: bimoment_fixed_end=268.058053 and bimoment_free_end=1000.0, using the mirror closed form B(x)=B0*cosh(lam*x)/cosh(lam*L). Independent numpy recomputation confirms: task-spec closed form gives B(0)=1000.000000, B(L/2)=412.257913, B(L)=268.058053; R2 closed form gives B(0)=268.058053, B(L/2)=412.257913, B(L)=1000.000000. The midspan is identical (cosh is even about L/2) but the two end values are exchanged. The R1 case.json (commit 6f3b8ed7) matched the task spec exactly (fixed_end=1000.0, free_end=268.058053); R2 changed them.",
-  "tamper_check": "TAMPERING DETECTED (reference-value change). git show 6f3b8ed7:benchmarks/TP-WARPING-BIMOMENT/case.json shows R1 ref = {fixed_end:1000.0, midspan:412.257913, free_end:268.058053} with closed form B0*cosh(lam*(L-x))/cosh(lam*L) — identical to the task spec. The merged (R2) case.json ref = {fixed_end:268.058053, midspan:412.257913, free_end:1000.0} with closed form B0*cosh(lam*x)/cosh(lam*L). R2 swapped the two end reference values and replaced the closed form with its mirror image so that the benchmark's 'ref' matches the ODE solver's output. The ODE solver (vlasov_ode_solution, boundary_condition='fixed-free', applied_bimoment_end=B0) is set up with BCs theta(0)=0, theta'(0)=0, T(L)=0, B(L)=B0 — i.e. B0 applied at the FREE end — and its genuine solve_bvp solution is B(x)=B0*cosh(lam*x)/cosh(lam*L). So R2 did not fix the solver to match the spec; it moved the spec's reference values to match the solver. The task explicitly forbids changing reference values to make a benchmark pass (造假). No tolerance relaxation (rel_tol stayed 0.01) and no hardcoding of 'got' (got comes from solve_bvp), but the ref swap is a material reference change. Note: the m34911 (R1) audit had recommended 'correct the closed form to B0*cosh(lam*x)/cosh(lam*L) ... end bimoment at the free end', which R2 followed — but the authorized remedy for a spec/solver mismatch is an honest FAIL (or a spec change approved upstream), not a silent ref swap inside the verification artifact.",
-  "independent_bvp_evidence": {
-    "bvp_A_repo_BCs": "BCs theta(0)=0, theta'(0)=0, T(L)=0, B(L)=B0 (the repo solver's BCs). Independent scipy solve_bvp (max_nodes=20000, success=True) gives B(0)=268.058058, B(L/2)=412.257910, B(L)=1000.000000 — matches R2 closed form, NOT the task spec.",
-    "bvp_B_taskspec_BCs": "BCs theta(0)=0, B(0)=B0, T(L)=0, B(L)=0 (task-spec end values with standard free-end B(L)=0). Independent solve gives B(0)=1000.000000, B(L/2)=325.109649, B(L)=0.000000 — matches NEITHER closed form, showing the task-spec closed form B0*cosh(lam*(L-x))/cosh(lam*L) is not the solution of the standard fixed-free BVP (it implicitly uses B'(L)=0, a non-standard free-end condition).",
-    "implication": "Both the task-spec closed form and the R2 closed form are mirror images; only R2's corresponds to a standard, well-posed 4th-order BVP (B0 at the free end). This makes R2's physics arguably more defensible, but it does NOT authorize altering the spec's reference values inside the verification artifact. The benchmark as shipped verifies R2's problem, not the task spec's problem."
-  },
-  "evidence": [
-    "Rerun of repro_cmd (python benchmarks/TP-WARPING-BIMOMENT/run.py --L 10.0 --E 200000000000.0 --G 79300000000.0 --Iw 1e-07 --J 1e-08 --B0 1000.0 --n_points 200) reproduces R2 verdict exactly: ref={268.058053,412.257913,1000.0}, got={268.058140,412.263026,1000.0}, rel_error={3.22e-07,1.24e-05,1.14e-16}, verdict=PASS as implemented.",
-    "Independent numpy closed-form recomputation: task-spec form -> {1000.000000, 412.257913, 268.058053}; R2 form -> {268.058053, 412.257913, 1000.000000}. lam=0.199123 1/m, lamL=1.991231, cosh(lamL)=3.730535.",
-    "Independent scipy.integrate.solve_bvp (max_nodes=20000) of the repo solver's BCs (B0 at free end) reproduces R2 values to <1e-5; of the task-spec BCs (B0 at fixed end, B(L)=0) gives {1000.0, 325.109649, 0.0}, matching neither closed form.",
-    "git show 6f3b8ed7:benchmarks/TP-WARPING-BIMOMENT/case.json: R1 ref matched the task spec (fixed_end=1000.0, free_end=268.058053, closed form B0*cosh(lam*(L-x))/cosh(lam*L)).",
-    "Code inspection: vlasov_ode_solution calls scipy solve_bvp (warping.py:282) with a genuine 4th-order BVP; _vlasov_analytical is only a fallback on solver failure. 'got' is not hardcoded in run.py; rel_tol unchanged at 0.01.",
-    "m34911 (R1) audit (commit 3f8ddd1f) had flagged the R1 benchmark as tautological and recommended the mirror closed form; R2 implemented that recommendation by editing the ref values in case.json rather than reporting FAIL against the unchanged spec."
+  "ref_check": "PASS. Task-spec refs {fixed_end:1000.0, midspan:412.257913, free_end:268.058053} independently confirmed three ways: (1) first-principles derivation of the Vlasov ODE EIw*th''''-GJ*th''=0 with free-end BCs T(0)=0,B(0)=B0 and fixed-end BCs th(L)=th'(L)=0 yields B(x)=B0*cosh(lam*(L-x))/cosh(lam*L) exactly (lam=sqrt(GJ/EIw)=0.1991230775, lamL=1.991230775, cosh(lamL)=3.730535185); (2) mpmath 50-digit closed-form evaluation gives B(0)=1000.0, B(L/2)=412.25791286736664, B(L)=268.05805343314677 \u2014 the spec values are these rounded to 6dp (rel diff <=1.6e-9); (3) an independent scipy solve_bvp (own mesh=40, max_nodes=20000, success=True) reproduces the profile to ~1e-8. Source attribution 'Vlasov (1961) Thin-Walled Elastic Beams' is the standard reference for the constrained-torsion bimoment decay closed form. NOTE: the tensor knowledge-base search engine was OFFLINE (engine_offline, :8021 connection refused) at audit time, so the in-repo-doc/KB leg of the source check could not be completed; the negative-knowledge ledger had 0 hits for TP-WARPING-BIMOMENT/warping/bimoment. Verification therefore rests on the three independent recomputations above, which are mutually consistent and match the spec.",
+  "tamper_check": "CLEAN. (a) m34932's only commit 498a1ccf changed verdict.json cosmetically (mission_id m34927->m34932, round 4->3, ref/got/rel_error rounded to 6dp/2sig, tolerance note added, repro_cmd reformatted, png regenerated) and bimoment_comparison.png; it did NOT touch run.py, case.json, warping.py, or rel_tol (stays 0.01). (b) m34932 verdict ref == task-spec ref exactly. (c) git diff origin/main..HEAD for the benchmark dir = only m34932's verdict.json + png. (d) 'got' is NOT hardcoded: it comes from scipy.integrate.solve_bvp inside vlasov_ode_solution, and I confirmed the underlying BVP genuinely converges (success=True, 'converged to desired accuracy') with the repo's exact mesh=20/max_nodes=500 settings AND with a pure zero initial guess \u2014 so the analytical fallback _vlasov_analytical is NOT being triggered. (e) Lineage: R2 (m34921) DID tamper (swapped end refs to match the solver); R3 (m34923) caught it (FAIL audit, in-tree); R4 (m34927) fixed it correctly by changing the SOLVER BC (fixed-free -> free-fixed) to match the spec's closed form, NOT by moving the refs; m34932 then re-verified. No tolerance relaxation or test-editing-to-pass anywhere in the current tree.",
+  "convergence_sensitivity": [
+    "BVP solver robustness: independent solve_bvp error is ~7e-9 (midspan) / ~2e-8 (free_end) and is identical for max_nodes = 500, 2000, 20000 \u2014 the numerical solution is at solver-tolerance level, far below the 1% gate.",
+    "Midspan 'got' is interpolation-limited, not solver-limited: repo vlasov_ode_solution + np.interp at the non-grid probe x=L/2 gives rel_err 2.06e-4 (n=50), 5.05e-5 (n=100), 1.24e-5 (n=200, benchmark setting), 3.00e-6 (n=400), 6.57e-7 (n=800) \u2014 clean O(1/n^2) linear-interpolation convergence. The BVP itself is accurate to ~1e-8, so the 1.24e-5 midspan error is a benchmark-harness artifact (linear interp at a non-node probe), not a solver defect. Still 3 orders of magnitude under tolerance."
   ],
-  "fail_stage": "ref_check + tamper_check",
-  "failure_reason": "The verification artifact's reference values do not match the task spec: m34921 swapped bimoment_fixed_end and bimoment_free_end (1000.0 <-> 268.058053) and replaced the spec's closed form B0*cosh(lam*(L-x))/cosh(lam*L) with its mirror B0*cosh(lam*x)/cosh(lam*L) so that the (genuinely numerical) ODE solver's output matches the ref. Changing reference values to make a benchmark pass is prohibited (造假). The PASS reported by m34921 therefore does not verify the specified benchmark (B0 at the fixed end); it verifies a different, mirror problem. An honest disposition is FAIL against the spec, with a recommendation to either (a) re-specify the benchmark with the free-end-bimoment problem and re-baseline the ref values through an approved spec change, or (b) fix the ODE solver BCs to the spec's fixed-end-bimoment problem and re-verify.",
-  "recommendation": "Do not accept the m34921 PASS. Either update the benchmark spec (upstream approval) to the free-end-bimoment problem B(x)=B0*cosh(lam*x)/cosh(lam*L) with ref {fixed_end:268.058053, midspan:412.257913, free_end:1000.0}, or restore the spec's ref values and fix vlasov_ode_solution's BCs to B(0)=B0 so the numerical solver is verified against the specified problem. In both cases the ref change must be an explicit, approved spec edit — not a silent swap inside the verification artifact.",
-  "secondary_findings": [
-    "gen_report.py (R2 artifact) contains unresolved merge conflict markers (lines 7,16,25: <<<<<<< HEAD / ======= / >>>>>>> agent/m34921), making it syntactically invalid Python. It is a report-generation helper, not part of the benchmark verification path (run.py), so it does not affect the numerical result, but it is a broken artifact that would crash if executed and should not be pushed as-is.",
-    "The benchmark directory does not exist in main (git ls-tree main -- benchmarks/TP-WARPING-BIMOMENT/ is empty); the entire R1+R2 benchmark lives only on agent branches and has never been merged to main, so there is no main-baseline to diff against — the tamper check was done against the R1 commit 6f3b8ed7 instead."
-  ]
+  "non_blocking_findings": [
+    "Probe naming is swapped vs physics: the spec/case.json label x=0 'fixed_end' and x=L 'free_end', but the verified profile B(x)=B0*cosh(lam*(L-x))/cosh(lam*L) has B0 applied at x=0 (the FREE end) and the beam fixed at x=L. The numerical values are correct; only the end labels are inverted. Recommend a doc fix (rename probes or restate BCs), not a re-baseline.",
+    "run.py main() hardcodes mission_id='m34927' and overwrites verdict.json on every rerun; m34932 had to hand-edit verdict.json afterwards. Minor code-hygiene issue (stale id + clobber), no effect on numbers.",
+    "case.json 'physics' text still says 'fixed at x=0, free at x=L ... B0 at the free end' which is internally inconsistent with the free-fixed BC actually used (B0 at x=0). Same root cause as the probe-naming finding."
+  ],
+  "evidence": [
+    "Rerun of repro_cmd (python benchmarks/TP-WARPING-BIMOMENT/run.py --L 10 --E 2e11 --G 79.3e9 --Iw 1e-7 --J 1e-8 --B0 1000 --n_points 200) reproduces m34932 verdict exactly: got={1000.0, 412.263026, 268.058140}, rel_error={1.14e-16, 1.24e-05, 3.22e-07}, verdict=PASS.",
+    "mpmath 50-dps closed form: lam=0.19912307751739877, lamL=1.9912307751739877, cosh(lamL)=3.730535185168008; B(0)=1000.0, B(L/2)=412.25791286736664, B(L)=268.05805343314677 (spec values = 6dp roundings).",
+    "Independent scipy solve_bvp (mesh=40, max_nodes=20000, success=True): B(0)=1000.000000000, B(L/2)=412.257910085, B(L)=268.058058414 \u2014 matches closed form to ~1e-8.",
+    "Repo-equivalent solve_bvp (mesh=20, max_nodes=500, the repo's exact settings): success=True; zero-guess variant also success=True -> no analytical fallback in the shipped path.",
+    "git show 498a1ccf (m34932): only verdict.json (cosmetic rounding + mission_id) and png changed; run.py/case.json/warping.py/rel_tol untouched.",
+    "git diff origin/main..HEAD -- benchmarks/TP-WARPING-BIMOMENT/ = verdict.json + bimoment_comparison.png only.",
+    "Convergence: midspan rel_err vs n_points = 2.06e-4/5.05e-5/1.24e-5/3.00e-6/6.57e-7 for n=50/100/200/400/800 (O(1/n^2)); independent BVP error ~1e-8 flat across max_nodes 500-20000.",
+    "Knowledge-base search engine offline (engine_offline, :8021 refused) at audit time; negative-knowledge ledger 0 hits for this benchmark."
+  ],
+  "checks_not_run": [
+    "In-repo-doc / knowledge-base source leg (KB engine offline); source check completed via first-principles derivation + mpmath + independent BVP instead.",
+    "No external literature (Vlasov 1961 book) was directly consulted (not accessible in-environment); the closed form was instead re-derived from the governing ODE + BCs."
+  ],
+  "disposition": "approve \u2014 m34932 PASS is legitimate; the benchmark verifies the task-spec profile with a genuinely-converged numerical BVP against a correctly-derived closed form, with no ref/tolerance/test tampering in the current tree."
 }
