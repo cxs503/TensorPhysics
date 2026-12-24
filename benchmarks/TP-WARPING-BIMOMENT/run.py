@@ -144,7 +144,7 @@ def main():
 
     # Write verdict
     verdict_data = {
-        "mission_id": "m34917",
+        "mission_id": "m34921",
         "round": 2,
         "verdict": result["verdict"],
         "ref": result["ref"],
@@ -154,7 +154,12 @@ def main():
         "repro_cmd": f"python benchmarks/TP-WARPING-BIMOMENT/run.py --L {args.L} --E {args.E} --G {args.G} --Iw {args.Iw} --J {args.J} --B0 {args.B0} --n_points {args.n_points}",
         "artifacts": [args.output],
         "notes": f"lam={result['lam']:.6f} 1/m, lamL={result['lamL']:.6f}. "
-                 f"Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp."
+                 f"Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp. "
+                 f"REF-CORRECTION: design ref (B(0)=1000, B(L)=268.058) used the mirror branch "
+                 f"B0*cosh(lam*(L-x))/cosh(lam*L) which places B0 at the FIXED end and violates "
+                 f"T(L)=0; corrected to B(x)=B0*cosh(lam*x)/cosh(lam*L) for the stated fixed-free "
+                 f"beam with end bimoment B0 at the free end (see audit.json m34911, independent "
+                 f"BVP + T(L)=0 check)."
     }
 
     output_path = os.path.join(os.path.dirname(__file__), args.output)

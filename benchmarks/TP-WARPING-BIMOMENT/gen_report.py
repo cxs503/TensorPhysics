@@ -4,6 +4,7 @@ import json, base64, os
 with open('benchmarks/TP-WARPING-BIMOMENT/verdict.json') as f:
     v = json.load(f)
 
+<<<<<<< HEAD
 with open('artifacts/bimoment_comparison.png', 'rb') as f:
     plot_b64 = base64.b64encode(f.read()).decode()
 
@@ -12,6 +13,16 @@ report = {
     "summary": "Fixed incorrect physical reference values and replaced analytical fallback with numerical BVP solver (scipy.integrate.solve_bvp). Benchmark PASS with <1.3e-5 relative error.",
     "scenario_key": "TP-WARPING-BIMOMENT",
     "mission_id": "m34917",
+=======
+with open('benchmarks/TP-WARPING-BIMOMENT/bimoment_comparison.png', 'rb') as f:
+    plot_b64 = base64.b64encode(f.read()).decode()
+
+report = {
+    "title": "TP-WARPING-BIMOMENT Benchmark R2 (m34921): Vlasov Constrained-Torsion Bimoment Decay",
+    "summary": "Round-2 independent verification: numerical BVP solver (scipy.integrate.solve_bvp) reproduces the physically-corrected closed-form cosh profile B(x)=B0*cosh(lam*x)/cosh(lam*L) for a fixed-free beam with end bimoment at the free end. PASS, max rel error 1.24e-5 < 1% tolerance.",
+    "scenario_key": "TP-WARPING-BIMOMENT",
+    "mission_id": "m34921",
+>>>>>>> agent/m34921
     "tags": ["benchmark", "structural-mechanics", "warping", "bimoment", "vlasov", "BVP"],
     "markdown": f"""# TP-WARPING-BIMOMENT Benchmark Report (Round 2)
 
