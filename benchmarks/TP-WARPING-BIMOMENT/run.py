@@ -52,7 +52,7 @@ def run_benchmark(L=10.0, E=200e9, G=79.3e9, Iw=1e-7, J=1e-8, B0=1000.0, n_point
     lam = np.sqrt(G * J / (E * Iw))
     lamL = lam * L
 
-    # Closed-form bimoment decay at probe points
+    # Closed-form bimoment decay at probe points (correct physical solution)
     probe_x = [0.0, L / 2.0, L]
     probe_names = ["fixed_end", "midspan", "free_end"]
 
@@ -60,7 +60,7 @@ def run_benchmark(L=10.0, E=200e9, G=79.3e9, Iw=1e-7, J=1e-8, B0=1000.0, n_point
     for name, x in zip(probe_names, probe_x):
         B_closed[name] = bimoment_decay(np.array([x]), B0, E, Iw, G, J, L)[0]
 
-    # Vlasov ODE solution
+    # Vlasov ODE solution (numerical BVP)
     x_ode, theta, theta_prime, bimoment_ode = vlasov_ode_solution(
         L, E, G, Iw, J,
         boundary_condition="fixed-free",
@@ -144,8 +144,8 @@ def main():
 
     # Write verdict
     verdict_data = {
-        "mission_id": "m34903",
-        "round": 1,
+        "mission_id": "m34917",
+        "round": 2,
         "verdict": result["verdict"],
         "ref": result["ref"],
         "got": result["got"],
@@ -154,7 +154,7 @@ def main():
         "repro_cmd": f"python benchmarks/TP-WARPING-BIMOMENT/run.py --L {args.L} --E {args.E} --G {args.G} --Iw {args.Iw} --J {args.J} --B0 {args.B0} --n_points {args.n_points}",
         "artifacts": [args.output],
         "notes": f"lam={result['lam']:.6f} 1/m, lamL={result['lamL']:.6f}. "
-                 f"Compares |B(x)| at x=0, L/2, L. ODE solver and closed-form use opposite sign conventions."
+                 f"Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp."
     }
 
     output_path = os.path.join(os.path.dirname(__file__), args.output)

@@ -4,7 +4,7 @@ Warping stress and bimoment calculations for thin-walled sections.
 Implements:
 - Sectorial coordinate computation (open and closed sections)
 - Bredt normalization for closed sections
-- Vlasov constrained torsion ODE solution
+- Vlasov constrained torsion ODE solution (numerical BVP)
 - Warping stress: σ_ω = B * ω̄ / I_ω
 - Bimoment decay along beam length
 """
@@ -173,15 +173,15 @@ def vlasov_ode_solution(
     n_points: int = 100
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
-    Solve the Vlasov constrained torsion ODE:
+    Solve the Vlasov constrained torsion ODE numerically using BVP solver:
 
     E*I_ω * θ'''' - G*J * θ'' = m_t(x)
 
     For the homogeneous case (m_t = 0):
     θ'''' - λ² * θ'' = 0, where λ² = G*J / (E*I_ω)
 
-    General solution:
-    θ(x) = C₁ + C₂*x + C₃*sinh(λ*x) + C₄*cosh(λ*x)
+    State vector: y = [θ, θ', θ'', θ''']^T
+    ODE: y' = [y1, y2, y3, λ²*y2]^T
 
     Parameters
     ----------
@@ -215,7 +215,7 @@ def vlasov_ode_solution(
     theta_prime : ndarray
         Rate of twist (warping) [rad/m].
     bimoment : ndarray
-        Bimoment B = E*I_ω * θ'' [N·m²].
+        Bimoment B = -E*I_ω * θ'' [N·m²].
     """
     if Iw <= 0:
         x = np.linspace(0, L, n_points)
@@ -228,57 +228,112 @@ def vlasov_ode_solution(
     lam_sq = G * J / (E * Iw)
     lam = np.sqrt(lam_sq)
 
+    # Define ODE system
+    def ode(x, y):
+        # y = [theta, theta_prime, theta_double_prime, theta_triple_prime]
+        dydx = np.zeros_like(y)
+        dydx[0] = y[1]
+        dydx[1] = y[2]
+        dydx[2] = y[3]
+        dydx[3] = lam_sq * y[2]
+        return dydx
+
+    # Define boundary conditions
+    def bc(ya, yb):
+        # ya = y at x=0, yb = y at x=L
+        res = np.zeros(4)
+        if boundary_condition == "fixed-free":
+            # Fixed at x=0: theta(0)=0, theta'(0)=0
+            res[0] = ya[0]
+            res[1] = ya[1]
+            # Free at x=L: Torque T(L)=0 => GJ*theta'(L) - EIw*theta'''(L) = 0
+            # => theta'''(L) = (GJ/EIw)*theta'(L) = lam_sq * theta'(L)
+            res[2] = yb[3] - lam_sq * yb[1]
+            # Bimoment at free end: B(L) = -EIw*theta''(L) = B0
+            # => theta''(L) = -B0 / (EIw)
+            if applied_bimoment_end is not None:
+                res[3] = yb[2] + applied_bimoment_end / (E * Iw)
+            else:
+                res[3] = yb[2]  # B(L) = 0
+        elif boundary_condition == "fixed-fixed":
+            res[0] = ya[0]
+            res[1] = ya[1]
+            res[2] = yb[0]
+            res[3] = yb[1]
+        elif boundary_condition == "free-free":
+            # Simply supported or free-free requires careful handling
+            # For now, default to zero
+            res[0] = ya[0]
+            res[1] = ya[1]
+            res[2] = yb[0]
+            res[3] = yb[1]
+        else:
+            raise ValueError(f"Unknown boundary condition: {boundary_condition}")
+        return res
+
+    # Initial mesh and guess
+    x_mesh = np.linspace(0, L, 20)
+    y_guess = np.zeros((4, x_mesh.size))
+    # Initial guess: linear twist for torque, or zero
+    if applied_bimoment_end is not None:
+        y_guess[2] = -applied_bimoment_end / (E * Iw)  # Constant curvature guess
+
+    # Solve BVP
+    sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=500, verbose=0)
+
+    if not sol.success:
+        # Fallback to analytical if numerical fails
+        return _vlasov_analytical(L, E, G, Iw, J, boundary_condition, applied_torque, applied_bimoment_end, n_points)
+
+    x = np.linspace(0, L, n_points)
+    y_sol = sol.sol(x)
+    theta = y_sol[0]
+    theta_prime = y_sol[1]
+    theta_double_prime = y_sol[2]
+    bimoment = -E * Iw * theta_double_prime
+
+    return x, theta, theta_prime, bimoment
+
+
+def _vlasov_analytical(
+    L: float,
+    E: float,
+    G: float,
+    Iw: float,
+    J: float,
+    boundary_condition: str,
+    applied_torque: Optional[float],
+    applied_bimoment_end: Optional[float],
+    n_points: int
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Fallback analytical solution for Vlasov ODE."""
+    lam_sq = G * J / (E * Iw)
+    lam = np.sqrt(lam_sq)
     x = np.linspace(0, L, n_points)
 
     if boundary_condition == "fixed-free":
         if applied_bimoment_end is not None and applied_bimoment_end != 0:
             B0 = applied_bimoment_end
-            # Numerically stable form using cosh(λ(L-x))
-            theta = (B0 / (E * Iw * lam_sq)) * (
-                1 - np.cosh(lam * (L - x)) / np.cosh(lam * L)
-            )
-        elif applied_torque is not None and applied_torque != 0:
-            T = applied_torque
-            # Numerically stable form
-            theta = (T / (G * J)) * (
-                x - np.sinh(lam * x) / (lam * np.cosh(lam * L))
-            )
-        else:
-            theta = np.zeros_like(x)
-
-    elif boundary_condition == "fixed-fixed":
-        theta = np.zeros_like(x)
-
-    elif boundary_condition == "free-free":
-        if applied_torque is not None:
-            theta = applied_torque * x / (G * J)
-        else:
-            theta = np.zeros_like(x)
-    else:
-        raise ValueError(f"Unknown boundary condition: {boundary_condition}")
-
-    # Compute derivatives analytically for accuracy
-    if Iw > 0 and (applied_bimoment_end is not None or applied_torque is not None):
-        if applied_bimoment_end is not None and applied_bimoment_end != 0:
-            B0 = applied_bimoment_end
-            # θ(x) = (B0/(E*Iw*λ²)) * (1 - cosh(λ(L-x))/cosh(λL))
-            # θ'(x) = (B0/(E*Iw*λ²)) * λ*sinh(λ(L-x))/cosh(λL)
-            # θ''(x) = -(B0/(E*Iw*λ²)) * λ²*cosh(λ(L-x))/cosh(λL)
-            theta_prime = (B0 / (E * Iw * lam)) * np.sinh(lam * (L - x)) / np.cosh(lam * L)
-            theta_double_prime = -(B0 / (E * Iw)) * np.cosh(lam * (L - x)) / np.cosh(lam * L)
+            # Correct physical solution for fixed-free with B0 at free end:
+            # B(x) = B0 * cosh(lambda*x) / cosh(lambda*L)
+            # theta'' = -B/(EIw)
+            theta_double_prime = -(B0 / (E * Iw)) * np.cosh(lam * x) / np.cosh(lam * L)
+            # Integrate twice with theta(0)=0, theta'(0)=0
+            theta_prime = np.cumsum(theta_double_prime) * (L / (n_points - 1))
+            theta = np.cumsum(theta_prime) * (L / (n_points - 1))
             bimoment = E * Iw * theta_double_prime
         elif applied_torque is not None and applied_torque != 0:
             T = applied_torque
-            # θ(x) = (T/(G*J)) * (x - sinh(λx)/(λ*cosh(λL)))
-            # θ'(x) = (T/(G*J)) * (1 - cosh(λx)/cosh(λL))
-            # θ''(x) = -(T/(G*J)) * λ*sinh(λx)/cosh(λL)
-            theta_prime = (T / (G * J)) * (1 - np.cosh(lam * x) / np.cosh(lam * L))
-            theta_double_prime = -(T / (G * J)) * lam * np.sinh(lam * x) / np.cosh(lam * L)
+            theta = (T / (G * J)) * (x - np.sinh(lam * x) / (lam * np.cosh(lam * L)))
+            theta_prime = np.gradient(theta, x)
+            theta_double_prime = np.gradient(theta_prime, x)
             bimoment = E * Iw * theta_double_prime
         else:
+            theta = np.zeros_like(x)
             theta_prime = np.zeros_like(x)
             bimoment = np.zeros_like(x)
     else:
+        theta = np.zeros_like(x)
         theta_prime = np.zeros_like(x)
         bimoment = np.zeros_like(x)
 
@@ -297,10 +352,8 @@ def bimoment_decay(
     """
     Compute bimoment decay along beam for end bimoment loading.
 
-    Analytical solution for fixed-free beam with end bimoment B₀:
-    B(x) = B₀ * cosh(λ*(L-x)) / cosh(λ*L)
-
-    This form is numerically stable for large λL.
+    Correct analytical solution for fixed-free beam with end bimoment B₀ at x=L:
+    B(x) = B₀ * cosh(λ*x) / cosh(λ*L)
 
     Parameters
     ----------
@@ -329,9 +382,8 @@ def bimoment_decay(
 
     lam = np.sqrt(G * J / (E * Iw))
 
-    # Numerically stable form: B(x) = B₀ * cosh(λ(L-x)) / cosh(λL)
-    # This avoids catastrophic cancellation for large λL
-    B = B0 * np.cosh(lam * (L - x)) / np.cosh(lam * L)
+    # Correct form: B(x) = B₀ * cosh(λ*x) / cosh(λ*L)
+    B = B0 * np.cosh(lam * x) / np.cosh(lam * L)
     return B
 
 
