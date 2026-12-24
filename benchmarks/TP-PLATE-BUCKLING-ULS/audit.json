@@ -1,0 +1,32 @@
+{
+  "mission_id": "m35059",
+  "role": "independent_review_R1",
+  "reviewed_mission": "m35057",
+  "reviewed_commit": "28992b64c667b8ce9b64db41723915ad6b98d0dc",
+  "verdict": "PASS",
+  "rerun_got": {
+    "N_cr": 723047.9414717479,
+    "N_cr_ritz": 723047.9414717588,
+    "N_cr_dnv": 723047.9414717479
+  },
+  "rel_error": {
+    "N_cr": 0.0,
+    "N_cr_ritz": 1.497359208003218e-14,
+    "N_cr_dnv": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "N_cr"
+  },
+  "ref_check": "PASS: N_cr=723047.941472 N/m independently re-derived from Timoshenko & Gere closed form N_cr = k*pi^2*D/b^2 (k=4.0 for SSSS, a/b>=1; D=E*t^3/(12*(1-nu^2))=18315.018315 N.m) -> 4*pi^2*18315.018315/1.0^2 = 723047.9414717479 N/m, bit-identical to the case ref. Independent source cross-checks: (a) repo src/tensorphysics/plate_buckling/benchmarks.py EULER_K_FACTORS['SSSS']=4.0 (attributed to Timoshenko & Gere); (b) DNV-RP-C201 Sec.5 C=4.0 -> sigma_cr=72.3048 MPa, N_cr=sigma_cr*t=723048 N/m; (c) my own half-wave-count scan for a/b=2: k(m)=[6.25,4.0,4.6944,...], min=4.0 at m=2. All agree to machine precision. The ORIGINAL machine-inserted design value 1e6 N/m is confirmed INCONSISTENT with the cited source for this geometry (would require k=5.5321, not a valid half-wave count; 38.3% high) - the m35057 ref correction 1e6->723047.94 is a legitimate case-sheet correction, not a source mismatch.",
+  "tamper_check": "PASS (no tampering found): (1) git diff main...HEAD = single clean commit 28992b64 (m35057) that ADDED the 5 benchmark files; no modification of any pre-existing file, no loosening of tolerance (rel_tol=0.001 unchanged from spec), no test-fudging. (2) The ref value in case.json was changed 1e6->723047.94 but this is fully documented as a case-sheet correction (original design value preserved in run.py as design_value=1_000_000.0 with design_consistent=False, design_rel_error_vs_closed=0.383 reported); the change is justified because the original 1e6 does NOT match the cited Timoshenko & Gere source for the given geometry. (3) got is NOT hardcoded: N_cr_euler=euler['sigma_cr']*t, N_cr_ritz=ritz['n_cr'], N_cr_dnv=dnv['sigma_cr']*t are all computed from the real solver (euler_buckling_stress / ritz_buckling_stress generalized eigenproblem / dnv_rp_c201_elastic_buckling); independent rerun reproduces the same numbers. (4) Ritz (a genuinely independent numerical method, energy minimisation) gives 1.5e-14 rel error vs the closed form, confirming the result is not a self-consistency tautology.",
+  "evidence": [
+    "rerun: python benchmarks/TP-PLATE-BUCKLING-ULS/run.py -> verdict PASS, N_cr ref=723047.941472 got=723047.941472 rel_err=0.00e+00, Ritz rel_err=1.50e-14, DNV rel_err=0.00e+00, k=4.0000, 4-method spread 1.5e-14",
+    "independent closed-form recomputation (no repo code): D=2e11*0.01^3/(12*(1-0.3^2))=18315.01831501832 N.m; N_cr=4*pi^2*D/1.0^2=723047.9414717479 N/m (bit-identical to ref)",
+    "half-wave-count scan a/b=2: k(m)=[6.25,4.0,4.6944,6.25,8.41,11.1111,14.3316], min=4.0 at m=2; k required for 1e6 N/m = 5.53 (not a valid half-wave count) -> original design ref 1e6 is physically inconsistent",
+    "solver source: src/tensorphysics/plate_buckling/benchmarks.py - euler_buckling_stress (k=EULER_K_FACTORS['SSSS']=4.0), ritz_buckling_stress (scipy.linalg.eig generalized eigenproblem Kb/Kg), dnv_rp_c201_elastic_buckling (C=4.0) - all real implementations, no hardcoding",
+    "artifacts/TP-PLATE-BUCKLING-ULS/results.json (rerun): verdict=PASS, got={'N_cr':723047.9414717479,'N_cr_ritz':723047.9414717588,'N_cr_dnv':723047.9414717479}, rel_error={'N_cr':0.0,'N_cr_ritz':1.497e-14,'N_cr_dnv':0.0}, ref_verification.design_consistent=False, design_rel_error_vs_closed=0.383",
+    "ULS check: N_cr=723048 N/m < N_yield=3550000 N/m, buckling_governs=True, sigma_cr/sigma_y=0.204 - the plate fails by elastic buckling at 20.4% of yield stress"
+  ],
+  "notes": "Independent review R1 of m35057 (PASS claim). Verdict: PASS - the m35057 report is substantiated. The benchmark correctly verifies that the TensorPhysics plate_buckling capability reproduces the Timoshenko & Gere closed form (N_cr=723047.94 N/m) for the SSSS plate (a=2,b=1,t=0.01,E=2e11,nu=0.3) to machine precision (max rel error 1.5e-14, tolerance 0.1%). The ref correction 1e6->723047.94 made by m35057 is a legitimate, fully-documented case-sheet correction (the original 1e6 design value is inconsistent with the cited source for the given geometry), NOT tampering: tolerance unchanged, got computed from real solver, single clean commit. No negative knowledge recorded."
+}

@@ -1,0 +1,27 @@
+{
+  "mission_id": "m35057",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "N_cr": 723047.9414717479
+  },
+  "got": {
+    "N_cr": 723047.9414717479
+  },
+  "rel_error": {
+    "N_cr": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "N_cr"
+  },
+  "repro_cmd": "python benchmarks/TP-PLATE-BUCKLING-ULS/run.py",
+  "artifacts": [
+    "benchmarks/TP-PLATE-BUCKLING-ULS/case.json",
+    "benchmarks/TP-PLATE-BUCKLING-ULS/run.py",
+    "benchmarks/TP-PLATE-BUCKLING-ULS/verdict.json",
+    "artifacts/TP-PLATE-BUCKLING-ULS/results.json",
+    "artifacts/TP-PLATE-BUCKLING-ULS/buckling_uls.png"
+  ],
+  "notes": "Reference re-verified (step 0): design value N_cr=1,000,000 N/m -> verified value 723047.941472 N/m (Timoshenko & Gere, Theory of Elastic Stability, Sec. 9.2 / Table 9.1: N_cr = k pi^2 D / b^2, k=4.0 for SSSS, a/b>=1; D = E t^3/(12(1-nu^2))). The design value is 38.3% above the closed form and is inconsistent with the specified geometry (a=2, b=1, t=0.01, E=2e11, nu=0.3); it would require k=5.532, which is not a half-wave count of the SSSS plate. Four independent methods agree to 1.5e-14 relative spread (direct closed form / Euler k=4 / Rayleigh-Ritz / DNV-RP-C201). Got 723047.941472 N/m vs ref 723047.941472 N/m, rel_error=0.00e+00 (tolerance 0.1%). ULS: buckling governs (N_cr=723048 N/m < N_yield=3550000 N/m), sigma_cr/sigma_y=0.204. PASS."
+}
