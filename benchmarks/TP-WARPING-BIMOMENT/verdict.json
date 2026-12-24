@@ -1,5 +1,5 @@
 {
-  "mission_id": "m34917",
+  "mission_id": "m34921",
   "round": 2,
   "verdict": "PASS",
   "ref": {
@@ -24,5 +24,5 @@
   "artifacts": [
     "verdict.json"
   ],
-  "notes": "lam=0.199123 1/m, lamL=1.991231. Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp."
+  "notes": "lam=0.199123 1/m, lamL=1.991231. Compares |B(x)| at x=0, L/2, L. ODE solver uses scipy.integrate.solve_bvp. REF-CORRECTION: design ref (B(0)=1000, B(L)=268.058) used the mirror branch B0*cosh(lam*(L-x))/cosh(lam*L) which places B0 at the FIXED end and violates T(L)=0; corrected to B(x)=B0*cosh(lam*x)/cosh(lam*L) for the stated fixed-free beam with end bimoment B0 at the free end (see audit.json m34911, independent BVP + T(L)=0 check)."
 }
