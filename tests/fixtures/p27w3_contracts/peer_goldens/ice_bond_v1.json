@@ -1,0 +1,72 @@
+{
+  "payload": {
+    "contract": "ice-bond-v1",
+    "dem_spec": {
+      "bond_strength_Pa": 1500000.0,
+      "density_kg_m3": 917.0,
+      "depth_particles": 4,
+      "length_m": 2.0,
+      "length_to_depth": 40.0,
+      "particle_counts_xyz": [
+        161,
+        41,
+        5
+      ],
+      "particle_diameter_m": 0.0125,
+      "shear_strength_multiplier": 1.0,
+      "target_young_modulus_Pa": 5000000000.0,
+      "thickness_m": 0.05,
+      "width_m": 0.5
+    }
+  },
+  "payload_sha256": "3729bc105de9f8c79c6f1b2340571deffa9fcc1f477ecc39ca708d482a1fb064",
+  "provenance": {
+    "captured_at_utc": "2026-11-08T08:08:44Z",
+    "extra": {
+      "functions": [
+        "IceBeamSpec",
+        "lattice_elastic_properties",
+        "beam_theory"
+      ]
+    },
+    "files": {
+      "src/tensordem/ice_beam_bending.py": "7d9dbf258c216d2e03b9b2fa8a75067df3a5e7354b03a69c4d06f2b27640f205"
+    },
+    "numpy": "2.4.6",
+    "peer_commit_subject": "Merge #507 (m6617) via merge-master",
+    "peer_head_sha": "e6989a29d917224cc5f3fc9fa1e81a4f3292bf1c",
+    "peer_repo": "TensorDEM",
+    "python": "3.11.6"
+  },
+  "response": {
+    "beam_theory": {
+      "area_m2": 0.025,
+      "failure_load_N": 625.0000000000001,
+      "failure_load_brief_formula_N": 3750.000000000001,
+      "flexural_rigidity_Nm2": 26041.666666666675,
+      "kappa": 0.8333333333333334,
+      "second_moment_m4": 5.208333333333335e-06,
+      "shear_fraction_of_midspan_deflection": 0.0008671046199191239,
+      "shear_modulus_Pa": 4320987654.320989,
+      "shear_rigidity_N": 90020576.13168728,
+      "strain_state": "plane_stress",
+      "young_modulus_Pa": 5000000000.0
+    },
+    "lattice": {
+      "C11_Pa": 8024691358.024693,
+      "C12_Pa": 4320987654.320989,
+      "C44_Pa": 4320987654.320989,
+      "bond_stiffness_N_m": 23148148.14814815,
+      "breaking_strain": 0.0003,
+      "bulk_modulus_Pa": 5555555555.555556,
+      "lattice_spacing_m": 0.0125,
+      "modulus_factor": 2.6999999999999997,
+      "plate_modulus_Pa": 5698005698.005698,
+      "poisson_ratio": 0.35000000000000003,
+      "shear_breaking_strain": 0.0003,
+      "shear_modulus_Pa": 4320987654.320989,
+      "young_modulus_Pa": 5000000000.0,
+      "zener_anisotropy": 2.333333333333334
+    }
+  }
+}

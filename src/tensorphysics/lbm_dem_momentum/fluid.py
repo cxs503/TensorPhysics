@@ -33,6 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .lattice import C, CS2, E, OPP, Q, W, equilibrium, shift, strain_rate_from_noneq, viscosity
+from .moments import momentum_density
 
 __all__ = ["StepDiagnostics", "LBMFluid2D", "OUTSIDE", "FLUID"]
 
@@ -49,6 +50,8 @@ class StepDiagnostics:
     wall_power: float                 # lattice energy handed to the outer walls
     wall_work: float                  # mechanical work done by the outer walls on the fluid
     particle_power: dict              # {particle index: lattice energy handed to it}
+    particle_mech_power: dict         # {particle index: mechanical power dP.u_w}
+    wall_mech_power: float            # mechanical power of the outer walls (dP.u_w)
     collision_energy_loss: float      # exact BGK lattice energy removed by collision
     kinetic_energy: float             # sum 0.5 rho |u|^2 over fluid nodes
     dissipation: float                # sum 2 mu S:S (independent estimate)
@@ -101,16 +104,19 @@ class LBMFluid2D:
 
     def macroscopic(self):
         rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
+        px, py = momentum_density(self.f)
+        fluid = self.fluid
+        if np.any(fluid & (~np.isfinite(rho) | (rho <= 0.0))):
+            raise ValueError("nonpositive or nonfinite fluid density")
+        ux = np.divide(px, rho, out=np.zeros_like(rho), where=fluid)
+        uy = np.divide(py, rho, out=np.zeros_like(rho), where=fluid)
         return rho, ux, uy
 
     def _macroscopic(self) -> None:
         self.rho, self.ux, self.uy = self.macroscopic()
 
     def momentum(self) -> np.ndarray:
-        px = np.tensordot(C[:, 0], self.f, axes=(0, 0))
-        py = np.tensordot(C[:, 1], self.f, axes=(0, 0))
+        px, py = momentum_density(self.f)
         fl = ~self.solid
         return np.array([float(px[fl].sum()), float(py[fl].sum())])
 
@@ -176,8 +182,7 @@ class LBMFluid2D:
 
         if destroyed.any():
             xs, ys = np.nonzero(destroyed)
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             ids = node_id[xs, ys]
             taken = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
@@ -202,8 +207,7 @@ class LBMFluid2D:
                 if sel.any():
                     uv[sel] = particle_velocity[k]
             self.f[:, xs, ys] = equilibrium(self.rho0, uv[:, 0], uv[:, 1])
-            px = np.tensordot(C[:, 0], self.f[:, xs, ys], axes=(0, 0))
-            py = np.tensordot(C[:, 1], self.f[:, xs, ys], axes=(0, 0))
+            px, py = momentum_density(self.f[:, xs, ys])
             given = np.zeros(2)
             for k in range(particle_velocity.shape[0]):
                 sel = ids == k
@@ -214,9 +218,9 @@ class LBMFluid2D:
             fluid_impulse += given
             e_added = float(np.sum(0.5 * self.rho0 * np.sum(uv * uv, axis=1)))
 
-        self.solid = solid
+        self.solid = solid.copy()
         self.node_id = np.where(solid, node_id, FLUID)
-        self.particle_velocity = particle_velocity
+        self.particle_velocity = particle_velocity.copy()
         self._macroscopic()
         #: kinetic energy created / destroyed by node conversion.  This is a
         #: numerical source/sink of the moving-staircase method (momentum is
@@ -227,14 +231,13 @@ class LBMFluid2D:
 
     # ------------------------------------------------------------------ step
     def _collide(self):
-        rho = self.f.sum(axis=0)
-        ux = np.tensordot(C[:, 0], self.f, axes=(0, 0)) / rho
-        uy = np.tensordot(C[:, 1], self.f, axes=(0, 0)) / rho
-        fx = self.body_force[:, :, 0]
-        fy = self.body_force[:, :, 1]
-        # Guo forcing: half-explicit velocity shift
-        ux = ux + 0.5 * fx / rho
-        uy = uy + 0.5 * fy / rho
+        rho, ux, uy = self.macroscopic()
+        fluid = self.fluid
+        fx = np.where(fluid, self.body_force[:, :, 0], 0.0)
+        fy = np.where(fluid, self.body_force[:, :, 1], 0.0)
+        # Guo forcing acts only on fluid nodes; solid populations have zero density.
+        ux = ux + np.divide(0.5 * fx, rho, out=np.zeros_like(rho), where=fluid)
+        uy = uy + np.divide(0.5 * fy, rho, out=np.zeros_like(rho), where=fluid)
         self.rho, self.ux, self.uy = rho, ux, uy
         feq = equilibrium(rho, ux, uy)
         omega = 1.0 / self.tau
@@ -285,6 +288,8 @@ class LBMFluid2D:
         wall_work = 0.0
         part_imp = {k: np.zeros(2) for k in range(n_part)}
         part_pow = {k: 0.0 for k in range(n_part)}
+        part_mech = {k: 0.0 for k in range(n_part)}
+        wall_mech = 0.0
 
         # the rest population does not stream
         fnew[0] = np.where(fluid, fpost[0], 0.0)
@@ -322,9 +327,14 @@ class LBMFluid2D:
             mx = 2.0 * C[i, 0] * fpost[i] - corr * C[i, 0]
             my = 2.0 * C[i, 1] * fpost[i] - corr * C[i, 1]
             pw = E[i] * corr
+            # mechanical power dP.u_w (continuum quantity); the lattice energy
+            # flux pw is the part actually carried by the populations, the
+            # difference is the non-equilibrium boundary power (power_identity)
+            pm = mx * uwx + my * uwy
             if outside.any():
                 wall_imp += np.array([mx[outside].sum(), my[outside].sum()])
                 wall_pow += float(pw[outside].sum())
+                wall_mech += float(pm[outside].sum())
                 # mechanical work of the wall on the fluid: -(momentum taken by
                 # the wall) . u_wall ; identically zero for a stationary wall
                 wall_work -= float(np.sum((mx[outside] * uwx[outside]
@@ -334,6 +344,7 @@ class LBMFluid2D:
                 if sel.any():
                     part_imp[k] += np.array([mx[sel].sum(), my[sel].sum()])
                     part_pow[k] += float(pw[sel].sum())
+                    part_mech[k] += float(pm[sel].sum())
 
         self.f, self.f_new = fnew, self.f
         self._macroscopic()
@@ -344,6 +355,8 @@ class LBMFluid2D:
             wall_power=wall_pow,
             wall_work=wall_work,
             particle_power=part_pow,
+            particle_mech_power=part_mech,
+            wall_mech_power=wall_mech,
             collision_energy_loss=loss,
             kinetic_energy=self.kinetic_energy(),
             dissipation=self.dissipation(),

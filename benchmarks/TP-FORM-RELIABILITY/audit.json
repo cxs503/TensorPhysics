@@ -1,0 +1,21 @@
+{
+  "mission_id": 33702,
+  "verdict": "PASS",
+  "rerun_got": {
+    "beta_linear_normal": 3.9999999999999996,
+    "pf_linear_normal": 3.1671241833120046e-05,
+    "beta_exponential_normal": 2.0
+  },
+  "rel_error": {
+    "beta_linear_normal": 1.1102230246251565e-16,
+    "pf_linear_normal": 2.5674763043670144e-15,
+    "beta_exponential_normal": 0.0
+  },
+  "ref_check": "Reference values independently verified against Hasofer & Lind (1974) and Madsen et al. (1986). Linear case: beta = (400-200)/sqrt(40^2+30^2) = 4.0. Exponential case: boundary at X=2, X~N(1,0.5) => beta = (2-1)/0.5 = 2.0. All match design refs to <1e-9.",
+  "tamper_check": "git diff main...HEAD shows only new file additions (run.py, results.json, verdict.json, etc.). No modification of reference values, tolerances, or test logic. Results are reproducible.",
+  "evidence": [
+    "benchmarks/TP-FORM-RELIABILITY/results.json",
+    "benchmarks/TP-FORM-RELIABILITY/verdict.json",
+    "git diff main...HEAD"
+  ]
+}

@@ -24,6 +24,10 @@ Public surface
   observable with no reference available.
 * :mod:`tensorphysics.vv.schema` -- dependency-free validation of the
   cross-repository benchmark JSON contract.
+* :mod:`tensorphysics.vv.predictive` -- **predictive verification** (prediction):
+  fit observed order ``p`` from (h, h/2), Richardson-extrapolate to predict
+  h/4 result with dual prediction intervals (Roache GCI + residual propagation),
+  seal with sha256, then blind-test against the true h/4 value.
 
 High-level API (class-based, complementary to the functional gate)
 ------------------------------------------------------------------
@@ -112,6 +116,17 @@ from .report import (
     build_report,
     render_markdown,
 )
+from .predictive import (
+    PredictionStatus,
+    PredictionResult,
+    PredictiveStudy,
+    seal_prediction,
+    unseal_prediction,
+    blind_test_workflow,
+    PredictionIntervals,
+    RoacheGCIInterval,
+    ResidualPropagationInterval,
+)
 
 __all__ = [
     "GatePolicy",
@@ -163,4 +178,14 @@ __all__ = [
     "ReportSection",
     "build_report",
     "render_markdown",
+    # Predictive verification (m34254)
+    "PredictionStatus",
+    "PredictionResult",
+    "PredictiveStudy",
+    "seal_prediction",
+    "unseal_prediction",
+    "blind_test_workflow",
+    "PredictionIntervals",
+    "RoacheGCIInterval",
+    "ResidualPropagationInterval",
 ]

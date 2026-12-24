@@ -1,0 +1,33 @@
+{
+  "mission_id": 33693,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "rayleigh_collapse_time": 2.8898677327789247e-05,
+    "rayleigh_growth_velocity": 3.6547744952641814
+  },
+  "got": {
+    "rayleigh_collapse_time": 2.8897999999986376e-05,
+    "rayleigh_growth_velocity": 3.6547744944525866
+  },
+  "rel_error": {
+    "rayleigh_collapse_time": 2.3438020888911228e-05,
+    "rayleigh_growth_velocity": 2.2206425934730806e-10
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "collapse_time_and_growth_velocity"
+  },
+  "repro_cmd": "python benchmarks/TP-RAYLEIGH-PLESSET/run.py --r0-collapse 0.0001 --dp-collapse 10000 --r0-growth 1e-06 --dp-growth 20000 --dt 1e-09",
+  "artifacts": [
+    "benchmarks/TP-RAYLEIGH-PLESSET/case.json",
+    "benchmarks/TP-RAYLEIGH-PLESSET/run.py",
+    "benchmarks/TP-RAYLEIGH-PLESSET/results.json",
+    "benchmarks/TP-RAYLEIGH-PLESSET/verdict.json",
+    "artifacts/TP-RAYLEIGH-PLESSET/collapse_Rt.png",
+    "artifacts/TP-RAYLEIGH-PLESSET/growth_Rt.png",
+    "artifacts/TP-RAYLEIGH-PLESSET/conv_collapse_dt.png",
+    "artifacts/TP-RAYLEIGH-PLESSET/conv_growth_dt.png"
+  ],
+  "notes": "Reference re-verified before running (four independent routes): (i) published closed form t_c = 0.91468 R0 sqrt(rho/dp) with R0=1e-4, dp=1e4, rho=998.2 -> 2.8898677327789247e-05 s; (ii) exact incomplete-beta integral t(R) = t_c (1 - I_{x^3}(5/6,1/2)) gives the same full collapse time to 1.5e-6 relative (0.91468 is the 4-decimal rounding of the exact constant 0.9146814); (iii) growth asymptote sqrt(2 dp/(3 rho)) = 3.6547744952641814 m/s; (iv) both re-evaluated by the in-repo closed-form functions rayleigh_collapse_time / rayleigh_growth_velocity (machine exact).  The RK4 solver is the existing tensorphysics.domains.ice_cavitation_noise.cavitation.bubble_radius_history (pure inertial limit, mu=0, sigma=0, no gas).  Collapse: t_collapse = 2.889800e-05 s (time to reach r_stop=2e-06 m = 2% of R0; the remaining time to R=0 is <1e-9 s, i.e. < one dt), rel_error = 2.344e-05 vs tol 0.02.  Growth: late-time slope (t>0.8 t_end) = 3.654774 m/s (R_end = 1.462e-03 m = 1462 R0, so (R0/R)^3 ~ 3e-10 and the asymptote is reached to machine precision), rel_error = 2.221e-10 vs tol 0.02.  Convergence (collapse dt): dt=5e-09 -> 4.577e-05, dt=2e-09 -> 2.344e-05, dt=1e-09 -> 2.344e-05; stop-radius sensitivity: r_stop=2e-06 -> 2.344e-05, r_stop=1e-06 -> 1.117e-05, r_stop=5e-07 -> 1.117e-05; convergence (growth dt): dt=8e-08 -> 2.232e-10, dt=4e-08 -> 2.221e-10, dt=2e-08 -> 2.221e-10; fit-window sensitivity: late=0.8 -> 2.221e-10, late=0.9 -> 1.866e-10, late=0.95 -> 1.721e-10.  Wall time 0.21 s."
+}

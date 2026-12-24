@@ -34,6 +34,8 @@ from tensorphysics.campaign.ledger import (
     build_reference_dual_ledgers,
 )
 
+pytestmark = pytest.mark.usefixtures("in12_p6_artifacts")
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts" / "in12_p6"
 

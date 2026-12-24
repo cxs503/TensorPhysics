@@ -1,0 +1,180 @@
+{
+  "code": "TP-FORM-RELIABILITY",
+  "mission_id": 33698,
+  "round": 1,
+  "params": {
+    "mu_R": 400.0,
+    "mu_S": 200.0,
+    "mu_X": 1.0,
+    "sigma_R": 40.0,
+    "sigma_S": 30.0,
+    "sigma_X": 0.5,
+    "exp_threshold": 2.0,
+    "g_tolerance": 1e-07,
+    "u_tolerance": 1e-07,
+    "max_iterations": 200,
+    "rel_tol": 0.01,
+    "mc_samples": 1000000,
+    "mc_seed": 2026
+  },
+  "ref_source": "Hasofer & Lind (1974) J. Eng. Mech. ASCE 100(EM1):111-121; Madsen, Krenk & Lind (1986) Methods of Structural Safety",
+  "audit": {
+    "derived": {
+      "beta_linear_normal": 4.0,
+      "pf_linear_normal": 3.167124183311998e-05,
+      "beta_exponential_normal": 2.0
+    },
+    "design": {
+      "beta_linear_normal": 4.0,
+      "pf_linear_normal": 3.1671241833119965e-05,
+      "beta_exponential_normal": 2.0
+    },
+    "agrees": {
+      "beta_linear_normal": true,
+      "pf_linear_normal": true,
+      "beta_exponential_normal": true
+    }
+  },
+  "form_linear": {
+    "converged": true,
+    "iterations": 2,
+    "beta": 3.9999999999999996,
+    "pf": 3.1671241833120046e-05,
+    "alpha": [
+      -0.8000000001136869,
+      0.5999999998484176
+    ],
+    "design_point_u": [
+      -3.199999999886313,
+      2.400000000151582
+    ],
+    "design_point_x": [
+      272.0000000045475,
+      272.0000000045475
+    ],
+    "g_design": 0.0
+  },
+  "form_exponential": {
+    "converged": true,
+    "iterations": 2,
+    "beta": 2.0,
+    "pf": 0.02275013194817922,
+    "alpha": [
+      1.0
+    ],
+    "design_point_u": [
+      2.0
+    ],
+    "design_point_x": [
+      2.0
+    ],
+    "g_design": 0.0
+  },
+  "convergence_history": {
+    "linear": [
+      3.9999999999999996,
+      3.9999999999999996
+    ],
+    "exponential": [
+      2.0,
+      2.0
+    ]
+  },
+  "sweeps": {
+    "max_iterations_sweep": {
+      "20": {
+        "linear": {
+          "beta": 3.9999999999999996,
+          "converged": true,
+          "iterations": 2
+        },
+        "exponential": {
+          "beta": 2.0,
+          "converged": true,
+          "iterations": 2
+        }
+      },
+      "50": {
+        "linear": {
+          "beta": 3.9999999999999996,
+          "converged": true,
+          "iterations": 2
+        },
+        "exponential": {
+          "beta": 2.0,
+          "converged": true,
+          "iterations": 2
+        }
+      },
+      "200": {
+        "linear": {
+          "beta": 3.9999999999999996,
+          "converged": true,
+          "iterations": 2
+        },
+        "exponential": {
+          "beta": 2.0,
+          "converged": true,
+          "iterations": 2
+        }
+      }
+    },
+    "gradient_step_sweep": {
+      "1e-04": {
+        "beta": 3.9999999999999996,
+        "converged": true,
+        "iterations": 2
+      },
+      "1e-06": {
+        "beta": 3.9999999999999996,
+        "converged": true,
+        "iterations": 2
+      },
+      "1e-08": {
+        "beta": 3.9999999999999996,
+        "converged": true,
+        "iterations": 2
+      }
+    }
+  },
+  "monte_carlo": {
+    "linear": {
+      "samples": 1000000,
+      "failures": 31,
+      "pf": 3.1e-05,
+      "beta": 4.005066640006506,
+      "std_error": 5.56767806181356e-06,
+      "beta_rel_diff_vs_form": 0.0012650576037601265
+    },
+    "exponential": {
+      "samples": 1000000,
+      "failures": 22873,
+      "pf": 0.022873,
+      "beta": 1.9977294462791941,
+      "std_error": 0.00014949858150163165,
+      "beta_rel_diff_vs_form": 0.0011365671788213434
+    }
+  },
+  "design_point_audit": {
+    "expected_x_star": 2.0,
+    "got_x_star": 2.0,
+    "rel_error": 0.0
+  },
+  "got": {
+    "beta_linear_normal": 3.9999999999999996,
+    "pf_linear_normal": 3.1671241833120046e-05,
+    "beta_exponential_normal": 2.0
+  },
+  "ref": {
+    "beta_linear_normal": 4.0,
+    "pf_linear_normal": 3.1671241833119965e-05,
+    "beta_exponential_normal": 2.0
+  },
+  "rel_error": {
+    "beta_linear_normal": 1.1102230246251565e-16,
+    "pf_linear_normal": 2.5674763043670144e-15,
+    "beta_exponential_normal": 0.0
+  },
+  "verdict": "PASS",
+  "wall_seconds": 2.709
+}

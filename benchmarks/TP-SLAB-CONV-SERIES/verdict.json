@@ -1,0 +1,50 @@
+{
+  "mission_id": 33692,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "theta_insulated_face": {
+      "unit": "dimensionless",
+      "value": 0.9506417785054679,
+      "source": "Carslaw & Jaeger (1959) sec 3.4; Incropera & DeWitt sec 5.4",
+      "locator": "eigenfunction series at X=0 (insulated face), Bi=1, Fo=0.2"
+    },
+    "theta_convection_face": {
+      "unit": "dimensionless",
+      "value": 0.6433907844774364,
+      "source": "Carslaw & Jaeger (1959) sec 3.4; Incropera & DeWitt sec 5.4",
+      "locator": "eigenfunction series at X=1 (convection face), Bi=1, Fo=0.2"
+    }
+  },
+  "got": {
+    "theta_insulated_face": {
+      "unit": "dimensionless",
+      "value": 0.9505404946211661,
+      "x_m": 0.0,
+      "X": 0.0
+    },
+    "theta_convection_face": {
+      "unit": "dimensionless",
+      "value": 0.643628077016116,
+      "x_m": 0.1,
+      "X": 1.0
+    }
+  },
+  "rel_error": {
+    "theta_insulated_face": 0.0001065426395009621,
+    "theta_convection_face": 0.00036881556964230705
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "dimensionless_temperature_theta"
+  },
+  "repro_cmd": "python benchmarks/TP-SLAB-CONV-SERIES/run.py --L 0.1 --k 50 --rho 7800 --c 500 --h 500 --T0 20 --Tinf 0 --Bi 1.0 --Fo 0.2 --nodes 41 --steps 200",
+  "artifacts": [
+    "benchmarks/TP-SLAB-CONV-SERIES/case.json",
+    "benchmarks/TP-SLAB-CONV-SERIES/results.json",
+    "benchmarks/TP-SLAB-CONV-SERIES/verdict.json",
+    "benchmarks/TP-SLAB-CONV-SERIES/fig_profile.png",
+    "benchmarks/TP-SLAB-CONV-SERIES/fig_history.png"
+  ],
+  "notes": "theta=1.0 (backward Euler), uniform mesh dx=0.00250 m (41 nodes), dt=0.7800 s (200 steps), t_end=156.0 s (Fo=0.2, alpha=1.2821e-05 m^2/s). Coordinate convention: X=0 = insulated face (x=0), X=1 = convection face (x=L); the case.json bc_left/bc_right labels are swapped relative to this convention (physical setup symmetric under x->L-x, pure coordinate labelling). Reference values independently recomputed with the eigenfunction series (400 roots, scipy brentq): theta_ins=0.950641778505468, theta_conv=0.643390784477436 \u2014 match the design values to ~2e-15. rel_error: insulated 0.0107%, convection 0.0369% vs tol 0.5%. Mesh sweep n=21: (0.003%,0.041%), n=41: (0.011%,0.037%), n=81: (0.014%,0.036%); time sweep steps=100: (0.026%,0.072%), steps=200: (0.011%,0.037%), steps=400: (0.003%,0.019%)."
+}

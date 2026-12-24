@@ -41,7 +41,7 @@ from tensorphysics.integration.spectral import (compare_damage, damage_by_method
                                                 moments_of)
 
 ROOT = Path(__file__).resolve().parents[1]
-GOLD = ROOT / "artifacts" / "p27w3_contracts" / "peer_goldens"
+GOLD = ROOT / "tests" / "fixtures" / "p27w3_contracts" / "peer_goldens"
 CASE_FREQUENCIES = (0.60, 1.00, 1.60)
 
 

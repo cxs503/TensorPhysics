@@ -1,0 +1,86 @@
+{
+  "mission_id": 34216,
+  "campaign": "P147-W2-N02-FEM-STRUCTURAL",
+  "verdict": "PASS",
+  "criteria": {
+    "C1_cantilever_tip_deflection_point_load_m": {
+      "ref": 3.1067961165048543,
+      "got": 3.106796116504931,
+      "rel_error": 2.4646951146678475e-14,
+      "tol_rel": 0.01,
+      "pass": true
+    },
+    "C1_cantilever_tip_deflection_udl_m": {
+      "ref": 1.1650485436893203,
+      "got": 1.1650485436893538,
+      "rel_error": 2.886579864025407e-14,
+      "tol_rel": 0.01,
+      "pass": true
+    },
+    "C2_convergence_slope": {
+      "ref": 2.0,
+      "got": 1.9999999999975686,
+      "abs_error": 2.431388423929093e-12,
+      "window": [
+        1.9,
+        2.1
+      ],
+      "pass": true
+    },
+    "C3_plate_center_deflection_navier_m": {
+      "ref": 0.0021534413151953168,
+      "got": 0.002115541997752251,
+      "rel_error": 0.017599419671034067,
+      "tol_rel": 0.02,
+      "pass": true
+    },
+    "C4_shell_buckling_stress_classical_Pa": {
+      "ref": 498707486.9190932,
+      "got": 498707489.5558519,
+      "rel_error": 5.287184912106113e-09,
+      "tol_rel": 0.05,
+      "n_theta_elements": 64,
+      "n_crit": 14,
+      "pass": true
+    },
+    "C5_no_bc_condition_number_min": {
+      "ref": 100000000000000.0,
+      "got": 5.660974276284481e+16,
+      "beam_cond": 2.1854645938145312e+17,
+      "plate_cond": 1.3214997244578941e+18,
+      "shell_cond": 5.660974276284481e+16,
+      "pass": true
+    }
+  },
+  "negative_control": {
+    "beam_cond": 2.1854645938145312e+17,
+    "plate_cond": 1.3214997244578941e+18,
+    "shell_cond": 5.660974276284481e+16,
+    "threshold": 100000000000000.0
+  },
+  "artifact_source": "artifacts/TP-FEM-STRUCTURAL-ANCHORS/results.json",
+  "pytest": "tests/test_fem_classical_verification.py (28 passed)",
+  "artifacts": [
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/case.json",
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/run.py",
+    "benchmarks/TP-FEM-STRUCTURAL-ANCHORS/verdict.json",
+    "src/tensorphysics/fem_classical/beam_euler.py",
+    "src/tensorphysics/fem_classical/plate_kirchhoff.py",
+    "src/tensorphysics/fem_classical/shell_cylindrical.py",
+    "src/tensorphysics/fem_classical/analytical.py",
+    "tests/test_fem_classical_verification.py",
+    "docs/m34216/report.md",
+    "docs/m34216/make_report.py",
+    "docs/m34216/results.json",
+    "docs/m34216/fig1_beam_convergence.png",
+    "docs/m34216/fig2_plate_convergence.png",
+    "docs/m34216/fig3_shell_buckling_vs_n.png",
+    "docs/m34216/fig4_mesh_and_negative_control.png",
+    "docs/m34216/fig5_plate_field_centerline.png",
+    "docs/m34216/fig6_beam_deflection_profile.png",
+    "docs/m34216/fig7_shell_critical_mode.png",
+    "artifacts/TP-FEM-STRUCTURAL-ANCHORS/results.json (local-only, gitignored per repo convention)"
+  ],
+  "repro_cmd": "python benchmarks/TP-FEM-STRUCTURAL-ANCHORS/run.py; python -m pytest tests/test_fem_classical_verification.py -q",
+  "pytest_count": 28
+}

@@ -1,0 +1,103 @@
+{
+  "code": "TP-RAYLEIGH-PLESSET",
+  "params": {
+    "r0_collapse_m": 0.0001,
+    "dp_collapse_Pa": 10000.0,
+    "dt_collapse_s": 1e-09,
+    "r_stop_m": 2e-06,
+    "r0_growth_m": 1e-06,
+    "dp_growth_Pa": 20000.0,
+    "dt_growth_s": 2e-08,
+    "t_end_growth_s": 0.0004,
+    "rho_l_kg_m3": 998.2,
+    "p_v_Pa": 2339.0,
+    "mu_Pa_s": 0.0,
+    "sigma_N_m": 0.0
+  },
+  "ref": {
+    "rayleigh_collapse_time": 2.8898677327789247e-05,
+    "rayleigh_growth_velocity": 3.6547744952641814
+  },
+  "got": {
+    "rayleigh_collapse_time": 2.8897999999986376e-05,
+    "rayleigh_growth_velocity": 3.6547744944525866,
+    "collapse_n_steps": 28899,
+    "growth_n_steps": 20001,
+    "growth_R_end_m": 0.0014623409820814395,
+    "growth_R_end_over_R0": 1462.3409820814395
+  },
+  "rel_error": {
+    "rayleigh_collapse_time": 2.3438020888911228e-05,
+    "rayleigh_growth_velocity": 2.2206425934730806e-10
+  },
+  "convergence_collapse_dt": [
+    {
+      "dt": 5e-09,
+      "t_collapse": 2.890000000000333e-05,
+      "rel_error": 4.5769299372490124e-05
+    },
+    {
+      "dt": 2e-09,
+      "t_collapse": 2.8898000000004554e-05,
+      "rel_error": 2.3438020259909186e-05
+    },
+    {
+      "dt": 1e-09,
+      "t_collapse": 2.8897999999986376e-05,
+      "rel_error": 2.3438020888911228e-05
+    }
+  ],
+  "sensitivity_collapse_r_stop": [
+    {
+      "r_stop": 2e-06,
+      "t_collapse": 2.8897999999986376e-05,
+      "rel_error": 2.3438020888911228e-05
+    },
+    {
+      "r_stop": 1e-06,
+      "t_collapse": 2.8898999999986375e-05,
+      "rel_error": 1.1165638948391945e-05
+    },
+    {
+      "r_stop": 5e-07,
+      "t_collapse": 2.8898999999986375e-05,
+      "rel_error": 1.1165638948391945e-05
+    }
+  ],
+  "convergence_growth_dt": [
+    {
+      "dt": 8e-08,
+      "slope": 3.6547744944482545,
+      "rel_error": 2.2324958288716006e-10
+    },
+    {
+      "dt": 4e-08,
+      "slope": 3.654774494452571,
+      "rel_error": 2.2206851217395028e-10
+    },
+    {
+      "dt": 2e-08,
+      "slope": 3.6547744944525866,
+      "rel_error": 2.2206425934730806e-10
+    }
+  ],
+  "sensitivity_growth_late_frac": [
+    {
+      "late_frac": 0.8,
+      "slope": 3.6547744944525866,
+      "rel_error": 2.2206425934730806e-10
+    },
+    {
+      "late_frac": 0.9,
+      "slope": 3.6547744945823015,
+      "rel_error": 1.8657235535935813e-10
+    },
+    {
+      "late_frac": 0.95,
+      "slope": 3.6547744946351455,
+      "rel_error": 1.7211347383181848e-10
+    }
+  ],
+  "wall_seconds": 0.20914864540100098,
+  "verdict": "PASS"
+}

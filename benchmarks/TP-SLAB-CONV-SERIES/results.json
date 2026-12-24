@@ -1,0 +1,105 @@
+{
+  "code": "TP-SLAB-CONV-SERIES",
+  "params": {
+    "L_m": 0.1,
+    "k_W_mK": 50.0,
+    "rho_kg_m3": 7800.0,
+    "c_J_kgK": 500.0,
+    "h_W_m2K": 500.0,
+    "T0_C": 20.0,
+    "T_inf_C": 0.0,
+    "Bi": 1.0,
+    "Fo": 0.2,
+    "n_nodes": 41,
+    "n_steps": 200,
+    "t_end_s": 156.00000000000006,
+    "dt_s": 0.7800000000000002,
+    "dx_m": 0.0025,
+    "theta": 1.0,
+    "alpha_m2s": 1.282051282051282e-05
+  },
+  "ref": {
+    "theta_insulated_face": {
+      "unit": "dimensionless",
+      "value": 0.9506417785054679,
+      "source": "Carslaw & Jaeger (1959) sec 3.4; Incropera & DeWitt sec 5.4",
+      "locator": "eigenfunction series at X=0 (insulated face), Bi=1, Fo=0.2"
+    },
+    "theta_convection_face": {
+      "unit": "dimensionless",
+      "value": 0.6433907844774364,
+      "source": "Carslaw & Jaeger (1959) sec 3.4; Incropera & DeWitt sec 5.4",
+      "locator": "eigenfunction series at X=1 (convection face), Bi=1, Fo=0.2"
+    }
+  },
+  "got": {
+    "theta_insulated_face": {
+      "unit": "dimensionless",
+      "value": 0.9505404946211661,
+      "x_m": 0.0,
+      "X": 0.0
+    },
+    "theta_convection_face": {
+      "unit": "dimensionless",
+      "value": 0.643628077016116,
+      "x_m": 0.1,
+      "X": 1.0
+    }
+  },
+  "rel_error": {
+    "theta_insulated_face": 0.0001065426395009621,
+    "theta_convection_face": 0.00036881556964230705
+  },
+  "tolerance": {
+    "rel_tol": 0.005,
+    "quantity": "dimensionless_temperature_theta"
+  },
+  "verdict": "PASS",
+  "mesh_sweep": [
+    {
+      "n_nodes": 21,
+      "theta_ins": 0.9506706336255727,
+      "theta_conv": 0.6436553279200694,
+      "rel_ins": 3.0353305269328434e-05,
+      "rel_conv": 0.0004111707052936889
+    },
+    {
+      "n_nodes": 41,
+      "theta_ins": 0.9505404946211661,
+      "theta_conv": 0.643628077016116,
+      "rel_ins": 0.0001065426395009621,
+      "rel_conv": 0.00036881556964230705
+    },
+    {
+      "n_nodes": 81,
+      "theta_ins": 0.9505079695797232,
+      "theta_conv": 0.6436212654729003,
+      "rel_ins": 0.00014075641190011302,
+      "rel_conv": 0.000358228624072015
+    }
+  ],
+  "time_sweep": [
+    {
+      "n_steps": 100,
+      "theta_ins": 0.9503963244994622,
+      "theta_conv": 0.6438561888608215,
+      "rel_ins": 0.0002581982104674752,
+      "rel_conv": 0.0007233619047919099
+    },
+    {
+      "n_steps": 200,
+      "theta_ins": 0.9505404946211661,
+      "theta_conv": 0.643628077016116,
+      "rel_ins": 0.0001065426395009621,
+      "rel_conv": 0.00036881556964230705
+    },
+    {
+      "n_steps": 400,
+      "theta_ins": 0.9506127975867893,
+      "theta_conv": 0.6435139627200225,
+      "rel_ins": 3.0485635424320085e-05,
+      "rel_conv": 0.00019145167378510885
+    }
+  ],
+  "wall_s": 0.3265528678894043
+}

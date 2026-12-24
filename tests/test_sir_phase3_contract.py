@@ -85,7 +85,7 @@ def walk_key(doc, key: str):
 #   external —— 工件在外部证据根，仅当文件可见时复算；不可见时登记为环境红
 #               （由 test_external_evidence_recomputes 显式报告，不算代码红）。
 # 设 TP_STRICT_EXTERNAL_EVIDENCE=1（集群/CI 严格模式）时，外部证据不可见亦判红。
-EXTERNAL_EVIDENCE_ROOTS = ("/nfs/",)
+EXTERNAL_EVIDENCE_ROOTS = ("/nfs/", "/srv/tensor/shared/")
 STRICT_EXTERNAL_ENV = "TP_STRICT_EXTERNAL_EVIDENCE"
 
 

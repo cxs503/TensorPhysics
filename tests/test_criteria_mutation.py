@@ -27,7 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "audit" / "criteria_mutation.py"
-EXTERNAL = ROOT / "artifacts" / "criteria_mutation" / "paper_trace_audit.json"
+EXTERNAL = ROOT / "tests" / "fixtures" / "criteria_mutation" / "paper_trace_audit.json"
 
 
 def _load_tool():
@@ -39,6 +39,16 @@ def _load_tool():
 
 
 cm = _load_tool()
+
+
+def test_cli_uses_tracked_external_record_from_any_cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    args = cm.build_parser().parse_args([])
+    assert Path(args.external) == EXTERNAL
+    assert cm.load_external(args.external) == cm.load_external(EXTERNAL)
+    explicit = tmp_path / "explicit.json"
+    assert cm.build_parser().parse_args(["--external", str(explicit)]).external == str(explicit)
+    assert cm.build_parser().parse_args(["--no-external"]).no_external
 
 
 @pytest.fixture(scope="module")

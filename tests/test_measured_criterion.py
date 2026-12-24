@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.usefixtures("measured_adjudication_artifacts")
 sys.path.insert(0, str(REPO / "src"))
 
 from tensorphysics.ice.measured_anchor import (  # noqa: E402

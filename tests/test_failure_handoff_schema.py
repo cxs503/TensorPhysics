@@ -170,9 +170,23 @@ def test_seal_is_deterministic_and_content_sensitive(packet: dict) -> None:
 
 
 def test_jsonschema_reference_layer_agrees(packet: dict) -> None:
-    """When ``jsonschema`` is installed the same document must accept the packet."""
+    """When a draft-2020-12 validator is available, it must accept the packet."""
     jsonschema = pytest.importorskip("jsonschema")
-    jsonschema.Draft202012Validator(FAILURE_FACES_SCHEMA).validate(packet)
+    validator = getattr(jsonschema, "Draft202012Validator", None)
+    if validator is None:
+        pytest.skip("installed jsonschema predates draft 2020-12")
+    validator(FAILURE_FACES_SCHEMA).validate(packet)
+
+
+def test_old_jsonschema_without_draft202012_is_ignored(
+    packet: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The dependency-free validator remains usable with an old optional package."""
+    import sys
+    import types
+
+    monkeypatch.setitem(sys.modules, "jsonschema", types.SimpleNamespace())
+    assert validate_packet(packet)["sha256"] == packet["sha256"]
 
 
 def _legacy_packet(schema_version: int) -> dict:

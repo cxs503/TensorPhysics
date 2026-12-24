@@ -225,8 +225,11 @@ def _reference_validators(schema: Mapping[str, Any], packet: Any) -> None:
         import jsonschema
     except Exception:  # pragma: no cover - dependency-free fallback
         return
+    validator = getattr(jsonschema, "Draft202012Validator", None)
+    if validator is None:  # pragma: no cover - old optional jsonschema
+        return
     try:  # pragma: no cover
-        jsonschema.Draft202012Validator(schema).validate(packet)
+        validator(schema).validate(packet)
     except jsonschema.ValidationError as exc:  # pragma: no cover
         raise FailureFaceSchemaError(
             f"jsonschema ${'/'.join(str(p) for p in exc.absolute_path)}: {exc.message}"

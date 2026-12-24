@@ -17,6 +17,8 @@ that the pytest suite and the benchmark runner share one implementation.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,6 +54,21 @@ def corpus() -> dict:
 @pytest.fixture(scope="module")
 def evaluation() -> dict:
     return evaluate_corpus()
+
+
+@pytest.fixture(scope="module")
+def vp_curves() -> dict:
+    path = REPO / "artifacts" / "vp_curves.json"
+    if not path.exists():
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(REPO / "src")
+        subprocess.run(
+            [sys.executable, str(REPO / "benchmarks" / "ice_resistance" / "run_ice_resistance.py")],
+            cwd=REPO,
+            env=env,
+            check=True,
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------
@@ -185,10 +202,8 @@ def test_level_ice_resistance_order_of_magnitude() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_vp_curves_artifact() -> None:
-    path = REPO / "artifacts" / "vp_curves.json"
-    assert path.exists(), "run benchmarks/ice_resistance/run_ice_resistance.py first"
-    data = json.loads(path.read_text(encoding="utf-8"))
+def test_vp_curves_artifact(vp_curves: dict) -> None:
+    data = vp_curves
     assert data["artifact"] == "vp_curves"
     assert data["mission_id"] == 4911
     conds = data["conditions"]

@@ -81,7 +81,7 @@ class IceThermalConduction:
         
         # Initialize temperature field
         self.T = np.full(self.nz, self.T_init)
-        self.T[0] = self.T_surface  # Surface BC
+        self.T[0] = self._surface_T(0.0)  # Surface BC (float or callable)
         if self.bc_bottom == 'fixed':
             self.T[-1] = self.T_bottom
         
@@ -112,6 +112,13 @@ class IceThermalConduction:
             self._ab[1, -1] = 1.0
             self._ab[2, -1] = 0.0
     
+    def _surface_T(self, t: float) -> float:
+        """Surface temperature at time t. T_surface may be a float
+        (constant step BC) or a callable t -> T (e.g. sinusoidal)."""
+        if callable(self.T_surface):
+            return float(self.T_surface(t))
+        return float(self.T_surface)
+
     def step(self, n_steps: int = 1) -> None:
         """Advance solution by n_steps using Crank-Nicolson scheme."""
         r = ALPHA_ICE * self.dt / self.dz**2
@@ -123,8 +130,9 @@ class IceThermalConduction:
             # Interior points: (1-r)*T[i] + r/2*(T[i-1] + T[i+1])
             rhs[1:-1] = (1.0 - r) * self.T[1:-1] + (r / 2.0) * (self.T[:-2] + self.T[2:])
             
-            # Boundary conditions
-            rhs[0] = self.T_surface
+            # Boundary conditions (time-varying surface BC at new level)
+            T_s_new = self._surface_T(self.time + self.dt)
+            rhs[0] = T_s_new
             
             if self.bc_bottom == 'insulated':
                 rhs[-1] = (1.0 - r / 2.0) * self.T[-1] + (r / 2.0) * self.T[-2]
@@ -135,7 +143,7 @@ class IceThermalConduction:
             self.T = solve_banded((1, 1), self._ab, rhs)
             
             # Enforce BCs
-            self.T[0] = self.T_surface
+            self.T[0] = T_s_new
             if self.bc_bottom == 'fixed':
                 self.T[-1] = self.T_bottom
             

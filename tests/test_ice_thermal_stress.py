@@ -402,5 +402,123 @@ class TestNegativeControls:
         assert sigma_max < SIGMA_T_ICE, "Should not crack for small ΔT"
 
 
+
+class TestTimeVaryingSurfaceBC:
+    """Sinusoidal surface BC vs exact semi-infinite damped-sinusoid solution."""
+
+    def test_sinusoidal_vs_analytical(self):
+        """(a-ext) Sinusoidal surface T = T0 + A cos(w t) on semi-infinite ice.
+
+        Exact solution: T(z,t) = T0 + A exp(-z/delta) cos(w t - z/delta),
+        delta = sqrt(2 alpha / w).
+        """
+        H = 2.0
+        T0 = -10.0
+        A = 5.0
+        period = 24 * 3600.0  # 1 day
+        w = 2.0 * math.pi / period
+        delta = math.sqrt(2.0 * ALPHA_ICE / w)
+
+        solver = IceThermalConduction(
+            H=H, T_init=T0,
+            T_surface=lambda t: T0 + A * math.cos(w * t),
+            nz=201, dt=300.0,
+        )
+        t_test = 2.0 * period
+        solver.step(int(t_test / solver.dt))
+
+        z = solver.z
+        T_num = solver.temperature_profile()
+        T_ana = T0 + A * np.exp(-z / delta) * np.cos(w * t_test - z / delta)
+
+        # Compare in the penetration zone (z < 3*delta), away from bottom
+        mask = z < 3.0 * delta
+        err = np.max(np.abs(T_num[mask] - T_ana[mask])) / A
+        assert err <= 0.03, f"Sinusoidal temperature error {err:.4f} exceeds 3%"
+
+
+class TestFixedBottomBC:
+    """Bottom at fixed ice-water temperature vs exact series solution."""
+
+    def test_fixed_bottom_vs_series(self):
+        """(a-ext) Top step + bottom fixed T_b: exact eigenfunction series.
+
+        T(z,t) = T_b + (T_s-T_b) z/H + sum_n b_n exp(-a (n pi/H)^2 t) sin(n pi z/H)
+        b_n = 2(1-(-1)^n)/(n pi) * (T_i - (T_s+T_b)/2)
+        """
+        H = 1.0
+        T_s, T_i, T_b = -15.0, -5.0, -1.0
+        t_test = 0.25 * H**2 / ALPHA_ICE  # moderate penetration
+
+        solver = IceThermalConduction(
+            H=H, T_init=T_i, T_surface=T_s,
+            bc_bottom='fixed', T_bottom=T_b,
+            nz=201, dt=60.0,
+        )
+        solver.step(int(t_test / solver.dt))
+
+        z = solver.z
+        T_num = solver.temperature_profile()
+
+        T_ss = T_b + (T_s - T_b) * z / H
+        T_ana = T_ss.copy()
+        for n in range(1, 401):
+            b_n = 2.0 * (1.0 - (-1.0)**n) / (n * math.pi) * (T_i - (T_s + T_b) / 2.0)
+            if abs(b_n) < 1e-12:
+                continue
+            T_ana += b_n * np.exp(-ALPHA_ICE * (n * math.pi / H)**2 * t_test) * np.sin(n * math.pi * z / H)
+
+        err = np.max(np.abs(T_num - T_ana)) / abs(T_i - T_b)
+        assert err <= 0.03, f"Fixed-bottom temperature error {err:.4f} exceeds 3%"
+
+
+class TestTemperatureDependentProperties:
+    """E(T)/alpha_T(T) model (task requirement 2)."""
+
+    def test_reference_state_recovers_constants(self):
+        from tensorphysics.ice_thermal_stress.thermal_stress import (
+            E_ice, alpha_T_ice, E_REF_T,
+        )
+        assert E_ice(E_REF_T) == E_ICE
+        assert alpha_T_ice(E_REF_T) == ALPHA_T_ICE
+
+    def test_monotonic_trends(self):
+        """E decreases and alpha_T increases toward melting."""
+        from tensorphysics.ice_thermal_stress.thermal_stress import E_ice, alpha_T_ice
+        assert E_ice(0.0) < E_ice(-10.0) < E_ice(-40.0)
+        assert alpha_T_ice(0.0) > alpha_T_ice(-10.0) > alpha_T_ice(-40.0)
+
+    def test_Tdep_stress_matches_constant_at_ref(self):
+        """At <T> = T_ref the T-dependent profile equals the constant one."""
+        from tensorphysics.ice_thermal_stress.thermal_stress import (
+            thermal_stress_profile_Tdep, E_REF_T,
+        )
+        z = np.linspace(0, 1, 51)
+        T = E_REF_T + 3.0 * np.sin(np.pi * z)  # mean = E_REF_T
+        sigma_const = thermal_stress_profile(z, T)
+        sigma_Tdep = thermal_stress_profile_Tdep(z, T)
+        assert np.max(np.abs(sigma_const - sigma_Tdep)) < 1e-9
+
+
+class TestCrackInitiationCriterion:
+    """(c) t_c: numerical first-crossing vs analytical estimate, error <= 10%."""
+
+    def test_t_c_within_10_percent(self):
+        H = 1.0
+        T_init = -10.0
+        T_surface = -15.0  # dT = 5 C -> sigma_inst ~ 3.36 MPa > sigma_t
+
+        t_c_ana = crack_initiation_time(H=H, T_surface=T_surface, T_init=T_init)
+
+        thermal_solver = IceThermalConduction(
+            H=H, T_init=T_init, T_surface=T_surface, nz=101, dt=60.0,
+        )
+        crack_solver = CrackInitiationSolver(thermal_solver)
+        t_c_num = crack_solver.crack_initiation_time()
+
+        err = abs(t_c_num - t_c_ana) / t_c_ana
+        assert err <= 0.10, f"t_c error {err:.4f} exceeds 10%"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

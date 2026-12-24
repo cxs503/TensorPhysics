@@ -297,16 +297,21 @@ class PlateModel:
         Membrane, bending and twist stiffnesses differ by up to ten orders of
         magnitude, which makes an unscaled LU factorisation report the SPD
         tangent as singular; equilibration with the diagonal restores a
-        well-scaled Cholesky factorisation (with an LU fallback for the
-        indefinite tangents met beyond the limit point).
+        well-scaled symmetric factorisation (with an LU fallback for
+        roundoff-sensitive tangents).
         """
         d = np.sqrt(np.abs(np.diag(Kff)))
         d[d == 0.0] = 1.0
         Ks = Kff / np.outer(d, d)
         rs = rhs / d
         try:
-            y = sla.solve(Ks, rs, assume_a="pos")
-        except (sla.LinAlgError, ValueError):  # pragma: no cover - indefinite
+            # The elastic stiffness is symmetric positive definite in exact
+            # arithmetic, but assembled plates can be numerically indefinite.
+            # A Cholesky-only path may silently return a wrong coarse-mesh
+            # solution under single-threaded BLAS; the symmetric solver is
+            # robust for both the elastic and post-limit-point tangents.
+            y = sla.solve(Ks, rs, assume_a="sym")
+        except (sla.LinAlgError, ValueError):  # pragma: no cover - roundoff
             y = sla.solve(Ks, rs, assume_a="gen")
         return y / d
 
