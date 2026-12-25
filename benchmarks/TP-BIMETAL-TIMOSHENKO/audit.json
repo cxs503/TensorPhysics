@@ -1,0 +1,48 @@
+{
+  "mission_id": "m35260",
+  "anchor": "BENCH-TP-BIMETAL-TIMOSHENKO",
+  "audited_mission": "m35252",
+  "audited_commit": "f5f2dbd292476038262e53499b1975f1e2d58a7d",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "python benchmarks/TP-BIMETAL-TIMOSHENKO/run.py",
+    "config_changed": false,
+    "config_note": "run.py takes no CLI args; it reads case.json. case.json params (h1=h2=1e-3, E1=E2=200e9, alpha1=12e-6, alpha2=6e-6, dT=100, L=0.10, nu=0.3) are identical to the task spec's suggested_command args, so the spec's CLI form and the actual config agree; no config change was needed or made.",
+    "rerun_got": {
+      "timoshenko_closed_form": 0.44999999999999996,
+      "layered_section": 0.44999999999999996,
+      "composite_beam_fe_8elem": 0.4500000000001106,
+      "q8_fem": 0.4444444434709322
+    },
+    "bit_identical_to_m35252_verdict": true
+  },
+  "rel_error": {
+    "vs_ref_0.45": {
+      "timoshenko_closed_form": 1.2335811384723962e-16,
+      "layered_section": 1.2335811384723962e-16,
+      "composite_beam_fe_8elem": 2.4572936278370133e-13,
+      "q8_fem": 0.012345681175706237
+    },
+    "vs_independent_direct_integration_0.4500000002812639": {
+      "timoshenko_closed_form": 6.25e-10,
+      "layered_section": 6.25e-10,
+      "composite_beam_fe_8elem": 6.248e-10,
+      "q8_fem": 0.012345681175706237
+    },
+    "tolerance_rel_tol": 0.02,
+    "all_within_tolerance": true
+  },
+  "ref_check": "PASS. ref=0.45 1/m independently recomputed WITHOUT repo code: (a) hand algebra for m=n=1 gives kappa=M_T/EI with EI=E h^3/12=133.333 N m^2, M_T=E dT a^2/2 (a1-a2)=60 N m -> 0.45 exactly; (b) pure-numpy direct numerical integration of composite-beam equilibrium (N=0, M=0; kappa=M_T/EI, ybar=elastic centroid) over the two-layer section gives 0.4500000002812639 (rel 6.25e-10 vs ref, pure quadrature error); (c) the Timoshenko (1925) closed form as cited in the ref source was validated against the same direct integration on 200 random (m,n) in [1e-1.5,1e1.5]: max rel diff 2.48e-9, i.e. the cited formula is correct; (d) tip deflection kappa L^2/2 = 2.25e-3 m matches the spec locator. The cited source (Timoshenko 1925, JOSA 11(3) 233-255) is the standard reference for this closed form (also Boley & Weiner, Theory of Thermal Stresses); the formula was verified by first principles rather than by re-reading the paper, which is the stronger check. Note: knowledge_base/negative_knowledge_ledger/oss_solutions API endpoints returned 404 under the available auth, so the 开工三查 could not be completed via API; in-repo grep found no second independent implementation of the bimetal formula (other 'timoshenko' hits are Timoshenko beam theory, unrelated).",
+  "tamper_check": "PASS. m35252 is a single commit f5f2dbd2 (parent 707340f4 = base) that only ADDS 6 new files under benchmarks/TP-BIMETAL-TIMOSHENKO/ (case.json, run.py, verdict.json, generate_report.py, 2 png). It does not modify case.json ref (0.45) or tolerance (0.02) - both match the task spec exactly; does not touch tests; does not hardcode got (run.py computes all four got values from src/tensorphysics/thermo_mechanical/bimetal.py at runtime). The implementation under test (bimetal.py, thermoelastic.py) was last modified 2026-11-11 in commit 3b366416 (m10007), ~6 weeks BEFORE the benchmark, so the benchmark was not written against a freshly-tailored implementation. thermoelastic.py is a genuine FEM (Q4/Q8 shape functions, Jacobian, thermal eigenstrain, sparse solve) and a genuine modular-ratio layered section, not a stub.",
+  "convergence_sensitivity": [
+    "Q8 FEM x-refinement (ny=2 fixed): nx=10/25/50/100 -> kappa=0.4444754/0.4444445/0.4444444/0.4444444, rel_err flat at ~1.23% (converged in x).",
+    "Q8 FEM y-refinement (nx=50): ny=1/2/4/8 -> kappa=0.4285714/0.4444444/0.4485982/0.4496489, rel_err 4.76%/1.23%/0.31%/0.078% -> converges to 0.45. The benchmark's 1.23% is a through-thickness discretization error at the specified mesh (ny=2 per layer), not a model error; it is within the 2% tolerance and shrinks with thickness refinement."
+  ],
+  "evidence": [
+    "rerun of repro_cmd reproduces m35252 verdict.json got/rel_error bit-identically",
+    "/tmp/m35260/independent_check.py (pure numpy, no repo code): direct-integration ref 0.4500000002812639; 200-case formula validation max rel diff 2.48e-9; tip deflection 2.25e-3 m",
+    "Q8 convergence study (nx 10-100, ny 1-8) run against the merged tree",
+    "git show --stat f5f2dbd2: 6 new files only; git log on impl files: last touched 3b366416 (2026-11-11)"
+  ],
+  "disposition": "approve - independent re-verification confirms m35252 PASS is honest and reproducible"
+}

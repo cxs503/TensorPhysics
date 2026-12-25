@@ -1,0 +1,18 @@
+=== case m=n=1 ===
+direct integration kappa = np.float64(0.4500000002812639)
+timoshenko closed form   = 0.44999999999999996
+ref (case.json)          = 0.45
+rel err direct vs ref    = 6.250e-10
+rel err TF vs ref        = 1.234e-16
+eps0 = 9.000000e-04  ybar = 1.000000e-03  EI = 1.333333e+02
+
+=== formula validation: 200 random (m,n) in [1e-1.5,1e1.5] ===
+max rel diff (closed form vs direct integration) = 2.483e-09
+
+=== benchmark got vs my independent ref (direct integration) ===
+timoshenko_closed_form       got=0.44999999999999996  rel_err_vs_direct=6.250e-10
+layered_section              got=0.44999999999999996  rel_err_vs_direct=6.250e-10
+composite_beam_fe_8elem      got=0.4500000000001106  rel_err_vs_direct=6.248e-10
+q8_fem                       got=0.4444444434709322  rel_err_vs_direct=1.235e-02
+
+tip deflection kappa*L^2/2 = 2.250000e-03 m (spec says 2.25e-3)
