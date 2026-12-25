@@ -27,47 +27,60 @@ from .campaign import (
     reconcile, reconcile_books, schema_fingerprints, tetrahedron_face_packet,
     verify_alignment, verify_same_batch,
 )
-from .ice_sheet import (
-    WinklerPlateParams,
-    navier_center_deflection,
-    navier_deflection_field,
-    solve_winkler_plate_fd,
-    winkler_kw_parametric,
-)
-from .multifield_coupling import (
-    CouplingDomain,
-    EnergyFlux,
-    EnergyLedger,
-    InterpolationOrder,
-    MultiFieldCouplingSimulator,
-    MultiFieldCouplingResult,
-    SubCyclingConfig,
-    SimpleLBMSolver,
-    SimpleFEMSolver,
-    SimpleDEMSolver,
-    interpolate_temporal,
-)
-from .fuel_cell import (
-    FARADAY_CONSTANT,
-    H2_MOLAR_MASS,
-    H2_LOWER_HEATING_VALUE,
-    PEMFCParameters,
-    FuelCellEnergyLedger,
-    FuelComparison,
-    activation_overpotential,
-    cell_voltage,
-    concentration_overpotential,
-    compare_fuel_paths,
-    hydrogen_consumption_rate,
-    hydrogen_mass_rate,
-    hydrogen_specific_consumption,
-    nernst_voltage,
-    ohmic_overpotential,
-    polarization_curve,
-    stack_power,
-    stack_voltage,
-    standard_fuel_comparison,
-)
+
+from importlib import import_module as _import_module
+
+_LAZY_EXPORTS = {
+    "WinklerPlateParams": ".ice_sheet",
+    "navier_center_deflection": ".ice_sheet",
+    "navier_deflection_field": ".ice_sheet",
+    "solve_winkler_plate_fd": ".ice_sheet",
+    "winkler_kw_parametric": ".ice_sheet",
+    "CouplingDomain": ".multifield_coupling",
+    "EnergyFlux": ".multifield_coupling",
+    "EnergyLedger": ".multifield_coupling",
+    "InterpolationOrder": ".multifield_coupling",
+    "MultiFieldCouplingSimulator": ".multifield_coupling",
+    "MultiFieldCouplingResult": ".multifield_coupling",
+    "SubCyclingConfig": ".multifield_coupling",
+    "SimpleLBMSolver": ".multifield_coupling",
+    "SimpleFEMSolver": ".multifield_coupling",
+    "SimpleDEMSolver": ".multifield_coupling",
+    "interpolate_temporal": ".multifield_coupling",
+    "FARADAY_CONSTANT": ".fuel_cell",
+    "H2_MOLAR_MASS": ".fuel_cell",
+    "H2_LOWER_HEATING_VALUE": ".fuel_cell",
+    "PEMFCParameters": ".fuel_cell",
+    "FuelCellEnergyLedger": ".fuel_cell",
+    "FuelComparison": ".fuel_cell",
+    "activation_overpotential": ".fuel_cell",
+    "cell_voltage": ".fuel_cell",
+    "concentration_overpotential": ".fuel_cell",
+    "compare_fuel_paths": ".fuel_cell",
+    "hydrogen_consumption_rate": ".fuel_cell",
+    "hydrogen_mass_rate": ".fuel_cell",
+    "hydrogen_specific_consumption": ".fuel_cell",
+    "nernst_voltage": ".fuel_cell",
+    "ohmic_overpotential": ".fuel_cell",
+    "polarization_curve": ".fuel_cell",
+    "stack_power": ".fuel_cell",
+    "stack_voltage": ".fuel_cell",
+    "standard_fuel_comparison": ".fuel_cell",
+}
+
+
+def __getattr__(name):
+    module = _LAZY_EXPORTS.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(_import_module(module, __name__), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_LAZY_EXPORTS))
+
 
 __all__ = [
     "ArtifactStore", "ArtifactStoreError", "LocalArtifactStore", "S3ArtifactStore",
