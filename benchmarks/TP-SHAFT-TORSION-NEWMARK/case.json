@@ -1,0 +1,29 @@
+{
+  "code": "TP-SHAFT-TORSION-NEWMARK",
+  "title": "Newmark-beta transient response of a uniform shaft to a harmonic torque pulse vs exact modal superposition",
+  "physics": "Transient torsional response of a uniform shaft to a harmonic torque pulse.",
+  "params": {
+    "G": 80000000000.0,
+    "J": 0.006136,
+    "L": 5.0,
+    "T0": 1000.0,
+    "rho": 7850.0,
+    "omega": 62.83185307179586,
+    "N": 2000,
+    "t_end": 1.0,
+    "dt": 0.0001
+  },
+  "ref": {
+    "unit": "rad",
+    "value": 1.0721403165207756e-05,
+    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py",
+    "locator": "modal_supersposition_exact (n_modes=10000)",
+    "quantity": "theta_max"
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "theta_max"
+  },
+  "suggested_command": "python benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py",
+  "compute_estimate": "~2 min CPU"
+}

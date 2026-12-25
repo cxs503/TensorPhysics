@@ -5,11 +5,7 @@ from .shaft_torsion import (
     LumpedMassSpringModel,
     NewmarkBetaSolver,
     IceMillingExcitation,
-    ShaftTorsionAnalyzer,
-    ShaftTorsionResult,
     build_uniform_shaft_model,
-    sdof_resonance_test,
-    sdof_frequency_response,
 )
 
 __all__ = [
@@ -17,9 +13,5 @@ __all__ = [
     "LumpedMassSpringModel",
     "NewmarkBetaSolver",
     "IceMillingExcitation",
-    "ShaftTorsionAnalyzer",
-    "ShaftTorsionResult",
     "build_uniform_shaft_model",
-    "sdof_resonance_test",
-    "sdof_frequency_response",
 ]
