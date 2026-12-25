@@ -1,0 +1,37 @@
+{
+  "mission_id": 35270,
+  "round": "R1-independent-review",
+  "case": "TP-CLAMPED-CIRC-PLATE",
+  "anchor": "BENCH-TP-CLAMPED-CIRC-PLATE",
+  "audited_mission": "m35254",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "python benchmarks/TP-CLAMPED-CIRC-PLATE/run.py --a 1.0 --q 10000.0 --D 1000000.0 --nu 0.3 --n_elem 20",
+    "config_changed": false,
+    "determinism": "re-run reproduces committed results.json/verdict.json values exactly (got=1.5625011342080674e-4, rel_error=7.25893163112945e-07); exit 0, verdict PASS"
+  },
+  "rerun_got": {
+    "center_deflection_w": 0.00015625011342080674,
+    "method": "axisymmetric Kirchhoff-plate FEM, 20 radial cubic-Hermite elements (2 DOF/node: w, dw/dr), clamped edge w=0 dw/dr=0, symmetry dw/dr=0 at r=0, scipy sparse direct solve"
+  },
+  "rel_error": {
+    "center_deflection_w": 7.25893163112945e-07,
+    "tolerance": 0.02,
+    "within_tolerance": true
+  },
+  "ref_check": "Reference w_center = q*a^4/(64*D) = 1e4*1/(64*1e6) = 1.5625e-4 m verified by THREE independent routes, none importing the module under test: (1) symbolic substitution into the governing ODE D*(1/r)d/dr[r d/dr((1/r)d/dr(r w'))]=q with sympy: residual D*L[w]-q = 0 exactly, and clamped BCs w(a)=0, w'(a)=0 satisfied exactly; (2) independent derivation from the general regular solution: indicial roots of L[w]=0 are m=0(double), m=2(double), regularity at r=0 kills the ln(r) and r^2 ln(r) modes, particular solution c4*r^4 with c4=q/(64D); imposing w(a)=0, w'(a)=0 gives w(0)=q*a^4/(64D)=1.5625e-4 m exactly; (3) in-repo controlled cross-check: existing simply-supported case TP-ICE-PLATE-CIRC (same a,q,D,nu) has ref 6.3702e-4 m = q*a^4*(5+nu)/(64*D*(1+nu)), clamped/simply-supported ratio 4.0769 ~= 4.08 as claimed in the case.json locator. Provenance Timoshenko & Woinowsky-Krieger (1959) 'Theory of Plates and Shells' 2nd ed. is the standard source for this closed form (also Roark's Formulas for Stress and Strain, clamped circular plate uniform load). Source check: PASS.",
+  "tamper_check": "git show --stat 6b9402d7 (the single m35254 commit, parent = origin/main 707340f4) shows ONLY 9 added files: benchmarks/TP-CLAMPED-CIRC-PLATE/{case.json,run.py,results.json,verdict.json,generate_figures.py,submit_report.py,figures/*.png} and src/tensorphysics/plate_shell/clamped_circular_plate_fe.py; 717 insertions, 0 deletions, NO modification of any pre-existing file. The imported helper module circular_plate_fe.py is pre-existing on origin/main (added by m30943) and untouched. run.py hardcodes REF_VALUE=0.00015625 (the reference, legitimate) and REL_TOL=0.02 (matches spec rel_tol=0.02, not relaxed); the 'got' value is produced by genuine assembly + scipy spsolve, not hardcoded; verdict is computed from the actual rel_error. Convergence table (n_elem=8,12,16,20 -> rel_err 2.463e-5, 5.191e-6, 1.715e-6, 7.259e-7) shows clean 4th-order convergence with error ratios 4.74/3.03/2.36 vs theoretical (n2/n1)^4 = 5.06/3.16/2.44, inconsistent with a hardcoded value. FEM formulation independently audited: energy functional pi*D*int[r*w''^2 + 2*nu*w'*w'' + (1/r)*w'^2]dr assembled with Hermite cubics; the only singular stiffness entry (slope-slope at r=0, log-divergent) is eliminated by the enforced symmetry BC dw/dr(0)=0, so the discrete problem is well-posed. Tamper check: PASS.",
+  "evidence": [
+    "repro_cmd re-run: exit 0, Verdict PASS, got=1.5625011342080674e-4, rel_error=7.26e-07 <= 0.02 (bit-identical to committed artifacts)",
+    "sympy symbolic ODE check: D*L[w]-q = 0 exactly for w=(q*a^4/(64*D))*(1-(r/a)^2)^2; w(0)=a^4*q/(64*D), w(a)=0, w'(a)=0",
+    "independent general-solution derivation (no module import): w(r)=A+C*r^2+(q/(64*D))*r^4 with C=-q*a^2/(32*D), A=q*a^4/(64*D) -> w(0)=1.5625e-4 m",
+    "full-profile cross-check: FEM deflection profile vs independently derived analytic profile, max rel err 2.16e-6 over r in [0,a] (endpoint r=a excluded where w=0); module analytic function matches independent profile to 3.4e-20",
+    "in-repo cross-check: TP-ICE-PLATE-CIRC simply-supported ref 6.3702e-4 m, clamped/ss ratio 4.0769 ~= 4.08 (matches case.json locator claim)",
+    "convergence: n_elem 8->20 rel_error 2.463e-5 -> 7.259e-7, 4th-order (Hermite cubic) as expected",
+    "tamper: single commit 6b9402d7 adds 9 files only, 0 deletions, no pre-existing file touched, tolerance unchanged at 0.02, got not hardcoded"
+  ],
+  "checks_not_run": [
+    "independent finite-difference / shooting re-solve of the ODE: attempted, but the r=0 singularity (ln r modes in the homogeneous solution) makes both the direct FD system ill-conditioned and the shooting method unstable; superseded by the two rigorous analytic routes above plus the full-profile FEM cross-check"
+  ],
+  "notes": "PASS. Reference value and FEM result both independently confirmed; no tampering found in the audited commit."
+}

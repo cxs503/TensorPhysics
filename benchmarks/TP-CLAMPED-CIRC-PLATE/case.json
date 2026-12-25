@@ -1,0 +1,27 @@
+{
+ "code": "TP-CLAMPED-CIRC-PLATE",
+ "title": "Clamped circular plate under uniform load: FEM center deflection vs Timoshenko & Woinowsky-Krieger closed form w_center = q a^4/(64 D)",
+ "physics": "A clamped circular Kirchhoff plate (radius a, flexural rigidity D) under uniform transverse load q has center deflection w_center = q a^4/(64 D); verify the axisymmetric FEM against the closed form - a stricter boundary-condition comparison than the existing simply-supported case (same a, q, D, nu).",
+ "params": {
+  "nu": 0.3,
+  "a_m": 1.0,
+  "D_Nm": 1000000.0,
+  "q_Pa": 10000.0,
+  "solver": "FEM, 8-20 radial Hermite cubic elements, clamped edge (w=0, dw/dr=0)"
+ },
+ "ref": [
+  {
+   "unit": "m",
+   "value": 0.00015625,
+   "source": "Timoshenko & Woinowsky-Krieger (1959) 'Theory of Plates and Shells', 2nd ed., clamped circular plate under uniform load - w_center = q a^4/(64 D)",
+   "locator": "independently recomputed for a=1 m, q=1e4 Pa, D=1e6 N*m -> w_center = 1e4*1/(64*1e6) = 1.5625e-4 m; same parameters as the existing TP-ICE-PLATE-CIRC simply-supported case (6.3702e-4 m) so the clamped/simply-supported ratio 4.08 is the controlled comparison",
+   "quantity": "center_deflection_w"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "center_deflection_w"
+ },
+ "suggested_command": "python benchmarks/TP-CLAMPED-CIRC-PLATE/run.py --a 1.0 --q 1e4 --D 1e6 --nu 0.3",
+ "compute_estimate": "~1 min CPU (axisymmetric 1-D FEM, ~20 elements)"
+}
