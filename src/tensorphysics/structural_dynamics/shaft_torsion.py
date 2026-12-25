@@ -417,3 +417,57 @@ class IceMillingExcitation:
             T += amp * np.sin(2 * np.pi * k * self.BPF * t + phi)
 
         return T
+
+
+class ShaftTorsionAnalyzer:
+    """Uniform circular shaft modal analysis using the existing lumped model."""
+
+    def __init__(self, G, rho, L, D, propeller_J=0.0, engine_J=0.0):
+        if min(G, rho, L, D) <= 0 or min(propeller_J, engine_J) < 0:
+            raise ValueError("invalid shaft properties")
+        self.shaft = UniformShaftAnalytical(G, rho, L, np.pi * D**4 / 32)
+        self.propeller_J = propeller_J
+        self.engine_J = engine_J
+
+    def modal_analysis(self, N=50, n_modes=4):
+        model = build_uniform_shaft_model(
+            self.shaft, N, self.propeller_J, self.engine_J)
+        numerical, _ = model.solve_eigenvalue(n_modes)
+        # Reference is the bare fixed-free uniform shaft, not a loaded shaft.
+        return self.shaft.frequencies(len(numerical)), numerical
+
+
+def _sdof_amplitude(zeta, freq_n, freq, n_cycles, pp_cycles):
+    if min(zeta, freq_n, freq) <= 0 or n_cycles < 2 or pp_cycles < 4:
+        raise ValueError("invalid oscillator parameters")
+    omega_n = 2 * np.pi * freq_n
+    omega = 2 * np.pi * freq
+    t = np.arange(n_cycles * pp_cycles + 1) / (freq * pp_cycles)
+    solver = NewmarkBetaSolver(
+        np.array([1.0]), np.array([[2 * zeta * omega_n]]),
+        np.array([[omega_n**2]]))
+    response = solver.solve(t, np.sin(omega * t)[:, None])["x"][:, 0]
+    tail = slice(-pp_cycles * min(10, n_cycles // 2) - 1, None)
+    basis = np.column_stack((np.sin(omega*t[tail]), np.cos(omega*t[tail]),
+                             np.ones_like(t[tail])))
+    fit = np.linalg.lstsq(basis, response[tail], rcond=None)[0]
+    return float(np.hypot(fit[0], fit[1]) * omega_n**2)
+
+
+def sdof_resonance_test(zeta, freq_hz=1.0, n_cycles=100, pp_cycles=80):
+    """Measure dynamic amplification at the undamped natural frequency."""
+    numerical = _sdof_amplitude(zeta, freq_hz, freq_hz, n_cycles, pp_cycles)
+    analytical = 1 / (2 * zeta)
+    return {"Q_numerical": numerical, "Q_analytical": analytical,
+            "error": abs(numerical - analytical) / analytical}
+
+
+def sdof_frequency_response(zeta=0.05, freq_n=1.0,
+                            freq_range=(0.3, 2.0), n_freq=15):
+    """Compare integrated steady harmonic amplification with analytical FRF."""
+    ratios = np.linspace(*freq_range, n_freq)
+    analytical = 1 / np.sqrt((1 - ratios**2)**2 + (2*zeta*ratios)**2)
+    numerical = np.array([
+        _sdof_amplitude(zeta, freq_n, freq_n*r, 100, 160) for r in ratios])
+    return {"frequency": ratios*freq_n, "analytical": analytical,
+            "numerical": numerical, "error": np.abs(numerical-analytical)/analytical}
