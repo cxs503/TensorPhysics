@@ -1,0 +1,27 @@
+{
+  "code": "TP-BIMETAL-TIMOSHENKO",
+  "title": "Bimetallic strip curvature under uniform temperature rise: Timoshenko (1925) closed form vs layered-section and FEM",
+  "physics": "A two-layer bimetallic strip (equal thickness h1=h2, equal modulus E1=E2, different thermal expansion alpha1>alpha2) bends under a uniform temperature rise dT; verify the free curvature kappa against the Timoshenko (1925) closed form and against an independent modular-ratio layered-section solution plus composite frame-element / 2-D Q8 FEM.",
+  "params": {
+    "h1": 0.001,
+    "h2": 0.001,
+    "E1": 200000000000.0,
+    "E2": 200000000000.0,
+    "alpha1": 1.2e-05,
+    "alpha2": 6e-06,
+    "dT": 100.0,
+    "length": 0.10,
+    "nu": 0.3
+  },
+  "ref": {
+    "curvature_kappa": {
+      "value": 0.45,
+      "unit": "1/m",
+      "source": "Timoshenko (1925) 'Analysis of bi-metal thermostats', J. Opt. Soc. Am. 11(3), 233-255; closed form kappa = 6 (alpha1-alpha2) dT (1+m)^2 / [ h ( 3 (1+m)^2 + (1 + m n)(m^2 + 1/(m n)) ) ] with m = h1/h2, n = E1/E2"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "curvature_kappa"
+  }
+}
