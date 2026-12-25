@@ -1,0 +1,36 @@
+{
+  "code": "TP-HALL-PETCH-ICE",
+  "title": "Hall-Petch grain-size strengthening of polycrystalline ice: sigma_y = sigma_0 + k d^(-1/2) vs Schulson (1999) closed form",
+  "physics": "Polycrystalline ice yield strength follows the Hall-Petch grain-size law sigma_y(d) = sigma_0 + k d^(-1/2); verify the implementation against the closed form with Schulson (1999) ice parameters (k ~ 0.05-0.15 MPa m^1/2, mid 0.10) and the least-squares fit recovery.",
+  "params": {
+    "d_m": 0.001,
+    "k_Pa_m12": 100000.0,
+    "d_range_m": [
+      0.0001,
+      0.001,
+      0.01
+    ],
+    "sigma_0_Pa": 1000000.0
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 4162300.0,
+      "source": "Hall (1951) Proc. Phys. Soc. B 64, 747; Petch (1953) J. Iron Steel Inst. 174, 25; Schulson (1999) 'Brittle failure of ice', Eng. Fract. Mech. - sigma_y = sigma_0 + k d^(-1/2), k ~ 0.05-0.15 MPa m^1/2 (mid 0.10)",
+      "locator": "src/tensorphysics/ice_crystal_plasticity/hall_petch.py::hall_petch_yield; independently recomputed for sigma_0=1 MPa, k=0.1 MPa m^1/2, d=1 mm -> sigma_y = 1e6 + 0.1e6/sqrt(1e-3) = 4.1623e6 Pa = 4.162 MPa",
+      "quantity": "yield_strength_sigma_y"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "yield_strength_sigma_y"
+  },
+  "suggested_command": "python benchmarks/TP-HALL-PETCH-ICE/run.py --sigma0 1e6 --k 0.1e6 --d 1e-3",
+  "compute_estimate": "~0.1 min CPU (direct closed-form evaluation + least-squares fit)",
+  "anchor_type": "analytic_closed_form",
+  "ladder": {
+    "id": "TPHYS-ICE-VERIF-LADDER",
+    "layer": "crystal_plasticity",
+    "layer_index": 2
+  }
+}
