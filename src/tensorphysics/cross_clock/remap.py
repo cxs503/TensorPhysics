@@ -34,6 +34,7 @@ __all__ = [
     "overlap_fractions",
     "van_leer_limiter",
     "plm_slopes",
+    "conservative_face_regrid",
     "conservative_regrid",
     "first_moment",
     "regrid_report",
@@ -68,6 +69,62 @@ def overlap_fractions(src_edges: Sequence[float], dst_edges: Sequence[float]) ->
     if not np.allclose(O.sum(axis=0), np.diff(src), rtol=0.0, atol=atol):
         raise ContractError("source partition is not fully distributed onto the destination")
     return O
+
+
+def _donor_weights(src_edges: Sequence[float], dst_edges: Sequence[float]) -> np.ndarray:
+    """Shares of each source interval, checked on the local length scale."""
+    for edges in (src_edges, dst_edges):
+        values = np.asarray(edges)
+        if values.ndim != 1 or values.dtype.kind not in "iuf" or not np.isfinite(values).all():
+            raise ContractError("edges must be a finite real vector")
+    src, dst = _edges(src_edges), _edges(dst_edges)
+    overlap = overlap_fractions(src, dst)
+    # An absolute tolerance based on the time origin can hide a missing fine face.
+    for axis, widths in ((0, np.diff(src)), (1, np.diff(dst))):
+        if not np.isfinite(widths).all() or not np.allclose(
+            overlap.sum(axis=axis), widths, rtol=1e-12, atol=0.0
+        ):
+            raise ContractError("partitions must cover the same extent")
+    return overlap / np.diff(src)
+
+
+def conservative_face_regrid(
+    src_time_edges: Sequence[float],
+    src_face_edges: Sequence[float],
+    src_totals: np.ndarray,
+    dst_time_edges: Sequence[float],
+    dst_face_edges: Sequence[float],
+) -> np.ndarray:
+    """Transfer signed flux integrals across different clocks and face partitions.
+
+    Input and output axes are (time interval, face, ...components). Each entry
+    is already integrated over time and face length. Both grids cover the same
+    stationary line in increasing arclength and the same time window. Callers
+    supply consistent units and orientation, including any receiver sign flip.
+
+    The donor density is constant in each source rectangle. Applying the two
+    overlap matrices separately avoids a full space-time transfer matrix.
+    """
+    q = np.asarray(src_totals)
+    if q.dtype.kind not in "iuf" or not np.isfinite(q).all():
+        raise ContractError("source totals must be finite real numbers")
+    time = _donor_weights(src_time_edges, dst_time_edges)
+    face = _donor_weights(src_face_edges, dst_face_edges)
+    if q.shape[:2] != (time.shape[1], face.shape[1]) or not q.size:
+        raise ContractError("expected nonempty source totals shaped (time, face, ...)")
+    q = q.astype(float, copy=False)
+    with np.errstate(over="raise", invalid="raise"):
+        try:
+            out = np.einsum("it,jf,tf...->ij...", time, face, q, optimize=True)
+            # Use a separate absolute throughput scale per component: signed
+            # transfers may cancel almost exactly over the coupling window.
+            residual = out.sum(axis=(0, 1)) - q.sum(axis=(0, 1))
+            scale = np.abs(q).sum(axis=(0, 1))
+        except FloatingPointError as exc:
+            raise ContractError("non-finite face transfer") from exc
+    if not np.isfinite(out).all() or np.any(np.abs(residual) > 1e-12 * scale):
+        raise ContractError("face transfer failed component-wise conservation")
+    return out
 
 
 def van_leer_limiter(backward: np.ndarray, forward: np.ndarray) -> np.ndarray:
