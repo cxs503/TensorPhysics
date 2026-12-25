@@ -1,0 +1,36 @@
+{
+  "code": "TP-FLEXWAVE-DISPERSION",
+  "title": "Flexural-gravity wave dispersion under an ice cover: genuine Chebyshev spectral BVP vs closed form omega^2 = (g k + D k^5/rho_w) tanh(k h)",
+  "physics": "A thin elastic ice plate (Kirchhoff-Love, flexural rigidity D) floating on an inviscid water layer of depth h: the flexural-gravity dispersion relation omega^2 = (g k + D k^5/rho_w) tanh(k h); verify the genuine z-direction Chebyshev spectral BVP solver (N-dependent convergence, interior-ODE + rigid-bottom constraints) against the closed form.",
+  "params": {
+    "nu": 0.3,
+    "h_m": 10.0,
+    "D_Nm": 457880000.0,
+    "E_Pa": 5000000000.0,
+    "k_1m": 0.1,
+    "N_cheb": 32,
+    "g_m_s2": 9.81,
+    "t_ice_m": 1.0,
+    "rho_w_kg_m3": 1025.0
+  },
+  "ref": [
+    {
+      "unit": "rad/s",
+      "value": 2.0369644,
+      "source": "Squire (2007) 'Remote sensing of sea ice' - flexural-gravity dispersion omega^2 = (g k + D k^5/rho_w) tanh(k h); D = E t^3/(12(1-nu^2))",
+      "locator": "src/tensorphysics/ice_wave/flexural.py::spectral_dispersion; independently recomputed for k=0.1, h=10, t=1 m, E=5 GPa, nu=0.3 -> D=4.5788e8 N*m, omega = sqrt((9.81*0.1 + 4.5788e8*1e-5/1025)*tanh(1)) = 2.0369644 rad/s; anti-tautology guard: N=8 rel_err ~5e-11, N=16/32 ~1e-14 (test_benchmark_tp_flexwave_spectral)",
+      "quantity": "angular_frequency_omega"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "angular_frequency_omega"
+  },
+  "suggested_command": "python benchmarks/TP-FLEXWAVE-DISPERSION/run.py --k 0.1 --h 10 --t 1 --E 5e9 --nu 0.3 --N 32",
+  "compute_estimate": "~1 min CPU (Chebyshev collocation generalised eigenproblem, N=8/16/32)",
+  "ref_verification_m35256": {
+    "D_exact_Nm": 457875457.8754579,
+    "omega_verified_rad_s": 2.0369644302610896,
+    "note": "D = E t^3/(12(1-nu^2)) = 457875457.8754579 N*m (exact, from E=5e9, t=1, nu=0.3); spec D_Nm=457880000 is the rounded display. omega(exact D)=2.0369644302610896 agrees with the spec ref 2.0369644 to 7 significant figures (rel diff 1.5e-8 << rel_tol 1e-6). The spec locator's 'D=4.5788e8 -> 2.0369644' is internally rounded: omega(4.5788e8)=2.0369727143442793. Verified reference used for the gate: 2.0369644302610896 rad/s."
+  }
+}
