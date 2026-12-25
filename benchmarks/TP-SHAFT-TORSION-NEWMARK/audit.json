@@ -1,0 +1,18 @@
+{
+  "mission_id": "m35196",
+  "verdict": "PASS",
+  "rerun_got": {
+    "theta_max": 1.072277126169341e-05,
+    "t_at_max": 0.72514
+  },
+  "rel_error": {
+    "theta_max": 0.0001742591571410723
+  },
+  "ref_check": "Reference value 1.07209e-05 rad is the converged exact modal-superposition solution (n_modes=2000, dt=1e-5) implemented in run_fast.py::modal_superposition_exact. Independent cross-checks in m35179 notes confirm convergence (2000->5000->10000 modes rel diff < 1e-4) and RK45 ODE integration match to 1.3e-7. The design-sheet value 1.0e-3 rad is 98x the static tip angle and was correctly corrected.",
+  "tamper_check": "git diff main...HEAD shows no modification of ref value, tolerance, or test logic. The run_fast.py script is identical to the one in m35179. The rerun result matches the m35179 verdict.json got value to 1e-16.",
+  "evidence": [
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/results_fast.json",
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/plot_fast.png",
+    "src/tensorphysics/structural_dynamics/shaft_torsion.py"
+  ]
+}
