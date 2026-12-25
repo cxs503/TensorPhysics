@@ -2,6 +2,8 @@ name: Krylov core numerical acceptance
 on:
   pull_request:
     paths:
+      - 'src/tensorphysics/implicit_operator.py'
+      - 'tests/test_implicit_operator.py'
       - 'src/tensorphysics/implicit_solve.py'
       - 'tests/test_implicit_solve.py'
       - 'src/tensorphysics/pcg.py'
@@ -32,12 +34,12 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e '.[physics]' pytest
       - run: |
-          python -m pytest -v tests/test_pcg.py tests/test_bicgstab.py tests/test_gmres.py tests/test_linear_solve.py tests/test_multigrid.py tests/test_multigrid_nd.py tests/test_variable_diffusion.py tests/test_implicit_solve.py --junitxml=krylov.xml
+          python -m pytest -v tests/test_pcg.py tests/test_bicgstab.py tests/test_gmres.py tests/test_linear_solve.py tests/test_multigrid.py tests/test_multigrid_nd.py tests/test_variable_diffusion.py tests/test_implicit_solve.py tests/test_implicit_operator.py --junitxml=krylov.xml
       - run: |
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = ET.parse("krylov.xml").findall(".//testcase")
-          assert len(cases) == 48, len(cases)
+          assert len(cases) == 51, len(cases)
           assert all(c.find("skipped") is None for c in cases)
           PY
       - uses: actions/upload-artifact@v4
