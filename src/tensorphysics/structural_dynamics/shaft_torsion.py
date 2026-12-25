@@ -251,14 +251,14 @@ def build_uniform_shaft_model(
 
 
 # ─────────────────────────────────────────────────────────────
-# 3. Newmark-β transient solver
+# 3. Newmark-β transient solver (optimized for diagonal M, sparse K)
 # ─────────────────────────────────────────────────────────────
 
 class NewmarkBetaSolver:
     """Average-acceleration Newmark-β (γ=½, β=¼) for M·x'' + C·x' + K·x = F(t).
 
     Unconditionally stable for linear systems.
-    Uses sparse LU factorization for efficiency with large N.
+    Optimized for diagonal mass matrix and sparse stiffness matrix.
     """
 
     def __init__(self, M: np.ndarray, C: np.ndarray, K: np.ndarray,
@@ -269,6 +269,18 @@ class NewmarkBetaSolver:
         self.gamma = gamma
         self.beta = beta
         self.n_dof = M.shape[0]
+        
+        # Extract diagonal of M (handles both 1D and 2D diagonal matrices)
+        if M.ndim == 1:
+            self.M_diag = M.copy()
+        else:
+            self.M_diag = np.diag(M).copy()
+        
+        # Precompute M_inv for element-wise multiplication
+        self.M_inv = 1.0 / self.M_diag
+        
+        # Check if C is zero (common case for structural dynamics)
+        self.has_damping = np.any(C != 0)
 
     def solve(self, t: np.ndarray, F: np.ndarray,
               x0: Optional[np.ndarray] = None,
@@ -298,35 +310,53 @@ class NewmarkBetaSolver:
         if v0 is not None:
             v[0] = v0
 
-        # Initial acceleration
-        a[0] = np.linalg.solve(self.M, F[0] - self.C @ v[0] - self.K @ x[0])
+        # Initial acceleration: a[0] = M^{-1} (F[0] - C v[0] - K x[0])
+        a[0] = self.M_inv * (F[0] - self.C @ v[0] - self.K @ x[0])
 
-        # Effective stiffness (sparse)
+        # Precompute constants for the time integration loop
         g = self.gamma
         b = self.beta
-        K_eff = (self.K
-                 + g / (b * dt) * self.C
-                 + 1.0 / (b * dt**2) * self.M)
+        inv_b_dt2 = 1.0 / (b * dt**2)
+        inv_b_dt = 1.0 / (b * dt)
+        coeff_a = (1 - 2 * b) / (2 * b)
+        coeff_g_b_dt = g / (b * dt)
+        coeff_g_b_m1 = g / b - 1
+        coeff_dt_g_b_m2 = dt / 2 * (g / b - 2)
+        
+        # Build effective stiffness matrix: K_eff = K + g/(b*dt)*C + 1/(b*dt^2)*M
+        # For diagonal M: 1/(b*dt^2)*M is just element-wise
+        K_eff = self.K + g / (b * dt) * self.C + inv_b_dt2 * np.diag(self.M_diag)
         
         # Convert to sparse and factorize
         K_eff_sparse = sparse.csr_matrix(K_eff)
         lu = splu(K_eff_sparse)
 
+        # Precompute M_diag for element-wise multiplication
+        M_diag = self.M_diag
+
         for i in range(n_steps):
-            # Effective force
-            F_eff = (F[i + 1]
-                     + self.M @ (x[i] / (b * dt**2) + v[i] / (b * dt) + (1 - 2 * b) / (2 * b) * a[i])
-                     + self.C @ (g / (b * dt) * x[i] + (g / b - 1) * v[i]
-                                 + dt / 2 * (g / b - 2) * a[i]))
+            # Effective force: F_eff = F[i+1] + M @ (inv_b_dt2 * x[i] + inv_b_dt * v[i] + coeff_a * a[i])
+            #                        + C @ (coeff_g_b_dt * x[i] + coeff_g_b_m1 * v[i] + coeff_dt_g_b_m2 * a[i])
+            
+            # For diagonal M: M @ v = M * v (element-wise)
+            # term1 = M @ (inv_b_dt2 * x[i] + inv_b_dt * v[i] + coeff_a * a[i])
+            term1 = M_diag * (inv_b_dt2 * x[i] + inv_b_dt * v[i] + coeff_a * a[i])
+            
+            if self.has_damping:
+                # term2 = C @ (coeff_g_b_dt * x[i] + coeff_g_b_m1 * v[i] + coeff_dt_g_b_m2 * a[i])
+                term2 = self.C @ (coeff_g_b_dt * x[i] + coeff_g_b_m1 * v[i] + coeff_dt_g_b_m2 * a[i])
+                F_eff = F[i + 1] + term1 + term2
+            else:
+                F_eff = F[i + 1] + term1
 
             x[i + 1] = lu.solve(F_eff)
-            a[i + 1] = ((x[i + 1] - x[i]) / (b * dt**2)
-                        - v[i] / (b * dt)
-                        - (1 - 2 * b) / (2 * b) * a[i])
+            a[i + 1] = (inv_b_dt2 * (x[i + 1] - x[i])
+                        - inv_b_dt * v[i]
+                        - coeff_a * a[i])
             v[i + 1] = (v[i]
                         + dt * ((1 - g) * a[i] + g * a[i + 1]))
 
-        # Energy computation
+        # Energy computation (optimized)
         energy = self._compute_energy(x, v, a, F, dt)
 
         return {"t": t, "x": x, "v": v, "a": a, "energy": energy}
@@ -337,9 +367,11 @@ class NewmarkBetaSolver:
         E = ½ vᵀMv + ½ xᵀKx
         """
         n_steps = len(v)
+        M_diag = self.M_diag
         energy = np.zeros(n_steps)
+        
         for i in range(n_steps):
-            KE = 0.5 * v[i] @ self.M @ v[i]
+            KE = 0.5 * np.sum(M_diag * v[i]**2)
             SE = 0.5 * x[i] @ self.K @ x[i]
             energy[i] = KE + SE
         return energy
@@ -378,11 +410,10 @@ class IceMillingExcitation:
         if self.amplitudes is None:
             amps = [self.T_mean * 0.3 / k for k in range(1, self.n_harmonics + 1)]
         else:
-            amps = self.amplitudes[:self.n_harmonics]
+            amps = self.amplitudes
 
-        for k, amp in enumerate(amps):
-            freq = (k + 1) * self.BPF
-            phase = rng.uniform(-self.phase_jitter_std, self.phase_jitter_std)
-            T += amp * np.sin(2 * np.pi * freq * t + phase)
+        for k, amp in enumerate(amps, 1):
+            phi = rng.uniform(-self.phase_jitter_std, self.phase_jitter_std)
+            T += amp * np.sin(2 * np.pi * k * self.BPF * t + phi)
 
         return T

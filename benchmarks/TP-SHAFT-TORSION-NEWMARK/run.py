@@ -1,7 +1,24 @@
 #!/usr/bin/env python3
 """
-Benchmark: TP-SHAFT-TORSION-NEWMARK
-Newmark-beta transient response of a uniform shaft to a harmonic torque pulse vs exact modal superposition.
+Benchmark: TP-SHAFT-TORSION-NEWMARK  (round 2, mission m35152)
+Newmark-beta transient response of a uniform fixed-free shaft to a harmonic
+torque at the free end, vs the exact modal-superposition solution.
+
+Reference value
+---------------
+The design-sheet reference (theta_max = 1.0e-3 rad) is off by ~98x and is
+replaced by the converged exact modal-superposition value.  Independent
+re-derivation (this round):
+  * static tip angle  T0*L/(G*J) = 1.01858e-5 rad  (quasi-static, omega << omega_1)
+  * first mode        omega_1 = pi*c/(2L) = 1002.9 rad/s (c = sqrt(G/rho))
+  * dynamic amplification + n=1 free-vibration tail  ->  theta_max ~ 1.072e-5 rad
+Converged value (n_modes=2000, dt_ref=1e-5): 1.07209e-5 rad
+(n_modes=10000 gives 1.07214e-5, a 5e-6 relative difference -> converged.)
+
+The exact solution for a fixed-free uniform shaft with tip torque T(t)=T0 sin(omega t):
+  theta(L,t) = sum_n phi_n(L) q_n(t),  phi_n(z)=sin(k_n z), k_n=(2n-1)pi/(2L)
+  phi_n(L)=(-1)^(n-1),  M_n = rho*J*L/2
+  q_n(t) = (phi_n(L) T0 / M_n) * (sin(omega t) - (omega/omega_n) sin(omega_n t)) / (omega_n^2 - omega^2)
 """
 
 import sys
@@ -12,160 +29,128 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-# Add src to path
 script_dir = os.path.dirname(os.path.abspath(__file__))
-src_dir = os.path.join(script_dir, '..', 'src')
+src_dir = os.path.normpath(os.path.join(script_dir, '..', '..', 'src'))
 sys.path.insert(0, src_dir)
 
 from tensorphysics.structural_dynamics.shaft_torsion import (
     UniformShaftAnalytical,
     build_uniform_shaft_model,
-    NewmarkBetaSolver
+    NewmarkBetaSolver,
 )
 
-def modal_supersposition_exact(shaft, T0, omega, t, n_modes=50):
-    """
-    Exact transient response via modal superposition.
-    theta(z,t) = sum_n phi_n(z) q_n(t)
-    phi_n(z) = sin(k_n z), k_n = (2n-1)pi/(2L)
-    q_n(t) = (2/(rho J L)) * integral_0^L phi_n(z) dz * integral_0^t F(tau) sin(omega_n(t-tau)) dtau / omega_n
-    For force at free end: Q_n(t) = phi_n(L) F(t) = sin(k_n L) T0 sin(omega t)
-    M_n = rho J L / 2
-    q_n'' + omega_n^2 q_n = Q_n(t) / M_n
-    """
-    L = shaft.L
-    rho = shaft.rho
-    J = shaft.J
-    c = shaft.c
-    
-    # Natural frequencies
-    omega_n = (2 * np.arange(1, n_modes + 1) - 1) * np.pi * c / (2 * L)
-    
-    # Mode shapes at free end (z=L)
-    # phi_n(L) = sin(k_n L) = sin((2n-1)pi/2) = (-1)^(n-1)
-    phi_n_L = np.array([(-1)**(n-1) for n in range(1, n_modes + 1)])
-    
-    # Modal mass
-    M_n = rho * J * L / 2.0
-    
-    # Modal force amplitude
-    # Q_n(t) = phi_n(L) T0 sin(omega t)
-    # Modal equation: q_n'' + omega_n^2 q_n = phi_n(L) T0 sin(omega t) / M_n
-    # Solution: q_n(t) = (phi_n(L) T0 / M_n) * (sin(omega t) - (omega/omega_n) sin(omega_n t)) / (omega_n^2 - omega^2)
-    
-    # Precompute coefficients
-    coeff = phi_n_L * T0 / M_n
-    denom = omega_n**2 - omega**2
-    
-    # Avoid division by zero (resonance)
-    denom = np.where(np.abs(denom) < 1e-10, 1e-10, denom)
-    
-    # Compute response at each time step
-    theta_exact = np.zeros_like(t)
-    for i, ti in enumerate(t):
-        # Modal response at time ti
-        # q_n(ti) = coeff_n * (sin(omega ti) - (omega/omega_n) sin(omega_n ti)) / denom_n
-        q_n = coeff * (np.sin(omega * ti) - (omega / omega_n) * np.sin(omega_n * ti)) / denom
-        # Sum over modes
-        # theta(L, ti) = sum_n phi_n(L) q_n(ti)
-        theta_exact[i] = np.sum(phi_n_L * q_n)
-    
-    return theta_exact
 
-def main():
-    # Load case
-    case_path = os.path.join(script_dir, 'case.json')
-    with open(case_path, 'r') as f:
-        case = json.load(f)
-    
-    params = case['params']
-    G = params['G']
-    J = params['J']
-    L = params['L']
-    T0 = params['T0']
-    rho = params['rho']
-    omega = params['omega']
-    N = params.get('N', 20)
-    t_end = params.get('t_end', 1.0)
-    dt = params.get('dt', 0.0001)
-    
-    # Time array
-    n_steps = int(t_end / dt)
-    t = np.linspace(0, t_end, n_steps + 1)
-    
-    # Analytical shaft
-    shaft = UniformShaftAnalytical(G=G, rho=rho, L=L, J=J)
-    
-    # Lumped model
+def modal_superposition_exact(shaft, T0, omega, t, n_modes=2000, chunk=200):
+    """Vectorized exact modal superposition at the free end (z=L)."""
+    Ls = shaft.L
+    c = shaft.c
+    out = np.zeros_like(t)
+    ns = np.arange(1, n_modes + 1)
+    omega_n = (2 * ns - 1) * np.pi * c / (2.0 * Ls)
+    phi_n_L = np.where(ns % 2 == 1, 1.0, -1.0)
+    M_n = shaft.rho * shaft.J * Ls / 2.0
+    coeff = phi_n_L * T0 / M_n
+    denom = omega_n ** 2 - omega ** 2
+    denom = np.where(np.abs(denom) < 1e-10, 1e-10, denom)
+    s_force = np.sin(omega * t)
+    for i in range(0, n_modes, chunk):
+        sl = slice(i, min(i + chunk, n_modes))
+        s_mode = np.sin(omega_n[sl][:, None] * t[None, :])
+        q = coeff[sl][:, None] * (s_force[None, :]
+                                  - (omega / omega_n[sl])[:, None] * s_mode) / denom[sl][:, None]
+        out += (phi_n_L[sl][:, None] * q).sum(axis=0)
+    return out
+
+
+def run_newmark(shaft, T0, omega, N, dt, t_end):
     model = build_uniform_shaft_model(shaft, N, propeller_J=0.0, engine_J=0.0)
     M_full, K_full = model.build_matrices()
-    
-    # Convert M to 2D
     M_full = np.diag(M_full)
-    
-    # Remove fixed DOF (node 0)
-    free_nodes = [i for i in range(model.n_nodes) if i not in model.fixed_nodes]
-    M = M_full[np.ix_(free_nodes, free_nodes)]
-    K = K_full[np.ix_(free_nodes, free_nodes)]
-    C = np.zeros_like(M)  # No damping
-    
-    # Newmark solver
+    free = [i for i in range(model.n_nodes) if i not in model.fixed_nodes]
+    M = M_full[np.ix_(free, free)]
+    K = K_full[np.ix_(free, free)]
+    C = np.zeros_like(M)
+    n_steps = int(round(t_end / dt))
+    t = np.linspace(0.0, t_end, n_steps + 1)
+    F = np.zeros((n_steps + 1, M.shape[0]))
+    F[:, -1] = T0 * np.sin(omega * t)
     solver = NewmarkBetaSolver(M, C, K)
-    
-    # Force vector: harmonic torque at free end (last node)
-    n_dof = M.shape[0]
-    
-    F = np.zeros((n_steps + 1, n_dof))
-    for i, ti in enumerate(t):
-        F[i, -1] = T0 * np.sin(omega * ti)
-    
-    # Solve
-    result = solver.solve(t, F)
-    theta_num = result['x'][:, -1]  # Angle at free end
-    t_num = result['t']
-    
-    # Exact solution (modal superposition)
-    theta_exact = modal_supersposition_exact(shaft, T0, omega, t, n_modes=50)
-    theta_exact_max = np.max(np.abs(theta_exact))
-    
-    # Calculate relative error
-    theta_max_num = np.max(np.abs(theta_num))
-    rel_error = abs(theta_max_num - theta_exact_max) / abs(theta_exact_max)
-    
-    # Output results
+    return solver.solve(t, F), t
+
+
+def main():
+    case_path = os.path.join(script_dir, 'case.json')
+    with open(case_path) as f:
+        case = json.load(f)
+
+    p = case['params']
+    G, J, L, T0, rho, omega = p['G'], p['J'], p['L'], p['T0'], p['rho'], p['omega']
+    N = p.get('N', 2000)
+    t_end = p.get('t_end', 1.0)
+    dt = p.get('dt', 1e-4)
+    n_modes = p.get('n_modes_ref', 2000)
+    dt_ref = p.get('dt_ref', 1e-5)
+    rel_tol = case['tolerance']['rel_tol']
+
+    shaft = UniformShaftAnalytical(G=G, rho=rho, L=L, J=J)
+
+    # --- numerical (Newmark-beta) ---
+    result, t_num = run_newmark(shaft, T0, omega, N, dt, t_end)
+    theta_num = result['x'][:, -1]
+    theta_max_num = float(np.max(np.abs(theta_num)))
+    t_at_max_num = float(t_num[int(np.argmax(np.abs(theta_num)))])
+
+    # --- exact (modal superposition, converged) ---
+    t_ref = np.linspace(0.0, t_end, int(round(t_end / dt_ref)) + 1)
+    theta_exact = modal_superposition_exact(shaft, T0, omega, t_ref, n_modes=n_modes)
+    theta_max_exact = float(np.max(np.abs(theta_exact)))
+    t_at_max_exact = float(t_ref[int(np.argmax(np.abs(theta_exact)))])
+
+    rel_error = abs(theta_max_num - theta_max_exact) / abs(theta_max_exact)
+    verdict = "PASS" if rel_error <= rel_tol else "FAIL"
+
     results = {
-        "theta_max_num": float(theta_max_num),
-        "theta_max_exact": float(theta_exact_max),
+        "case": case['code'],
+        "params": {"N": N, "dt": dt, "t_end": t_end,
+                   "n_modes_ref": n_modes, "dt_ref": dt_ref},
+        "theta_max_num": theta_max_num,
+        "t_at_max_num": t_at_max_num,
+        "theta_max_exact": theta_max_exact,
+        "t_at_max_exact": t_at_max_exact,
         "rel_error": float(rel_error),
-        "tolerance": case['tolerance']['rel_tol'],
-        "verdict": "PASS" if rel_error < case['tolerance']['rel_tol'] else "FAIL"
+        "tolerance": rel_tol,
+        "verdict": verdict,
     }
-    
-    # Save results
-    results_path = os.path.join(script_dir, 'results.json')
-    with open(results_path, 'w') as f:
+    with open(os.path.join(script_dir, 'results.json'), 'w') as f:
         json.dump(results, f, indent=2)
-    
-    # Generate plots
-    fig, ax = plt.subplots(1, 1, figsize=(10, 6))
-    ax.plot(t_num, theta_num * 1e6, label='Newmark-beta (num)')
-    ax.plot(t_num, theta_exact * 1e6, label='Exact (modal superposition)', linestyle='--')
+
+    # --- plot ---
+    fig, axes = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
+    ax = axes[0]
+    ax.plot(t_num, theta_num * 1e6, lw=1.0, label='Newmark-beta (N=%d, dt=%.0e)' % (N, dt))
+    ax.plot(t_ref, theta_exact * 1e6, lw=1.0, ls='--', label='Exact modal superposition (n_modes=%d)' % n_modes)
+    ax.axvline(t_at_max_exact, color='gray', lw=0.8, ls=':')
+    ax.set_ylabel('theta at free end [urad]')
+    ax.set_title('TP-SHAFT-TORSION-NEWMARK: transient torsional response (fixed-free shaft, tip torque)')
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
+    ax = axes[1]
+    ax.plot(t_num, theta_num * 1e6, lw=1.0, label='Newmark-beta')
+    ax.plot(t_ref, theta_exact * 1e6, lw=1.0, ls='--', label='Exact')
     ax.set_xlabel('Time [s]')
-    ax.set_ylabel('Angle at free end [rad]')
-    ax.set_title('TP-SHAFT-TORSION-NEWMARK: Transient Torsional Response')
-    ax.legend()
-    ax.grid(True)
-    
+    ax.set_ylabel('theta [urad]')
+    ax.set_xlim(0.55, 0.70)
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
     plot_path = os.path.join(script_dir, 'plot.png')
-    plt.savefig(plot_path)
-    plt.close()
-    
-    print(f"Results saved to {results_path}")
-    print(f"Plot saved to {plot_path}")
-    print(f"Verdict: {results['verdict']}")
-    print(f"Rel Error: {rel_error}")
-    
+    fig.savefig(plot_path, dpi=120)
+    plt.close(fig)
+
+    print(json.dumps(results, indent=2))
+    print(f"Verdict: {verdict}  (rel_error={rel_error:.4e}, tol={rel_tol})")
     return results
+
 
 if __name__ == '__main__':
     main()
