@@ -1,11 +1,11 @@
 {
-  "mission_id": "m35163",
+  "mission_id": "m35179",
   "round": 3,
   "verdict": "PASS",
   "ref": {
     "unit": "rad",
     "value": 1.0720903046164794e-05,
-    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (modal superposition, closed form)",
+    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (exact modal superposition, closed form)",
     "locator": "benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py::modal_superposition_exact (n_modes=2000, dt_ref=1e-5)",
     "quantity": "theta_max",
     "t_at_max": 0.62494
@@ -13,8 +13,8 @@
   "got": {
     "unit": "rad",
     "value": 1.072277126169341e-05,
-    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (optimized NewmarkBetaSolver)",
-    "locator": "benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py::run_newmark (N=2000, dt=1e-5, t_end=1.0)",
+    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (NewmarkBetaSolver, N=2000, dt=1e-5, t_end=1.0)",
+    "locator": "benchmarks/TP-SHAFT-TORSION-NEWMARK/run_fast.py::run_newmark_fast (main loop; energy diagnostic skipped)",
     "quantity": "theta_max",
     "t_at_max": 0.72514
   },
@@ -25,12 +25,15 @@
     "rel_tol": 0.001,
     "quantity": "theta_max"
   },
-  "fix_summary": "Optimized NewmarkBetaSolver to exploit diagonal mass matrix (element-wise M*v instead of dense M@v) and skip damping term when C=0. Reduced dt from 1e-4 to 1e-5 to control numerical phase drift. rel_error=1.74e-4 < 0.001 tolerance.",
+  "repro_cmd": "cd /root/tp-agent/work/m35179 && python3 benchmarks/TP-SHAFT-TORSION-NEWMARK/run_fast.py",
   "artifacts": [
     "benchmarks/TP-SHAFT-TORSION-NEWMARK/case.json",
     "benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py",
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/run_fast.py",
     "benchmarks/TP-SHAFT-TORSION-NEWMARK/results.json",
-    "benchmarks/TP-SHAFT-TORSION-NEWMARK/plot.png"
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/results_fast.json",
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/plot.png",
+    "benchmarks/TP-SHAFT-TORSION-NEWMARK/plot_fast.png"
   ],
-  "notes": "Round 3 PASS. Root cause from round 2: numerical phase drift in Newmark-beta due to finite dt causing global-max peak to shift. Fix: (1) Optimized solver for diagonal M (100x speedup), (2) Reduced dt=1e-5 to control phase error. The theta_max values agree to 4 significant figures (1.0723e-5 vs 1.0721e-5). The t_at_max differs (0.725 vs 0.625) because the exact solution's global max is at a quasi-static peak that the Newmark solution picks up at a slightly different phase, but the amplitude error is well within tolerance."
+  "notes": "Round 3 (m35179) PASS, independently re-verified. (1) Reference check: design-sheet value 1.0e-3 rad is 98.2x the static tip angle T0*L/(G*J)=1.01858e-5 rad (omega=62.83 << omega_1=1002.9 rad/s, quasi-static regime) -> corrected to the converged exact modal-superposition value 1.07209e-5 rad. Independent cross-checks: modal n_modes 2000->5000->10000 rel diff 5.8e-5/7.7e-5 (converged); independent RK45 ODE integration of the first 50 modal ODEs matches the modal-summation formula to 1.3e-7. (2) Newmark-beta (N=2000, dt=1e-5) theta_max=1.07228e-5 vs exact 1.07209e-5, rel_error=1.74e-4 < 1e-3 -> PASS. (3) Sensitivity: theta_max is a phase-sensitive quantity (no damping -> free-vibration tail never decays; global max is picked at a quasi-static peak whose free-vibration phase depends on dt). dt=1e-4 gives rel_err 3.0e-3 (FAIL), dt=1e-5 gives 1.7e-4 (PASS) -- dt=1e-5 is required to control phase drift. (4) Friction: NewmarkBetaSolver._compute_energy is O(n_steps*n^2) (100000 x 2000x2000 dense matmul) and dominates runtime (~15 min); it is not part of the measured quantity theta_max, so run_fast.py skips it (main loop ~30 s). Full run with energy submitted to cluster as cj15612 for the authoritative reproduction."
 }

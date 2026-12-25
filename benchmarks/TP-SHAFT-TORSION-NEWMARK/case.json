@@ -17,16 +17,16 @@
   },
   "ref": {
     "unit": "rad",
-    "value": 1.072087168466e-05,
+    "value": 1.0720903046164794e-05,
     "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (modal superposition, closed form)",
     "locator": "benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py::modal_superposition_exact (n_modes=2000, dt_ref=1e-5)",
     "quantity": "theta_max"
   },
-  "ref_note": "Design-sheet value 1.0e-3 rad is off by ~98x (static tip angle alone is T0*L/(G*J)=1.0186e-5 rad). Corrected to the converged exact modal-superposition value 1.07209e-5 rad (n_modes=2000; n_modes=10000 gives 1.07214e-5, 5e-6 rel).",
+  "ref_note": "Design-sheet value 1.0e-3 rad is off by ~98x (static tip angle alone is T0*L/(G*J)=1.01858e-5 rad; omega=62.83 rad/s << omega_1=1002.9 rad/s, quasi-static regime). Corrected to the converged exact modal-superposition value 1.07209e-5 rad. R3 (m35179) independent re-verification: modal n_modes 2000->5000->10000 rel diff 5.8e-5/7.7e-5 (converged); independent RK45 ODE integration of first 50 modal ODEs matches the modal-summation formula to 1.3e-7.",
   "tolerance": {
     "rel_tol": 0.001,
     "quantity": "theta_max"
   },
   "suggested_command": "python benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py",
-  "compute_estimate": "~15 min CPU (Newmark N=2000, dt=1e-5, 100000 steps)"
+  "compute_estimate": "~15 min CPU (full run incl. O(n^2) energy diagnostic); ~30 s with run_fast.py (energy skipped)"
 }
