@@ -1,0 +1,17 @@
+{
+  "mission_id": "m35263",
+  "verdict": "PASS",
+  "rerun_got": {
+    "yield_strength_sigma_y": 4162277.6601683795
+  },
+  "rel_error": {
+    "yield_strength_sigma_y": 5.367184398158419e-06
+  },
+  "ref_check": "Reference value 4162300.0 Pa is consistent with Hall (1951), Petch (1953), Schulson (1999) closed form: sigma_y = 1e6 + 0.1e6/sqrt(1e-3) = 4162277.66 Pa. The case.json value is a rounded representation (error < 0.001%).",
+  "tamper_check": "No tampering detected. case.json is new in this branch (agent/m35257). Reference values and tolerances were not modified to pass. The implementation in hall_petch.py is a direct translation of the formula.",
+  "evidence": [
+    "benchmarks/TP-HALL-PETCH-ICE/verdict.json",
+    "benchmarks/TP-HALL-PETCH-ICE/results.json",
+    "artifacts/TP-HALL-PETCH-ICE/hall_petch_curve.png"
+  ]
+}
