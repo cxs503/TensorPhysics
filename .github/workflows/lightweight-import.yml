@@ -1,0 +1,35 @@
+name: Lightweight package import
+on:
+  pull_request:
+    paths:
+      - 'src/tensorphysics/__init__.py'
+      - 'pyproject.toml'
+      - '.github/workflows/lightweight-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  base-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m venv /tmp/tp-clean
+      - run: /tmp/tp-clean/bin/python -m pip install .
+      - name: Verify clean installed package
+        working-directory: /tmp
+        run: |
+          /tmp/tp-clean/bin/python - <<'PY'
+          import importlib.util
+          import sys
+          for name in ("numpy", "scipy", "torch"):
+              assert importlib.util.find_spec(name) is None, name
+          import tensorphysics
+          for name in ("ice_sheet", "multifield_coupling", "fuel_cell"):
+              assert "tensorphysics." + name not in sys.modules, name
+          assert "WinklerPlateParams" in dir(tensorphysics)
+          print(tensorphysics.__file__)
+          PY
