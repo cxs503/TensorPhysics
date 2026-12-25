@@ -1,7 +1,17 @@
 {
-  "theta_max_num": 1.075300820644704e-05,
-  "theta_max_exact": 1.0721403165207756e-05,
-  "rel_error": 0.002945580093304886,
+  "case": "TP-SHAFT-TORSION-NEWMARK",
+  "params": {
+    "N": 2000,
+    "dt": 1e-05,
+    "t_end": 1.0,
+    "n_modes_ref": 2000,
+    "dt_ref": 1e-05
+  },
+  "theta_max_num": 1.072277126169341e-05,
+  "t_at_max_num": 0.72514,
+  "theta_max_exact": 1.0720903046164794e-05,
+  "t_at_max_exact": 0.62494,
+  "rel_error": 0.0001742591571410723,
   "tolerance": 0.001,
-  "verdict": "FAIL"
+  "verdict": "PASS"
 }

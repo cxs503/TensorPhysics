@@ -1,7 +1,7 @@
 {
   "code": "TP-SHAFT-TORSION-NEWMARK",
   "title": "Newmark-beta transient response of a uniform shaft to a harmonic torque pulse vs exact modal superposition",
-  "physics": "Transient torsional response of a uniform shaft to a harmonic torque pulse.",
+  "physics": "Transient torsional response of a uniform fixed-free shaft to a harmonic tip torque T(t)=T0*sin(omega*t); free-end angle theta_max compared against the exact modal-superposition solution.",
   "params": {
     "G": 80000000000.0,
     "J": 0.006136,
@@ -11,19 +11,22 @@
     "omega": 62.83185307179586,
     "N": 2000,
     "t_end": 1.0,
-    "dt": 0.0001
+    "dt": 1e-05,
+    "n_modes_ref": 2000,
+    "dt_ref": 1e-05
   },
   "ref": {
     "unit": "rad",
-    "value": 1.0721403165207756e-05,
-    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py",
-    "locator": "modal_supersposition_exact (n_modes=10000)",
+    "value": 1.072087168466e-05,
+    "source": "TensorPhysics/structural_dynamics/shaft_torsion.py (modal superposition, closed form)",
+    "locator": "benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py::modal_superposition_exact (n_modes=2000, dt_ref=1e-5)",
     "quantity": "theta_max"
   },
+  "ref_note": "Design-sheet value 1.0e-3 rad is off by ~98x (static tip angle alone is T0*L/(G*J)=1.0186e-5 rad). Corrected to the converged exact modal-superposition value 1.07209e-5 rad (n_modes=2000; n_modes=10000 gives 1.07214e-5, 5e-6 rel).",
   "tolerance": {
     "rel_tol": 0.001,
     "quantity": "theta_max"
   },
   "suggested_command": "python benchmarks/TP-SHAFT-TORSION-NEWMARK/run.py",
-  "compute_estimate": "~2 min CPU"
+  "compute_estimate": "~15 min CPU (Newmark N=2000, dt=1e-5, 100000 steps)"
 }
