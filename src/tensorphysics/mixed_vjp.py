@@ -49,6 +49,14 @@ def mixed_mm(a, x, mode="float64"):
     if mode == "bfloat16":
         if x.device.type != "cuda":
             raise RuntimeError("BF16 VJP requires supported CUDA hardware")
+        # out_dtype is not available on all supported Torch releases.
+        # Check the installed operator schema, not a guessed version cutoff.
+        schema = str(torch.ops.aten.mm.overloads())
+        if "dtype" not in schema or not any(
+            "out_dtype" in str(getattr(torch.ops.aten.mm, name)._schema)
+            for name in torch.ops.aten.mm.overloads()
+        ):
+            raise RuntimeError("BF16 VJP requires torch.mm out_dtype support")
         with torch.cuda.device(x.device):
             if not torch.cuda.is_bf16_supported():
                 raise RuntimeError("BF16 VJP requires supported CUDA hardware")
