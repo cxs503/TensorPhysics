@@ -54,7 +54,9 @@ NumPy/SciPy and checks two meshes, reaction balance, energy, and dense FEM oracl
 criteria. Require five or more warm repeated paired runs for a publication
 claim; three pairs are an initial screening. Group scan does not automatically
 select a winner: choose only among matched comparisons with validated holdout
-quality. Use separate tuning and final evaluation seeds before publication.
+quality. The profile script saves paired raw NPZ fields; the dashboard refuses
+a timing ratio without matched work, displacement equivalence (relative L2
+<=1e-7 per case), and comparable holdout errors. Use separate tuning and final evaluation seeds before publication.
 Do not compare 01 versus 04 as equivalent work. A100-06 cannot claim speedup
 if cold/warm iterations do not improve or training overhead dominates.
 For GPU launch overlap use Nsight timeline and sampled device-wide GPU metrics;
@@ -80,3 +82,12 @@ No claim of full GPU resource usage until hardware evidence supports it.
 - TensorBench `examples/hello-benchmark.json` confirms command-based runner;
   local spec below wraps the demo. No claim of registration or service write.
 - Dashboard is offline evidence viewer, not real-time hardware monitoring.
+
+## CPU evidence (2026-12-26)
+
+Two tests passed; four independent comparisons at 81 and 375 DOF have
+maximum relative displacement L2 8.09e-11. The 8-case pipeline has
+maximum true residual 9.18e-10. Initial training with normalized inputs
+(64 cases, 375 DOF, 256 updates) gives held-out L2 errors of 32.6% and 7.23%;
+cold CG 72/72 iterations vs neural warm CG 73/73. **No neural acceleration.**
+This motivates a more physical parameterization and reduced-basis baseline.
