@@ -1,0 +1,133 @@
+{
+ "schema": "tensorphysics.a100.cpu-verification/1",
+ "seed": 86327,
+ "runs": [
+  {
+   "mode": "03",
+   "n": 4,
+   "dofs": 375,
+   "cold_steps": 2279,
+   "hybrid_steps": 137,
+   "snapshot_steps": 137,
+   "corrected_max": 5.475887621033022e-10,
+   "raw_max": 3.160322512181428e-08,
+   "max_true_residual": 9.95962144268036e-10,
+   "field_digest": "d363ad393259d5aadad0535f2031520201c8671fda05a77c4f6bbdb987cbc18f"
+  },
+  {
+   "mode": "04",
+   "n": 4,
+   "dofs": 375,
+   "cold_steps": 2279,
+   "hybrid_steps": 137,
+   "snapshot_steps": 137,
+   "corrected_max": 5.475887621033022e-10,
+   "raw_max": 3.160322512181428e-08,
+   "max_true_residual": 9.95962144268036e-10,
+   "field_digest": "d363ad393259d5aadad0535f2031520201c8671fda05a77c4f6bbdb987cbc18f"
+  },
+  {
+   "mode": "06",
+   "n": 4,
+   "dofs": 375,
+   "cold_steps": 2279,
+   "hybrid_steps": 151,
+   "snapshot_steps": 151,
+   "corrected_max": 6.853553762166605e-10,
+   "raw_max": 3.0218606698438514e-08,
+   "max_true_residual": 9.999895763937477e-10,
+   "field_digest": "5238c63ca772337aed4f670070837b68e79f86c6f7b99bef85b0179dfdbe09d7"
+  },
+  {
+   "mode": "03",
+   "n": 8,
+   "dofs": 2187,
+   "cold_steps": 4521,
+   "hybrid_steps": 261,
+   "snapshot_steps": 261,
+   "corrected_max": 5.913900152244184e-10,
+   "raw_max": 2.224534188661807e-08,
+   "max_true_residual": 9.99700473478709e-10,
+   "field_digest": "f205d300757558cae547e97ccc9cca0dcfe3c7774fc861f0c9e46d68da442157"
+  },
+  {
+   "mode": "04",
+   "n": 8,
+   "dofs": 2187,
+   "cold_steps": 4521,
+   "hybrid_steps": 261,
+   "snapshot_steps": 261,
+   "corrected_max": 5.913900152244184e-10,
+   "raw_max": 2.224534188661807e-08,
+   "max_true_residual": 9.99700473478709e-10,
+   "field_digest": "f205d300757558cae547e97ccc9cca0dcfe3c7774fc861f0c9e46d68da442157"
+  },
+  {
+   "mode": "06",
+   "n": 8,
+   "dofs": 2187,
+   "cold_steps": 4521,
+   "hybrid_steps": 290,
+   "snapshot_steps": 290,
+   "corrected_max": 6.33578419753983e-10,
+   "raw_max": 2.17308818124404e-08,
+   "max_true_residual": 9.99700473478709e-10,
+   "field_digest": "b06958212cbac51ec1ec4c5b1da7f9da7fdaa6f7e328c945654b7b4392227f12"
+  }
+ ],
+ "calibration": {
+  "calibration_seed": 186330,
+  "evaluation_seed": 86327,
+  "selected_fem_batch": 8,
+  "parallel_median_s": {
+   "1": 2.286773419997189,
+   "4": 0.949968529981561,
+   "8": 0.5594413299695589
+  },
+  "repeats": 3,
+  "selection": "minimum parallel median at fixed FEM and training work",
+  "cases": 32,
+  "holdout": 4,
+  "steps": 4,
+  "mesh": 4,
+  "max_field_difference": 1.3131322617152561e-11,
+  "timings": [
+   {
+    "batch": 1,
+    "seconds": 2.286773419997189
+   },
+   {
+    "batch": 4,
+    "seconds": 1.0072538099484518
+   },
+   {
+    "batch": 8,
+    "seconds": 0.7812573499977589
+   },
+   {
+    "batch": 8,
+    "seconds": 0.5594413299695589
+   },
+   {
+    "batch": 4,
+    "seconds": 0.9115789399947971
+   },
+   {
+    "batch": 1,
+    "seconds": 2.3429240600089543
+   },
+   {
+    "batch": 1,
+    "seconds": 2.239919120038394
+   },
+   {
+    "batch": 4,
+    "seconds": 0.949968529981561
+   },
+   {
+    "batch": 8,
+    "seconds": 0.5341210400220007
+   }
+  ]
+ }
+}

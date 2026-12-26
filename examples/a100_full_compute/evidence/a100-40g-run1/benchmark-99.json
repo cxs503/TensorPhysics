@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.1.0",
+  "run_id": "tb-f22097f5012f4156aaa3338b62a7445b",
+  "benchmark": {
+    "benchmark_id": "tensorphysics.a100.full-compute.cpu",
+    "version": "0.3.0"
+  },
+  "implementation": {
+    "project": "TensorPhysics",
+    "revision": "cc19446b0e99ee21055b87ea3575289da0f7227b",
+    "dirty": false
+  },
+  "workload": {
+    "workload_id": "two-phase-elasticity",
+    "version": "0.3.0",
+    "dataset_refs": [],
+    "configuration": {
+      "device": "cpu",
+      "mode": "04",
+      "model": "physics",
+      "n": 4,
+      "cases": 16,
+      "group": 4,
+      "fem_batch": 4,
+      "steps": 4,
+      "width": 64,
+      "holdout": 4,
+      "seed": 1234
+    },
+    "repetitions": 2
+  },
+  "environment": {
+    "os": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "architecture": "loongarch64",
+    "cpu": "loongarch64",
+    "cpu_cores": 128,
+    "runtime": {
+      "python": "3.11.6"
+    },
+    "precision": "FP64 FEM / FP32 training"
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-26T06:32:11+00:00",
+    "ended_at": "2026-12-26T06:32:22+00:00",
+    "duration_seconds": 11.121342688798904,
+    "exit_code": 0,
+    "command": "bash benchmark.sh",
+    "timeout_seconds": 600.0,
+    "notes": ""
+  },
+  "metrics": [
+    {
+      "name": "wall_time",
+      "value": 5.560671344399452,
+      "unit": "seconds",
+      "kind": "measured",
+      "aggregation": "median",
+      "samples": [
+        5.571013819426298,
+        5.550328869372606
+      ],
+      "method": "time.perf_counter around subprocess execution"
+    },
+    {
+      "name": "max_corrected_error",
+      "value": 3.7209142465801484e-10,
+      "unit": "ratio",
+      "kind": "measured",
+      "aggregation": "max",
+      "samples": [
+        3.7209142465801484e-10,
+        3.7209142465801484e-10
+      ],
+      "better": "lower",
+      "method": "workload-emitted metrics file"
+    },
+    {
+      "name": "max_prediction_error",
+      "value": 0.0003069392902613607,
+      "unit": "ratio",
+      "kind": "measured",
+      "aggregation": "max",
+      "samples": [
+        0.0003069392902613607,
+        0.0003069392902613607
+      ],
+      "better": "lower",
+      "method": "workload-emitted metrics file"
+    },
+    {
+      "name": "max_relative_residual",
+      "value": 9.93987295197526e-10,
+      "unit": "ratio",
+      "kind": "measured",
+      "aggregation": "max",
+      "samples": [
+        9.93987295197526e-10,
+        9.93987295197526e-10
+      ],
+      "better": "lower",
+      "method": "workload-emitted metrics file"
+    }
+  ],
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "fem-balance",
+        "metric": "max_relative_residual",
+        "comparator": "<=",
+        "threshold": 1e-08,
+        "unit": "",
+        "rationale": "",
+        "value": 9.93987295197526e-10,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "corrected-vs-cold",
+        "metric": "max_corrected_error",
+        "comparator": "<=",
+        "threshold": 1e-07,
+        "unit": "",
+        "rationale": "",
+        "value": 3.7209142465801484e-10,
+        "passed": true,
+        "state": "passed"
+      }
+    ],
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "reference": {},
+    "method": "Predeclared numeric comparisons in the benchmark specification; metrics are produced by the workload and never re-tuned after execution."
+  },
+  "score": {
+    "kind": "criteria_pass_ratio",
+    "value": 1.0,
+    "status": "passed",
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "primary_metric": {
+      "name": "max_relative_residual",
+      "value": 9.93987295197526e-10,
+      "unit": "ratio",
+      "better": "lower"
+    },
+    "method": "value = criteria_passed / criteria_total (null when no criteria are declared). Primary metric is the declared workload.primary_metric, otherwise the first declared metric with a better-direction."
+  },
+  "artifacts": [
+    {
+      "name": "tb-f22097f5012f4156aaa3338b62a7445b.r1.stdout.log",
+      "uri": "tb-f22097f5012f4156aaa3338b62a7445b.r1.stdout.log",
+      "media_type": "text/plain",
+      "sha256": "ea2536ec06cf41e46582b48d734ace579f963fa249d13c7d2461a9fa6bcdf4df",
+      "size_bytes": 1623
+    },
+    {
+      "name": "tb-f22097f5012f4156aaa3338b62a7445b.r1.stderr.log",
+      "uri": "tb-f22097f5012f4156aaa3338b62a7445b.r1.stderr.log",
+      "media_type": "text/plain",
+      "sha256": "49a1a68132dcf060ed0fcda66a4f0f84dabde94e5848d0e086ad01d15757ec16",
+      "size_bytes": 408
+    },
+    {
+      "name": "tb-f22097f5012f4156aaa3338b62a7445b.r2.stdout.log",
+      "uri": "tb-f22097f5012f4156aaa3338b62a7445b.r2.stdout.log",
+      "media_type": "text/plain",
+      "sha256": "33287ca535cacc82e85ffb72841d729a9f55ac48daa34367ee02e13d04a0d4ae",
+      "size_bytes": 1622
+    },
+    {
+      "name": "tb-f22097f5012f4156aaa3338b62a7445b.r2.stderr.log",
+      "uri": "tb-f22097f5012f4156aaa3338b62a7445b.r2.stderr.log",
+      "media_type": "text/plain",
+      "sha256": "49a1a68132dcf060ed0fcda66a4f0f84dabde94e5848d0e086ad01d15757ec16",
+      "size_bytes": 408
+    }
+  ],
+  "validation": {
+    "schema": "not_checked",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "not_checked",
+    "comparability": "not_checked",
+    "details": "Execution status is not a scientific correctness or reproducibility verdict. Correctness reflects only the declared acceptance criteria of this benchmark."
+  },
+  "provenance": {
+    "spec_sha256": "f681c3d9c9d7891ddee0c79d5d45673d7fc5b841e168c1afc36172d559196369",
+    "configuration_sha256": "e36c2678abfe37b182cc6276a515e4685fecddf7c68e86843e6f29a04c761752",
+    "criteria_sha256": "a5fb6b39ce86e9bd1c51a873afed5e285faf3750e04cae7a54927f63b714d08e",
+    "repetitions": [
+      {
+        "repetition": 1,
+        "status": "success",
+        "exit_code": 0,
+        "duration_seconds": 5.571013819426298
+      },
+      {
+        "repetition": 2,
+        "status": "success",
+        "exit_code": 0,
+        "duration_seconds": 5.550328869372606
+      }
+    ]
+  }
+}
