@@ -1,0 +1,27 @@
+{
+  "mission_id": 35387,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "interface_position_X_m": 0.10473020272461703,
+    "lambda_s": 0.16393443507619335
+  },
+  "got": {
+    "interface_position_X_m": 0.10405685751202862
+  },
+  "rel_error": {
+    "interface_position_X": 0.006429331702516985
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "interface_position_X"
+  },
+  "repro_cmd": "python benchmarks/TP-STEFAN-TWOPHASE/run.py --nx 400 --L 0.4 --t-end 86400.0 --dt 0.3 --T-surface -10.0 --T-melt 0.0 --T-far 5.0 --k-s 2.22 --k-l 0.58 --c-s 2050.0 --c-l 4218.0 --rho 917.0 --L-fusion 334000.0",
+  "artifacts": [
+    "benchmarks/TP-STEFAN-TWOPHASE/case.json",
+    "benchmarks/TP-STEFAN-TWOPHASE/run.py",
+    "benchmarks/TP-STEFAN-TWOPHASE/results.json",
+    "benchmarks/TP-STEFAN-TWOPHASE/verdict.json"
+  ],
+  "notes": "Two-phase 1-D Stefan freezing, enthalpy method vs Neumann similarity. X_num=0.104056858 m vs X_ref=0.104730203 m, rel_err=0.6429% (tol 2%). nx=400, dx=1.000e-03 m, dt=0.3 s, L=0.4 m, 288000 steps, wall 22.3 s. lambda_s=0.163934435076. Reference independently recomputed via brentq on the two-phase transcendental equation (Carslaw & Jaeger Sec. 11.2). Note: the explicit scheme uses ghost-cell boundary conditions (Dirichlet at left, adiabatic at right) with full-cell widths for CFL stability."
+}

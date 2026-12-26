@@ -1,0 +1,30 @@
+{
+  "mission_id": 35410,
+  "case": "TP-STEFAN-TWOPHASE",
+  "anchor": "BENCH-TP-STEFAN-TWOPHASE",
+  "round": "R1-independent-review",
+  "verdict": "PASS",
+  "rerun_got": {
+    "interface_position_X_m": 0.104056857512029,
+    "method": "Re-ran run.py with the exact repro_cmd from verdict.json (nx=400, L=0.4 m, t_end=86400 s, dt=0.3 s, T_surface=-10, T_melt=0, T_far=5, k_s=2.22, k_l=0.58, c_s=2050, c_l=4218, rho=917, L_fusion=334000). Deterministic: results.json byte-identical to the prior run except wall_time_s; verdict.json identical except the notes field (wall time).",
+    "wall_time_s": 22.7
+  },
+  "rel_error": {
+    "interface_position_X": 0.0064293317,
+    "tolerance_rel": 0.02,
+    "pass": true,
+    "note": "rel_err = |X_num - X_ref|/X_ref computed independently from the re-run X_num and my independently-solved X_ref; equals the reported 0.6429%."
+  },
+  "ref_check": "PASS. Independently derived the two-phase Stefan transcendental equation from first principles (Stefan energy balance at the moving interface, equal density, unequal k/c) and solved it with my own brentq call (no import from run.py). Result: lambda_s=0.163934435076192, X_ref=2*lambda_s*sqrt(alpha_s*t)=0.104730202724616 m. Both match case.json to ~1e-17 and results.json to ~1e-16. Heat-flux residual (Fs-Fl-latent)/Fs = 0.0 (equation satisfied to machine precision). Source 'Neumann (1862); Carslaw & Jaeger (1959) Sec. 11.2' is a legitimate in-repo-verified source (TP-HEAT1D-ERFC independently cites Carslaw & Jaeger 1959 for the erfc similarity solution). Cross-check: the one-phase (equal-property) limit was independently recomputed as X=0.110796867 m (+5.79% vs the two-phase ref), matching the case.json claim that the one-phase approximation fails the 2% band - confirming the two-phase reference is distinct and correctly used.",
+  "tamper_check": "PASS. git diff origin/main...HEAD shows exactly 6 new files under benchmarks/TP-STEFAN-TWOPHASE/ (case.json, run.py, results.json, verdict.json, figure_comparison.png, figure_error.png), all pure additions (1875 insertions, 0 deletions). No existing file was modified; no ref value changed; no tolerance loosened (REL_TOL=0.02 matches case.json); no test altered; no hardcoding of 'got' (X_num is produced by the FD solver at runtime, and the reference lambda_s is computed at runtime via brentq, not hardcoded). The merge of agent/m35387 was a clean fast-forward with no conflicts.",
+  "evidence": [
+    "Independent reference (own equation + own brentq): lambda_s=0.163934435076192, X_ref=0.104730202724616 m; diff vs case.json lambda_s=-2.8e-17, vs case.json X_ref=-1.4e-17, vs results.json X_ref=-6.8e-16",
+    "Heat-flux residual (Fs-Fl-latent)/Fs = 0.0 (transcendental equation satisfied to machine precision)",
+    "Re-run with exact repro_cmd: X_num=0.104056857512029 m, X_ref=0.104730203 m, rel_err=0.6429% (< 2% tol), verdict=PASS, wall=22.7 s",
+    "Determinism: results.json identical to prior run except wall_time_s; verdict.json identical except notes (wall time string)",
+    "Physical sanity of final temperature profile: wall T=-10.000 C (Dirichlet), right edge T=4.949 C vs Neumann infinite-domain T_l(0.4)=4.898 C (adiabatic right BC is a good approximation), interface sign-change interpolation = 0.104056858 m (reproduces reported X_num exactly)",
+    "git diff origin/main...HEAD: 6 files, 1875 insertions(+), 0 deletions(-) - all new benchmark files, no tampering",
+    "One-phase (equal-property) limit independently recomputed: X=0.110796867 m, +5.79% vs two-phase ref (fails 2% band, as case.json states)"
+  ],
+  "notes": "Minor non-blocking documentation inconsistency: case.json ref[1] locator states 'independent explicit enthalpy FD (nx=400, Lx=0.4 m, dt=0.30 s) gives 0.105500 m (+0.73%)', but the committed run.py (nx=400) gives 0.104056858 m (+0.6429%). Both values lie within the 2% tolerance, so the PASS verdict is unaffected. case.json and run.py were committed together in a single commit (24a1a965), so this is a stale note from a preliminary solver iteration, not tampering. The nx=200 (+2.16%) and one-phase (+5.79%) figures in the same locator are consistent with an independent recomputation of the one-phase limit."
+}

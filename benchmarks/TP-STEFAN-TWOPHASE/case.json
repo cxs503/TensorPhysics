@@ -1,0 +1,43 @@
+{
+  "code": "TP-STEFAN-TWOPHASE",
+  "title": "Two-phase 1-D Stefan freezing of superheated water (unequal k, c): interface position vs Neumann similarity solution (Carslaw & Jaeger Sec. 11.2)",
+  "physics": "One-dimensional solidification of superheated liquid water (far-field T_inf=+5 degC) against a cold wall held at T_0=-10 degC, with melting temperature T_m=0 degC, equal phase density rho=917 kg/m^3, unequal conductivities/capacities (ice k_s=2.22 W/mK, c_s=2050 J/kgK; water k_l=0.58 W/mK, c_l=4218 J/kgK) and latent heat L=334000 J/kg. The two-phase Neumann similarity solution gives the interface X(t)=2*lambda_s*sqrt(alpha_s t) with lambda_s from the coupled two-phase Stefan transcendental equation; an enthalpy-method solver must reproduce X(86400 s)=0.104730 m.",
+  "params": {
+    "grid": "nx=400 cells over Lx=0.4 m, explicit enthalpy FD dt=0.30 s",
+    "T_m_C": 0.0,
+    "T_far_C": 5.0,
+    "t_end_s": 86400.0,
+    "k_l_W_mK": 0.58,
+    "k_s_W_mK": 2.22,
+    "c_l_J_kgK": 4218.0,
+    "c_s_J_kgK": 2050.0,
+    "rho_kg_m3": 917.0,
+    "assumption": "equal solid/liquid density (classical Neumann similarity assumption)",
+    "T_surface_C": -10.0,
+    "alpha_l_m2_s": 1.499519378185509e-07,
+    "alpha_s_m2_s": 1.1809452881878875e-06,
+    "L_fusion_J_kg": 334000.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.1639344350761923,
+      "source": "Neumann (1862) similarity solution of the two-phase Stefan problem; Carslaw & Jaeger (1959) Conduction of Heat in Solids, 2nd ed., Sec. 11.2 (two-phase problem)",
+      "locator": "transcendental equation k_s(T_m-T_0)exp(-lam^2)/(sqrt(pi alpha_s) erf(lam)) - k_l(T_inf-T_m)exp(-lam^2 alpha_s/alpha_l)/(sqrt(pi alpha_l) erfc(lam sqrt(alpha_s/alpha_l))) = rho L lam sqrt(alpha_s); brentq root lam=0.163934435076 (Newton root agrees to 1e-15); heat-flux residual (Fs-Fl-latent)/Fs = -2.7e-16",
+      "quantity": "lambda_s (two-phase Stefan similarity constant)"
+    },
+    {
+      "unit": "m",
+      "value": 0.10473020272461636,
+      "source": "Neumann (1862); Carslaw & Jaeger (1959) Sec. 11.2 - X(t)=2*lambda_s*sqrt(alpha_s t)",
+      "locator": "X(86400 s)=2*0.163934435076*sqrt(1.180945288e-6*86400)=0.104730203 m; independent explicit enthalpy FD (nx=400, Lx=0.4 m, dt=0.30 s) gives 0.105500 m (+0.73%); nx=200 gives 0.106997 m (+2.16%); one-phase (equal-property) approximation gives 0.110797 m (+5.79%) and therefore fails the 2% band",
+      "quantity": "interface position X at t=86400 s"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "interface position X at t=86400 s"
+  },
+  "suggested_command": "python benchmarks/TP-STEFAN-TWOPHASE/run.py --nx 400 --t-end 86400",
+  "compute_estimate": "~1 min CPU"
+}
