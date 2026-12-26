@@ -12,7 +12,7 @@ Modules
     (produced / applied / reference) with its drift definitions.
 ``remap``
     conservative time-rebinning of interval aggregates (donor-cell and
-    slope-limited PLM), total-conserving by construction.
+    slope-limited PLM) and joint time/face transfer of signed integrals.
 ``interpolate``
     causal in-window reconstruction of a partner rate plus two *computable*
     error bounds (fine-sample and aggregate-only estimators).
@@ -45,6 +45,7 @@ from .contract import (
 )
 from .remap import (
     RebinResult,
+    conservative_face_regrid,
     conservative_regrid,
     first_moment,
     overlap_fractions,
@@ -96,6 +97,7 @@ __all__ = [
     "check_tiling",
     "drift_report",
     "RebinResult",
+    "conservative_face_regrid",
     "conservative_regrid",
     "first_moment",
     "overlap_fractions",

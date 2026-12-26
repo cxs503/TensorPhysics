@@ -1,0 +1,105 @@
+name: Shared operators and solver evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/infra751.yml'
+      - 'src/tensorphysics/mixed_vjp.py'
+      - 'src/tensorphysics/cross_clock/**'
+      - 'src/tensorphysics/interface_conservation/**'
+      - 'src/tensorphysics/linear_solve.py'
+      - 'src/tensorphysics/pcg.py'
+      - 'src/tensorphysics/multigrid.py'
+      - 'examples/infra04_active_pcg.py'
+      - 'tools/*infra751*'
+      - 'tools/verify*vjp*.py'
+      - 'tests/test_cross_clock*.py'
+      - 'tests/test_mixed_vjp*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: TensorPhysics
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorLBM
+          ref: c25d5718ab4a368712c912d15bd3e5cafd6e19e0
+          path: TensorLBM
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src
+            /tests/test_shared_vjp_collision.py
+            /tests/conftest.py
+            /tests/ci_quarantine.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorDG
+          ref: 58c171c0117cb85fd78f5c5e18184ec012d0d679
+          path: TensorDG
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tensordg
+            /tests/test_shared_vjp_advection.py
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorFVM
+          ref: ca7a91d8ae96634f5a2651de8b31d954044c28ee
+          path: TensorFVM
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/tensorfvm/immersed/projection.py
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorBench
+          ref: c3992f272f2a24e32e5ae054236f55bf51c33435
+          path: TensorBench
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /schemas/benchmark-result.schema.json
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorPlatform
+          ref: 378e13096b9f7e95c34f9cde6c07a8f129583c8e
+          path: TensorPlatform
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /backend/services/__init__.py
+            /backend/services/capability_registry.py
+            /backend/services/capability_sql_tracer.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: CPU and MPI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openmpi-bin libopenmpi-dev
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy scipy pytest mpi4py 'jsonschema[format]'
+      - name: Verify the solver revisions and run the real CPU paths
+        run: |
+          python - <<'PY'
+          import json, pathlib, subprocess
+          pins = json.loads(pathlib.Path('TensorPhysics/tools/infra751_sources.json').read_text())
+          for repo, pin in pins.items():
+              actual = subprocess.check_output(['git', '-C', repo, 'rev-parse', 'HEAD'], text=True).strip()
+              if actual != pin['revision']:
+                  raise SystemExit(f'unexpected {repo} revision {actual}')
+          PY
+          bash TensorPhysics/tools/run_infra751.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: infra751-cpu-evidence
+          path: infra751-results.*/
+          if-no-files-found: error

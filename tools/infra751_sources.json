@@ -1,0 +1,38 @@
+{
+  "TensorLBM": {
+    "revision": "c25d5718ab4a368712c912d15bd3e5cafd6e19e0",
+    "sha256": {
+      "src/tensorlbm/gemm_step.py": "b0114d0398b6a35bd0ddafa081670242a0e10081364c4442f01aaab0d1749c3f",
+      "src/tensorlbm/gemm_collision.py": "c4ef3df511432161e04ea4fb9351021253b2e60443cc289c999c178bdeb61cfe",
+      "src/tensorlbm/mixed_ad.py": "757ec31d9ae3ab414e7791b8356c8939ce08ab4680e77ab355e6d3d28f98cbe3",
+      "src/tensorlbm/d3q19.py": "c662d399ee6015af8939cdafeed1542559ffe69204828c8991692da9054ba970"
+    }
+  },
+  "TensorDG": {
+    "revision": "58c171c0117cb85fd78f5c5e18184ec012d0d679",
+    "sha256": {
+      "tensordg/gemm.py": "26f7f88c59c1908cdaaf4ef1d5df434c520d1d730e6c36122281866b23db3f4f",
+      "tensordg/differentiable.py": "f1a5dca70ef99a19905aae032061919dca0442f7d8dabf98c7825ecff7eec337"
+    }
+  },
+  "TensorBench": {
+    "revision": "c3992f272f2a24e32e5ae054236f55bf51c33435",
+    "sha256": {
+      "schemas/benchmark-result.schema.json": "4c03cad003a0fa34053ea415abff2bb476009e5db7a37991574712ecf4c1059c"
+    }
+  },
+  "TensorFVM": {
+    "revision": "ca7a91d8ae96634f5a2651de8b31d954044c28ee",
+    "sha256": {
+      "src/tensorfvm/immersed/projection.py": "abc8ba7eb4db9e7f3a07783b524a8f53e875fb8569484c86bedc86289c317b72"
+    }
+  },
+  "TensorPlatform": {
+    "revision": "378e13096b9f7e95c34f9cde6c07a8f129583c8e",
+    "sha256": {
+      "backend/services/__init__.py": "1ec83d99fb2a8d8d43701dec1483b6dbd6a597ad6c7019321528d1474c75d4c2",
+      "backend/services/capability_registry.py": "cb505984e594173e760898cb4d18acb490cf2d55ee354b5e51ffc6bd4cf54b90",
+      "backend/services/capability_sql_tracer.py": "53f64191f5d6f65ecba45a0190e413e955d2c9d0bd6722091a178124757e3b72"
+    }
+  }
+}
