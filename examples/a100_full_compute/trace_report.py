@@ -11,7 +11,11 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
-FEM, TRAIN, WINDOW = "FP64_FEM", "BF16_TRAIN", "A100_MEASURE"
+FEM, TGV, TRAIN, WINDOW = "FP64_FEM", "FP64_TGV", "BF16_TRAIN", "A100_MEASURE"
+SCHEMAS = {
+    FEM: "tensorphysics.a100.stream-overlap/1",
+    TGV: "tensorphysics.a100.tgv-stream-overlap/1",
+}
 
 
 def union_length(intervals):
@@ -29,7 +33,7 @@ def union_length(intervals):
     return total
 
 
-def _measure(db):
+def _measure(db, solver_range=FEM):
     # PyTorch normally emits literal NVTX strings. Some NVTX versions register
     # strings instead. Only a complete push/pop range defines a valid window.
     cols = {row[1] for row in db.execute("PRAGMA table_info(NVTX_EVENTS)")}
@@ -49,7 +53,7 @@ def _measure(db):
     by_thread = defaultdict(list)
     for lo, hi, thread, name in rows:
         if (
-            name in (FEM, TRAIN)
+            name in (solver_range, TRAIN)
             and start <= lo < hi <= end
             and thread >> 24 == pid >> 24
         ):
@@ -58,7 +62,7 @@ def _measure(db):
     # Join GPU activity to the *launching thread's* range, never compare kernel
     # timestamps to CPU subranges. Autograd may launch from a helper thread.
     # The demo reserves one distinct stream per role throughout this window.
-    labels = {FEM: set(), TRAIN: set()}
+    labels = {solver_range: set(), TRAIN: set()}
     tables = {
         r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
@@ -78,8 +82,8 @@ def _measure(db):
         raise ValueError(
             "kernel launch correlation did not identify one stream per role"
         )
-    fem, train = next(iter(labels[FEM])), next(iter(labels[TRAIN]))
-    if fem == train:
+    solver, train = next(iter(labels[solver_range])), next(iter(labels[TRAIN]))
+    if solver == train:
         raise ValueError("both roles mapped to the same stream")
 
     traces = defaultdict(list)
@@ -91,40 +95,43 @@ def _measure(db):
             raise ValueError("incomplete kernel in measurement window")
         contexts.add((device, context))
         traces[stream].append((lo, hi))
-    if len(contexts) != 1 or set(traces) != {fem, train}:
+    if len(contexts) != 1 or set(traces) != {solver, train}:
         raise ValueError(
             "expected exactly two active streams in one device and context"
         )
     device, context = next(iter(contexts))
-    left = union_length(traces[fem])
+    left = union_length(traces[solver])
     right = union_length(traces[train])
-    union = union_length(traces[fem] + traces[train])
+    union = union_length(traces[solver] + traces[train])
     overlap = left + right - union
-    return dict(
-        status="measured",
-        window_ns=end - start,
-        device=device,
-        context=context,
-        fem_stream=fem,
-        training_stream=train,
-        fem_kernels=len(traces[fem]),
-        training_kernels=len(traces[train]),
-        fem_active_ns=left,
-        training_active_ns=right,
-        union_ns=union,
-        overlap_ns=overlap,
-        overlap_fraction_shorter=overlap / min(left, right),
-    )
+    prefix = solver_range.removeprefix("FP64_").lower()
+    return {
+        "status": "measured",
+        "window_ns": end - start,
+        "device": device,
+        "context": context,
+        f"{prefix}_stream": solver,
+        "training_stream": train,
+        f"{prefix}_kernels": len(traces[solver]),
+        "training_kernels": len(traces[train]),
+        f"{prefix}_active_ns": left,
+        "training_active_ns": right,
+        "union_ns": union,
+        "overlap_ns": overlap,
+        "overlap_fraction_shorter": overlap / min(left, right),
+    }
 
 
-def inspect_trace(path):
-    report = dict(schema="tensorphysics.a100.stream-overlap/1", source=path.name)
+def inspect_trace(path, solver_range=FEM):
+    if solver_range not in SCHEMAS:
+        raise ValueError(f"unknown solver range: {solver_range}")
+    report = {"schema": SCHEMAS[solver_range], "source": path.name}
     try:
         with closing(
             sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
         ) as db:
             db.execute("PRAGMA trusted_schema=OFF")
-            report.update(_measure(db))
+            report.update(_measure(db, solver_range))
     except (sqlite3.Error, OSError, TypeError, ValueError) as exc:
         report.update(status="unverified", reason=str(exc))
     return report
@@ -134,10 +141,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--solver-range", choices=tuple(SCHEMAS), default=FEM)
     options = parser.parse_args()
     if options.trace.resolve() == options.out.resolve():
         parser.error("output would overwrite the source trace")
-    result = inspect_trace(options.trace)
+    result = inspect_trace(options.trace, options.solver_range)
     options.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(json.dumps(result))
     raise SystemExit(0 if result["status"] == "measured" else 2)

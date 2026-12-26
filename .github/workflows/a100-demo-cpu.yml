@@ -40,20 +40,29 @@ jobs:
           path: _deps/bench
           sparse-checkout: tensorbench
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorLBM
+          ref: ed45e78a3b1376480ed46f7191f2998481976c4f
+          path: _deps/lbm
+          sparse-checkout: src/tensorlbm
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install numpy scipy pytest
+          python -m pip install numpy scipy pytest matplotlib einops tqdm
       - name: Verify solver, model, history, trace rejection and field binding
         working-directory: examples/a100_full_compute
         run: |
           bash -n profile.sh
+          export PYTHONPATH="$GITHUB_WORKSPACE/_deps/lbm/src"
           python -m pytest -q .
           python cpu_campaign.py --out "$RUNNER_TEMP/a100-cpu"
           python run.py --fem "$TENSORFEM_SOURCE" --model physics --out "$RUNNER_TEMP/a100-cpu/smoke.json"
           python dashboard.py "$RUNNER_TEMP/a100-cpu"
+          python suboff09.py --repeats 5 --output "$RUNNER_TEMP/a100-cpu/suboff09-cpu.json"
       - name: Evaluate both declared TensorBench criteria
         run: |
           PYTHONPATH="$GITHUB_WORKSPACE/_deps/bench" python - <<'PY'
