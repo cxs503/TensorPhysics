@@ -8,16 +8,29 @@ SOAK_SECONDS="${SOAK_SECONDS:-0}"
 [[ "$SOAK_SECONDS" =~ ^[0-9]+$ ]] || { echo "SOAK_SECONDS must be an integer >= 0" >&2; exit 1; }
 mkdir "$OUT"
 cd "$(dirname "$0")"
-export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+[[ "${PROFILE:-1}" =~ ^[01]$ ]] || { echo "PROFILE must be 0 or 1" >&2; exit 64; }
+bash gate.sh "$OUT/gate"
+uid="$(cat "$OUT/gate/uuid.txt")"
+index="$(cat "$OUT/gate/index.txt")"
+timeout -k 5s 360s bash env_report.sh "$OUT/env" "$uid"
+sample_card() {
+  local users
+  users="$(timeout -k 5s 30s nvidia-smi -i "$uid" --query-compute-apps=pid --format=csv,noheader)" ||
+    { echo "Occupancy unknown" >&2; exit 74; }
+  [[ -z "$users" ]] || { echo "Card no longer exclusive" >&2; exit 76; }
+  timeout -k 5s 30s nvidia-smi -i "$uid" --query-gpu=timestamp,memory.used,power.draw,utilization.gpu,utilization.memory \
+    --format=csv,noheader >> "$OUT/card-samples.csv" || exit 74
+}
 export OMP_NUM_THREADS=1
-nvidia-smi -q > "$OUT/gpu.txt"
-python -m torch.utils.collect_env > "$OUT/env.txt"
+timeout -k 5s 30s nvidia-smi -i "$uid" -q > "$OUT/gpu.txt"
+cp "$OUT/env/env-report.raw.txt" "$OUT/env.txt"
 git rev-parse HEAD > "$OUT/demo-revision.txt"
 git -C "$FEM" rev-parse HEAD > "$OUT/fem-revision.txt"
-nvidia-smi --query-gpu=timestamp,uuid,power.draw,utilization.gpu,utilization.memory,memory.used,temperature.gpu --format=csv -lms 200 > "$OUT/telemetry.csv" &
+nvidia-smi -i "$uid" --query-gpu=timestamp,uuid,power.draw,utilization.gpu,utilization.memory,memory.used,temperature.gpu --format=csv -lms 200 > "$OUT/telemetry.csv" &
 MON=$!
 trap 'kill "$MON" 2>/dev/null || true' EXIT
 args=(--fem "$FEM" --device cuda:0 --n "$N" --cases "$CASES" --group "$GROUP" --width "$WIDTH" --steps "$STEPS" --model "${MODEL:-physics}" --holdout "${HOLDOUT:-8}")
+sample_card
 python run.py "${args[@]}" --mode 05 --out "$OUT/mode-05.json"
 selected=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["tuning"]["selected_fem_batch"])' "$OUT/mode-05.json")
 args+=(--fem-batch "$selected")
@@ -26,13 +39,16 @@ for i in 1 2 3 4 5; do
   modes=(03 04)
   if (( i % 2 == 0 )); then modes=(04 03); fi
   for mode in "${modes[@]}"; do
+    sample_card
     python run.py "${args[@]}" --mode "$mode" --save-fields --out "$OUT/pair-$i-$mode.json"
   done
 done
 for mode in 01 02 06; do
+  sample_card
   python run.py "${args[@]}" --mode "$mode" --out "$OUT/mode-$mode.json"
 done
 if (( 10#$SOAK_SECONDS > 0 )); then
+  sample_card
   python run.py "${args[@]}" --mode 07 --min-seconds "$SOAK_SECONDS" --out "$OUT/mode-07.json"
 fi
 kill "$MON" 2>/dev/null || true
@@ -52,17 +68,17 @@ if nsys --version > "$OUT/nsys-version.txt" 2>&1; then
   metric=()
   if grep -q -- '--gpu-metrics-devices' <<< "$help"; then
     metric=(--gpu-metrics-devices=cuda-visible)
-  elif [[ "$CUDA_VISIBLE_DEVICES" =~ ^[0-9]+$ ]]; then
-    metric=(--gpu-metrics-device="$CUDA_VISIBLE_DEVICES")
   else
-    incomplete "Legacy Nsight cannot select a GPU by UUID. Collecting the timeline only."
+    metric=(--gpu-metrics-device="$index")
   fi
   trace_args=(profile --trace=cuda,nvtx,osrt --sample=none --cpuctxsw=none)
   cmd=(python run.py "${args[@]}" --mode 04 --out "$OUT/profiled.json")
   rep="$OUT/overlap.nsys-rep"
+  sample_card
   if ! nsys "${trace_args[@]}" "${metric[@]}" --output="$OUT/overlap" "${cmd[@]}" > "$OUT/nsys.log" 2>&1; then
     incomplete "Nsight Systems failed. See nsys.log. Retrying timeline only."
     rep="$OUT/timeline.nsys-rep"
+    sample_card
     nsys "${trace_args[@]}" --output="$OUT/timeline" "${cmd[@]}" > "$OUT/timeline.log" 2>&1 || {
       incomplete "Timeline retry failed. See timeline.log."
       rep=""
@@ -87,6 +103,7 @@ if ncu --version > "$OUT/ncu-version.txt" 2>&1; then
   # Replay can serialize kernels. Profile isolated, timed modes for pipe identity only.
   for mode in 01 02; do
     if [[ "$mode" == 01 ]]; then range=FP64_FEM; else range=BF16_TRAIN; fi
+    sample_card
     ncu --nvtx --nvtx-include "A100_MEASURE/$range" --set basic --section ComputeWorkloadAnalysis \
       --section InstructionStats --launch-count 40 --export "$OUT/ncu-$mode" \
       python run.py "${args[@]}" --mode "$mode" --out "$OUT/ncu-$mode.json" > "$OUT/ncu-$mode.log" 2>&1 ||

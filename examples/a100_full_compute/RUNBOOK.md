@@ -1,104 +1,57 @@
-# A100-40G Runbook（40 GB 实机 · 节点侧操作手册）
+# 单卡 A100 SXM 80 GB · FEM 调度与验收
 
-适用节点：NVIDIA A100-PCIE-40GB（40 GB HBM2e、PCIe、sm_80），96 核 x86_64，
-251 GB 内存，/workspace 约 2.6 TB。节点可直连 GitHub/PyPI。
-**README 与 profile.sh 里的「A100 SXM 80 GB / 72 GiB 分配闸」是目标机型假设，
-本机不是**：凡显存相关的闸与规模参数按 40 GB 实测设定（env_report.sh 输出
-memory_total_MiB 为准），数值验收阈值不放宽。
+本手册用于 A100-01 至 07。历史目录 `evidence/a100-40g-run1/` 中的 40 GB
+PCIe 节点探测返回 `probe_stuck`，没有 GPU 数据。该记录不能说明当前节点健康状态。
+正式任务要求一张可见、独占、禁用 MIG、支持 BF16 的 A100 SXM 80 GB。
+40 GB 节点不通过本入口，禁止将其结果混入正式比较。
 
-## 0. 依赖与环境
+## 准备
 
-- Python 3.12、PyTorch（CUDA 构建）、NumPy、SciPy 节点已有。
-- 需安装：Nsight Systems、Nsight Compute、nvidia-ml-py（`install_nsight.sh`，
-  装到 /workspace/a100_demo/tools 持久目录；失败则回退 torch.profiler 并标注
-  「替代测量」）。
-- 依赖检出（固定提交）：
-  - TensorFEM a6d81d659c7a888e874fbc85dd89aaf96cc04062
-  - TensorData 3572e8dd8e846d569db16c64043ccf0f97466ba9
-  - TensorBench c3992f272f2a24e32e5ae054236f55bf51c33435
-- 环境变量：
-  ```bash
-  export TENSORFEM_SOURCE="$(realpath ../TensorFEM-a100)"
-  export TENSORDATA_SOURCE="$(realpath ../TensorData-a100)"
-  export PYTHONPATH="$(realpath ../TensorBench-a100)"
-  export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-  ```
-
-## 1. GPU 门禁（任何 GPU 命令之前）
+使用平台已分配的 GPU，保留调度器给出的 CUDA_VISIBLE_DEVICES。
+在 TensorPhysics 仓库根目录按照 README.md 检出 TensorFEM
+`a6d81d659c7a888e874fbc85dd89aaf96cc04062`。
+使用同一个 Python 环境，安装 CUDA 版本 PyTorch、NumPy、SciPy、
+nvidia-ml-py、Nsight Systems 和 Nsight Compute。先执行 README 中的 CPU 验证。
+使用干净的 Git 检出目录，结果写到新的外部目录。
 
 ```bash
-bash gate.sh /workspace/a100_demo/gate
-echo $?   # 0=健康 74=卡死/失败 75=卡被占
+export TENSORFEM_SOURCE="$(realpath ../TensorFEM-a100)"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+cd examples/a100_full_compute
+out="$(mktemp -d)"
+echo "$out"
+bash job.sh "$out/pilot"
 ```
 
-驱动卡死时（所有 CUDA/NVML 调用永久挂起）：gate.sh 的 timeout 会把它变成
-非零退出，不要轮询空转，按「阻塞：GPU 驱动卡死，等待宿主机重启」收尾。
+脚本使用原有 `/tmp/gpu_locks/a100` 互斥目录。平台仍须分配独占卡，
+本地锁不能排除其他容器。门禁按 CUDA UUID 对应物理卡，先检查驱动、
+CUDA 上下文和占用，在每次独立计时进程启动前再次检查。超时或检测失败保留
+`run/gate/` 下的诊断，不能凭超时认定驱动卡死。退出 64 表示配置错误，
+74 表示硬件或占用探测失败，75 表示锁或显卡不可用，76 表示运行间隔出现占用。
+整次 profile 默认限时 14400 秒，可用 A100_JOB_SECONDS 指定正整数秒。
+探测诊断与作业归档均应保留，禁止自动重启节点或中止其他任务。
 
-## 2. 环境事实归档
+## 实验与结果
 
-```bash
-bash env_report.sh /workspace/a100_demo/runs/<run>/env
-```
-
-产出 env-report.json（型号/显存/功耗墙/CUDA/PyTorch/BF16/cuBLAS/cuDNN/
-Nsight 版本/计数器权限 RestrictProfilingToAdminUsers/用户/内存/磁盘）。
-硬件性能计数器权限以一次真实 ncu 采集成功为准。
-
-## 3. Nsight 安装（持久目录）
-
-```bash
-bash install_nsight.sh   # 失败退出码 3 → 回退 torch.profiler（替代测量）
-```
-
-## 4. 作业模板（GPU 独占锁）
-
-```bash
-bash job.sh /workspace/a100_demo/runs/<run>
-```
-
-- 开头 `mkdir /tmp/gpu_locks/a100 || exit 75`，EXIT trap 释放。
-- 每个计时窗口前 `sample_card`：采样显存/功耗/利用率；发现别的进程占卡
-  立即停（exit 76）——板上能耗无法隔离同卡其他进程，计时窗口必须独占整卡。
-
-## 5. 基线复现（阶段 1）
-
-输出目录必须全新。pilot（诊断规模，不代表最优批量）：
-
-```bash
-export CUDA_VISIBLE_DEVICES=0
-N=12 CASES=32 GROUP=4 WIDTH=256 STEPS=8 HOLDOUT=8 MODEL=physics \
-  bash profile.sh "$TENSORFEM_SOURCE" /workspace/a100_demo/runs/<run>/pilot
-```
-
-更长负载（N 按 40 GB 实测显存余量调整并记录）：
+默认先校准批量，再交替执行五组 03/04 配对和 01、02、06，
+随后执行 07 和独立 Nsight 采集。job.sh 默认至少运行 1 秒的 07 功能验证，
+不能据此判断长期稳定性。SOAK_SECONDS=0 显式跳过 07，回执标记 skipped。
+确认试跑质量和显存后可执行持续负载。
 
 ```bash
 N=24 CASES=64 GROUP=8 WIDTH=256 STEPS=16 SOAK_SECONDS=1800 \
-  bash profile.sh "$TENSORFEM_SOURCE" /workspace/a100_demo/runs/<run>/long
+  bash job.sh "$out/long"
 ```
 
-profile.sh 内部 nvidia-smi 无超时保护，只允许在门禁通过后运行。
-CUDA 兼容/稀疏矩阵/精度/异步流/剖析采集的问题必须定位根因修复，
-不得删闸门绕过；修复后仍须满足验收阈值（残差 ≤1e-8、修正误差 ≤1e-7、
-每场对 scalar CG 相对 L2 ≤1e-7 且留出集误差相当）。
-dashboard 一致性校验一条不能删；「SXM 80GB/72 GiB」写死的机型假设
-改为读取实测显存并在报告注明。
+只有退出码 0、`job-status.json` 的 stage 为 complete 且存在
+`run/receipt.json` 才表明所请求的采集完成。PROFILE=0 可显式只做计时，
+此时没有内核重叠或硬件管线证据。保留 72 GiB 分配上限和数值门禁，
+相对残差 ≤ 1e-8，修正后位移相对误差及每场对标量 CG 的相对 L2 ≤ 1e-7。
+资格通过不表示已加速，也不证明工程适用性。
 
-## 6. 阶段 2a 必测项（每项附原始数据与采集命令）
-
-1. FP64 管线利用率 2. FP32 管线 3. Tensor Core 实际利用率
-4. INT32 5. HBM 带宽 6. 计算流真实内核重叠（nsys SQLite + trace_report.py，
-   NVTX 区间 A100_MEASURE）7. 显存/功耗/能耗（NVML）
-8. 有效算例吞吐（相同训练预算下每秒被接受的算例数）
-9. 串行 vs 并行端到端加速比
-
-工具缺失或计数器无权限时用 torch.profiler（CUPTI）替代并标注「替代测量」
-及其局限。不得从数据类型推断利用率；不得只凭 nvidia-smi 利用率判断算力
-是否用足；不得把不同精度理论峰值直接相加。能耗按「每有效算例焦耳」报告。
-
-## 7. 证据归档
-
-- 原始 JSON/CSV/日志 → `examples/a100_full_compute/evidence/a100-40g-run<N>/`
-- 大文件（.nsys-rep/.ncu-rep/.sqlite）不进 Git：归档
-  /workspace/a100_demo/archive/<run>/，PR 给路径/大小/sha256 清单。
-- Git 内容不得出现内网 IP/主机名/账号/口令/令牌；硬件只写型号；推送前 grep。
+在 `run/dashboard.html` 查看等工作量的中位加速比、留出误差、能耗和
+`trace-overlap.json` 的实测重叠。用独立的 ncu 报告判断指令管线，
+不能由数据类型或 GPU busy 推断算力。缺测项标记未测量。
+结果 PR 中提交脱敏 JSON、日志、代码版本和复现命令。
+大文件按平台授权目录归档，附大小与 SHA-256。禁止上传主机名、内网 IP、
+设备 UUID、用户信息或凭据。

@@ -1,49 +1,33 @@
 #!/usr/bin/env bash
-# Template for A100 GPU jobs on the node.
-#
-#   - exclusive-card lock (exit 75 when another job holds the card)
-#   - gate.sh before any GPU command (driver-stuck detection)
-#   - card occupancy sampled before every timed window; abort if another
-#     process appears (board energy cannot isolate a co-tenant)
-#
-# Usage: job.sh <out-dir>
+# Platform entry point for the actual A100-01..07 workflow.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="${1:?out dir}"; mkdir -p "$OUT"
-
-# --- exclusive-card lock ------------------------------------------------------
-mkdir /tmp/gpu_locks/a100 2>/dev/null || { echo GPU_BUSY; exit 75; }
-trap 'rmdir /tmp/gpu_locks/a100 2>/dev/null' EXIT
-
-# --- gate (driver health + exclusivity) ---------------------------------------
-bash "$HERE/gate.sh" "$OUT/gate"
-
-# --- environment facts ---------------------------------------------------------
-bash "$HERE/env_report.sh" "$OUT/env"
-
-# --- card sampling -------------------------------------------------------------
-: > "$OUT/card-samples.csv"
-sample_card() {
-  timeout 30 nvidia-smi --query-gpu=timestamp,memory.used,power.draw,utilization.gpu,utilization.memory --format=csv,noheader \
-    >> "$OUT/card-samples.csv" 2>/dev/null || true
-  others=$(timeout 30 nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null || true)
-  if [[ -n "$others" ]]; then
-    echo "CARD_NOT_EXCLUSIVE: $others" | tee -a "$OUT/errors.txt"
-    exit 76
-  fi
+OUT="$(realpath -m "${1:?new output directory}")"
+mkdir -- "$OUT"
+stage=inputs
+locked=0
+finish() {
+  rc=$?
+  if (( locked )); then rmdir /tmp/gpu_locks/a100 || rc=74; fi
+  printf '{"stage":"%s","exit_code":%d}\n' "$stage" "$rc" > "$OUT/job-status.json"
+  exit "$rc"
 }
-
-# --- job body (replace with the actual run.py invocations) ---------------------
-# Every timed window must be preceded by sample_card, e.g.:
-#
-#   sample_card
-#   python3 run.py --fem "$FEM" --device cuda:0 ... --mode 03 --out "$OUT/pair-1-03.json"
-#   sample_card
-#   python3 run.py --fem "$FEM" --device cuda:0 ... --mode 04 --out "$OUT/pair-1-04.json"
-#
-# export CUDA_VISIBLE_DEVICES=0
-# export OMP_NUM_THREADS=1
-# FEM="${TENSORFEM_SOURCE:?}"
-# ...
-echo "JOB_TEMPLATE: replace the job body before running"
-exit 0
+trap finish EXIT
+[[ -n "${TENSORFEM_SOURCE:-}" ]] || { echo "Set TENSORFEM_SOURCE" >&2; exit 64; }
+FEM="$(realpath "$TENSORFEM_SOURCE")"
+[[ "$(git -C "$FEM" rev-parse HEAD)" == a6d81d659c7a888e874fbc85dd89aaf96cc04062 ]] ||
+  { echo "Use the pinned TensorFEM checkout" >&2; exit 64; }
+git -C "$HERE" diff --exit-code HEAD -- .
+git -C "$FEM" diff --exit-code HEAD -- src/tensorfem
+limit="${A100_JOB_SECONDS:-14400}"
+[[ "$limit" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid timeout" >&2; exit 64; }
+stage=lock
+mkdir -p /tmp/gpu_locks
+mkdir /tmp/gpu_locks/a100 2>/dev/null || { echo "GPU lock unavailable" >&2; exit 75; }
+locked=1
+export SOAK_SECONDS="${SOAK_SECONDS:-1}"
+stage=profile
+timeout -k 15s "${limit}s" bash "$HERE/profile.sh" "$FEM" "$OUT/run" 2>&1 | tee "$OUT/run.log"
+stage=verify
+python "$HERE/job_receipt.py" "$OUT/run" "${PROFILE:-1}" "${SOAK_SECONDS:-0}"
+stage=complete
