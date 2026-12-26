@@ -1,0 +1,55 @@
+{
+  "schema": "tensor-a100-demo/1",
+  "records": [
+    {
+      "mode": "06",
+      "device": "cpu",
+      "hardware": "CPU",
+      "torch": "2.16.0+cpu",
+      "fem_pin": "32727acf858ee68ad5d6c3f7fdebc98b1219dd08",
+      "mesh": 4,
+      "dofs": 375,
+      "cases": 64,
+      "seed": 1234,
+      "group": 8,
+      "width": 64,
+      "steps_per_group": 32,
+      "timed_solves": 64,
+      "train_steps": 256,
+      "elapsed_s": 0.7041395900014322,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.743231423584356e-10,
+      "iterations": 4702,
+      "losses": [
+        0.10332360863685608,
+        0.054112691432237625,
+        0.049722686409950256,
+        0.03309231996536255,
+        0.01901360973715782,
+        0.017679661512374878,
+        0.008355112746357918,
+        0.0063764844089746475
+      ],
+      "holdout_relative_l2": [
+        0.3260558812518269,
+        0.07231783783144805
+      ],
+      "holdout_cold_iterations": [
+        72,
+        72
+      ],
+      "holdout_warm_iterations": [
+        73,
+        73
+      ],
+      "holdout_corrected_error": [
+        7.378404650798123e-11,
+        4.2640093348054605e-11
+      ],
+      "data_sha256": "ca58f3eccce17e5cf6a84531c452b017b83bc9845ae4fac70d51e02e7683838f",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null
+    }
+  ]
+}

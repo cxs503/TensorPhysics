@@ -2,6 +2,7 @@
   "schema": "tensor-a100-demo/1",
   "records": [
     {
+      "raw_fields": null,
       "mode": "01",
       "device": "cpu",
       "hardware": "CPU",
@@ -16,7 +17,7 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 0,
-      "elapsed_s": 0.04137482799706049,
+      "elapsed_s": 0.015555933998257387,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
@@ -34,6 +35,7 @@
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "02",
       "device": "cpu",
       "hardware": "CPU",
@@ -48,38 +50,39 @@
       "steps_per_group": 4,
       "timed_solves": 0,
       "train_steps": 16,
-      "elapsed_s": 0.01333684899873333,
+      "elapsed_s": 0.0155408009995881,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "03",
       "device": "cpu",
       "hardware": "CPU",
@@ -94,38 +97,39 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.026453877999301767,
+      "elapsed_s": 0.05887123299908126,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "04",
       "device": "cpu",
       "hardware": "CPU",
@@ -140,38 +144,39 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.0350860719991033,
+      "elapsed_s": 0.05403963799835765,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "03",
       "device": "cpu",
       "hardware": "CPU",
@@ -186,42 +191,43 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 32,
-      "elapsed_s": 0.040851581001334125,
+      "elapsed_s": 0.03968902699853061,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.33367690443992615,
-        0.33689895272254944,
-        0.6002860069274902,
-        1.5038964748382568,
-        0.10438651591539383,
-        0.5287171602249146,
-        1.2708818912506104,
-        0.45324814319610596
+        0.4699211120605469,
+        0.47814351320266724,
+        0.37278372049331665,
+        0.79215407371521,
+        0.0318223237991333,
+        0.17588691413402557,
+        1.0717649459838867,
+        0.06468042731285095
       ],
       "holdout_relative_l2": [
-        0.3765086187324617,
-        0.48230466011638745
+        0.407020743762477,
+        0.2510016137824813
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        35,
+        34,
         35
       ],
       "holdout_corrected_error": [
-        1.6116961720519257e-10,
-        1.1097454417798814e-10
+        1.644118910127554e-10,
+        1.080403398995568e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "05",
       "device": "cpu",
       "hardware": "CPU",
@@ -236,42 +242,43 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 32,
-      "elapsed_s": 0.05085012799827382,
+      "elapsed_s": 0.05358718700153986,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.33367690443992615,
-        0.33689895272254944,
-        0.6002860069274902,
-        1.5038964748382568,
-        0.10438651591539383,
-        0.5287171602249146,
-        1.2708818912506104,
-        0.45324814319610596
+        0.4699211120605469,
+        0.47814351320266724,
+        0.37278372049331665,
+        0.79215407371521,
+        0.0318223237991333,
+        0.17588691413402557,
+        1.0717649459838867,
+        0.06468042731285095
       ],
       "holdout_relative_l2": [
-        0.3765086187324617,
-        0.48230466011638745
+        0.407020743762477,
+        0.2510016137824813
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        35,
+        34,
         35
       ],
       "holdout_corrected_error": [
-        1.6116961720519257e-10,
-        1.1097454417798814e-10
+        1.644118910127554e-10,
+        1.080403398995568e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "03",
       "device": "cpu",
       "hardware": "CPU",
@@ -286,38 +293,39 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.02613874500093516,
+      "elapsed_s": 0.03232995900179958,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "05",
       "device": "cpu",
       "hardware": "CPU",
@@ -332,38 +340,39 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.0318205979965569,
+      "elapsed_s": 0.04918517599799088,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "03",
       "device": "cpu",
       "hardware": "CPU",
@@ -378,36 +387,37 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 8,
-      "elapsed_s": 0.020265556002414087,
+      "elapsed_s": 0.02603826700214995,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.7068023681640625,
-        0.5507428050041199
+        0.44261518120765686,
+        0.5154514312744141
       ],
       "holdout_relative_l2": [
-        0.38289945607241416,
-        0.397957107529429
+        0.35305139001376884,
+        0.33185241508788055
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        35,
+        36,
         35
       ],
       "holdout_corrected_error": [
-        1.9722183471856764e-10,
-        1.2741237320892915e-10
+        1.2091958987623438e-10,
+        1.2408416994185966e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "05",
       "device": "cpu",
       "hardware": "CPU",
@@ -422,36 +432,37 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 8,
-      "elapsed_s": 0.0231797109991021,
+      "elapsed_s": 0.026009959998191334,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.7068023681640625,
-        0.5507428050041199
+        0.44261518120765686,
+        0.5154514312744141
       ],
       "holdout_relative_l2": [
-        0.38289945607241416,
-        0.397957107529429
+        0.35305139001376884,
+        0.33185241508788055
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        35,
+        36,
         35
       ],
       "holdout_corrected_error": [
-        1.9722183471856764e-10,
-        1.2741237320892915e-10
+        1.2091958987623438e-10,
+        1.2408416994185966e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "06",
       "device": "cpu",
       "hardware": "CPU",
@@ -466,38 +477,39 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.02818566000132705,
+      "elapsed_s": 0.028633920999709517,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
-      "max_relative_residual": 8.939717355673388e-10,
-      "iterations": 280,
+      "max_relative_residual": 9.29595698974083e-10,
+      "iterations": 276,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
-      "data_sha256": "2c627d43aea8b9f12721496cb3d8d4287f8e6e43b5d16d18beaa8771ff73c493",
+      "data_sha256": "82f0431babee8382613cdf5ebf97789022cb2d673f72ee2874670a7cfeac8ab2",
       "gpu_pipeline_metrics": null,
       "energy_j": null
     },
     {
+      "raw_fields": null,
       "mode": "07",
       "device": "cpu",
       "hardware": "CPU",
@@ -512,32 +524,32 @@
       "steps_per_group": 4,
       "timed_solves": 8,
       "train_steps": 16,
-      "elapsed_s": 0.03275010600191308,
+      "elapsed_s": 0.05600370500178542,
       "peak_allocated_bytes": null,
       "training_precision": "FP32",
       "max_relative_residual": 9.170428340719434e-10,
       "iterations": 267,
       "losses": [
-        0.44312334060668945,
-        0.3646073639392853,
-        0.8994125723838806,
-        0.44337019324302673
+        0.6168209314346313,
+        0.3821967840194702,
+        0.47813376784324646,
+        0.22635942697525024
       ],
       "holdout_relative_l2": [
-        0.5766778073619307,
-        0.48859436933868056
+        0.5519208321491187,
+        0.4688734073555636
       ],
       "holdout_cold_iterations": [
         34,
         34
       ],
       "holdout_warm_iterations": [
-        36,
-        35
+        35,
+        34
       ],
       "holdout_corrected_error": [
-        1.562325218684256e-10,
-        1.603425308538346e-10
+        1.407432976618446e-10,
+        2.2379608551188128e-10
       ],
       "data_sha256": "83abe01cbc4663f2c536f5556ca970c31e8a3adb12cfc2548bf347cc30f877ef",
       "gpu_pipeline_metrics": null,
