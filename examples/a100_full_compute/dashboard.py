@@ -83,6 +83,7 @@ def check_pair(root, a, b):
         or layout != b.get("fem_layout", "split")
         or a["mode"] != "03"
         or b["mode"] != "04"
+        or a.get("acceptance_mode") != b.get("acceptance_mode")
         or any(a[k] != b[k] for k in keys)
     ):
         raise ValueError("different workloads")
@@ -107,7 +108,7 @@ def check_pair(root, a, b):
             raise ValueError("physical fields differ")
     if not np.allclose(ea, eb, rtol=0.05, atol=0.005):
         raise ValueError("holdout quality differs")
-    return tuple(a[k] for k in keys) + (layout,)
+    return (a.get("acceptance_mode"),) + tuple(a[k] for k in keys) + (layout,)
 
 
 def telemetry(root, uuid):
@@ -164,6 +165,7 @@ def render(root, watch=False):
                 pairs.setdefault(match[1], {})[match[2]] = r
     ratios = []
     config = None
+    matched_mode = None
     for i, pair in pairs.items():
         if set(pair) != {"03", "04"}:
             notes.append("Pair " + i + " incomplete")
@@ -171,15 +173,15 @@ def render(root, watch=False):
         a, b = pair["03"], pair["04"]
         try:
             identity = check_pair(root, a, b)
-            if (
-                "A100" not in a["hardware"]
-                or "SXM" not in a["hardware"]
-                or not a["device"].startswith("cuda")
-            ):
+            mode = a.get("acceptance_mode", "strict-80g")
+            if not a["device"].startswith("cuda") or "A100" not in a["hardware"]:
+                continue
+            if mode == "strict-80g" and "SXM" not in a["hardware"]:
                 continue
             if config is not None and identity != config:
                 raise ValueError("configuration changed between pairs")
             config = identity
+            matched_mode = mode
             ratios.append(a["elapsed_s"] / b["elapsed_s"])
         except (OSError, KeyError, ValueError, TypeError) as exc:
             notes.append(f"Pair {i} excluded · {exc}")
@@ -244,6 +246,8 @@ def render(root, watch=False):
     )
     links = " ".join(f'<a href="{n}">{n}</a>' for n in files if (root / n).is_file())
     hardware = ", ".join(sorted({r["hardware"] for _, r in rows})) or "Awaiting results"
+    if matched_mode == "explore-40g":
+        hardware += " · 探索模式（40GB 探索结果，不构成 80GB 验收）"
     headers = [
         "Run",
         "Mode",

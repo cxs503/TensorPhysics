@@ -1,0 +1,106 @@
+{
+  "case": "A100-09",
+  "passed": true,
+  "device": "cuda",
+  "acceptance_mode": "explore-40g",
+  "gpu_total_memory_bytes": 42405855232,
+  "torch": "2.12.1+cu130",
+  "cuda": "13.0",
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "tensorlbm_pin": "ed45e78a3b1376480ed46f7191f2998481976c4f",
+  "checked_sha256": {
+    "suboff_ad.py": "f4c1342b33902a30b6d9e1f8ca9284922353a9b7614fa4925c414f8197ced9a9",
+    "gemm_step.py": "b0114d0398b6a35bd0ddafa081670242a0e10081364c4442f01aaab0d1749c3f",
+    "mixed_ad.py": "63273de9151c1e9c9d46cbbdb59bd85e19802a74c3838dbe9999ad81f4b71218"
+  },
+  "precision_limits": {
+    "float64": 1e-05,
+    "float32": 1e-05,
+    "bfloat16": 0.01
+  },
+  "L": 8,
+  "steps": 3,
+  "re": 1000.0,
+  "tau": 0.50144,
+  "checkpoint": true,
+  "repeats": 1,
+  "modes": [
+    "float64",
+    "float32",
+    "bfloat16"
+  ],
+  "finite_differences": [
+    {
+      "h": 0.0001,
+      "cd_plus": 41.498404266506085,
+      "cd_minus": 41.50241295847184,
+      "gradient": -20.043459828755772
+    },
+    {
+      "h": 5e-05,
+      "cd_plus": 41.49940621415595,
+      "cd_minus": 41.50141056015343,
+      "gradient": -20.04345997484336
+    }
+  ],
+  "summary": {
+    "float64": {
+      "median_s": 0.07156635700084735,
+      "worst_vs_fd": 4.21400020433893e-08,
+      "worst_vs_fp64": 0.0,
+      "passed": true
+    },
+    "float32": {
+      "median_s": 0.06832663499881164,
+      "worst_vs_fd": 4.54376295477843e-08,
+      "worst_vs_fp64": 3.2976276376226016e-09,
+      "passed": true
+    },
+    "bfloat16": {
+      "median_s": 0.06544047900024452,
+      "worst_vs_fd": 0.0009784076266758923,
+      "worst_vs_fp64": 0.000978442512237024,
+      "passed": true
+    }
+  },
+  "pairs": [
+    {
+      "float64": {
+        "cd": 41.500408312081746,
+        "gradient": -20.043459130211914,
+        "forward_s": 0.022402541999326786,
+        "backward_s": 0.04916381500152056,
+        "total_s": 0.07156635700084735,
+        "peak_allocated_bytes": 60825088,
+        "cd_abs_error": 0.0,
+        "vs_fp64": 0.0,
+        "vs_fd": 4.21400020433893e-08,
+        "passed": true
+      },
+      "float32": {
+        "cd": 41.500408312081746,
+        "gradient": -20.04345906411605,
+        "forward_s": 0.02411288200164563,
+        "backward_s": 0.04421375299716601,
+        "total_s": 0.06832663499881164,
+        "peak_allocated_bytes": 60825088,
+        "cd_abs_error": 0.0,
+        "vs_fp64": 3.2976276376226016e-09,
+        "vs_fd": 4.54376295477843e-08,
+        "passed": true
+      },
+      "bfloat16": {
+        "cd": 41.500408312081746,
+        "gradient": -20.0630705027172,
+        "forward_s": 0.025003847997140838,
+        "backward_s": 0.040436631003103685,
+        "total_s": 0.06544047900024452,
+        "peak_allocated_bytes": 60825088,
+        "cd_abs_error": 0.0,
+        "vs_fp64": 0.000978442512237024,
+        "vs_fd": 0.0009784076266758923,
+        "passed": true
+      }
+    }
+  ]
+}

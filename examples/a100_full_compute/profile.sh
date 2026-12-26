@@ -3,7 +3,8 @@
 set -euo pipefail
 FEM="$(realpath "${1:?path to pinned TensorFEM checkout}")"
 OUT="$(realpath -m "${2:?new output directory}")"
-N="${N:-12}"; CASES="${CASES:-32}"; GROUP="${GROUP:-4}"; WIDTH="${WIDTH:-256}"; STEPS="${STEPS:-8}"
+N="${N:-12}"; CASES="${CASES:-32}"; GROUP="${GROUP:-4}"; WIDTH="${WIDTH:-256}"; STEPS="${STEPS:-8}"; CHECK_EVERY="${CHECK_EVERY:-8}"
+ACCEPTANCE="${ACCEPTANCE:-strict-80g}"
 SOAK_SECONDS="${SOAK_SECONDS:-0}"
 [[ "$SOAK_SECONDS" =~ ^[0-9]+$ ]] || { echo "SOAK_SECONDS must be an integer >= 0" >&2; exit 1; }
 mkdir "$OUT"
@@ -29,7 +30,7 @@ git -C "$FEM" rev-parse HEAD > "$OUT/fem-revision.txt"
 nvidia-smi -i "$uid" --query-gpu=timestamp,uuid,power.draw,utilization.gpu,utilization.memory,memory.used,temperature.gpu --format=csv -lms 200 > "$OUT/telemetry.csv" &
 MON=$!
 trap 'kill "$MON" 2>/dev/null || true' EXIT
-args=(--fem "$FEM" --device cuda:0 --n "$N" --cases "$CASES" --group "$GROUP" --width "$WIDTH" --steps "$STEPS" --model "${MODEL:-physics}" --holdout "${HOLDOUT:-8}")
+args=(--fem "$FEM" --device cuda:0 --n "$N" --cases "$CASES" --group "$GROUP" --width "$WIDTH" --steps "$STEPS" --model "${MODEL:-physics}" --holdout "${HOLDOUT:-8}" --check-every "$CHECK_EVERY" --acceptance "$ACCEPTANCE")
 sample_card
 python run.py "${args[@]}" --mode 05 --fem-layout "${FEM_LAYOUT:-auto}" --out "$OUT/mode-05.json"
 selected=$(python -c 'import json,sys; plan=json.load(open(sys.argv[1]))["tuning"]; print(plan["selected_fem_batch"],plan["selected_fem_layout"])' "$OUT/mode-05.json")

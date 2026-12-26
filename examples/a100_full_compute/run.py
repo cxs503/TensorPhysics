@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,8 @@ from statistics import median
 
 import numpy as np
 import torch
+from acceptance import check as check_gpu_acceptance
+from acceptance import resolve as resolve_acceptance
 from energy import board_energy
 from torch import nn
 
@@ -310,17 +313,14 @@ def run(args, mode, *, state=None, collect=None):
     device = torch.device(args.device)
     if device.type not in ("cpu", "cuda"):
         raise ValueError("only CPU and A100 CUDA runs are supported")
+    acceptance = resolve_acceptance(getattr(args, "acceptance", None))
+    gpu_total = None
     if device.type == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA unavailable; refusing CPU substitution")
         name = torch.cuda.get_device_name(device)
-        if (
-            torch.cuda.device_count() != 1
-            or "A100" not in name
-            or "SXM" not in name
-            or torch.cuda.get_device_properties(device).total_memory < 75 * 1024**3
-        ):
-            raise RuntimeError("expected one visible full A100 SXM 80GB")
+        gpu_total = torch.cuda.get_device_properties(device).total_memory
+        check_gpu_acceptance(acceptance, name, gpu_total, torch.cuda.device_count())
     if mode not in ("01", "02", "03", "04", "05", "06", "07"):
         raise ValueError("invalid run mode")
     batch = getattr(args, "fem_batch", None) or args.group
@@ -444,8 +444,14 @@ def run(args, mode, *, state=None, collect=None):
         elapsed = time.perf_counter() - start
         stop_ns = time.time_ns()
     peak = torch.cuda.max_memory_allocated(device) if amp else None
-    if peak is not None and peak > 72 * 1024**3:
-        raise RuntimeError("peak allocation exceeds 72 GiB budget")
+    if peak is not None:
+        budget = (
+            72 * 1024**3
+            if acceptance == "strict-80g"
+            else int(0.9 * gpu_total)
+        )
+        if peak > budget:
+            raise RuntimeError("peak allocation exceeds the acceptance memory budget")
     state["updates"] += len(losses) * args.steps
     if not all(math.isfinite(v) for v in losses):
         raise RuntimeError("nonfinite training loss")
@@ -527,6 +533,8 @@ def run(args, mode, *, state=None, collect=None):
         mode=mode,
         device=str(device),
         hardware=torch.cuda.get_device_name(device) if amp else "CPU",
+        acceptance_mode=acceptance,
+        gpu_total_memory_bytes=gpu_total,
         torch=str(torch.__version__),
         fem_pin=PIN,
         mesh=args.n,
@@ -661,6 +669,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fem", type=Path, required=True)
     p.add_argument("--device", default="cpu")
+    p.add_argument(
+        "--acceptance",
+        choices=["strict-80g", "explore-40g"],
+        default=None,
+        help="hardware gate (default strict-80g, or $A100_ACCEPTANCE)",
+    )
     p.add_argument("--n", type=int, default=2)
     p.add_argument("--cases", type=int, default=8)
     p.add_argument("--group", type=int, default=2)
