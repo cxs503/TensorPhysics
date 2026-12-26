@@ -7,7 +7,15 @@
     "R_m": 0.5,
     "t_m": 0.005,
     "E_Pa": 206000000000.0,
-    "n_modes": [2, 3, 4, 5, 6, 7, 8],
+    "n_modes": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
     "L_over_R": 20.0,
     "expected_mode": "n=2 circumferential ovalization (w independent of axial x)",
     "bending_stiffness": "D_eff = E t^3 / (12 (1 - nu^2)) (plane strain, long tube)"
@@ -26,5 +34,11 @@
     "quantity": "p_cr"
   },
   "suggested_command": "python benchmarks/TP-CYLSHELL-EXT-PRESS/run.py --R 0.5 --t 0.005 --E 206e9 --nu 0.3 --L-over-R 20",
-  "compute_estimate": "~1 min CPU"
+  "compute_estimate": "~15 s CPU (local)",
+  "verification": {
+    "round": 2,
+    "mission_id": "m35420",
+    "primary_got_route": "independent discrete corotational ring eigenvalue (ring_fem.py, N=192, pre-stress fixed point) + repo solver CylindricalShellExternalPressure (closed form, recorded for continuity)",
+    "note": "repo solver is the closed-form expression itself (rel_error=0 by construction); R2 adds a genuine numerical eigenvalue route independent of the closed form"
+  }
 }

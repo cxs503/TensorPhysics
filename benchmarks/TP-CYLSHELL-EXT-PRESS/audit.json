@@ -1,0 +1,40 @@
+{
+  "mission_id": "m35424",
+  "round": 3,
+  "code": "TP-CYLSHELL-EXT-PRESS",
+  "verdict": "PASS",
+  "rerun_got": {
+    "p_cr": 56598.52785721683,
+    "n_crit": 2,
+    "route": "repro_cmd rerun (bit-identical to R2 verdict.json)",
+    "indep_reviewer_got": 56598.52856156185,
+    "indep_reviewer_n_crit": 2,
+    "indep_reviewer_mode_curve": {
+      "2": 56598.52856156185,
+      "3": 150856.3802730087,
+      "4": 282703.7243661738,
+      "5": 452024.8703326597,
+      "6": 658671.9089669503,
+      "7": 902464.2961532508,
+      "8": 1183188.7174245138
+    },
+    "indep_vs_r2_rel_diff": 1.2444581926822455e-08
+  },
+  "rel_error": {
+    "p_cr_vs_ref": 9.050468002474534e-05,
+    "p_cr_r2_vs_ref": 9.049223431668048e-05,
+    "tolerance": 0.02,
+    "within_tol": true
+  },
+  "ref_check": "Reference p_cr = E/(4(1-nu^2))(t/R)^3 = 56593.4065934066 Pa re-derived by the reviewer from first principles (pure numpy, no repo code): rel_diff vs machine table = 0.0. Mode curve p_n=(n^2-1)D_eff/R^3 (n=2..8) reproduced exactly (56593.4/150915.8/282967.0/452747.3/660256.4/905494.5/1188461.5 Pa). Independent sources: (1) in-repo solver module fem_classical/shell_ring_buckling.py implements the same p_n and cites Timoshenko & Gere (1961) Theory of Elastic Stability 2nd ed. Sec. 11.4; (2) classical von Mises (1914) long-tube n=2 ovalization result p_cr=3EI/R^3 with plane-strain EI=D_eff=E t^3/(12(1-nu^2)). Source matches.",
+  "tamper_check": "git diff main...HEAD inspected: case.json ref value (56593.4065934066) and tolerance (0.02) UNCHANGED (only formatting + verification block added); no hardcoded 'got' in run.py or ring_fem.py (grep 56598/56593 -> no hits); run.py compares against independent_closed_form (not the machine table); verdict.json updated legitimately with R2 results; new test file is a regression guard (asserts rel_tol 2%, n_crit=2, O(1/N^2) convergence), not a loosened check. No tampering found.",
+  "independence": "Reviewer re-implemented the discrete-ring buckling eigenvalue from scratch (audit_m35424/verify_indep.py: 4-amplitude Fourier parameterisation, corotational polygon energy + exact area potential, 4x4 Hessian by central finite differences, numpy-only generalised eigenvalue, pre-stress fixed point by bisection). No import of ring_fem or tensorphysics. Result matches R2 got to 1.2e-8 relative (56598.52856156185 vs 56598.52785721683 Pa). Convergence N=24..192 reproduced: rel_err -2.23e-2/-5.26e-3/-9.81e-4/+9.05e-5 (O(1/N^2) to the first-principles ref).",
+  "evidence": [
+    "audit_m35424/verify_indep.py (reviewer independent implementation)",
+    "audit_m35424/indep_results.json (reviewer numbers, zero hand-copy)",
+    "audit_m35424/audit_mode_curve.png",
+    "audit_m35424/audit_convergence.png",
+    "verdict.json (R2, rerun bit-identical via repro_cmd)",
+    "artifacts/TP-CYLSHELL-EXT-PRESS/results.json"
+  ]
+}
