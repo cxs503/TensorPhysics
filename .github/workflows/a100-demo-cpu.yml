@@ -1,0 +1,33 @@
+name: A100 demo CPU correctness
+on:
+  pull_request:
+    paths:
+      - 'examples/a100_full_compute/**'
+      - '.github/workflows/a100-demo-cpu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy scipy pytest
+          git clone https://github.com/cxs503/TensorFEM.git "$RUNNER_TEMP/TensorFEM"
+          git -C "$RUNNER_TEMP/TensorFEM" checkout 32727acf858ee68ad5d6c3f7fdebc98b1219dd08
+      - working-directory: examples/a100_full_compute
+        run: |
+          export TENSORFEM_SOURCE="$RUNNER_TEMP/TensorFEM"
+          export OMP_NUM_THREADS=1
+          python -m pytest -q test_demo.py
+          python run.py --fem "$TENSORFEM_SOURCE" --out "$RUNNER_TEMP/a100-cpu/cpu.json"
+          python dashboard.py "$RUNNER_TEMP/a100-cpu"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a100-demo-cpu
+          path: ${{ runner.temp }}/a100-cpu/
