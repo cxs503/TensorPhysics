@@ -1,0 +1,29 @@
+{
+  "code": "TP-WINKLER-BEAM-BUCKLE",
+  "title": "Infinite Euler-Bernoulli beam on Winkler foundation under axial compression: buckling load vs Timoshenko-Gere P_cr = 2*sqrt(k EI)",
+  "physics": "An Euler-Bernoulli beam (EI) resting on a one-parameter Winkler foundation (k) and loaded by axial compression P buckles at the classical infinite-length load P_cr = 2*sqrt(k EI). A finite-length beam (L=60 m ~ 11.2 characteristic lengths l_b=(4EI/k)^(1/4)) is discretised with beam finite elements carrying a consistent geometric stiffness; the lowest eigenload must converge to the infinite-beam limit.",
+  "params": {
+    "L_m": 60.0,
+    "k_Nm2": 100000.0,
+    "l_b_m": 5.357742079347852,
+    "EI_Nm2": 20600000.0,
+    "n_elements": 240,
+    "eigenproblem": "K_bend + K_foundation acting on eigenvector = P * K_geometric",
+    "end_condition": "simply supported (w=0 at both ends), axial compression dead load"
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 2870540.018881465,
+      "source": "Timoshenko & Gere (1961) Theory of Elastic Stability, 2nd ed., Sec. 2.13 (infinite beam on an elastic foundation); Hetenyi (1946) Beams on Elastic Foundation",
+      "locator": "P_cr = 2*sqrt(k*EI) = 2*sqrt(1e5 * 2.06e7) = 2870540.019 N; finite simply-supported check: min_m[EI(m*pi/L)^2 + k(L/(m*pi))^2] at L=60 m = 2870926.785 N (m=13, 1.3e-4 above the infinite-beam limit); L=80 m gives 2880000.4 N (finite-length boundary effect <0.5%)",
+      "quantity": "P_cr (critical axial buckling load, infinite beam on Winkler foundation)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "P_cr"
+  },
+  "suggested_command": "python benchmarks/TP-WINKLER-BEAM-BUCKLE/run.py --EI 2.06e7 --k 1.0e5 --L 60.0",
+  "compute_estimate": "~1 min CPU"
+}
