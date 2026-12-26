@@ -1,56 +1,315 @@
-"""Offline evidence dashboard; never substitutes utilization estimates for counters."""
+"""Local evidence viewer and fail-closed A100 paired-run verifier."""
+
+import argparse
+import csv
+import hashlib
 import html
 import json
-import statistics
-import sys
-import numpy as np
+import re
+import time
+from collections import deque
 from pathlib import Path
+from statistics import median
 
-root=Path(sys.argv[1])
-rows=[]
-for p in sorted(root.glob("*.json")):
-    if p.name.startswith(("profiled","ncu-")): continue
-    payload=json.loads(p.read_text())
-    if payload.get("schema")!="tensor-a100-demo/1": continue
-    for r in payload["records"]:
-        rows.append((p.name,r))
-def esc(v): return html.escape(str(v))
-def paired():
-    pairs={}
-    for name,r in rows:
-        if name.startswith("pair-"):
-            key=name.split("-")[1]
-            pairs.setdefault(key,{})[r["mode"]]=r
-    ratios=[]
-    for d in pairs.values():
-        if set(d)!={"03","04"}: continue
-        a,b=d["03"],d["04"]
-        if "A100" not in a["hardware"]: continue
-        keys=("seed","mesh","group","width","steps_per_group","timed_solves","train_steps","hardware")
-        if any(a[k]!=b[k] for k in keys): continue
-        if max(a["max_relative_residual"],b["max_relative_residual"])>1e-8: continue
-        if not a.get("raw_fields") or not b.get("raw_fields"): continue
-        with np.load(root/a["raw_fields"],allow_pickle=False) as aa, np.load(root/b["raw_fields"],allow_pickle=False) as bb:
-            if not np.array_equal(aa["parameters"],bb["parameters"]): continue
-            x,y=aa["displacement"],bb["displacement"]
-            if np.max(np.linalg.norm(x-y,axis=1)/np.linalg.norm(x,axis=1))>1e-7: continue
-        if not np.allclose(a["holdout_relative_l2"],b["holdout_relative_l2"],rtol=.05,atol=.005): continue
-        ratios.append(a["elapsed_s"]/b["elapsed_s"])
-    return statistics.median(ratios) if ratios else None
-ratio=paired()
-items=[]
-for name,r in rows:
-    items.append("<tr>"+"".join("<td>"+esc(v)+"</td>" for v in
-      (name,r["hardware"],r["mode"],r["dofs"],r["timed_solves"],r["train_steps"],
-       f'{r["elapsed_s"]:.4f}',f'{r["max_relative_residual"]:.2e}',
-       r["holdout_relative_l2"],r["peak_allocated_bytes"] if r["peak_allocated_bytes"] is not None else "N/A"))+"</tr>")
-files=[]
-for name in ("telemetry.csv","overlap.nsys-rep","nsys-stats.txt","available-metrics.txt","ncu-01.ncu-rep","ncu-02.ncu-rep","gpu.txt","env.txt"):
-    if (root/name).exists(): files.append(f'<li><a href="{name}">{name}</a></li>')
-(root/"dashboard.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><title>Tensor A100 evidence</title>
-<style>body{font:15px system-ui;margin:32px;color:#172b43;background:#f4f7fa}h1{font-size:28px}table{border-collapse:collapse;background:white}th,td{padding:9px 12px;border-bottom:1px solid #dce4ed;text-align:left}th{background:#dde7f0}.scroll{overflow:auto}</style>
-<h1>Tensor A100 Full-Compute experiment</h1><p>Matched serial/parallel median timing ratio: """+
-esc(f"{ratio:.3f}×" if ratio else "Not measured")+"""</p>
-<p>Timing ratio is provisional until field equivalence, held-out model quality, and actual overlap are independently reviewed. CPU data is correctness evidence only. No inferred pipeline utilization or energy.</p>
-<div class="scroll"><table><thead><tr><th>Run</th><th>Hardware</th><th>Mode</th><th>DOF</th><th>Solves</th><th>Updates</th><th>Seconds</th><th>Residual</th><th>Holdout error</th><th>Peak allocated bytes</th></tr></thead><tbody>"""+
-"".join(items)+"</tbody></table></div><h2>Raw hardware evidence</h2><ul>"+"".join(files)+"</ul></html>")
+import numpy as np
+
+
+def esc(value):
+    return html.escape(str(value))
+
+
+def archive(root, r):
+    name = r["raw_fields"]
+    if not name or Path(name).name != name or (root / name).is_symlink():
+        raise ValueError("missing local field archive")
+    with np.load(root / name, allow_pickle=False) as f:
+        data = [
+            f[k]
+            for k in (
+                "parameters",
+                "displacement",
+                "holdout_parameters",
+                "holdout_truth",
+                "holdout_prediction",
+            )
+        ]
+    p, u, q, t, y = data
+    if any(not np.isfinite(x).all() or x.dtype != np.float64 for x in data):
+        raise ValueError("invalid full-precision fields")
+    if (
+        p.shape != (r["cases"], 5)
+        or u.shape != (r["cases"], r["dofs"])
+        or q.shape != (len(t), 5)
+        or t.shape != (len(r["holdout_relative_l2"]), r["dofs"])
+        or y.shape != t.shape
+        or len(q) == 0
+    ):
+        raise ValueError("inconsistent fields")
+    if len(np.unique(np.vstack((p, q)), axis=0)) != len(p) + len(q):
+        raise ValueError("overlapping or duplicate cases")
+    if hashlib.sha256(p.tobytes() + u.tobytes()).hexdigest() != r["data_sha256"]:
+        raise ValueError("field digest mismatch")
+    if np.any(np.linalg.norm(t, axis=1) <= 0) or np.any(np.linalg.norm(u, axis=1) <= 0):
+        raise ValueError("zero reference")
+    errors = np.linalg.norm(t - y, axis=1) / np.linalg.norm(t, axis=1)
+    if not np.allclose(errors, r["holdout_relative_l2"], rtol=1e-6, atol=1e-12):
+        raise ValueError("holdout error does not match raw fields")
+    return p, u, q, t, errors
+
+
+def check_pair(root, a, b):
+    keys = (
+        "seed",
+        "mesh",
+        "group",
+        "fem_batch",
+        "model",
+        "check_every",
+        "width",
+        "steps_per_group",
+        "cases",
+        "timed_solves",
+        "train_steps",
+        "hardware",
+        "device_uuid",
+        "torch",
+        "training_precision",
+        "fem_pin",
+        "holdout_seed",
+    )
+    if a["mode"] != "03" or b["mode"] != "04" or any(a[k] != b[k] for k in keys):
+        raise ValueError("different workloads")
+    for r in (a, b):
+        steps = ((r["cases"] + r["group"] - 1) // r["group"]) * r["steps_per_group"]
+        if (
+            not 0 <= r["max_relative_residual"] <= 1e-8
+            or r["train_steps"] != steps
+            or steps <= 0
+            or r["timed_solves"] != r["cases"]
+            or not 0 < r["elapsed_s"] < float("inf")
+            or len(r["holdout_corrected_error"]) != len(r["holdout_relative_l2"])
+            or not all(0 <= x <= 1e-7 for x in r["holdout_corrected_error"])
+        ):
+            raise ValueError("invalid work, time, or convergence")
+    pa, ua, qa, ta, ea = archive(root, a)
+    pb, ub, qb, tb, eb = archive(root, b)
+    if not np.array_equal(pa, pb) or not np.array_equal(qa, qb):
+        raise ValueError("parameters differ")
+    for x, y in ((ua, ub), (ta, tb)):
+        if np.max(np.linalg.norm(x - y, axis=1) / np.linalg.norm(x, axis=1)) > 1e-7:
+            raise ValueError("physical fields differ")
+    if not np.allclose(ea, eb, rtol=0.05, atol=0.005):
+        raise ValueError("holdout quality differs")
+    return tuple(a[k] for k in keys)
+
+
+def telemetry(root, uuid):
+    path = root / "telemetry.csv"
+    if not path.is_file():
+        return ""
+    with path.open() as f:
+        window = deque(
+            (
+                line
+                for line in csv.reader(f)
+                if len(line) == 7 and line[1].strip().startswith("GPU-")
+            ),
+            maxlen=200,
+        )
+    devices = {line[1].strip() for line in window}
+    if not uuid and len(devices) == 1:
+        uuid = devices.pop()
+    rows = [r for r in window if r[1].strip() == uuid]
+    if not rows:
+        return ""
+    now, _, power, busy, membusy, used, temp = rows[-1]
+    return f"<h2>Board telemetry</h2><p>{esc(now)} · {esc(uuid)}</p><p>{esc(power)} &nbsp; GPU busy {esc(busy)} &nbsp; Memory busy {esc(membusy)} &nbsp; Allocated {esc(used)} &nbsp; {esc(temp)} °C</p>"
+
+
+def render(root, watch=False):
+    rows = []
+    pairs = {}
+    notes = []
+    plan = None
+    soak = None
+    trace = {}
+    uid = None
+    for path in sorted(root.glob("*.json")):
+        if path.name.startswith(("ncu-", "profiled")):
+            continue
+        payload = json.loads(path.read_text())
+        if not isinstance(payload, dict):
+            continue
+        if path.name == "trace-overlap.json":
+            trace = payload
+            continue
+        if payload.get("schema") not in ("tensor-a100-demo/1", "tensor-a100-demo/2"):
+            continue
+        if "tuning" in payload:
+            plan = payload["tuning"]
+        if "soak" in payload:
+            soak = payload["soak"]
+        for r in payload["records"]:
+            uid = uid or r.get("device_uuid")
+            rows.append((path.name, r))
+            match = re.fullmatch(r"pair-(\d+)-(03|04)\.json", path.name)
+            if match and payload["schema"] == "tensor-a100-demo/2":
+                pairs.setdefault(match[1], {})[match[2]] = r
+    ratios = []
+    config = None
+    for i, pair in pairs.items():
+        if set(pair) != {"03", "04"}:
+            notes.append("Pair " + i + " incomplete")
+            continue
+        a, b = pair["03"], pair["04"]
+        try:
+            identity = check_pair(root, a, b)
+            if (
+                "A100" not in a["hardware"]
+                or "SXM" not in a["hardware"]
+                or not a["device"].startswith("cuda")
+            ):
+                continue
+            if config is not None and identity != config:
+                raise ValueError("configuration changed between pairs")
+            config = identity
+            ratios.append(a["elapsed_s"] / b["elapsed_s"])
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            notes.append(f"Pair {i} excluded · {exc}")
+    ratio = f"{median(ratios):.3f}×" if ratios and not notes else "Unverified"
+    overlap = "Unverified"
+    if trace.get("status") == "measured":
+        overlap = f"{100 * trace['overlap_fraction_shorter']:.2f}%"
+    elif trace.get("reason"):
+        notes.append(trace["reason"])
+    if (root / "profile-errors.txt").exists():
+        notes.append("Profiling incomplete. Inspect profile-errors.txt.")
+    cells = []
+    for name, r in rows[-100:]:
+        ms = r["elapsed_s"] * 1000
+        rate = r["timed_solves"] / r["elapsed_s"] if r["timed_solves"] else None
+        cold = sum(r["holdout_cold_iterations"])
+        warm = (
+            sum(r["holdout_warm_iterations"]) if r["holdout_warm_iterations"] else None
+        )
+        snap = sum(r["snapshot_only"]["iterations"]) if r.get("snapshot_only") else None
+        hold = max(r["holdout_relative_l2"]) if r["holdout_relative_l2"] else None
+        values = [
+            name,
+            r["mode"],
+            r["dofs"],
+            r.get("fem_batch", "—"),
+            r["timed_solves"],
+            r["train_steps"],
+            f"{ms:.1f}",
+            f"{rate:.2f}" if rate else "—",
+            f"{r['max_relative_residual']:.2e}",
+            f"{hold:.2e}" if hold is not None else "—",
+            cold,
+            warm,
+            snap,
+            f"{r['peak_allocated_bytes'] / 2**30:.2f}"
+            if r["peak_allocated_bytes"] is not None
+            else "—",
+            f"{r['energy_j']:.2f}" if r.get("energy_j") is not None else "—",
+        ]
+        cells.append(
+            "<tr>"
+            + "".join(
+                "<td>" + esc(v if v is not None else "—") + "</td>" for v in values
+            )
+            + "</tr>"
+        )
+    files = (
+        "telemetry.csv",
+        "overlap.nsys-rep",
+        "timeline.nsys-rep",
+        "trace-overlap.json",
+        "overlap.sqlite",
+        "nsys-stats.txt",
+        "available-metrics.txt",
+        "ncu-01.ncu-rep",
+        "ncu-02.ncu-rep",
+        "profile-errors.txt",
+        "gpu.txt",
+        "env.txt",
+    )
+    links = " ".join(f'<a href="{n}">{n}</a>' for n in files if (root / n).is_file())
+    hardware = ", ".join(sorted({r["hardware"] for _, r in rows})) or "Awaiting results"
+    headers = [
+        "Run",
+        "Mode",
+        "DOF",
+        "Batch",
+        "Solves",
+        "Updates",
+        "ms",
+        "Cases/s",
+        "Residual",
+        "Max L₂",
+        "Cold CG",
+        "Hybrid CG¹",
+        "Snapshots",
+        "GiB",
+        "J",
+    ]
+    cards = [
+        ("Serial ÷ parallel", ratio),
+        ("Matched A100 pairs", len(ratios)),
+        ("Overlap / shorter stream", overlap),
+        ("Selected FEM batch", plan["selected_fem_batch"] if plan else "—"),
+    ]
+    page = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+    <title>Tensor A100 · Workload evidence</title><style>
+    *{box-sizing:border-box}body{margin:0;padding:clamp(16px,3vw,48px);background:#f3f6f8;color:#153341;font:15px system-ui}
+    h1{font-size:clamp(23px,3vw,35px);margin:0 0 6px}h2{font-size:19px;margin:28px 0 8px}
+    p{margin:4px 0 14px;line-height:1.6;color:#466170}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin:22px 0}
+    article,.scroll{background:white;border:1px solid #d6e2e5;border-radius:10px}article{padding:18px}
+    strong{display:block;font-size:26px;color:#00675b;margin-top:8px}.scroll{overflow:auto;max-height:60vh}
+    table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:12px;white-space:nowrap;border-bottom:1px solid #e6eef0}
+    th{background:#163a49;color:white;position:sticky;top:0}td:first-child{text-align:left}a{display:inline-block;margin:6px 15px 0 0;color:#00675b}li{color:#923a22}
+    </style>"""
+    if watch:
+        page += '<meta http-equiv="refresh" content="5">'
+    page += f"<h1>Tensor A100 · Workload evidence</h1><p>{esc(hardware)}</p><section>"
+    page += (
+        "".join(
+            f"<article>{esc(k)}<strong>{esc(v)}</strong></article>" for k, v in cards
+        )
+        + "</section>"
+    )
+    page += "<p>03 and 04 use the same work. Timing and measured kernel overlap are separate observations. CPU runs provide numerical checks only.</p>"
+    if notes:
+        page += "<ul>" + "".join("<li>" + esc(n) + "</li>" for n in notes) + "</ul>"
+    page += telemetry(root, uid)
+    if soak:
+        page += f"<h2>Online training</h2><p>{soak['updates']:,} cumulative updates · {soak['timed_s']:.1f} / {soak['requested_s']:.1f} timed seconds</p>"
+    page += (
+        "<h2>Completed measurements</h2><div class=scroll><table><thead><tr>"
+        + "".join("<th>" + h + "</th>" for h in headers)
+        + "</tr></thead><tbody>"
+        + "".join(cells)
+        + "</tbody></table></div>"
+    )
+    page += "<p>Latest 100 records. ¹ Learned warm start, including snapshots when enabled. CG totals cover the holdout set. GiB measures peak PyTorch allocation. J measures whole-board energy.</p>"
+    if links:
+        page += "<h2>Hardware evidence</h2>" + links
+    tmp = root / ("live.tmp" if watch else "report.tmp")
+    tmp.write_text(page + "</html>")
+    tmp.replace(root / "dashboard.html")
+    return len(ratios) if ratio != "Unverified" else 0
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("root", type=Path)
+    p.add_argument("--watch", action="store_true")
+    p.add_argument("--require-pairs", type=int, default=0)
+    args = p.parse_args()
+    while True:
+        count = render(args.root, args.watch)
+        if not args.watch:
+            break
+        time.sleep(5)
+    if count < args.require_pairs:
+        raise SystemExit("not enough equivalent A100 pairs")

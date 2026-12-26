@@ -10,24 +10,65 @@ permissions:
 jobs:
   cpu:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      TENSORFEM_SOURCE: ${{ github.workspace }}/_deps/fem
+      TENSORDATA_SOURCE: ${{ github.workspace }}/_deps/data
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorFEM
+          ref: a6d81d659c7a888e874fbc85dd89aaf96cc04062
+          path: _deps/fem
+          sparse-checkout: src/tensorfem
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorData
+          ref: 3572e8dd8e846d569db16c64043ccf0f97466ba9
+          path: _deps/data
+          sparse-checkout: tensordata/modelreg
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorBench
+          ref: c3992f272f2a24e32e5ae054236f55bf51c33435
+          path: _deps/bench
+          sparse-checkout: tensorbench
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy scipy pytest
-          git clone https://github.com/cxs503/TensorFEM.git "$RUNNER_TEMP/TensorFEM"
-          git -C "$RUNNER_TEMP/TensorFEM" checkout 32727acf858ee68ad5d6c3f7fdebc98b1219dd08
-      - working-directory: examples/a100_full_compute
+      - name: Verify solver, model, history, trace rejection and field binding
+        working-directory: examples/a100_full_compute
         run: |
-          export TENSORFEM_SOURCE="$RUNNER_TEMP/TensorFEM"
-          export OMP_NUM_THREADS=1
-          python -m pytest -q test_demo.py
-          python run.py --fem "$TENSORFEM_SOURCE" --out "$RUNNER_TEMP/a100-cpu/cpu.json"
+          bash -n profile.sh
+          python -m pytest -q .
+          python cpu_campaign.py --out "$RUNNER_TEMP/a100-cpu"
+          python run.py --fem "$TENSORFEM_SOURCE" --model physics --out "$RUNNER_TEMP/a100-cpu/smoke.json"
           python dashboard.py "$RUNNER_TEMP/a100-cpu"
+      - name: Evaluate both declared TensorBench criteria
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/bench" python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tensorbench.runner import run_benchmark
+          spec=json.loads(Path("examples/a100_full_compute/benchmark.json").read_text())
+          result=run_benchmark(spec,Path(os.environ["RUNNER_TEMP"])/"a100-cpu/bench",repetitions=2)
+          print(result["acceptance"])
+          if result["acceptance"]["status"]!="passed":
+              raise SystemExit(1)
+          PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: a100-demo-cpu
           path: ${{ runner.temp }}/a100-cpu/
+          if-no-files-found: error
