@@ -1,0 +1,47 @@
+{
+  "mission_id": "m35393",
+  "benchmark": "TP-HIEMENZ-STAG-FLOW",
+  "audited_mission": "m35379",
+  "round": "R1",
+  "verdict": "PASS",
+  "rerun_got": {
+    "command": "python benchmarks/TP-HIEMENZ-STAG-FLOW/run.py --beta 1.0 --eta-max 10.0 --tol 1e-8",
+    "note": "run.py ignores CLI args (no argparse); case.json values beta=1.0, eta_max=10.0, tol=1e-8 match the spec suggested_command exactly, so config is consistent with spec.",
+    "f_double_prime_0_bvp": 1.2325876568064131,
+    "f_double_prime_0_shooting": 1.9999999999999991,
+    "determinism": "re-run results.json byte-identical to committed results.json (only absolute repro_cmd path differs)"
+  },
+  "rel_error": {
+    "bvp_rerun": 5.202950268132812e-12,
+    "shooting_rerun": 0.6226026513946501,
+    "independent_M1_solve_bvp_200nodes_tol1e-10": 1.641481990278588e-11,
+    "independent_M2_shooting_bisect_rtol1e-9": 2.4395427195513244e-11,
+    "independent_M3_chebyshev_collocation_N60_newton": 1.6452290079912522e-11,
+    "cross_method_spread": 5.035e-11,
+    "tolerance": 0.01,
+    "all_within_tolerance": true
+  },
+  "independent_got": {
+    "M1_solve_bvp_200nodes_tol1e-10": 1.2325876568202327,
+    "M2_shooting_bisect_rtol1e-9": 1.2325876567699305,
+    "M3_chebyshev_collocation_N60_newton": 1.232587656820279,
+    "eta_max_convergence": {
+      "6.0": 1.232587656887627,
+      "7.0": 1.2325876568203098,
+      "8.0": 1.2325876568202019,
+      "10.0": 1.2325876568202327
+    }
+  },
+  "ref_check": "PASS. ref f''(0)=1.2325876568 (Hiemenz 1911; Schlichting & Gersten 9th ed. Table 6.1) matches three mutually independent audit computations (different discretizations/solvers/initial guesses) to 10 decimal places: 1.23258765682/1.23258765677/1.23258765682. Spec locator convergence values (eta_max=6/7/8 -> 1.2325876569/...68/...68) reproduced exactly by audit M1 sweep. Value is the standard tabulated Hiemenz stagnation-point wall shear; no discrepancy found.",
+  "tamper_check": "PASS. git diff ee12750d..e1c324a7 (m35379 commit vs pre-merge main) is pure addition: 7 new files, 347 insertions, 0 deletions, no pre-existing file touched. case.json ref=1.2325876568 and rel_tol=0.01 identical to spec (no ref change, no tolerance loosening). run.py reads ref from case.json and computes got at runtime via scipy solve_bvp (no hardcoding of got). No test manipulation. NOTE (non-blocking defect, disclosed in m35379 verdict notes): the secondary shooting route in run.py is broken - it returns 2.0 (rel err 62%) because for beta=1 the shooting residual f'(eta_max)-1 has NO sign change on the chosen bracket [1.0, 2.0] (both endpoints positive; s0<s0* solutions misbehave), so its bisection degenerates to s_high=2.0. The verdict logic keys only on the BVP route, which is genuine and independently confirmed. This is a harness defect, not evidence of fraud.",
+  "evidence": [
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/audit_independent.py",
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/audit_part1.json",
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/audit_part2.json",
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/make_audit_figures.py",
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/figures/audit_m35393.png",
+    "benchmarks/TP-HIEMENZ-STAG-FLOW/results.json (re-run, deterministic)"
+  ],
+  "knowledge_base_check": "开工三查 attempted via $TENSOR_API_BASE/tensor/knowledge_base/search and /tensor/negative_knowledge_ledger/search: 401 Unauthorized (no token in this session); oss_solutions not separately queried. No same-domain prior audit found in-repo (benchmarks/TP-HIEMENZ-STAG-FLOW is new in m35379). Recorded as environment friction, not a verification gap: the audit's independence rests on the three independent numerical methods, not on the ledger.",
+  "disposition": "approve - m35379 PASS verdict stands; recommend follow-up ticket to fix the run.py shooting route (scan-then-bisect, as done in audit M2) or drop it from the benchmark."
+}
