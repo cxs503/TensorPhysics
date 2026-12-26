@@ -1,0 +1,74 @@
+{
+  "code": "TP-BOUSSINESQ-POINT",
+  "params": {
+    "P_N": 100000.0,
+    "E_s_Pa": 100000000.0,
+    "nu_s": 0.35,
+    "r_m": 1.0,
+    "D_Nm": 0.001,
+    "C_HS_Pa_per_m": 56980056.98005698
+  },
+  "ref": {
+    "surface_deflection_w": 0.00027931692512627636
+  },
+  "ref_lib_crosscheck": {
+    "surface_deflection_w": 0.00027931692512627636,
+    "rel_diff_vs_first_principles": 0.0
+  },
+  "got": {
+    "surface_deflection_w": 0.00027931692506208433
+  },
+  "rel_error": {
+    "surface_deflection_w": 2.2981791288400065e-10
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "surface_deflection_w"
+  },
+  "verdict": "PASS",
+  "primary_meta": {
+    "D_Nm": 0.001,
+    "r_m": 1.0,
+    "C_Pa_per_m": 56980056.98005698,
+    "l_hs_m": 0.00025987173160227096,
+    "alpha_max": 384805.22442143963,
+    "n_panel": 734991,
+    "tail": 0.0,
+    "wall_s": 19.66301941871643
+  },
+  "far_field": {
+    "r_m": 2.0,
+    "got": 0.00013965846267880485,
+    "ref": 0.00013965846256313818,
+    "rel_error": 8.282109804226562e-10,
+    "ratio_w2r_over_wr": 0.5000000005290145,
+    "meta": {
+      "D_Nm": 0.001,
+      "r_m": 2.0,
+      "C_Pa_per_m": 56980056.98005698,
+      "l_hs_m": 0.00025987173160227096,
+      "alpha_max": 384805.22442143963,
+      "n_panel": 1469908,
+      "tail": 0.0,
+      "wall_s": 56.79356050491333
+    }
+  },
+  "d_convergence": {
+    "D_Nm": 0.0001,
+    "got": 0.0002793169253430732,
+    "ref": 0.00027931692512627636,
+    "rel_error": 7.761679657319559e-10,
+    "analytic_d0_correction_rel": 1.755e-11,
+    "meta": {
+      "D_Nm": 0.0001,
+      "r_m": 1.0,
+      "C_Pa_per_m": 56980056.98005698,
+      "l_hs_m": 0.0001206217727576718,
+      "alpha_max": 829037.7243990537,
+      "n_panel": 1583405,
+      "tail": 0.0,
+      "wall_s": 46.05052733421326
+    }
+  },
+  "wall_s_total": 122.5074155330658
+}

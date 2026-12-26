@@ -1,0 +1,32 @@
+{
+  "params": {
+    "P_N": 100000.0,
+    "E_s_Pa": 100000000.0,
+    "nu_s": 0.35,
+    "r_m": 1.0,
+    "D_Nm": 0.001,
+    "C_Pa_per_m": 56980056.98005698
+  },
+  "ref_first_principles_mpmath30": {
+    "surface_deflection_w": 0.0002793169251262763
+  },
+  "lib_crosscheck": {
+    "surface_deflection_w": 0.00027931692512627636,
+    "rel_diff_vs_first_principles": 1.940810017143336e-16
+  },
+  "analytic_D0_limit": {
+    "surface_deflection_w": 0.0002793169251262763,
+    "rel_diff_vs_ref": 0.0
+  },
+  "independent_quadrature_mpmath30": {
+    "surface_deflection_w": 0.00034932370574039474,
+    "rel_error_vs_ref": 0.250635655474401,
+    "method": "mpmath.quad tanh-sinh at 30 digits, own breakpoints, integrand J0(a r)/(2 pi (D a^3 + C)), a in [0, 3000]"
+  },
+  "finite_D_correction_rel_scale": 1.755e-11,
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "surface_deflection_w"
+  },
+  "verdict_independent": "FAIL"
+}
