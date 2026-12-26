@@ -1,6 +1,30 @@
 {
- "benchmark":{"benchmark_id":"tensorphysics.a100.full-compute.cpu","version":"0.1.0"},
- "implementation":{"project":"TensorPhysics"},
- "workload":{"workload_id":"two-phase-elasticity","version":"0.1.0","command":["python","run.py","--fem","../../../TensorFEM-a100","--out","cpu-replay.json"],"cwd":"examples/a100_full_compute","configuration":{"device":"cpu","scope":"correctness only"}},
- "execution":{"timeout_seconds":600}
+  "benchmark": {"benchmark_id": "tensorphysics.a100.full-compute.cpu", "version": "0.3.0"},
+  "implementation": {"project": "TensorPhysics"},
+  "workload": {
+    "workload_id": "two-phase-elasticity",
+    "version": "0.3.0",
+    "cwd": "examples/a100_full_compute",
+    "command": ["bash", "benchmark.sh"],
+    "configuration": {
+      "device": "cpu", "mode": "04", "model": "physics", "n": 4,
+      "cases": 16, "group": 4, "fem_batch": 4, "steps": 4, "width": 64,
+      "holdout": 4, "seed": 1234
+    },
+    "precision": "FP64 FEM / FP32 training",
+    "output": {"metrics_file": ".a100-cpu.metrics.json"},
+    "primary_metric": "max_relative_residual"
+  },
+  "metrics": [
+    {"name": "max_relative_residual", "unit": "ratio", "better": "lower", "aggregation": "max"},
+    {"name": "max_corrected_error", "unit": "ratio", "better": "lower", "aggregation": "max"},
+    {"name": "max_prediction_error", "unit": "ratio", "better": "lower", "aggregation": "max"}
+  ],
+  "acceptance": {
+    "criteria": [
+      {"criterion_id": "fem-balance", "metric": "max_relative_residual", "comparator": "<=", "threshold": 1e-8},
+      {"criterion_id": "corrected-vs-cold", "metric": "max_corrected_error", "comparator": "<=", "threshold": 1e-7}
+    ]
+  },
+  "execution": {"timeout_seconds": 600, "env": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}}
 }
