@@ -31,9 +31,10 @@ MON=$!
 trap 'kill "$MON" 2>/dev/null || true' EXIT
 args=(--fem "$FEM" --device cuda:0 --n "$N" --cases "$CASES" --group "$GROUP" --width "$WIDTH" --steps "$STEPS" --model "${MODEL:-physics}" --holdout "${HOLDOUT:-8}")
 sample_card
-python run.py "${args[@]}" --mode 05 --out "$OUT/mode-05.json"
-selected=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["tuning"]["selected_fem_batch"])' "$OUT/mode-05.json")
-args+=(--fem-batch "$selected")
+python run.py "${args[@]}" --mode 05 --fem-layout "${FEM_LAYOUT:-auto}" --out "$OUT/mode-05.json"
+selected=$(python -c 'import json,sys; plan=json.load(open(sys.argv[1]))["tuning"]; print(plan["selected_fem_batch"],plan["selected_fem_layout"])' "$OUT/mode-05.json")
+read -r batch layout <<< "$selected"
+args+=(--fem-batch "$batch" --fem-layout "$layout")
 # Alternate 03/04 to damp ordering bias. Keep profiler timings separate.
 for i in 1 2 3 4 5; do
   modes=(03 04)

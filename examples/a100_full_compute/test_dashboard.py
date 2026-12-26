@@ -37,6 +37,11 @@ def test_paired_evidence(tmp_path):
     assert "Unverified" in (tmp_path / "dashboard.html").read_text()
     with pytest.raises(ValueError, match="different workloads"):
         check_pair(tmp_path, rows[0], dict(rows[1], fem_batch=1))
+    args.fem_layout = "packed"
+    args.out = tmp_path / "packed.json"
+    packed = run(args, "04")
+    with pytest.raises(ValueError, match="different workloads"):
+        check_pair(tmp_path, rows[0], packed)
     path = tmp_path / rows[1]["raw_fields"]
     with np.load(path, allow_pickle=False) as f:
         arrays = dict(f)

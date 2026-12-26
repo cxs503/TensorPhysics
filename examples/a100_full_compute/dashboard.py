@@ -77,7 +77,14 @@ def check_pair(root, a, b):
         "fem_pin",
         "holdout_seed",
     )
-    if a["mode"] != "03" or b["mode"] != "04" or any(a[k] != b[k] for k in keys):
+    layout = a.get("fem_layout", "split")
+    if (
+        layout not in ("split", "packed")
+        or layout != b.get("fem_layout", "split")
+        or a["mode"] != "03"
+        or b["mode"] != "04"
+        or any(a[k] != b[k] for k in keys)
+    ):
         raise ValueError("different workloads")
     for r in (a, b):
         steps = ((r["cases"] + r["group"] - 1) // r["group"]) * r["steps_per_group"]
@@ -100,7 +107,7 @@ def check_pair(root, a, b):
             raise ValueError("physical fields differ")
     if not np.allclose(ea, eb, rtol=0.05, atol=0.005):
         raise ValueError("holdout quality differs")
-    return tuple(a[k] for k in keys)
+    return tuple(a[k] for k in keys) + (layout,)
 
 
 def telemetry(root, uuid):
@@ -199,6 +206,7 @@ def render(root, watch=False):
             r["mode"],
             r["dofs"],
             r.get("fem_batch", "—"),
+            r.get("fem_layout", "split"),
             r["timed_solves"],
             r["train_steps"],
             f"{ms:.1f}",
@@ -241,6 +249,7 @@ def render(root, watch=False):
         "Mode",
         "DOF",
         "Batch",
+        "Stiffness layout",
         "Solves",
         "Updates",
         "ms",
@@ -258,6 +267,7 @@ def render(root, watch=False):
         ("Matched A100 pairs", len(ratios)),
         ("Overlap / shorter stream", overlap),
         ("Selected FEM batch", plan["selected_fem_batch"] if plan else "—"),
+        ("Selected layout", plan.get("selected_fem_layout", "split") if plan else "—"),
     ]
     page = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
     <title>Tensor A100 · Workload evidence</title><style>
