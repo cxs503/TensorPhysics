@@ -126,7 +126,70 @@ class Elasticity:
             raise RuntimeError(f"FEM gate failed: {rel}")
         return u, r.iterations, rel
 
-    def solve_batch(self, params, guess=None, check_every=8):
+    def prepare_packed(self):
+        """Build one rectangular CSR once, retaining the original pair for checks."""
+        if hasattr(self, "packed_csr"):
+            return
+        n = self.n
+        # TensorFEM's structured HEX8 node order is z, y, x then component.
+        # The two phases share only the free rows in the y=1/2 plane.
+        dof = torch.arange(self.nd, device=self.device)
+        interface = dof.view(n + 1, n + 1, n + 1, 3)[:, n // 2, 1:].flatten()
+        phase1_rows = dof.clone()
+        phase1_rows[interface] = self.nd + torch.arange(
+            len(interface), device=self.device
+        )
+        k0, k1 = (k.to_sparse_coo().coalesce() for k in self.ks)
+        row, col = k1.indices()
+        fixed = dof[self.fixed]
+        indices = torch.cat(
+            (k0.indices(), torch.stack((phase1_rows[row], col)), fixed.expand(2, -1)),
+            dim=1,
+        )
+        values = torch.cat((k0.values(), k1.values(), k0.values().new_ones(len(fixed))))
+        packed = (
+            torch.sparse_coo_tensor(
+                indices, values, (self.nd + len(interface), self.nd), device=self.device
+            )
+            .coalesce()
+            .to_sparse_csr()
+        )
+        if packed._nnz() != len(values):
+            raise RuntimeError("unexpected overlap between packed stiffness rows")
+        # Use short indices where representable, with FP64 values throughout.
+        if max(packed.size(0), packed._nnz()) <= torch.iinfo(torch.int32).max:
+            packed = torch.sparse_csr_tensor(
+                packed.crow_indices().int(),
+                packed.col_indices().int(),
+                packed.values(),
+                size=packed.shape,
+                device=self.device,
+            )
+        upper = (self.nodes[:, 1] > 0.5).repeat_interleave(3)
+        self.packed_upper = torch.cat((upper, upper.new_ones(len(interface))))
+        self.packed_csr = packed
+
+    def packed_operator(self, params):
+        """One SpMM per PCG operator application for all loads and both phases."""
+        self.prepare_packed()
+        n = self.n
+        # The main part has phase 0 on the interface, phase 1 above it,
+        # and identity on every constrained row. The tail is all phase 1.
+        e0, e1 = params[:, 0], params[:, 1]
+        scale = torch.where(self.packed_upper[:, None], e1, e0)
+        scale[: self.nd].masked_fill_(self.fixed[:, None], 1)
+
+        def mv(x):
+            product = torch.sparse.mm(self.packed_csr, x).mul_(scale)
+            out, tail = product[: self.nd], product[self.nd :]
+            # Disjoint destinations, no atomic scatter or per-iteration indexing.
+            plane = out.view(n + 1, n + 1, n + 1, 3, -1)[:, n // 2, 1:]
+            plane.add_(tail.view_as(plane))
+            return out
+
+        return mv
+
+    def solve_batch(self, params, guess=None, check_every=8, *, packed=False):
         """One independent SPD system per column, with shared phase operators."""
         ncase = len(params)
         b = (
@@ -150,12 +213,19 @@ class Elasticity:
             if guess is None
             else guess.double().T.contiguous().masked_fill(fixed, 0.0)
         )
+        apply = self.packed_operator(params) if packed else mv
         r = self.batched.batched_pcg(
-            mv, b, diag, x0=x0, rtol=1e-9, maxiter=3000, check_every=check_every
+            apply, b, diag, x0=x0, rtol=1e-9, maxiter=3000, check_every=check_every
         )
-        rel = (mv(r.x) - b).norm(dim=0) / b.norm(dim=0)
+        # Always verify with the original two phase operators. Zero loads
+        # require an exactly zero solution, as in TensorFEM's PCG contract.
+        zero = (b == 0).all(dim=0)
+        rel = (mv(r.x) - b).norm(dim=0) / b.norm(dim=0).masked_fill(zero, 1.0)
         ok = (
-            torch.isfinite(rel).all() & (rel <= 1e-8).all() & ((r.x * fixed) == 0).all()
+            torch.isfinite(rel).all()
+            & (rel <= 1e-8).all()
+            & ((r.x * fixed) == 0).all()
+            & (~zero | (r.x == 0).all(dim=0)).all()
         )
         if not bool(ok):
             raise RuntimeError("FEM gate failed in a batched column")
@@ -256,6 +326,12 @@ def run(args, mode, *, state=None, collect=None):
     batch = getattr(args, "fem_batch", None) or args.group
     if not 1 <= batch <= args.group:
         raise ValueError("FEM batch must be between 1 and the training group size")
+    layout = getattr(args, "fem_layout", "auto")
+    if layout not in ("auto", "split", "packed"):
+        raise ValueError("unknown stiffness layout")
+    # Calibration resolves auto. Untuned direct runs retain the original operator.
+    if layout == "auto" or batch == 1:
+        layout = "split"
     check_every = getattr(args, "check_every", 8)
     if state is None:
         state = {}
@@ -302,7 +378,9 @@ def run(args, mode, *, state=None, collect=None):
                     iters.append(it)
                     residuals.append(rel)
                 else:
-                    u, it, rel = mesh.solve_batch(part, initial, check_every)
+                    u, it, rel = mesh.solve_batch(
+                        part, initial, check_every, packed=layout == "packed"
+                    )
                     fields.append(u)
                     iters.extend(it)
                     residuals.extend(rel)
@@ -459,6 +537,7 @@ def run(args, mode, *, state=None, collect=None):
         width=args.width,
         steps_per_group=args.steps,
         fem_batch=batch,
+        fem_layout=layout,
         check_every=check_every,
         model=getattr(args, "model", "coordinate"),
         timed_solves=0 if mode == "02" else args.cases,
@@ -513,7 +592,12 @@ def tune(args):
     baseline = run(trial, "03", collect=reference)
     baseline["purpose"] = "calibration_reference"
     records = [baseline]
-    candidates = sorted({1, max(1, args.group // 2), args.group})
+    batches = sorted({1, max(1, args.group // 2), args.group})
+    requested = getattr(args, "fem_layout", "auto")
+    layouts = ("split", "packed") if requested == "auto" else (requested,)
+    candidates = [(1, "split")] + [
+        (b, layout) for b in batches if b > 1 for layout in layouts
+    ]
     table = {k: [] for k in candidates}
     counts = (
         "train_steps",
@@ -525,8 +609,8 @@ def tune(args):
         "width",
     )
     for repeat in range(args.tune_repeats):
-        for batch in candidates if repeat % 2 == 0 else candidates[::-1]:
-            trial.fem_batch = batch
+        for key in candidates if repeat % 2 == 0 else candidates[::-1]:
+            trial.fem_batch, trial.fem_layout = key
             measured = {}
             record = run(trial, "05", collect=measured)
             if any(record[k] != baseline[k] for k in counts) or not torch.equal(
@@ -546,15 +630,21 @@ def tune(args):
             record.update(
                 purpose="calibration", max_field_difference=diff, repeat=repeat
             )
-            table[batch].append(record["elapsed_s"])
+            table[key].append(record["elapsed_s"])
             records.append(record)
     seconds = {k: median(v) for k, v in table.items()}
-    selected = min(candidates, key=lambda k: seconds[k])
+    batch, layout = min(candidates, key=seconds.get)
+    by_batch = {b: min(t for (k, _), t in seconds.items() if k == b) for b in batches}
     return records, dict(
         calibration_seed=trial.seed,
         evaluation_seed=args.seed,
-        selected_fem_batch=selected,
-        parallel_median_s=seconds,
+        selected_fem_batch=batch,
+        selected_fem_layout=layout,
+        parallel_median_s=by_batch,
+        layout_medians=[
+            dict(fem_batch=k, fem_layout=name, seconds=value)
+            for (k, name), value in seconds.items()
+        ],
         repeats=args.tune_repeats,
         selection="minimum parallel median at fixed FEM and training work",
     )
@@ -580,6 +670,12 @@ def main():
         help="1 uses original scalar CG, otherwise use independent PCG columns",
     )
     p.add_argument("--check-every", type=int, default=8)
+    p.add_argument(
+        "--fem-layout",
+        choices=["auto", "split", "packed"],
+        default="auto",
+        help="05 calibrates both layouts in auto. Untuned auto and scalar CG use split.",
+    )
     p.add_argument("--tune-repeats", type=int, default=3)
     p.add_argument("--model", choices=["coordinate", "physics"], default="coordinate")
     p.add_argument("--holdout", type=int, default=2)
@@ -628,6 +724,7 @@ def main():
             records.extend(trials)
             payload["tuning"] = selection
             args.fem_batch = selection["selected_fem_batch"]
+            args.fem_layout = selection["selected_fem_layout"]
         elif mode == "07":
             state = {}
             measured = 0.0

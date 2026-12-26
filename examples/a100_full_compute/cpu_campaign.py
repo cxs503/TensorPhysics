@@ -107,7 +107,8 @@ def report(args, out):
         mesh=args.n,
         max_field_difference=max(r.get("max_field_difference", 0) for r in records),
         timings=[
-            dict(batch=r["fem_batch"], seconds=r["elapsed_s"]) for r in records[1:]
+            dict(batch=r["fem_batch"], layout=r["fem_layout"], seconds=r["elapsed_s"])
+            for r in records[1:]
         ],
     )
     return summary

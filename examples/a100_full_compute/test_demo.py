@@ -132,6 +132,45 @@ def test_batched_against_independent_elements():
         assert warm_steps == [0] * 3
 
 
+def test_packed_stiffness_and_independent_solves():
+    rng = torch.Generator().manual_seed(89219)
+    for n in (2, 4):
+        m = Elasticity(ROOT, n, torch.device("cpu"))
+        params = cases(5, 2202, m.device)
+        params[0, :2] = torch.tensor([0.25, 5.0])
+        params[1, :2] = torch.tensor([5.0, 0.25])
+        params[2, 2:] = 0
+        params[3, :2] = 1
+        m.prepare_packed()
+        matrix = m.packed_csr
+        assert matrix.shape == (m.nd + 3 * n * (n + 1), m.nd)
+        assert matrix._nnz() == sum(k._nnz() for k in m.ks) + int(m.fixed.sum())
+        for group in params.split(4):
+            # Include arbitrary nonzero entries on the clamped face to
+            # exercise identity rows, which PCG itself normally never sees.
+            x = torch.randn((m.nd, len(group)), dtype=torch.float64, generator=rng)
+            out = m.packed_operator(group)(x)
+            expected = torch.stack(
+                [m.operator(p)(v) for p, v in zip(group, x.T)], dim=1
+            )
+            torch.testing.assert_close(out, expected, atol=1e-13, rtol=1e-13)
+            assert torch.equal(out[m.fixed], x[m.fixed])
+            fields, steps, rel = m.solve_batch(group, packed=True)
+            assert max(rel) < 1e-8
+            for p, u, it in zip(group, fields, steps):
+                ref, _ = independent(m, p)
+                if not p[2:].any():
+                    assert it == 0 and not u.any()
+                else:
+                    assert np.linalg.norm(u.numpy() - ref) / np.linalg.norm(ref) < 1e-7
+            guess = fields.clone()
+            guess[:, m.fixed] = 1
+            check, warm_steps, _ = m.solve_batch(group, guess, packed=True)
+            assert warm_steps == [0] * len(group)
+            torch.testing.assert_close(check, fields, rtol=0, atol=0)
+            assert m.packed_csr is matrix
+
+
 def test_tuning_keeps_fixed_work_and_uses_separate_seed():
     from types import SimpleNamespace
 
@@ -157,6 +196,33 @@ def test_tuning_keeps_fixed_work_and_uses_separate_seed():
     assert plan["selected_fem_batch"] == min(
         plan["parallel_median_s"], key=plan["parallel_median_s"].get
     )
+    assert {(r["fem_batch"], r["fem_layout"]) for r in results[1:]} == {
+        (1, "split"),
+        (2, "split"),
+        (2, "packed"),
+        (4, "split"),
+        (4, "packed"),
+    }
+    fastest = min(results[1:], key=lambda r: r["elapsed_s"])
+    assert plan["selected_fem_layout"] == fastest["fem_layout"]
+    args.fem_layout = "packed"
+    args.fem_batch = 4
+    serial = run(args, "03")
+    dual = run(args, "04")
+    assert serial["fem_layout"] == dual["fem_layout"] == "packed"
+    assert serial["data_sha256"] == dual["data_sha256"]
+    assert serial["losses"] == dual["losses"]
+    assert serial["timed_solves"] == dual["timed_solves"] == 9
+
+
+def test_packed_measurements():
+    from compare_packed import compare
+
+    row = compare(ROOT, torch.device("cpu"), 2, 3, 6)
+    assert row["extra_packed_tensor_bytes"] > 0
+    assert [r["first"] for r in row["pairs"]] == ["split", "packed"] * 3
+    assert row["median_split_over_packed"] > 0
+    assert max(r["max_displacement_rel_l2"] for r in row["pairs"]) < 1e-7
 
 
 def test_online_continuity_and_weights(tmp_path):

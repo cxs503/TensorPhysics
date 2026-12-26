@@ -26,6 +26,16 @@ def check(root, profile, seconds):
     for name in ("env/env-report.json", "gpu.txt", "env.txt", "card-samples.csv"):
         require(name)
     fem = require("fem-revision.txt").read_text().strip()
+    tuning = json.loads(require("mode-05.json").read_text())["tuning"]
+    fastest = min(tuning["layout_medians"], key=lambda x: x["seconds"])
+    batch, layout = tuning["selected_fem_batch"], tuning["selected_fem_layout"]
+    if (fastest["fem_batch"], fastest["fem_layout"]) != (batch, layout):
+        raise ValueError("inconsistent calibration winner")
+
+    def check_layout(row):
+        if (row["fem_batch"], row["fem_layout"]) != (batch, layout):
+            raise ValueError("evaluation did not use the calibrated layout")
+
     modes = ["01", "02", "05", "06"] + (["07"] if seconds else [])
     for mode in modes:
         data = json.loads(require(f"mode-{mode}.json").read_text())
@@ -34,6 +44,9 @@ def check(root, profile, seconds):
             r["device_uuid"] == uid and r["fem_pin"] == fem for r in rows
         ):
             raise ValueError(f"missing mode {mode} measurements")
+        if mode != "05":
+            for row in rows:
+                check_layout(row)
         if mode == "07" and (
             not data["soak"]["complete"] or data["soak"]["timed_s"] < seconds
         ):
@@ -42,6 +55,7 @@ def check(root, profile, seconds):
         for mode in ("03", "04"):
             path = require(f"pair-{i}-{mode}.json")
             (row,) = json.loads(path.read_text())["records"]
+            check_layout(row)
             if row["device_uuid"] != uid or row["fem_pin"] != fem:
                 raise ValueError(f"wrong board or solver revision in {path}")
     if render(root) != 5:
@@ -62,6 +76,8 @@ def check(root, profile, seconds):
         "demo": require("demo-revision.txt").read_text().strip(),
         "fem": fem,
         "validated_pairs": 5,
+        "fem_layout": layout,
+        "fem_batch": batch,
         "profile": profile,
         "mode_07": "completed" if seconds else "skipped",
         "requested_soak_s": seconds,
