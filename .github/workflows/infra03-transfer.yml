@@ -1,0 +1,60 @@
+name: Cartesian AMR transfer and conservation
+on:
+  pull_request:
+    paths:
+      - 'src/tensorphysics/grid_to_grid_remap/**'
+      - 'tests/test_nested_patch_2d.py'
+      - 'tests/test_grid_to_grid*.py'
+      - 'examples/infra03_fvm.py'
+      - '.github/workflows/infra03-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: TensorPhysics
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorFVM
+          ref: ca7a91d8ae96634f5a2651de8b31d954044c28ee
+          path: TensorFVM
+          sparse-checkout: src
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy scipy pytest
+      - name: Test remapping and run two-level transport
+        working-directory: TensorPhysics
+        run: |
+          mkdir -p infra03-results
+          export PYTHONPATH="$PWD/src:$PWD/../TensorFVM/src"
+          git rev-parse HEAD > infra03-results/physics.sha
+          git -C ../TensorFVM rev-parse HEAD > infra03-results/fvm.sha
+          python -m pip freeze > infra03-results/environment.txt
+          python -m pytest -q tests/test_nested_patch_2d.py tests/test_grid_to_grid*.py --junitxml=infra03-results/tests.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse("infra03-results/tests.xml").findall(".//testcase")
+          if len(cases) < 36 or any(c.find("skipped") is not None for c in cases):
+              raise SystemExit("incomplete CPU tests")
+          PY
+          python examples/infra03_fvm.py | tee infra03-results/transport.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: infra03-volume-transfer
+          path: TensorPhysics/infra03-results/
+          if-no-files-found: error

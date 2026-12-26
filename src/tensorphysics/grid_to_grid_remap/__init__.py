@@ -9,6 +9,8 @@ Campaign node: GAP-CROSS-MAP (conservation error < 1% hard gate).
 
 Sub-modules
 -----------
+``cartesian``   aligned patch averages, prolongation, composite integrals and
+                face reflux for torch tensors (optional dependency);
 ``overlap``     triangle-triangle intersection, spatial indexing (quad-tree
                 bounding-box filter), and the sparse overlap table;
 ``remap``       conservative projection operators for cell-averaged scalars,
@@ -21,7 +23,7 @@ from __future__ import annotations
 
 import importlib
 
-__all__ = ["overlap", "remap", "acceptance"]
+__all__ = ["overlap", "remap", "acceptance", "cartesian"]
 
 
 def __getattr__(name):
