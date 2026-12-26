@@ -6,6 +6,9 @@ of uniform traction on x = 1. Poisson ratio is 0.3 and units are nondimensional.
 The output is the three-component nodal displacement. This experiment targets
 **one A100 SXM 80 GB**. Only CPU verification has been obtained so far.
 
+For the separate SUBOFF mixed-adjoint experiment and simulator-specific Nsight
+analysis see [A100-09 and trace analysis](SUBOFF09.md).
+
 ## Reproduce
 
 From the TensorPhysics root, prepare clean checkouts of these public dependencies.
@@ -32,7 +35,7 @@ print(result["acceptance"])
 assert result["acceptance"]["status"] == "passed"
 PY
 cd examples/a100_full_compute
-python -m pytest -q .
+python -m pytest -q . --ignore=test_suboff09.py  # SUBOFF dependencies in SUBOFF09.md
 python cpu_campaign.py --out /tmp/a100-cpu-new
 python dashboard.py /tmp/a100-cpu-new
 ```
