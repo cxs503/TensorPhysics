@@ -1,0 +1,19 @@
+{
+  "code": "TP-HIEMENZ-STAG-FLOW",
+  "title": "Hiemenz stagnation-point boundary layer (Falkner-Skan beta=1)",
+  "physics": "Two-dimensional steady laminar stagnation-point boundary layer. Similarity ODE: f''' + f*f'' + beta*(1 - f'^2) = 0. BCs: f(0)=0, f'(0)=0, f'(inf)=1.",
+  "params": {
+    "beta": 1.0,
+    "eta_max": 10.0,
+    "solver_methods": ["scipy_solve_bvp", "scipy_solve_ivp_shooting"],
+    "tol": 1e-8
+  },
+  "ref": {
+    "f_double_prime_0": 1.2325876568,
+    "source": "Hiemenz (1911); Schlichting & Gersten (2017) Boundary-Layer Theory, 9th ed., Sec. 6.5"
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "f''(0)"
+  }
+}
