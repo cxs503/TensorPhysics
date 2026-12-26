@@ -1,0 +1,24 @@
+{
+ "mission_id": "m35399",
+ "round": "R1 independent re-audit of m35382",
+ "verdict": "PASS",
+ "rerun_got": {
+  "lambda2": 10.215826266983731,
+  "omega1_rad_s": 312.0846042085894,
+  "f1_Hz": 49.66980742267472,
+  "n_radial_elements": 40
+ },
+ "rel_error": {
+  "lambda2": 3.633230046182205e-09
+ },
+ "ref_check": "Independent recomputation of the reference, 2026-12-26, by the re-auditor (not trusting m35382): (1) mpmath 60-dps findroot of J0(lam)*I1(lam)+I0(lam)*J1(lam)=0 gives lam = 3.19622061658254109398052740340372034159908111162022204684227, lam^2 = 10.2158262298672791648348645047998687143870352361820680196836; (2) scipy brentq on bracket [3.0, 3.5] gives lam^2 = 10.21582622986728. Both agree with the spec value 10.215826229867284 to 14 significant digits. Physical chain independently reproduced: D = E h^3/(12(1-nu^2)) = 146520.14652014655 N*m, omega = lam^2/a^2*sqrt(D/(rho h)) = 312.08460307471408 rad/s, f1 = 49.66980724221286 Hz, matching the spec locator. Literature anchor: Leissa (1969) Vibration of Plates, NASA SP-160, Table 2.1, clamped circular plate n=0 axisymmetric fundamental lam^2 = 10.2158; the characteristic equation is the standard clamped circular plate equation, independent of nu. Source confirmed.",
+ "tamper_check": "git diff main...HEAD: all 9 benchmark/report files are NEW files (case.json, run.py, results.json, verdict.json, generate_figures.py, 2 figures, docs report, publish script); no pre-existing file was modified, so no ref change, no tolerance loosening, no test edit. Tolerance in case.json is 0.02 on lambda^2, identical to the mission spec. run.py contains REF_LAM2 = 10.215826229867284 as the reference constant only; the got value is produced by scipy.sparse.linalg.eigsh (shift-invert, sigma=0) on the consistent-mass axisymmetric plate FEM system and differs from the reference by 3.6e-9 (a genuine discretization residual, not a copy of the reference). No hardcoding of got detected. The large main...HEAD diff is dominated by platform work/api/plannodes artifacts unrelated to this benchmark.",
+ "evidence": [
+  "rerun command: python benchmarks/TP-CIRC-PLATE-MODAL/run.py --a 1.0 --h 0.02 --E 200e9 --nu 0.3 --rho 7850 (verbatim repro_cmd from m35382 verdict.json, config unchanged)",
+  "rerun output: verdict PASS, got.lambda2 = 10.215826266983731, rel_error.lambda2 = 3.633230046182205e-09, wall 0.185 s — bit-identical to m35382 verdict.json",
+  "independent auditor recomputation (mpmath 60 dps + scipy brentq): lam^2 = 10.2158262298672791648348645047998687143870352361820680196836",
+  "auditor rel_error recomputation: |10.215826266983731 - 10.215826229867284| / 10.215826229867284 = 3.6332e-09, matches reported value",
+  "tolerance check: 3.6332e-09 << 0.02 (rel_tol on lambda^2) — PASS with margin of 6 orders of magnitude"
+ ],
+ "notes": "Independent re-audit confirms m35382 PASS. No tampering, reference independently reproduced, rerun deterministic and bit-identical."
+}

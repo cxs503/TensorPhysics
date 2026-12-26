@@ -1,0 +1,44 @@
+{
+ "code": "TP-CIRC-PLATE-MODAL",
+ "title": "Clamped circular Kirchhoff plate free vibration: fundamental frequency parameter lambda^2 vs Leissa (1969) Table 2.1 value 10.2158",
+ "physics": "A clamped circular plate (radius a, thickness h, flexural rigidity D, mass per area rho*h) vibrates freely; the axisymmetric fundamental eigenfrequency satisfies omega = lambda^2/a^2 * sqrt(D/(rho*h)) with lambda the root of J0(lambda) I1(lambda) + I0(lambda) J1(lambda) = 0. A consistent-mass axisymmetric plate FEM must reproduce the frequency parameter lambda^2 = omega a^2 sqrt(rho h / D) = 10.2158.",
+ "params": {
+  "bc": "clamped edge (w=0, dw/dr=0)",
+  "nu": 0.3,
+  "a_m": 1.0,
+  "h_m": 0.02,
+  "D_Nm": 146520.14652014655,
+  "E_Pa": 200000000000.0,
+  "rho_kg_m3": 7850.0,
+  "rho_h_kg_m2": 157.0,
+  "expected_f1_Hz": 49.66980724221288,
+  "n_radial_elements": [
+   10,
+   20,
+   40
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 10.215826229867284,
+   "source": "Leissa (1969) Vibration of Plates, NASA SP-160, Table 2.1 (clamped circular plate, n=0 axisymmetric fundamental frequency parameter lambda^2 = 10.2158)",
+   "locator": "characteristic equation J0(lambda) I1(lambda) + I0(lambda) J1(lambda) = 0 (clamped circular plate, independent of nu); brentq root lambda = 3.1962206165825418 -> lambda^2 = 10.215826229867284; with a=1 m, h=0.02 m, E=200 GPa, nu=0.3, rho=7850 kg/m^3: omega = 312.0846 rad/s, f1 = 49.6698 Hz",
+   "quantity": "lambda^2 = omega a^2 sqrt(rho h / D) (dimensionless fundamental frequency parameter)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "lambda^2"
+ },
+ "suggested_command": "python benchmarks/TP-CIRC-PLATE-MODAL/run.py --a 1.0 --h 0.02 --E 200e9 --nu 0.3 --rho 7850",
+ "compute_estimate": "~2 min CPU",
+ "mission_id": "m35382",
+ "ref_verification_m35382": {
+  "method": "independent recomputation, 2026-12-26",
+  "brentq_scipy": "lambda = 3.196220616582541, lambda^2 = 10.215826229867277",
+  "mpmath_50dps": "lambda^2 = 10.215826229867279164834864504799868714387035236182",
+  "spec_value": 10.215826229867284,
+  "conclusion": "spec value confirmed to 14 significant digits; D = E h^3/(12(1-nu^2)) = 146520.14652014655 N*m, rho h = 157.0 kg/m^2, omega = 312.0846030747142 rad/s, f1 = 49.66980724221288 Hz all reproduce exactly"
+ }
+}
