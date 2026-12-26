@@ -1,0 +1,27 @@
+{
+  "mission_id": 35480,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "P_cr_N": 2870540.018881465,
+    "source": "Timoshenko & Gere (1961) Theory of Elastic Stability, 2nd ed., Sec. 2.13 (infinite beam on an elastic foundation); Hetenyi (1946) Beams on Elastic Foundation"
+  },
+  "got": {
+    "P_cr_N": 2870926.821130852
+  },
+  "rel_error": {
+    "P_cr": 0.00013474894857522094
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "P_cr"
+  },
+  "repro_cmd": "python benchmarks/TP-WINKLER-BEAM-BUCKLE/run.py --EI 2.06e7 --k 1.0e5 --L 60.0",
+  "artifacts": [
+    "artifacts/TP-WINKLER-BEAM-BUCKLE/results.json",
+    "artifacts/TP-WINKLER-BEAM-BUCKLE/fig_convergence.png",
+    "artifacts/TP-WINKLER-BEAM-BUCKLE/fig_mode.png",
+    "artifacts/TP-WINKLER-BEAM-BUCKLE/fig_length.png"
+  ],
+  "notes": "FEM lowest eigenload 2870926.8 N vs infinite-beam ref 2870540.019 N (rel 1.347e-04). Finite-length exact min_m P_m at L=60 m is 2870926.785 N (m*=5), i.e. the FEM result is 1.25e-08 from the finite exact value. Spec locator typo: 'm=13' should be m=5 (the quoted value 2870926.785 N is reproduced exactly at m=5; reference value itself verified). Element matrices reused from tensorphysics.elastic_foundation.beams; geometric stiffness per Bathe (consistent Hermite form). Environment friction: HPC image LAPACK ?sygv (scipy generalized eigh) segfaults, scipy ?potrf corrupts memory, and ?syevr (eigh subset) returns spurious eigenvalues; solved via numpy-driver Cholesky congruence transform + full-spectrum ?syevd, self-tested to machine precision."
+}
