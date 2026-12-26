@@ -3,6 +3,7 @@ import html
 import json
 import statistics
 import sys
+import numpy as np
 from pathlib import Path
 
 root=Path(sys.argv[1])
@@ -24,9 +25,16 @@ def paired():
     for d in pairs.values():
         if set(d)!={"03","04"}: continue
         a,b=d["03"],d["04"]
+        if "A100" not in a["hardware"]: continue
         keys=("seed","mesh","group","width","steps_per_group","timed_solves","train_steps","hardware")
         if any(a[k]!=b[k] for k in keys): continue
         if max(a["max_relative_residual"],b["max_relative_residual"])>1e-8: continue
+        if not a.get("raw_fields") or not b.get("raw_fields"): continue
+        with np.load(root/a["raw_fields"],allow_pickle=False) as aa, np.load(root/b["raw_fields"],allow_pickle=False) as bb:
+            if not np.array_equal(aa["parameters"],bb["parameters"]): continue
+            x,y=aa["displacement"],bb["displacement"]
+            if np.max(np.linalg.norm(x-y,axis=1)/np.linalg.norm(x,axis=1))>1e-7: continue
+        if not np.allclose(a["holdout_relative_l2"],b["holdout_relative_l2"],rtol=.05,atol=.005): continue
         ratios.append(a["elapsed_s"]/b["elapsed_s"])
     return statistics.median(ratios) if ratios else None
 ratio=paired()

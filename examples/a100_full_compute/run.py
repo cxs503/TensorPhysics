@@ -11,6 +11,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 import torch
+import numpy as np
 from torch import nn
 
 PIN = "32727acf858ee68ad5d6c3f7fdebc98b1219dd08"
@@ -104,7 +105,7 @@ class Operator(nn.Module):
         self.branch=nn.Sequential(nn.Linear(5,width),nn.GELU(),nn.Linear(width,width*3))
         self.trunk=nn.Sequential(nn.Linear(3,width),nn.GELU(),nn.Linear(width,width))
     def forward(self,p,xyz):
-        b=self.branch(p).reshape(-1,self.rank,3)
+        b=self.branch(torch.cat((p[:,:2]/5., p[:,2:]*100.),dim=1)).reshape(-1,self.rank,3)
         t=self.trunk(xyz)
         return torch.einsum("nr,brc->bnc",t,b)*xyz[None,:,0,None]
 
@@ -217,7 +218,14 @@ def run(args,mode):
         raise RuntimeError("nonfinite training loss")
     data=torch.cat([r[0] for r in results]).detach().cpu()
     digest=hashlib.sha256(ps.cpu().numpy().tobytes()+data.numpy().tobytes()).hexdigest()
-    return dict(mode=mode,device=str(device),hardware=torch.cuda.get_device_name(device) if amp else "CPU",
+    raw=None
+    if getattr(args,"save_fields",False):
+        raw=args.out.with_name(f"{args.out.stem}-{mode}-g{args.group}-s{args.seed}.npz")
+        raw.parent.mkdir(parents=True,exist_ok=True)
+        np.savez_compressed(raw,parameters=ps.cpu().numpy(),displacement=data.numpy(),
+                            holdout_parameters=test_p.cpu().numpy(),holdout_truth=truth.cpu().numpy(),
+                            holdout_prediction=pred.cpu().numpy())
+    return dict(raw_fields=raw.name if raw else None,mode=mode,device=str(device),hardware=torch.cuda.get_device_name(device) if amp else "CPU",
       torch=str(torch.__version__),fem_pin=PIN,mesh=args.n,dofs=mesh.nd,cases=args.cases,
       seed=args.seed,group=args.group,width=args.width,steps_per_group=args.steps,
       timed_solves=0 if mode=="02" else args.cases,train_steps=len(losses)*args.steps,
@@ -239,10 +247,12 @@ def main():
     p.add_argument("--seed",type=int,default=1234)
     p.add_argument("--mode",choices=["01","02","03","04","05","06","07","all"],default="all")
     p.add_argument("--min-seconds",type=float,default=0)
+    p.add_argument("--save-fields",action="store_true")
     p.add_argument("--out",type=Path,required=True)
     args=p.parse_args()
     torch.set_num_threads(1)
     if min(args.group,args.cases,args.width,args.steps)<=0: p.error("positive workload required")
+    if args.save_fields and args.mode=="all": p.error("save fields per mode to avoid overwrite")
     modes=["01","02","03","04","05","06","07"] if args.mode=="all" else [args.mode]
     records=[]
     for mode in modes:
@@ -256,10 +266,11 @@ def main():
                 records.append(run(args,mode))
             args.group=original
         elif mode=="07":
-            t=time.monotonic()
+            measured=0.
             while True:
                 records.append(run(args,mode))
-                if time.monotonic()-t>=args.min_seconds: break
+                measured+=records[-1]["elapsed_s"]
+                if measured>=args.min_seconds: break
                 args.seed+=1
         else: records.append(run(args,mode))
     args.out.parent.mkdir(parents=True,exist_ok=True)

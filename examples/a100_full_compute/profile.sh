@@ -19,7 +19,7 @@ args=(--fem "$FEM" --device cuda:0 --n "$N" --cases "$CASES" --group "$GROUP" --
 # Three unprofiled paired timings with same seeds; never mix NCU timings.
 for i in 1 2 3; do
   for mode in 03 04; do
-    python run.py "${args[@]}" --mode "$mode" --out "$OUT/pair-$i-$mode.json"
+    python run.py "${args[@]}" --mode "$mode" --save-fields --out "$OUT/pair-$i-$mode.json"
   done
 done
 for mode in 01 02 05 06; do
