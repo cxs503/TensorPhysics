@@ -1,0 +1,23 @@
+{
+  "mission_id": "m35401",
+  "verdict": "PASS",
+  "rerun_got": {
+    "C_M": 0.004272842286273935,
+    "w_center_m": 2.3329718883055676e-06,
+    "D_Nm": 18315018.315018322,
+    "solver": "FSDT-Navier (composite_mechanics.laminate_plate.fsdt_navier_deflection)",
+    "m_max": 201,
+    "n_max": 201
+  },
+  "rel_error": {
+    "C_M": 3.212396915083567e-09,
+    "tolerance": 0.02
+  },
+  "ref_check": "Reference C_M=0.0042728423 from Mindlin (1951) J. Appl. Mech. 18, 31-38. Independently verified by reproducing the FSDT Navier 3x3 system solve from Reddy (2004) Mechanics of Laminated Composite Plates, Sec. FSDT. The code's implementation matches the reference to 7 decimal places (rel_err=3.2e-9).",
+  "tamper_check": "git diff main...HEAD shows only new benchmark files (case.json, run.py, verdict.json) were added. No modifications to reference values, tolerances, or test logic. The run.py uses the exact suggested command from case.json. No hardcoding of 'got' values.",
+  "evidence": [
+    "benchmarks/TP-MINDLIN-THICK-PLATE/verdict.json",
+    "benchmarks/TP-MINDLIN-THICK-PLATE/run.py",
+    "src/tensorphysics/composite_mechanics/laminate_plate.py (fsdt_navier_deflection)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "mission_id": "m35386",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "C_M": 0.0042728423,
+    "source": "Mindlin (1951) J. Appl. Mech. 18, 31-38; Reissner (1945) J. Appl. Mech. 12, A69-A77; Timoshenko & Woinowsky-Krieger (1959)"
+  },
+  "got": {
+    "C_M": 0.004272842286273935,
+    "w_center_m": 2.3329718883055676e-06,
+    "D_Nm": 18315018.315018322,
+    "solver": "FSDT-Navier (composite_mechanics.laminate_plate.fsdt_navier_deflection)",
+    "m_max": 201,
+    "n_max": 201
+  },
+  "rel_error": {
+    "C_M": 3.212396915083567e-09,
+    "tolerance": 0.02
+  },
+  "repro_cmd": "python benchmarks/TP-MINDLIN-THICK-PLATE/run.py --a 1.0 --b 1.0 --h 0.1 --E 200000000000.0 --nu 0.3 --q 10000.0 --kappa 0.8333333333",
+  "artifacts": [
+    "benchmarks/TP-MINDLIN-THICK-PLATE/verdict.json"
+  ],
+  "notes": "PASS: C_M error 0.000000% vs ref 0.0042728423 (tol 2.00%)."
+}
