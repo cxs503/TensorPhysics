@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+# Usage:
+#   - Interpreter is passed via env var PY (e.g. the python path of some venv);
+#     defaults to python3 when unset.
+#   - JOB_NODE_NAME / JOB_VCORES are set by the submitter in the job environment;
+#     display "unknown" when not set.
 export LC_ALL=C
 set -o pipefail
-echo "node=$CCS_PRIMARY_NODE vcores=${CCS_VCORES_ON_NODE:-?} load=$(cut -d' ' -f1-3 /proc/loadavg) $(date -u +%H:%M:%S)"
-PY=/home/share/eapp/chuxuesen/venvs/tensorb/bin/python
+echo "node=${JOB_NODE_NAME:-unknown-node} vcores=${JOB_VCORES:-?} load=$(cut -d' ' -f1-3 /proc/loadavg) $(date -u +%H:%M:%S)"
+PY="${PY:-python3}"
 AFF=$($PY -c 'import os;print(len(os.sched_getaffinity(0)))')
 echo "affinity=$AFF"
 grep -E "MemAvailable|MemTotal" /proc/meminfo
