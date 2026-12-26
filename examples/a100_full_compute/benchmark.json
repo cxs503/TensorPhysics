@@ -1,0 +1,6 @@
+{
+ "benchmark":{"benchmark_id":"tensorphysics.a100.full-compute.cpu","version":"0.1.0"},
+ "implementation":{"project":"TensorPhysics"},
+ "workload":{"workload_id":"two-phase-elasticity","version":"0.1.0","command":["python","run.py","--fem","../../../TensorFEM-a100","--out","cpu-replay.json"],"cwd":"examples/a100_full_compute","configuration":{"device":"cpu","scope":"correctness only"}},
+ "execution":{"timeout_seconds":600}
+}
