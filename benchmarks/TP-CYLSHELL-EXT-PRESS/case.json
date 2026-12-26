@@ -1,0 +1,30 @@
+{
+  "code": "TP-CYLSHELL-EXT-PRESS",
+  "title": "Thin cylindrical shell under uniform external pressure: n=2 ovalization buckling pressure vs Timoshenko-Gere long-tube formula",
+  "physics": "A long thin isotropic cylindrical shell (radius R=0.5 m, wall t=5 mm, E=206 GPa, nu=0.3) under uniform external pressure buckles in the circumferential n=2 ovalization mode (no axial variation). The classical long-tube critical pressure is p_cr = E/(4(1-nu^2))*(t/R)^3; the numerical eigenvalue (Donnell/ring Fourier modes n=2..8) must recover the minimum over n at n=2.",
+  "params": {
+    "nu": 0.3,
+    "R_m": 0.5,
+    "t_m": 0.005,
+    "E_Pa": 206000000000.0,
+    "n_modes": [2, 3, 4, 5, 6, 7, 8],
+    "L_over_R": 20.0,
+    "expected_mode": "n=2 circumferential ovalization (w independent of axial x)",
+    "bending_stiffness": "D_eff = E t^3 / (12 (1 - nu^2)) (plane strain, long tube)"
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 56593.4065934066,
+      "source": "Timoshenko & Gere (1961) Theory of Elastic Stability, 2nd ed., Sec. 11.4 (buckling of cylindrical shells under uniform external pressure; long-tube n=2 mode); von Mises (1914) shell buckling analysis",
+      "locator": "p_cr = E/(4 (1 - nu^2)) * (t/R)^3 = 206e9/(4*0.91) * (0.005/0.5)^3 = 5.659340659e10 * 1e-6 = 56593.406593 Pa; mode curve p_n = (n^2 - 1) E t^3 / (12 (1 - nu^2) R^3) evaluated at n=2..8 gives 56593.4, 150915.8, 282967.0, 452747.3, 660256.4, 905494.5, 1188461.5 Pa (minimum at n=2)",
+      "quantity": "p_cr"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "p_cr"
+  },
+  "suggested_command": "python benchmarks/TP-CYLSHELL-EXT-PRESS/run.py --R 0.5 --t 0.005 --E 206e9 --nu 0.3 --L-over-R 20",
+  "compute_estimate": "~1 min CPU"
+}
