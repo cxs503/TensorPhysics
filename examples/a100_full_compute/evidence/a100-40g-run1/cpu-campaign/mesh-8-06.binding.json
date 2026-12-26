@@ -1,0 +1,86 @@
+{
+  "schema": "tensorphysics.a100.field-binding/1",
+  "tensordata_pin": "3572e8dd8e846d569db16c64043ccf0f97466ba9",
+  "source": {
+    "report": "mesh-8-06.json",
+    "record_index": 0,
+    "report_sha256": "1e7a9e226dd897b7472a9ba6e38632e77e6b7b3f3b88d3a9d291cb9d7afc3272",
+    "archive": "mesh-8-06-06-g8-b8-s86327.npz",
+    "archive_sha256": "11c18f0acd26bf1ce11b940f68c6a3e3c7e6a533ddd61eacf5b34fa4d5069fd1"
+  },
+  "producer": {
+    "tool": "TensorPhysics/examples/a100_full_compute/run.py",
+    "work_package": "A100 Full-Compute Demo",
+    "actor_type": "unknown",
+    "method": "numerical simulation",
+    "torch": "2.13.0",
+    "mode": "06"
+  },
+  "rights": {
+    "status": "unknown",
+    "license": "NOASSERTION",
+    "lifecycle": "quarantine",
+    "permitted_purposes": []
+  },
+  "training_data": {
+    "fingerprint": "sha256:c14d95c4d6804faa53ca5a9206938bb40739292f2870c3f0ac49c015d7ce7f59",
+    "fingerprint_recipe": {
+      "kind": "array-digest-v1",
+      "arrays": {
+        "displacement": "022fc5be0b9a8a41e622ceb00f2d7567df5e4ab8fc1451252c4aaeeff45c2003",
+        "parameters": "5959eb240e880a85c89c0cc0e54ba525006485c2b7dc793b80ac094b300e685f"
+      },
+      "extra": {
+        "columns": [
+          "E_lower",
+          "E_upper",
+          "tx",
+          "ty",
+          "tz"
+        ],
+        "dofs": 2187,
+        "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+        "mesh": 8,
+        "output": "nodal xyz displacement, x fastest",
+        "physics": "unit cube, HEX8, y=0.5 layers, nu=0.3, clamped x=0, traction x=1",
+        "seed": 86327,
+        "split": "train",
+        "units": "nondimensional"
+      },
+      "fingerprint": "sha256:c14d95c4d6804faa53ca5a9206938bb40739292f2870c3f0ac49c015d7ce7f59",
+      "table_path": "mesh-8-06-06-g8-b8-s86327.npz",
+      "array_digests": {
+        "displacement": "022fc5be0b9a8a41e622ceb00f2d7567df5e4ab8fc1451252c4aaeeff45c2003",
+        "parameters": "5959eb240e880a85c89c0cc0e54ba525006485c2b7dc793b80ac094b300e685f"
+      }
+    }
+  },
+  "holdout": {
+    "kind": "array-digest-v1",
+    "arrays": {
+      "holdout_parameters": "41447ba77908708f3465b54c7206f81ab25c242f49df127f6df65557685aad84",
+      "holdout_truth": "c82caef95702f14c522ecba11659a1ed2f322da2958fcd6893b9daac60026328"
+    },
+    "extra": {
+      "columns": [
+        "E_lower",
+        "E_upper",
+        "tx",
+        "ty",
+        "tz"
+      ],
+      "dofs": 2187,
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 8,
+      "output": "nodal xyz displacement, x fastest",
+      "physics": "unit cube, HEX8, y=0.5 layers, nu=0.3, clamped x=0, traction x=1",
+      "seed": 1086326,
+      "split": "holdout",
+      "units": "nondimensional"
+    },
+    "fingerprint": "sha256:2e446913cbb1321ed36d6d30c15c4cab168db1286b637521007a48c4f05cb23b"
+  },
+  "training_binding": "ok",
+  "reported_max_relative_residual": 9.99700473478709e-10,
+  "manifest_sha256": "c029c3719eb812bd1ec932b29d88deacdc39b292b9193a3b831e42f45000bbd2"
+}

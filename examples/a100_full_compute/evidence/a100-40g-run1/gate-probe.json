@@ -1,0 +1,13 @@
+{
+  "probe": "cluster_exec.py nodes (99 control plane)",
+  "time_utc": "2026-12-26T06:00Z",
+  "a100": {
+    "id": "a100",
+    "ok": true,
+    "arch": "x86_64",
+    "gpus": 0,
+    "gpu_name": "probe_stuck",
+    "info": "02017eb96b94 arch=x86_64 cores=96 load=6011.90 mem_free_G=140 disk_free=2.6T gpus=0 gpu_name=probe_stuck"
+  },
+  "verdict": "GPU driver stuck (gpus=0, gpu_name=probe_stuck); host reboot required; exit condition (a) applies"
+}

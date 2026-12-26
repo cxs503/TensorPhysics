@@ -1,0 +1,31 @@
+{
+ "status": "passed",
+ "criteria": [
+  {
+   "criterion_id": "fem-balance",
+   "metric": "max_relative_residual",
+   "comparator": "<=",
+   "threshold": 1e-08,
+   "unit": "",
+   "rationale": "",
+   "value": 9.93987295197526e-10,
+   "passed": true,
+   "state": "passed"
+  },
+  {
+   "criterion_id": "corrected-vs-cold",
+   "metric": "max_corrected_error",
+   "comparator": "<=",
+   "threshold": 1e-07,
+   "unit": "",
+   "rationale": "",
+   "value": 3.7244898796488034e-10,
+   "passed": true,
+   "state": "passed"
+  }
+ ],
+ "criteria_total": 2,
+ "criteria_passed": 2,
+ "reference": {},
+ "method": "Predeclared numeric comparisons in the benchmark specification; metrics are produced by the workload and never re-tuned after execution."
+}
