@@ -10,6 +10,8 @@ from pathlib import Path
 from statistics import median
 
 import torch
+from acceptance import check as check_gpu_acceptance
+from acceptance import resolve as resolve_acceptance
 from tensorlbm import suboff_ad as lbm
 
 # Only collision matrix VJPs differ. Forward, geometry and probe remain FP64.
@@ -71,7 +73,13 @@ def evaluate(cfg, delta=0.0):
 
 
 def benchmark(
-    device="cpu", L=8, steps=3, repeats=1, modes="float64,float32", re=1000.0
+    device="cpu",
+    L=8,
+    steps=3,
+    repeats=1,
+    modes="float64,float32",
+    re=1000.0,
+    acceptance=None,
 ):
     modes = modes.split(",")
     if (
@@ -87,15 +95,14 @@ def benchmark(
         device == "cuda" and not torch.cuda.is_available()
     ):
         raise RuntimeError("Requested device unavailable")
+    acceptance = resolve_acceptance(acceptance)
+    gpu_total = None
     if device == "cuda":
         info = torch.cuda.get_device_properties(0)
-        if (
-            torch.cuda.device_count() != 1
-            or "A100" not in info.name
-            or "SXM" not in info.name
-            or info.total_memory < 75 * 1024**3
-        ):
-            raise RuntimeError("select one A100 SXM 80GB for this campaign")
+        gpu_total = info.total_memory
+        check_gpu_acceptance(
+            acceptance, info.name, gpu_total, torch.cuda.device_count()
+        )
     if "bfloat16" in modes and (device != "cuda" or not torch.cuda.is_bf16_supported()):
         raise RuntimeError("BF16 VJP requires CUDA with BF16 support")
     if device == "cuda" and torch.backends.cuda.matmul.allow_tf32:
@@ -158,6 +165,8 @@ def benchmark(
         "case": "A100-09",
         "passed": passed,
         "device": device,
+        "acceptance_mode": acceptance,
+        "gpu_total_memory_bytes": gpu_total,
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
@@ -180,6 +189,12 @@ def benchmark(
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    p.add_argument(
+        "--acceptance",
+        choices=("strict-80g", "explore-40g"),
+        default=None,
+        help="hardware gate (default strict-80g, or $A100_ACCEPTANCE)",
+    )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--L", type=int, default=8)
     p.add_argument("--steps", type=int, default=3)

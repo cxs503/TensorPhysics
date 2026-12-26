@@ -1,0 +1,1080 @@
+{
+  "schema": "tensor-a100-demo/2",
+  "records": [
+    {
+      "raw_fields": null,
+      "mode": "03",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        35,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.1860455900314264,
+      "start_ns": 1798294786557208550,
+      "stop_ns": 1798294786743259870,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.77444957142791e-10,
+      "iterations": 270,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064164616167545,
+        0.01460709236562252
+      ],
+      "holdout_relative_l2": [
+        0.014562380555849712,
+        0.0008271719447832029
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        31,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.954373547181399e-11,
+        6.849378605511446e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170215214244,
+          0.0008195255906397321
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.167467064527135e-11,
+          7.258413121599253e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "d07bf34cf223a3da6674a128e942dfb5c87d3395e156469bc88a9b11368c006b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration_reference"
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        35,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.15871309000067413,
+      "start_ns": 1798294786890748950,
+      "stop_ns": 1798294787049466690,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.77444957142791e-10,
+      "iterations": 270,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064164616167545,
+        0.01460709236562252
+      ],
+      "holdout_relative_l2": [
+        0.014562380555849712,
+        0.0008271719447832029
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        31,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.954373547181399e-11,
+        6.849378605511446e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170215214244,
+          0.0008195255906397321
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.167467064527135e-11,
+          7.258413121599253e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "d07bf34cf223a3da6674a128e942dfb5c87d3395e156469bc88a9b11368c006b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 0.0,
+      "repeat": 0
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 2,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        34,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.17091554001672193,
+      "start_ns": 1798294787205156880,
+      "stop_ns": 1798294787376076870,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.846755032154847e-10,
+      "iterations": 269,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064162753522396,
+        0.014607077464461327
+      ],
+      "holdout_relative_l2": [
+        0.014562380832264028,
+        0.0008271719578546939
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        32,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.002069197928419e-11,
+        6.846770051559388e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170218543459,
+          0.0008195255906235723
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.345014233772306e-11,
+          7.26276827566752e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "de8e4639d0e3e056b16c20f60735d0d426675dc6d267541658ccbe2bcb6d701b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 3.7847475223835016e-11,
+      "repeat": 0
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 2,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        34,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.2120563600328751,
+      "start_ns": 1798294787590129380,
+      "stop_ns": 1798294787802194990,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.846755032154847e-10,
+      "iterations": 269,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064162753522396,
+        0.014607077464461327
+      ],
+      "holdout_relative_l2": [
+        0.014562380832264028,
+        0.0008271719578546939
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        32,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.002069197928419e-11,
+        6.846770051559388e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170218543459,
+          0.0008195255906235723
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.345014233772306e-11,
+          7.26276827566752e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "de8e4639d0e3e056b16c20f60735d0d426675dc6d267541658ccbe2bcb6d701b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 3.7847475223835016e-11,
+      "repeat": 1
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        35,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.16402537998510525,
+      "start_ns": 1798294787965362850,
+      "stop_ns": 1798294788129393590,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.77444957142791e-10,
+      "iterations": 270,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064164616167545,
+        0.01460709236562252
+      ],
+      "holdout_relative_l2": [
+        0.014562380555849712,
+        0.0008271719447832029
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        31,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.954373547181399e-11,
+        6.849378605511446e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170215214244,
+          0.0008195255906397321
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.167467064527135e-11,
+          7.258413121599253e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "d07bf34cf223a3da6674a128e942dfb5c87d3395e156469bc88a9b11368c006b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 0.0,
+      "repeat": 1
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        35,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.15371426998171955,
+      "start_ns": 1798294788277896680,
+      "stop_ns": 1798294788431615380,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.77444957142791e-10,
+      "iterations": 270,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064164616167545,
+        0.01460709236562252
+      ],
+      "holdout_relative_l2": [
+        0.014562380555849712,
+        0.0008271719447832029
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        31,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.954373547181399e-11,
+        6.849378605511446e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170215214244,
+          0.0008195255906397321
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.167467064527135e-11,
+          7.258413121599253e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "d07bf34cf223a3da6674a128e942dfb5c87d3395e156469bc88a9b11368c006b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 0.0,
+      "repeat": 2
+    },
+    {
+      "raw_fields": null,
+      "mode": "05",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 101237,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 2,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        34,
+        35,
+        31,
+        35,
+        35,
+        35,
+        31
+      ],
+      "elapsed_s": 0.18497678998392075,
+      "start_ns": 1798294788583966050,
+      "stop_ns": 1798294788768948380,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.846755032154847e-10,
+      "iterations": 269,
+      "losses": [
+        0.11962036043405533,
+        0.03998210281133652,
+        0.007064162753522396,
+        0.014607077464461327
+      ],
+      "holdout_relative_l2": [
+        0.014562380832264028,
+        0.0008271719578546939
+      ],
+      "holdout_cold_iterations": [
+        35,
+        33
+      ],
+      "holdout_warm_iterations": [
+        32,
+        28
+      ],
+      "holdout_corrected_error": [
+        8.002069197928419e-11,
+        6.846770051559388e-11
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.015036170218543459,
+          0.0008195255906235723
+        ],
+        "iterations": [
+          31,
+          28
+        ],
+        "corrected_error": [
+          8.345014233772306e-11,
+          7.26276827566752e-11
+        ]
+      },
+      "holdout_seed": 1101236,
+      "data_sha256": "de8e4639d0e3e056b16c20f60735d0d426675dc6d267541658ccbe2bcb6d701b",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU",
+      "purpose": "calibration",
+      "max_field_difference": 3.7847475223835016e-11,
+      "repeat": 2
+    },
+    {
+      "raw_fields": null,
+      "mode": "01",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 0,
+      "cumulative_steps": 0,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        35,
+        35,
+        35
+      ],
+      "elapsed_s": 0.10566254000877962,
+      "start_ns": 1798294788918288210,
+      "stop_ns": 1798294789023955930,
+      "peak_allocated_bytes": null,
+      "training_precision": null,
+      "max_relative_residual": 8.780124492526398e-10,
+      "iterations": 268,
+      "losses": [],
+      "holdout_relative_l2": null,
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [],
+      "holdout_corrected_error": [],
+      "snapshot_only": null,
+      "holdout_seed": 1001233,
+      "data_sha256": "f5b273237c1085ecb200a9d6de703dd9e24e8bbfaa176bb4c515c99deb9cbc90",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    },
+    {
+      "raw_fields": null,
+      "mode": "02",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 0,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        35,
+        35,
+        35
+      ],
+      "elapsed_s": 0.07907874998636544,
+      "start_ns": 1798294789244999000,
+      "stop_ns": 1798294789324083270,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 8.780124492526398e-10,
+      "iterations": 268,
+      "losses": [
+        0.6097398400306702,
+        0.07368435710668564,
+        0.02603292092680931,
+        0.002521498827263713
+      ],
+      "holdout_relative_l2": [
+        0.033616821496851045,
+        0.00701053382612894
+      ],
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [
+        31,
+        30
+      ],
+      "holdout_corrected_error": [
+        2.832331757636835e-10,
+        1.0505872854944635e-10
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.03630868439511482,
+          0.007238014800785547
+        ],
+        "iterations": [
+          31,
+          30
+        ],
+        "corrected_error": [
+          2.74680576137205e-10,
+          1.0388133837955149e-10
+        ]
+      },
+      "holdout_seed": 1001233,
+      "data_sha256": "f5b273237c1085ecb200a9d6de703dd9e24e8bbfaa176bb4c515c99deb9cbc90",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    },
+    {
+      "raw_fields": null,
+      "mode": "03",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        35,
+        35,
+        35
+      ],
+      "elapsed_s": 0.20278563001193106,
+      "start_ns": 1798294789476588700,
+      "stop_ns": 1798294789679379260,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 8.780124492526398e-10,
+      "iterations": 268,
+      "losses": [
+        0.6097398400306702,
+        0.07368435710668564,
+        0.02603292092680931,
+        0.002521498827263713
+      ],
+      "holdout_relative_l2": [
+        0.033616821496851045,
+        0.00701053382612894
+      ],
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [
+        31,
+        30
+      ],
+      "holdout_corrected_error": [
+        2.832331757636835e-10,
+        1.0505872854944635e-10
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.03630868439511482,
+          0.007238014800785547
+        ],
+        "iterations": [
+          31,
+          30
+        ],
+        "corrected_error": [
+          2.74680576137205e-10,
+          1.0388133837955149e-10
+        ]
+      },
+      "holdout_seed": 1001233,
+      "data_sha256": "f5b273237c1085ecb200a9d6de703dd9e24e8bbfaa176bb4c515c99deb9cbc90",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    },
+    {
+      "raw_fields": null,
+      "mode": "04",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        35,
+        35,
+        35
+      ],
+      "elapsed_s": 0.17390869004884735,
+      "start_ns": 1798294789859003090,
+      "stop_ns": 1798294790032917840,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 8.780124492526398e-10,
+      "iterations": 268,
+      "losses": [
+        0.6097398400306702,
+        0.07368435710668564,
+        0.02603292092680931,
+        0.002521498827263713
+      ],
+      "holdout_relative_l2": [
+        0.033616821496851045,
+        0.00701053382612894
+      ],
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [
+        31,
+        30
+      ],
+      "holdout_corrected_error": [
+        2.832331757636835e-10,
+        1.0505872854944635e-10
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.03630868439511482,
+          0.007238014800785547
+        ],
+        "iterations": [
+          31,
+          30
+        ],
+        "corrected_error": [
+          2.74680576137205e-10,
+          1.0388133837955149e-10
+        ]
+      },
+      "holdout_seed": 1001233,
+      "data_sha256": "f5b273237c1085ecb200a9d6de703dd9e24e8bbfaa176bb4c515c99deb9cbc90",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    },
+    {
+      "raw_fields": null,
+      "mode": "06",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        34,
+        31,
+        34
+      ],
+      "elapsed_s": 0.19589961995370686,
+      "start_ns": 1798294790192253050,
+      "stop_ns": 1798294790388158350,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 9.368958142079518e-10,
+      "iterations": 262,
+      "losses": [
+        0.6097398400306702,
+        0.07368435710668564,
+        0.02603292092680931,
+        0.0025214990600943565
+      ],
+      "holdout_relative_l2": [
+        0.03361682147522824,
+        0.00701053381605919
+      ],
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [
+        32,
+        30
+      ],
+      "holdout_corrected_error": [
+        2.2257981214390468e-10,
+        1.0537293836447644e-10
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.03630868436514,
+          0.007238014788826534
+        ],
+        "iterations": [
+          31,
+          30
+        ],
+        "corrected_error": [
+          2.784648980163835e-10,
+          1.118200912775136e-10
+        ]
+      },
+      "holdout_seed": 1001233,
+      "data_sha256": "7142fea5621a84c3555c53792f175e29e8bd7659bb616b2b958692e0fbbbfbb3",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    },
+    {
+      "raw_fields": null,
+      "mode": "07",
+      "device": "cpu",
+      "hardware": "CPU",
+      "acceptance_mode": "strict-80g",
+      "gpu_total_memory_bytes": null,
+      "torch": "2.13.0",
+      "fem_pin": "a6d81d659c7a888e874fbc85dd89aaf96cc04062",
+      "mesh": 2,
+      "dofs": 81,
+      "cases": 8,
+      "seed": 1234,
+      "group": 2,
+      "width": 64,
+      "steps_per_group": 4,
+      "fem_batch": 1,
+      "check_every": 8,
+      "model": "physics",
+      "timed_solves": 8,
+      "train_steps": 16,
+      "cumulative_steps": 16,
+      "case_iterations": [
+        33,
+        33,
+        35,
+        31,
+        31,
+        35,
+        35,
+        35
+      ],
+      "elapsed_s": 0.19362736999755725,
+      "start_ns": 1798294790549324350,
+      "stop_ns": 1798294790742956260,
+      "peak_allocated_bytes": null,
+      "training_precision": "FP32",
+      "max_relative_residual": 8.780124492526398e-10,
+      "iterations": 268,
+      "losses": [
+        0.6097398400306702,
+        0.07368435710668564,
+        0.02603292092680931,
+        0.002521498827263713
+      ],
+      "holdout_relative_l2": [
+        0.033616821496851045,
+        0.00701053382612894
+      ],
+      "holdout_cold_iterations": [
+        35,
+        34
+      ],
+      "holdout_warm_iterations": [
+        31,
+        30
+      ],
+      "holdout_corrected_error": [
+        2.832331757636835e-10,
+        1.0505872854944635e-10
+      ],
+      "snapshot_only": {
+        "relative_l2": [
+          0.03630868439511482,
+          0.007238014800785547
+        ],
+        "iterations": [
+          31,
+          30
+        ],
+        "corrected_error": [
+          2.74680576137205e-10,
+          1.0388133837955149e-10
+        ]
+      },
+      "holdout_seed": 1001233,
+      "data_sha256": "f5b273237c1085ecb200a9d6de703dd9e24e8bbfaa176bb4c515c99deb9cbc90",
+      "gpu_pipeline_metrics": null,
+      "energy_j": null,
+      "device_uuid": null,
+      "energy_status": "CPU"
+    }
+  ],
+  "tuning": {
+    "calibration_seed": 101237,
+    "evaluation_seed": 1234,
+    "selected_fem_batch": 1,
+    "parallel_median_s": {
+      "1": 0.15871309000067413,
+      "2": 0.18497678998392075
+    },
+    "repeats": 3,
+    "selection": "minimum parallel median at fixed FEM and training work"
+  },
+  "soak": {
+    "timed_s": 0.19362736999755725,
+    "requested_s": 0,
+    "complete": true,
+    "updates": 16
+  }
+}
