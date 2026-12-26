@@ -16,6 +16,24 @@ class PCGResult:
     converged: bool
 
 
+def _pcg_norm(v):
+    """Reject norms that cannot support a reliable stopping decision."""
+    value = float(v.norm())
+    if not math.isfinite(value):
+        raise FloatingPointError("nonfinite PCG norm")
+    # Only inspect the vector again when the norm appears to be exactly zero.
+    if value == 0. and torch.count_nonzero(v):
+        raise FloatingPointError("underflowed PCG norm")
+    return value
+
+
+def _pcg_threshold(rhs, rtol, atol):
+    threshold = max(atol, rtol * _pcg_norm(rhs))
+    if not math.isfinite(threshold):
+        raise FloatingPointError("nonfinite PCG stopping threshold")
+    return threshold
+
+
 @torch.no_grad()
 def pcg(matvec, b, *, preconditioner=None, x0=None, rtol=1e-10,
         atol=0.0, maxiter=1000):
@@ -39,8 +57,8 @@ def pcg(matvec, b, *, preconditioner=None, x0=None, rtol=1e-10,
         raise ValueError("nonfinite RHS")
     x = torch.zeros_like(b) if x0 is None else x0.clone()
     r = b - checked(matvec, x)
-    threshold = max(atol, rtol * float(b.norm()))
-    rn = float(r.norm())
+    threshold = _pcg_threshold(b, rtol, atol)
+    rn = _pcg_norm(r)
     if rn <= threshold or maxiter == 0:
         return PCGResult(x, 0, rn, rn <= threshold)
     apply = preconditioner if preconditioner is not None else lambda v: v
@@ -55,9 +73,9 @@ def pcg(matvec, b, *, preconditioner=None, x0=None, rtol=1e-10,
         alpha = rz / pap
         x = x + alpha * p
         r = r - alpha * ap
-        if float(r.norm()) <= threshold:
+        if _pcg_norm(r) <= threshold:
             r = b - checked(matvec, x)
-            rn = float(r.norm())
+            rn = _pcg_norm(r)
             if rn <= threshold:
                 return PCGResult(x, i, rn, True)
             z = checked(apply, r)
@@ -68,5 +86,5 @@ def pcg(matvec, b, *, preconditioner=None, x0=None, rtol=1e-10,
         next_rz = torch.dot(r, z)
         p = z + (next_rz / rz) * p
         rz = next_rz
-    rn = float((b - checked(matvec, x)).norm())
+    rn = _pcg_norm(b - checked(matvec, x))
     return PCGResult(x, maxiter, rn, rn <= threshold)

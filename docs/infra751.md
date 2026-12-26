@@ -23,7 +23,7 @@ multigrid and implicit operators stay in place.
 The two solver repositories already check their own opt-in integrations in
 `.github/workflows/shared-vjp-integration.yml`. This cross-check verifies both
 against the same TensorPhysics checkout and includes their original regression
-tests. The separate Krylov workflow exercises 66 tests including masked fields.
+tests. The separate Krylov workflow exercises 70 tests including masked fields.
 TensorFVM maintains its own `local-matrix-regression.yml` checks.
 
 ## Reproduce on Linux
@@ -67,6 +67,8 @@ numerical check or invalid result fails the workflow.
   Report nine timed samples per stage and their medians. Peak RSS is for the
   entire case, including both backends and checkpoint replay.
 - Masked PCG checks the active residual after restoring prescribed values.
+  PCG raises `FloatingPointError` if a nonzero vector yields a zero norm,
+  or a norm or stopping threshold becomes nonfinite.
   The external Poisson comparison runs both SuperLU and the native iterative
   route. It checks a manufactured discrete field.
 - Face transfer assumes a stationary line, common units, matching extent and

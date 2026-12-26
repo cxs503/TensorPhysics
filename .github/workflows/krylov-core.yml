@@ -43,7 +43,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = ET.parse("krylov.xml").findall(".//testcase")
-          assert len(cases) == 66, len(cases)
+          assert len(cases) == 70, len(cases)
           assert all(c.find("skipped") is None for c in cases)
           PY
       - uses: actions/upload-artifact@v4

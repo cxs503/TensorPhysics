@@ -118,3 +118,43 @@ def test_active_spd_rejects_invalid_fields():
             solve_active_spd(op, b, active)
     with pytest.raises(FloatingPointError):
         solve_active_spd(lambda x: x * float("nan"), b, active)
+
+
+@pytest.mark.parametrize("scale", [1e200, 1e-200])
+def test_active_spd_extreme_rhs_cannot_report_false_convergence(scale):
+    b = torch.full((2,), scale, dtype=torch.float64)
+    active = torch.ones_like(b, dtype=torch.bool)
+    # Some backends have scaled norm implementations. A finite, accurate
+    # result there is valid, but zero iterations cannot solve this system.
+    try:
+        result = solve_active_spd(lambda v: v, b, active, maxiter=0)
+    except FloatingPointError as exc:
+        assert "norm" in str(exc)
+    else:
+        assert not result.converged
+        assert result.residual_norm == pytest.approx(2**0.5 * scale, rel=1e-12, abs=0.)
+
+
+def test_active_spd_rechecks_tiny_residual_after_lifting():
+    active = torch.tensor([True, True, False])
+    b = torch.tensor([1e-200, 1., 0.], dtype=torch.float64)
+    fixed = torch.tensor([0., 0., 1.], dtype=torch.float64)
+
+    def apply(x):
+        return torch.stack(((x[0] + x[2]) - x[2], x[1], x[2]))
+
+    # The reduced initial guess is exact. Restoring the prescribed value
+    # loses the first entry, leaving a tiny but nonzero active residual.
+    try:
+        result = solve_active_spd(apply, b, active, fixed=fixed, x0=b, rtol=0.)
+    except FloatingPointError as exc:
+        assert "norm" in str(exc)
+    else:
+        assert not result.converged
+        assert result.residual_norm == pytest.approx(1e-200, rel=1e-12, abs=0.)
+
+
+def test_active_spd_rejects_overflowed_stopping_threshold():
+    b = torch.tensor([2., 2.], dtype=torch.float64)
+    with pytest.raises(FloatingPointError, match="threshold"):
+        solve_active_spd(lambda x: x, b, torch.ones_like(b, dtype=torch.bool), rtol=1e308)

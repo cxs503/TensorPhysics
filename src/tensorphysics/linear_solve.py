@@ -1,8 +1,6 @@
 """Common forward-only Krylov interface for FP64 linear systems."""
-import math
-
 import torch
-from .pcg import pcg, PCGResult
+from .pcg import pcg, PCGResult, _pcg_norm, _pcg_threshold
 from .bicgstab import bicgstab
 from .gmres import gmres
 
@@ -121,8 +119,6 @@ def solve_active_spd(operator, b, active, *, fixed=None, diagonal=None,
         # PCG already evaluated the true residual on this identical field.
         return LinearSolveResult(x, result.iterations, result.residual_norm, result.converged)
     x = x + lift
-    norm = float((restrict(b) - apply(x)).norm())
-    if not math.isfinite(norm):
-        raise FloatingPointError("nonfinite active residual")
-    threshold = max(atol, rtol * float(rhs.norm()))
+    norm = _pcg_norm(restrict(b) - apply(x))
+    threshold = _pcg_threshold(rhs, rtol, atol)
     return LinearSolveResult(x, result.iterations, norm, norm <= threshold)
