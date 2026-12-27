@@ -1,0 +1,44 @@
+{
+  "code": "TP-HEAT2D-STATIONARY",
+  "mission_id": 35578,
+  "round": "R1 independent review of m35574",
+  "checked_at": "2026-12-27T10:24:06+0000",
+  "verdict": "PASS",
+  "rerun_got": {
+    "quantity": "center_temperature_T_0.5_0.5",
+    "unit": "K",
+    "value": 25.09176907888785,
+    "mesh": "20x20 quad4",
+    "solver": "tensorphysics.thermo_mechanical.heat.q4_steady_conduction",
+    "evaluation": "nodal (centre is a mesh node)",
+    "repro_cmd": "python benchmarks/TP-HEAT2D-STATIONARY/run.py --Lx 1.0 --Ly 1.0 --T_hot 100.0 --T_cold 0.0 --nx 20 --ny 20",
+    "reproduces_m35574": "bit-identical results.json (all numeric fields, wall/timestamps excluded)"
+  },
+  "rel_error": {
+    "center_temperature_T_0.5_0.5": 0.0036707631555140097,
+    "rel_tol": 0.02,
+    "pass": true
+  },
+  "ref_check": "Design reference 25.0 K independently re-derived by m35578 with ZERO shared code with run.py: (R1) own direct-sinh Fourier series = 25.000000000000 K; (R2) own hand-rolled Q4 FEM (own shape-function derivatives, assembly, dense solve) 20x20 = 25.091769078888 K, matching the reported got to 7.1e-15; (R3) own dense 5-point FD: square centre exactly 25.0 K (discrete 4-fold symmetry), non-symmetric rectangle 1x1.3 Richardson(64,128) = 33.843305836 K vs own series 33.843306987 K (rel 3.4e-8); (R4) exact 4-fold rotation symmetry identity T_centre = T_hot/4 = 25.0 K (mathematical, no numerics). The Carslaw & Jaeger (1959) p.255 Eq.(6) page/equation locator could not be checked against the printed book (no external literature access); the VALUE is nonetheless rigorous via R4, which is stronger than the citation. case.json ref/tolerance match the mission contract verbatim (25.0 K, rel_tol 0.02).",
+  "tamper_check": "git diff main...HEAD touches ONLY new files: benchmarks/TP-HEAT2D-STATIONARY/*, docs/m35574/, tests/test_benchmark_heat2d_stationary.py, publish_m35574_report.py, report_m35574.json. Solver src/tensorphysics/thermo_mechanical/heat.py is byte-identical to main (git diff empty). No ref change, no tolerance relaxation, no test weakening (the new test file only adds regression guards, all of which I re-verified: series==25.0 to 1e-12, FEM within 2%, 2nd-order convergence, k-invariance, mid-corner exactness). got is NOT hardcoded: my independent FEM (independent implementation) reproduces 25.091769078888 K to machine precision, and the convergence table 25.374946/25.091769/25.022832/25.005701 (10/20/40/80) shows genuine O(h^2) mesh dependence (orders 2.03/2.01/2.00).",
+  "independent_verification": {
+    "R1_series_direct_sinh_square": 25.0,
+    "R2_hand_rolled_q4_fem_20x20": 25.091769078888,
+    "R2_diff_vs_reported_got": 7.105e-15,
+    "R3_dense_fd_square_exact": 25.0,
+    "R3_dense_fd_rect_richardson": 33.843305836,
+    "R3_own_series_rect": 33.843306987,
+    "R3_rel_agreement": 3.403e-08,
+    "R4_symmetry_identity": 25.0
+  },
+  "evidence": [
+    "benchmarks/TP-HEAT2D-STATIONARY/results.json",
+    "benchmarks/TP-HEAT2D-STATIONARY/verdict.json",
+    "benchmarks/TP-HEAT2D-STATIONARY/case.json",
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_field.png",
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_convergence.png",
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_profile.png",
+    "docs/m35574/REPORT.md"
+  ],
+  "notes": "R1 independent review: m35574 PASS verdict CONFIRMED. No tampering found. Reference value rigorous via symmetry identity. Knowledge-base pre-work lookups (capability/negative ledger/oss_solutions, keywords='TensorPhysics') returned no records (KB engine unreachable, same as m35574 audit)."
+}
