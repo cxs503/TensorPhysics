@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 API_BASE = os.environ.get("TENSOR_API_BASE", "http://127.0.0.1:8010/api/v1")
 USER = os.environ.get("TENSOR_AGENT_USER", "")
 PASS = os.environ.get("TENSOR_AGENT_PASS", "")
-MISSION_ID = 35610
+MISSION_ID = 35642
 CD_REF = 1.31
 
 with open(HERE / "results.json") as fh:

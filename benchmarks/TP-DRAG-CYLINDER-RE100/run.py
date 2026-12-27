@@ -68,7 +68,7 @@ if str(_REPO / "src") not in sys.path:
 
 from tensorphysics.lbm_bem_cross.lbm import LBMConfig, CylinderLBM  # noqa: E402
 
-MISSION_ID = 35610
+MISSION_ID = 35642
 ROUND = 2
 
 # Reference (Williamson 1996, Fig. 4): C_D = 1.31 at Re=100 (2-D, mean)
