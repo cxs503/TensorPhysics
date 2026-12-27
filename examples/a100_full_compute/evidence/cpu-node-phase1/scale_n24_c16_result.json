@@ -1,0 +1,315 @@
+{
+  "schema": "tensor-cpu-wc/1",
+  "mode": "cpu-work-conserving",
+  "device": "cpu",
+  "hardware": "608-core Armv9 node, 16 NUMA domains, SVE-512 + SME bf16",
+  "torch": "2.9.1+cpu",
+  "fem_pin": "a6d81d65",
+  "mesh": 24,
+  "dofs": 46875,
+  "cases": 16,
+  "seed": 1234,
+  "group": 4,
+  "width": 256,
+  "steps_per_group": 16,
+  "layout": "fem=10,train=3,eval=3",
+  "workers": [
+    {
+      "id": 0,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        0
+      ],
+      "threads": 37
+    },
+    {
+      "id": 1,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        1
+      ],
+      "threads": 37
+    },
+    {
+      "id": 2,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        2
+      ],
+      "threads": 37
+    },
+    {
+      "id": 3,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        3
+      ],
+      "threads": 37
+    },
+    {
+      "id": 4,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        4
+      ],
+      "threads": 37
+    },
+    {
+      "id": 5,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        5
+      ],
+      "threads": 37
+    },
+    {
+      "id": 6,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        6
+      ],
+      "threads": 37
+    },
+    {
+      "id": 7,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        7
+      ],
+      "threads": 37
+    },
+    {
+      "id": 8,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        8
+      ],
+      "threads": 37
+    },
+    {
+      "id": 9,
+      "role": "fem",
+      "group": "fem",
+      "domains": [
+        9
+      ],
+      "threads": 37
+    },
+    {
+      "id": 10,
+      "role": "train",
+      "group": "train",
+      "domains": [
+        10
+      ],
+      "threads": 37
+    },
+    {
+      "id": 11,
+      "role": "train",
+      "group": "train",
+      "domains": [
+        11
+      ],
+      "threads": 37
+    },
+    {
+      "id": 12,
+      "role": "train",
+      "group": "train",
+      "domains": [
+        12
+      ],
+      "threads": 37
+    },
+    {
+      "id": 13,
+      "role": "eval",
+      "group": "eval",
+      "domains": [
+        13
+      ],
+      "threads": 37
+    },
+    {
+      "id": 14,
+      "role": "eval",
+      "group": "eval",
+      "domains": [
+        14
+      ],
+      "threads": 37
+    },
+    {
+      "id": 15,
+      "role": "eval",
+      "group": "eval",
+      "domains": [
+        15
+      ],
+      "threads": 37
+    }
+  ],
+  "n_solves": 16,
+  "n_trains": 4,
+  "n_regen": 0,
+  "elapsed_s": 1446.354,
+  "eval": {
+    "holdout_relative_l2": [
+      0.12674257790524432,
+      0.13174881367343044,
+      0.1256225061446784,
+      0.17335199250666436,
+      0.14763434404562514,
+      0.17514149188079403,
+      0.18869493006411497,
+      0.17156836371756048
+    ],
+    "holdout_corrected_error": [
+      7.583023362124355e-11,
+      5.7890937796559056e-11,
+      4.3788998377163535e-11,
+      4.7645831247773004e-11,
+      7.561325111188875e-11,
+      3.725513882051257e-11,
+      4.541394432551636e-11,
+      5.08434808496368e-11
+    ],
+    "holdout_cold_iterations": [
+      428,
+      429,
+      436,
+      434,
+      427,
+      434,
+      440,
+      422
+    ],
+    "holdout_warm_iterations": [
+      430,
+      435,
+      442,
+      440,
+      432,
+      443,
+      446,
+      431
+    ],
+    "type": "eval",
+    "ms": 1324678.569
+  },
+  "task_ms": {
+    "solve_3": 85449.009,
+    "solve_4": 86906.38,
+    "solve_8": 87577.91,
+    "solve_0": 89671.852,
+    "solve_1": 89883.926,
+    "solve_7": 90019.697,
+    "solve_15": 87938.957,
+    "solve_10": 90368.846,
+    "solve_6": 91687.847,
+    "solve_11": 92105.013,
+    "solve_5": 94689.315,
+    "solve_2": 95813.772,
+    "solve_12": 95930.468,
+    "train_1": 3337.651,
+    "train_0": 3195.602,
+    "solve_13": 99843.908,
+    "solve_9": 102276.833,
+    "train_2": 3125.372,
+    "solve_14": 104812.899,
+    "train_3": 3353.324,
+    "eval_0": 1324678.569
+  },
+  "util_summary": {
+    "0": {
+      "mean": 0.0607,
+      "min": 0.0025,
+      "max": 0.1792
+    },
+    "1": {
+      "mean": 0.0065,
+      "min": 0.0,
+      "max": 0.1789
+    },
+    "10": {
+      "mean": 0.0108,
+      "min": 0.0,
+      "max": 0.2481
+    },
+    "11": {
+      "mean": 0.0092,
+      "min": 0.0,
+      "max": 0.1748
+    },
+    "12": {
+      "mean": 0.0106,
+      "min": 0.0,
+      "max": 0.1803
+    },
+    "13": {
+      "mean": 0.0098,
+      "min": 0.0,
+      "max": 0.1868
+    },
+    "14": {
+      "mean": 0.0104,
+      "min": 0.0,
+      "max": 0.1781
+    },
+    "15": {
+      "mean": 0.0092,
+      "min": 0.0,
+      "max": 0.1803
+    },
+    "2": {
+      "mean": 0.0054,
+      "min": 0.0,
+      "max": 0.1745
+    },
+    "3": {
+      "mean": 0.0051,
+      "min": 0.0,
+      "max": 0.1788
+    },
+    "4": {
+      "mean": 0.0047,
+      "min": 0.0,
+      "max": 0.1763
+    },
+    "5": {
+      "mean": 0.0055,
+      "min": 0.0,
+      "max": 0.1797
+    },
+    "6": {
+      "mean": 0.0052,
+      "min": 0.0,
+      "max": 0.1782
+    },
+    "7": {
+      "mean": 0.0053,
+      "min": 0.0,
+      "max": 0.1895
+    },
+    "8": {
+      "mean": 0.0098,
+      "min": 0.0,
+      "max": 0.192
+    },
+    "9": {
+      "mean": 0.0094,
+      "min": 0.0,
+      "max": 0.1787
+    }
+  }
+}

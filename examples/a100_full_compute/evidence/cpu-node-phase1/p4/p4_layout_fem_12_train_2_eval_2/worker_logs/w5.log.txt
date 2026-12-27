@@ -1,0 +1,24 @@
+<site-home> UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  .to_sparse_csr()
+TASK id=5 group=fem type=solve tid=solve_0
+DONE id=5 tid=solve_0 ms=81575.0
+TASK id=5 group=fem type=solve tid=solve_16
+DONE id=5 tid=solve_16 ms=86839.5
+TASK id=5 group=fem type=solve tid=solve_33
+DONE id=5 tid=solve_33 ms=85977.0
+TASK id=5 group=fem type=solve tid=solve_49
+DONE id=5 tid=solve_49 ms=76617.5
+TASK id=5 group=fem type=eval tid=eval_5
+DONE id=5 tid=eval_5 ms=169664.9
+<site-python> UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+<site-python> UserWarning: resource_tracker: '/psm_737ee71d': [Errno 2] No such file or directory: '/psm_737ee71d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_9eeac44f': [Errno 2] No such file or directory: '/psm_9eeac44f'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_d8f948ec': [Errno 2] No such file or directory: '/psm_d8f948ec'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_ee6e03b6': [Errno 2] No such file or directory: '/psm_ee6e03b6'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_4de47f16': [Errno 2] No such file or directory: '/psm_4de47f16'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))

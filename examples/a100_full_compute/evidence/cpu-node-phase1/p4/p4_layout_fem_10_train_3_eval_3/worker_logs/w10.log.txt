@@ -1,0 +1,40 @@
+<site-home> UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  .to_sparse_csr()
+TASK id=10 group=train type=solve tid=solve_15
+DONE id=10 tid=solve_15 ms=97995.8
+TASK id=10 group=train type=train tid=train_0
+DONE id=10 tid=train_0 ms=4326.3
+TASK id=10 group=train type=train tid=train_1
+DONE id=10 tid=train_1 ms=4073.8
+TASK id=10 group=train type=solve tid=solve_31
+DONE id=10 tid=solve_31 ms=94194.1
+TASK id=10 group=train type=train tid=train_2
+DONE id=10 tid=train_2 ms=4889.0
+TASK id=10 group=train type=train tid=train_3
+DONE id=10 tid=train_3 ms=4748.0
+TASK id=10 group=train type=solve tid=solve_47
+DONE id=10 tid=solve_47 ms=97767.5
+TASK id=10 group=train type=train tid=train_4
+DONE id=10 tid=train_4 ms=5039.0
+TASK id=10 group=train type=train tid=train_5
+DONE id=10 tid=train_5 ms=5093.5
+TASK id=10 group=train type=solve tid=solve_63
+DONE id=10 tid=solve_63 ms=89074.1
+TASK id=10 group=train type=train tid=train_6
+DONE id=10 tid=train_6 ms=4114.8
+TASK id=10 group=train type=train tid=train_7
+DONE id=10 tid=train_7 ms=3951.9
+<site-python> UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+<site-python> UserWarning: resource_tracker: '/psm_1db3eaca': [Errno 2] No such file or directory: '/psm_1db3eaca'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_7b97b6e2': [Errno 2] No such file or directory: '/psm_7b97b6e2'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_ac26bb3d': [Errno 2] No such file or directory: '/psm_ac26bb3d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_dd35eecc': [Errno 2] No such file or directory: '/psm_dd35eecc'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_af9e23f9': [Errno 2] No such file or directory: '/psm_af9e23f9'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_29b30f0d': [Errno 2] No such file or directory: '/psm_29b30f0d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
