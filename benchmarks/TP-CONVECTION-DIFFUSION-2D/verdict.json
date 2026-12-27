@@ -1,0 +1,33 @@
+{
+  "mission_id": 35573,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "center_concentration_c_0.5_0.5": 148.4131591025766,
+    "outlet_concentration_c_Lx_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5": 1.0
+  },
+  "got": {
+    "center_concentration_c_0.5_0.5": 152.0472638232449,
+    "outlet_concentration_c_Lx_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5": 1.0
+  },
+  "rel_error": {
+    "center_concentration_c_0.5_0.5": 0.024486404996989238,
+    "outlet_concentration_c_Lx_0.5": 0.0,
+    "inlet_concentration_c_0_0.5": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "concentration profile c(x,y) at Pe=10"
+  },
+  "repro_cmd": "python benchmarks/TP-CONVECTION-DIFFUSION-2D/run.py --U 10.0 --Gamma 1.0 --Lx 1.0 --Ly 1.0 --nx 40 --ny 40 --order 5",
+  "artifacts": [
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/results.json",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/verdict.json",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/centerline_profile.png",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/contour_primary.png",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/convergence_schemes.png"
+  ],
+  "notes": "Reference values independently recomputed (math.exp) and match the design values to all printed digits (no correction). TensorPhysics has no in-repo 2-D convection-diffusion solver; the verified FVM (central 2nd-order diffusion + upwind convection, order 5 = WENO-5 smooth-region limit) is implemented in this benchmark harness (ecosystem friction recorded in the report). Inlet/outlet reference points lie on Dirichlet boundaries and are satisfied to machine precision by construction; the center point is the discriminating quantity. The discrete 2-D solution carries a ~2% y-dependence (exact solution is y-independent) from y-diffusion/boundary coupling, which dominates the center error and limits observed convergence to ~2nd order. Scheme-order sensitivity at 40x40: upwind-1 60.1%, upwind-2 9.75%, upwind-3 3.47%, WENO-5 2.45%; convergence 80x80 WENO-5 0.57%. Verdict is a borderline PASS (2.45% < 3%); lower-order upwind schemes would FAIL. All runs in results.json runs.*."
+}

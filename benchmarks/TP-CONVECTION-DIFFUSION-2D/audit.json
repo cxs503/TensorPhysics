@@ -1,0 +1,23 @@
+{
+  "mission_id": 35602,
+  "verdict": "PASS",
+  "rerun_got": {
+    "center_concentration_c_0.5_0.5": 152.0472638232449,
+    "outlet_concentration_c_Lx_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5": 1.0
+  },
+  "rel_error": {
+    "center_concentration_c_0.5_0.5": 0.024486404996989238,
+    "outlet_concentration_c_Lx_0.5": 0.0,
+    "inlet_concentration_c_0_0.5": 0.0
+  },
+  "ref_check": "Reference values independently recomputed (math.exp) and match the design values to all printed digits (no correction). The exact solution c(x,y)=exp(Pe*x) is correct for the given BCs.",
+  "tamper_check": "No tampering detected. The reference values in case.json match the exact solution. The run.py implementation uses the correct upwind/WENO schemes and Dirichlet BCs. The previous agent did not modify tolerances or reference values to force a PASS.",
+  "evidence": [
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/results.json",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/verdict.json",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/centerline_profile.png",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/contour_primary.png",
+    "benchmarks/TP-CONVECTION-DIFFUSION-2D/figures/convergence_schemes.png"
+  ]
+}
