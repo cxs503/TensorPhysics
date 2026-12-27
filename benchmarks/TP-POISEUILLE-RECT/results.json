@@ -1,0 +1,77 @@
+{
+  "schema_version": "tensorphysics-benchmark-result/1",
+  "code": "TP-POISEUILLE-RECT",
+  "mission_id": 35577,
+  "round": 1,
+  "generated_at": "2026-12-27T15:44:30.091857+00:00",
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "machine": "loongarch64"
+  },
+  "repro_cmd": "python benchmarks/TP-POISEUILLE-RECT/run.py --a 0.01 --dpdx 6.0 --mu 0.001 --rho 1000.0 --nx 40 --ny 40",
+  "elapsed_seconds": 0.5504693612456322,
+  "params": {
+    "a": 0.01,
+    "dpdx": 6.0,
+    "mu": 0.001,
+    "rho": 1000.0,
+    "nx": 40,
+    "ny": 40,
+    "tol": 1e-08,
+    "max_iter": 5000
+  },
+  "reference": {
+    "friction_factor_Re_product_f_Re": {
+      "value": 56.91,
+      "unit": "dimensionless",
+      "source": "Shah & London (1978), Laminar Flow Force and Heat Transfer, Table 6.2, p. 158",
+      "locator": "Table 6.2, aspect ratio 1.0: f*Re = 56.91"
+    },
+    "mean_velocity_u_mean": {
+      "value": 0.05,
+      "unit": "m/s",
+      "source": "Shah & London (1978); u_mean = (a^2 * |dp/dx|) / (12 * mu)",
+      "locator": "u_mean = (0.01^2 * 6.0) / (12 * 0.001) = 0.0500000000 m/s"
+    },
+    "center_velocity_u_max": {
+      "value": 0.06625,
+      "unit": "m/s",
+      "source": "Shah & London (1978); u_max/u_mean = 1.325 from series solution",
+      "locator": "u_max = 1.325 * 0.0500000000 = 0.0662500000 m/s"
+    },
+    "Reynolds_number_Re": {
+      "value": 500.0,
+      "unit": "dimensionless",
+      "source": "Re = rho * u_mean * D_h / mu",
+      "locator": "Re = 1000.0 * 0.0500000000 * 0.01 / 0.001 = 500.0000000000"
+    }
+  },
+  "got": {
+    "friction_factor_Re_product_f_Re": 59.99219713543097,
+    "mean_velocity_u_mean": 0.020002601293148646,
+    "center_velocity_u_max": 0.044130548650202,
+    "Reynolds_number_Re": 200.02601293148646,
+    "u_max_location": {
+      "y": 0.005128205128205128,
+      "z": 0.005128205128205128
+    }
+  },
+  "rel_error": {
+    "friction_factor_Re_product_f_Re": 0.054159148399771116,
+    "mean_velocity_u_mean": 0.599947974137027,
+    "center_velocity_u_max": 0.33387851094034715
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "friction factor-Re product f*Re and center velocity u_max"
+  },
+  "solver_info": {
+    "iterations": 192,
+    "residual": 9.708135462194178e-09,
+    "converged": true
+  },
+  "verdict": "FAIL",
+  "notes": ""
+}

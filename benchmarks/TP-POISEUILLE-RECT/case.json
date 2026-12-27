@@ -1,0 +1,71 @@
+{
+  "schema_version": "tensorphysics-benchmark-case/1",
+  "code": "TP-POISEUILLE-RECT",
+  "title": "Poiseuille flow in a square duct: FVM center velocity and friction factor vs Shah & London closed form",
+  "physics": "Fully-developed laminar flow in a square duct of side a; the velocity profile is parabolic-like with maximum at center, and the friction factor-Reynolds number product f*Re is a constant independent of Re, providing a benchmark for internal flow solvers.",
+  "params": {
+    "a": 0.01,
+    "Re": 500.0,
+    "bc": "no-slip on all four walls, periodic in streamwise direction",
+    "mu": 0.001,
+    "rho": 1000.0,
+    "dpdx": 6.0,
+    "mesh": "40x40 quad4 (baseline), 80x80 (convergence)",
+    "solver": "FVM with second-order central scheme, SIMPLE algorithm"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 56.91,
+      "source": "Shah & London (1978), Laminar Flow Force and Heat Transfer, Tab. 6.2, p. 158; f*Re for square duct (aspect ratio 1.0)",
+      "locator": "Table 6.2, aspect ratio 1.0: f*Re = 56.91",
+      "quantity": "friction_factor_Re_product_f_Re"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.05,
+      "source": "Shah & London (1978); u_mean = (a^2 * |dp/dx|) / (12 * mu) for square duct",
+      "locator": "u_mean = (0.01^2 * 6.0) / (12 * 0.001) = 0.0006 / 0.012 = 0.05 m/s",
+      "quantity": "mean_velocity_u_mean"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.0665,
+      "source": "Shah & London (1978); u_max/u_mean = 1.33 for square duct from series solution",
+      "locator": "u_max = 1.33 * u_mean = 1.33 * 0.05 = 0.0665 m/s",
+      "quantity": "center_velocity_u_max"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "friction factor-Re product f*Re and center velocity u_max"
+  },
+  "suggested_command": "python benchmarks/TP-POISEUILLE-RECT/run.py --a 0.01 --dpdx 6.0 --mu 0.001 --rho 1000.0 --Re 500.0 --nx 40 --ny 40",
+  "compute_estimate": "~2 min CPU (2-D FVM internal flow, 1600 cells, steady-state)",
+  "experiment_plan": {
+    "decision": "Accept the TensorPhysics 2D FVM Poiseuille capability for this benchmark only if its steady center velocity and f*Re agree with Shah & London within 3% relative error.",
+    "alternatives": [
+      "H0: center_velocity_u_max and friction_factor_Re_product_f_Re relative errors <= 0.03; benchmark PASS.",
+      "H1: either quantity relative error > 0.03; benchmark FAIL with failure mode recorded."
+    ],
+    "hypothesis": "With a 40x40 uniform grid, second-order central diffusion, and SIMPLE convergence to max|delta u| < 1e-8, the FVM solution approximates the Shah & London exact values within 3%.",
+    "metrics": [
+      "Primary: center_velocity_u_max = u at duct center (y=a/2, z=a/2).",
+      "Primary: friction_factor_Re_product_f_Re = f * Re where f = (dpdx * D_h) / (0.5 * rho * u_mean^2) and Re = rho * u_mean * D_h / mu.",
+      "Error: rel_error = abs(got-ref)/abs(ref).",
+      "Diagnostics: solver iterations, residual history, grid-refinement trend, and u_mean consistency."
+    ],
+    "baseline_control": "The Shah & London (1978) exact values for square duct are the control; no empirical tuning or fitted correction is used.",
+    "predeclared_thresholds_and_stopping_rule": "PASS requires rel_error <= 0.03 for BOTH center_velocity_u_max and friction_factor_Re_product_f_Re. The solver stops after iter>100 when max|delta u| < 1e-8, or at max_iter; reaching max_iter without meeting tol is reported as non-converged and cannot be hidden by a PASS.",
+    "variables_and_confounders": [
+      "Controlled: a=0.01, dpdx=6.0, mu=0.001, rho=1000.0, Re=500, nx=40, ny=40, no-slip walls, periodic streamwise.",
+      "Changed only in auxiliary diagnostics: nx=ny=80 for grid-refinement check.",
+      "Confounders checked: D_h = a for square duct; u_mean computed from velocity field; f*Re computed from u_mean and dpdx."
+    ],
+    "repetition_rationale": "The primary solver is deterministic, so one official run is sufficient for the acceptance decision. A same-input repeat is used as a reproducibility check; auxiliary grid run is sensitivity diagnostic, not additional acceptance sample.",
+    "environment": "Python, NumPy, matplotlib, platform, command, timestamp, and elapsed time are recorded in results.json. The primary run is local because its measured runtime is below the 10-minute local limit.",
+    "analysis": "Compute the reference values independently, then compare with numerical results. Grid-refinement results are reported separately and do not alter the primary verdict.",
+    "safety_and_resource_limits": "No hazardous physical system is involved. Local execution is limited to the declared short benchmark; runs expected to exceed 10 minutes must be submitted to the cluster queue without selecting a node.",
+    "interpretation_limits": "This is a numerical verification of one steady, laminar, low-Re internal flow case. It does not validate unsteady flows, turbulence models, other geometries, or engineering predictive accuracy."
+  }
+}
