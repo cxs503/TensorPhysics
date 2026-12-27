@@ -1,0 +1,40 @@
+{
+  "mission_id": 35575,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "center_deflection_w_max": 6.551999999999998e-05,
+    "flexural_rigidity_D": 19230.769230769234,
+    "source": "Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells, clamped square plate under uniform load: w_max = 0.00126 q a^4 / D, D = E h^3 / (12 (1 - nu^2))",
+    "design_sheet_value_center_deflection_w_max": 6.551724137931034e-05,
+    "independent_converged_alpha": 0.0012653194460093076,
+    "independent_ritz_alpha": 0.001265279894508922
+  },
+  "got": {
+    "center_deflection_w_max": 6.579639872953156e-05,
+    "flexural_rigidity_D": 19230.769230769238,
+    "alpha": 0.0012653153601832993,
+    "gate_mesh": "20x20"
+  },
+  "rel_error": {
+    "center_deflection_w_max_vs_verified_closed_form": 0.0042185398280155505,
+    "center_deflection_w_max_vs_design_sheet_value": 0.00426082271390283,
+    "flexural_rigidity_D": 1.8917489796876904e-16,
+    "center_deflection_w_max_vs_independent_converged": 3.2290865528301533e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "center deflection w_max"
+  },
+  "repro_cmd": "python benchmarks/TP-PLATE-CLAMPED-SQUARE/run.py --a 1 --q 1000 --E 2.1e+11 --nu 0.3 --h 0.01 --nx 20 --ny 20",
+  "artifacts": [
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/case.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/run.py",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/audit_independent_ref.py",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/results.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/ref_audit.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/verdict.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/figures"
+  ],
+  "notes": "ref re-check: the design sheet quotes w_max = 6.551724137931034e-05 m, but its own formula (alpha = 0.00126, D = E h^3 / (12 (1 - nu^2)) = 19230.769230769234 N m) evaluates to 6.551999999999998e-05 m; the design value is 0.0042 % low (arithmetic slip in the design sheet, it corresponds to alpha = 0.00125994). The verified closed form is used as the gate reference, the design-sheet value is kept as a second anchor. Two independent routes (13-point biharmonic FD with Richardson extrapolation: alpha = 0.0012653194460093076; Ritz on clamped-clamped beam eigenfunctions, 16 modes: alpha = 0.001265279894508922) agree with each other to 3.13e-05 relative and sit 0.42 % above the 3-significant-digit literature coefficient 0.00126, i.e. the literature value is correct to its stated precision. Deviation from spec: the repo has no Mindlin quad8 plate element with clamped BCs, so the gate uses the existing conforming Kirchhoff-Love BFS rectangle at the prescribed 20x20 (gate) and 40x40 (convergence) densities; h/a = 0.01 is a thin plate, where Kirchhoff theory is the appropriate model. Control: the same element/mesh/load with the parent SSSS constraint set gives alpha = 0.004062360706312095 vs the independent Navier series 0.004062352661158519 (rel err 1.98e-06), so the only changed variable against the clamped run is the constraint set. w_max at the gate mesh = 6.579639872953156e-05 m; D measured by an element pure-bending patch test = 19230.769230769238 N m; vertical reaction sum = 1000.0000000000659 N vs applied load 1000.0 N."
+}

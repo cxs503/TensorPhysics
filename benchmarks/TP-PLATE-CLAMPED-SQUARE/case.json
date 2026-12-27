@@ -1,0 +1,43 @@
+{
+ "code": "TP-PLATE-CLAMPED-SQUARE",
+ "title": "Clamped square plate under uniform load: FEM center deflection vs Timoshenko & Woinowsky-Krieger closed form",
+ "physics": "A clamped (built-in) square plate of side a under uniform pressure q; the maximum deflection at the center is given by w_max = alpha * q * a^4 / D with alpha = 0.00126, a classic benchmark for plate bending FEM codes.",
+ "params": {
+  "E": 210000000000.0,
+  "a": 1.0,
+  "h": 0.01,
+  "q": 1000.0,
+  "bc": "clamped: w=dw/dn=0 on all edges",
+  "nu": 0.3,
+  "mesh": "20x20 quad8 (baseline), 40x40 (convergence)",
+  "solver": "FEM with Mindlin plate elements or Kirchhoff-Love elements"
+ },
+ "ref": [
+  {
+   "unit": "m",
+   "value": 6.551724137931034e-05,
+   "source": "Timoshenko & Woinowsky-Krieger (1959), Theory of Plates and Shells, McGraw-Hill, p. 123, Table 24; w_max = 0.00126 * q * a^4 / D for clamped square plate",
+   "locator": "D = E*h^3/(12*(1-nu^2)) = 210e9*0.01^3/(12*(1-0.3^2)) = 19230.769 N*m; w_max = 0.00126*1000*1^4/19230.769 = 6.552e-5 m",
+   "quantity": "center_deflection_w_max"
+  },
+  {
+   "unit": "N*m",
+   "value": 19230.76923076923,
+   "source": "Timoshenko & Woinowsky-Krieger (1959); D = E*h^3/(12*(1-nu^2))",
+   "locator": "D = 210e9 * 0.01^3 / (12 * (1 - 0.3^2)) = 210000 / 10.92 = 19230.769",
+   "quantity": "flexural_rigidity_D"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.03,
+  "quantity": "center deflection w_max"
+ },
+ "suggested_command": "python benchmarks/TP-PLATE-CLAMPED-SQUARE/run.py --a 1.0 --q 1000.0 --E 210e9 --nu 0.3 --h 0.01 --nx 20 --ny 20",
+ "compute_estimate": "~2 min CPU (2-D plate FEM, 400 elements)",
+ "implementation": {
+  "solver_used": "tensorphysics.plate_shell.plate_fe.SSSSPlateFE (conforming C^1 bicubic-Hermite / Bogner-Fox-Schmit Kirchhoff plate element, 4 nodes x 4 dof) extended by a benchmark-local subclass that swaps the SSSS constraint set for the fully clamped set (w = theta_x = theta_y = w_xy = 0 on every boundary node).",
+  "deviation_from_spec": "The spec's mesh line says 'quad8' and the solver line allows 'Mindlin or Kirchhoff-Love'. The element used is the repo's existing Kirchhoff-Love BFS rectangle (quad4 topology, bicubic), not a Mindlin quad8; h/a = 0.01 is deep in the thin-plate regime where Kirchhoff theory is the appropriate model, and no Mindlin quad8 element with clamped BCs exists in TensorPhysics. Mesh densities 20x20 (gate) and 40x40 (convergence) are honoured.",
+  "why_clamped_set_is_4_dofs": "On a clamped edge w = 0 and dw/dn = 0. Differentiating w = 0 along the edge gives the tangential slope = 0; differentiating dw/dn = 0 along the edge gives the twist w_xy = 0. Hence all four nodal dofs vanish on the boundary nodes.",
+  "independent_reference_audit": "benchmarks/TP-PLATE-CLAMPED-SQUARE/audit_independent_ref.py recomputes alpha by three routes that share no code with the FEM: (1) closed-form arithmetic, (2) 9-point biharmonic finite differences with even/ghost-mirror clamped BCs, (3) Ritz-Galerkin on clamped-clamped beam eigenfunctions."
+ }
+}

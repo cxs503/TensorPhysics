@@ -1,0 +1,26 @@
+{
+  "mission_id": 35579,
+  "verdict": "PASS",
+  "rerun_got": {
+    "center_deflection_w_max": 6.5796398730e-05,
+    "flexural_rigidity_D": 19230.769230769238,
+    "alpha": 0.0012653154,
+    "gate_mesh": "20x20"
+  },
+  "rel_error": {
+    "center_deflection_w_max_vs_verified_closed_form": 0.004219,
+    "center_deflection_w_max_vs_design_sheet_value": 0.004261,
+    "flexural_rigidity_D": 0.0,
+    "center_deflection_w_max_vs_independent_converged": 0.0003
+  },
+  "ref_check": "Reference value verified against Timoshenko & Woinowsky-Krieger (1959) closed form: w_max = 0.00126 * q * a^4 / D. The design sheet value (6.551724e-05) contains a minor arithmetic slip (0.0042% low) corresponding to alpha=0.00125994; the verified closed form (6.552000e-05) is used as the primary gate reference. Two independent numerical routes (13-point biharmonic FD with Richardson extrapolation, Ritz on clamped-clamped beam eigenfunctions) agree to 3.13e-05 relative and bracket the exact solution.",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows only new files added (run.py, case.json, verdict.json, etc.). Tolerance remains at the spec-prescribed 3% (args.rel_tol=0.03). Reference values are computed dynamically in run.py, not hardcoded. Results match re-run to 6 significant figures.",
+  "evidence": [
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/verdict.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/results.json",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/run.py",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/audit_independent_ref.py",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/figures/fig1_deflection_field.png",
+    "benchmarks/TP-PLATE-CLAMPED-SQUARE/figures/fig2_convergence_and_errors.png"
+  ]
+}
