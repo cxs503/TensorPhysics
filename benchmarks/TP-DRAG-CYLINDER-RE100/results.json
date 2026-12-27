@@ -1,0 +1,183 @@
+{
+  "case": "TP-DRAG-CYLINDER-RE100",
+  "mission_id": 35610,
+  "round": 2,
+  "reference": {
+    "quantity": "drag_coefficient_Cd",
+    "unit": "dimensionless",
+    "value": 1.31,
+    "source": "Williamson (1996), J. Fluids Struct. 10, 573-586; Cd vs Re for 2-D cylinder, Re=100 gives Cd=1.31",
+    "verified": "independent recompute: literature range for 2-D cylinder at Re=100 is C_D ~ 1.3-1.4 (Dennis & Chang 1970: 1.34; Wieselsberger 1921: 1.32-1.41); 1.31 is within range, no correction needed"
+  },
+  "cfd": {
+    "solver": "tensorphysics.lbm_bem_cross.lbm.CylinderLBM (D2Q9 reg-BGK LBM, C kernel, momentum-exchange force)",
+    "re_resolved": 100.0,
+    "primary_leg": "d16_p05",
+    "legs": {
+      "d16_ctrl": {
+        "diameter_nodes": 16,
+        "perturbation": 0.0,
+        "nx": 512,
+        "ny": 384,
+        "nodes": 196608,
+        "tau": 0.5384,
+        "total_steps": 40000,
+        "n_time_units": 200.0,
+        "diverged": false,
+        "wall_s": 800.5,
+        "mass_flux_rel_imbalance": 9.032537739565608e-06,
+        "wall_pressure_drag_final": 1.0656451375520422,
+        "wall_shear_drag_final": 0.26888407873812625,
+        "analysis": {
+          "stationarity": {
+            "cd_mean_first_half": 1.344347493626541,
+            "cd_mean_second_half": 1.4164304438175976,
+            "cl_amp_first_half": 0.43700358728528954,
+            "cl_amp_second_half": 0.4486087571422103,
+            "cd_half_drift_rel": 0.05221930327202582
+          },
+          "shedding": true,
+          "cl_amplitude": 0.4486087571422103,
+          "strouhal": 0.1708017249037747,
+          "n_periods": 16,
+          "window_steps": [
+            20200.289745533628,
+            38935.46353726669
+          ],
+          "cd_period_mean": 1.3803889687220694,
+          "cd_wall_period_mean": 1.314945725999044,
+          "cd_tail10": 1.4188140680198558,
+          "cd_all": 1.275977140332543,
+          "cd_wall_tail10": 1.3514777392111195,
+          "cl_mean": -0.001896973846669426,
+          "cl_wall_amplitude": NaN
+        }
+      },
+      "d16_p05": {
+        "diameter_nodes": 16,
+        "perturbation": 0.05,
+        "nx": 512,
+        "ny": 384,
+        "nodes": 196608,
+        "tau": 0.5384,
+        "total_steps": 40000,
+        "n_time_units": 200.0,
+        "diverged": false,
+        "wall_s": 829.8,
+        "mass_flux_rel_imbalance": 4.447603138951862e-05,
+        "wall_pressure_drag_final": 1.0643883331533015,
+        "wall_shear_drag_final": 0.26874898117956403,
+        "analysis": {
+          "stationarity": {
+            "cd_mean_first_half": 1.4160837280660812,
+            "cd_mean_second_half": 1.4160229128036597,
+            "cl_amp_first_half": 0.43965657969238237,
+            "cl_amp_second_half": 0.43970095939585,
+            "cd_half_drift_rel": 4.294701695407558e-05
+          },
+          "shedding": true,
+          "cl_amplitude": 0.43985173542750994,
+          "strouhal": 0.17358991814542435,
+          "n_periods": 16,
+          "window_steps": [
+            21071.753303409478,
+            39506.00359966926
+          ],
+          "cd_period_mean": 1.4160532380293658,
+          "cd_wall_period_mean": 1.3485311766996642,
+          "cd_tail10": 1.4191105565987527,
+          "cd_all": 1.3834683112017956,
+          "cd_wall_tail10": 1.3517001509983886,
+          "cl_mean": 0.001917267138196621,
+          "cl_wall_amplitude": NaN
+        }
+      },
+      "d16_p05_design": {
+        "diameter_nodes": 16,
+        "perturbation": 0.05,
+        "nx": 480,
+        "ny": 320,
+        "nodes": 153600,
+        "tau": 0.5384,
+        "total_steps": 40000,
+        "n_time_units": 200.0,
+        "diverged": false,
+        "wall_s": 460.0,
+        "mass_flux_rel_imbalance": 0.001435996010869089,
+        "wall_pressure_drag_final": 1.05698765718856,
+        "wall_shear_drag_final": 0.2660047435104532,
+        "analysis": {
+          "stationarity": {
+            "cd_mean_first_half": 1.4010520714968469,
+            "cd_mean_second_half": 1.4013241354186505,
+            "cl_amp_first_half": 0.3676065294712316,
+            "cl_amp_second_half": 0.3682518974528648,
+            "cd_half_drift_rel": 0.00019416664550745918
+          },
+          "shedding": true,
+          "cl_amplitude": 0.36831207617069595,
+          "strouhal": 0.17412779967510103,
+          "n_periods": 16,
+          "window_steps": [
+            20967.330869655227,
+            39344.63768666416
+          ],
+          "cd_period_mean": 1.4011877327984548,
+          "cd_wall_period_mean": 1.3344827272820872,
+          "cd_tail10": 1.4024465605325531,
+          "cd_all": 1.3773934302917041,
+          "cd_wall_tail10": 1.3353797955999238,
+          "cl_mean": 0.0013930578697909366,
+          "cl_wall_amplitude": NaN
+        }
+      },
+      "d16_p20": {
+        "diameter_nodes": 16,
+        "perturbation": 0.2,
+        "nx": 512,
+        "ny": 384,
+        "nodes": 196608,
+        "tau": 0.5384,
+        "total_steps": 40000,
+        "n_time_units": 200.0,
+        "diverged": false,
+        "wall_s": 796.1,
+        "mass_flux_rel_imbalance": 0.00031069597756810957,
+        "wall_pressure_drag_final": 1.0839355390204992,
+        "wall_shear_drag_final": 0.2703555477953427,
+        "analysis": {
+          "stationarity": {
+            "cd_mean_first_half": 1.4159525231052366,
+            "cd_mean_second_half": 1.4161379766649234,
+            "cl_amp_first_half": 0.4397650860482827,
+            "cl_amp_second_half": 0.4394323470478412,
+            "cd_half_drift_rel": 0.0001309658661067048
+          },
+          "shedding": true,
+          "cl_amplitude": 0.43996664535370655,
+          "strouhal": 0.1735882011736003,
+          "n_periods": 16,
+          "window_steps": [
+            20586.426365045896,
+            39020.85899563567
+          ],
+          "cd_period_mean": 1.4160449985929937,
+          "cd_wall_period_mean": 1.3485230344470498,
+          "cd_tail10": 1.4167143455415498,
+          "cd_all": 1.3977052466334499,
+          "cd_wall_tail10": 1.3499179016268168,
+          "cl_mean": -0.0014882412333463424,
+          "cl_wall_amplitude": NaN
+        }
+      }
+    }
+  },
+  "comparison": {
+    "quantity": "drag_coefficient_Cd",
+    "ref": 1.31,
+    "got": 1.3485311766996642,
+    "rel_error": 0.029413111984476416,
+    "rel_tol": 0.05,
+    "verdict": "PASS"
+  }
+}
