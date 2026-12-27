@@ -1,0 +1,232 @@
+{
+  "code": "TP-HEAT2D-STATIONARY",
+  "mission_id": 35574,
+  "round": 1,
+  "params": {
+    "Lx": 1.0,
+    "Ly": 1.0,
+    "T_hot": 100.0,
+    "T_cold": 0.0,
+    "k": 1.0,
+    "nx": 20,
+    "ny": 20,
+    "hot_edge": "right",
+    "corner_mode": "hot",
+    "solver": "tensorphysics.thermo_mechanical.heat.q4_steady_conduction (Q4, 2x2 Gauss, dense direct)"
+  },
+  "ref": {
+    "quantity": "center_temperature_T_0.5_0.5",
+    "value": 25.0,
+    "unit": "K",
+    "source": "Carslaw & Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford Univ. Press, p. 255, Eq. (6); Fourier series solution for square plate with one hot edge",
+    "locator": "T(0.5,0.5)=100*sum_{n=1,3,5...}(4/(n*pi))*sinh(n*pi/2)/sinh(n*pi)*sin(n*pi/2); sum converges to 0.25 exactly for square geometry"
+  },
+  "got": {
+    "quantity": "center_temperature_T_0.5_0.5",
+    "value": 25.09176907888785,
+    "unit": "K",
+    "mesh": "20x20 quad4",
+    "evaluation": "nodal (centre is a mesh node)",
+    "wall_s": 0.2392582893371582
+  },
+  "rel_error": 0.0036707631555140097,
+  "rel_error_vs_rederived_ref": 0.0036707631555140097,
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "center temperature T(0.5,0.5)"
+  },
+  "verdict": "PASS",
+  "reference_routes": {
+    "A_series": {
+      "T_center_K": 25.0,
+      "truncation_study": {
+        "21": 24.99999999999997,
+        "101": 25.0,
+        "1001": 25.0
+      },
+      "rel_error_vs_design": 0.0
+    },
+    "B_rotation_symmetry": {
+      "exact_identity": "T_center = T_hot/4 (square)",
+      "exact_value_K": 25.0,
+      "fem_values_by_hot_edge": {
+        "right": 25.09176907888785,
+        "top": 25.09176907888785,
+        "left": 25.091769078887822,
+        "bottom": 25.091769078887822
+      },
+      "sum_T_center": 100.36707631555134,
+      "rel_error_of_sum": 0.003670763155513441
+    },
+    "C_fd_eigenbasis_rectangle": {
+      "rectangle": {
+        "Lx": 1.0,
+        "Ly": 1.3
+      },
+      "fd_64": 33.83906539339042,
+      "fd_128": 33.84224572505481,
+      "richardson": 33.843305835609605,
+      "series_on_rectangle": 33.843306987329264,
+      "rel_error_richardson_vs_series": 3.403094321548289e-08,
+      "fem_32": 33.88517817001034,
+      "fem_64": 33.85375805253092,
+      "fem_richardson": 33.84328468003778,
+      "rel_error_fem_richardson_vs_series": 6.591345074233981e-07
+    },
+    "D_fd_sparse_lu_rectangle": {
+      "fd_sparse_128": 33.8422457250507,
+      "rel_error_vs_eigenbasis_128": 1.2135533339186306e-13
+    },
+    "square_fd_symmetry_consistency": {
+      "fd_square_center": 25.000000000000117,
+      "note": "on the square the 5-point FD centre value is exactly T_hot/4 by discrete 4-fold symmetry; this corroborates route B but is not independent of it"
+    }
+  },
+  "richardson_selfcheck": {
+    "exact": 5.0,
+    "extrapolated": 4.999998331069946,
+    "abs_error": 1.6689300537109375e-06,
+    "naive_coarse_value": 5.002936363220215
+  },
+  "mesh_convergence": [
+    {
+      "n_elem": 10,
+      "h_m": 0.1,
+      "got": 25.374945781806286,
+      "rel_error": 0.014997831272251431,
+      "wall_s": 0.05114245414733887,
+      "evaluation": "nodal (centre is a mesh node)"
+    },
+    {
+      "n_elem": 20,
+      "h_m": 0.05,
+      "got": 25.09176907888785,
+      "rel_error": 0.0036707631555140097,
+      "wall_s": 0.2392582893371582,
+      "evaluation": "nodal (centre is a mesh node)"
+    },
+    {
+      "n_elem": 40,
+      "h_m": 0.025,
+      "got": 25.02283216039234,
+      "rel_error": 0.0009132864156936193,
+      "wall_s": 0.9733190536499023,
+      "evaluation": "nodal (centre is a mesh node)"
+    },
+    {
+      "n_elem": 80,
+      "h_m": 0.0125,
+      "got": 25.005701297389724,
+      "rel_error": 0.00022805189558894768,
+      "wall_s": 11.68662405014038,
+      "evaluation": "nodal (centre is a mesh node)"
+    }
+  ],
+  "observed_order": [
+    2.0306019609450137,
+    2.006940752284601,
+    2.00170521260469
+  ],
+  "field_metrics": {
+    "nmax_series": 601,
+    "interior_rms_error_K": 0.5808828556184442,
+    "interior_max_error_K": 6.798349721931537,
+    "masked_rms_error_K": 0.19133531394764883,
+    "masked_max_error_K": 1.074824311716057,
+    "mask_rule": "interior nodes farther than 3 h from the two hot corners (the truncated series carries a Gibbs ripple there)",
+    "center_line_max_error_K": 0.20717283084716343
+  },
+  "sensitivity_corner_treatment": [
+    {
+      "corner_mode": "hot",
+      "got": 25.09176907888785,
+      "rel_error": 0.0036707631555140097
+    },
+    {
+      "corner_mode": "cold",
+      "got": 24.90823092111193,
+      "rel_error": 0.0036707631555228204
+    },
+    {
+      "corner_mode": "mid",
+      "got": 24.9999999999999,
+      "rel_error": 3.9790393202565614e-15
+    }
+  ],
+  "corner_treatment_spread_K": 0.18353815777592075,
+  "sensitivity_corner_treatment_40x40": [
+    {
+      "corner_mode": "hot",
+      "n_elem": 40,
+      "got": 25.02283216039234,
+      "rel_error": 0.0009132864156936193
+    },
+    {
+      "corner_mode": "cold",
+      "n_elem": 40,
+      "got": 24.977167839607265,
+      "rel_error": 0.0009132864157093934
+    },
+    {
+      "corner_mode": "mid",
+      "n_elem": 40,
+      "got": 24.99999999999981,
+      "rel_error": 7.531752999057062e-15
+    }
+  ],
+  "corner_treatment_spread_40x40_K": 0.04566432078507532,
+  "sensitivity_conductivity": [
+    {
+      "k": 0.1,
+      "got": 25.09176907888804,
+      "rel_error": 0.0036707631555215415
+    },
+    {
+      "k": 1.0,
+      "got": 25.09176907888785,
+      "rel_error": 0.0036707631555140097
+    },
+    {
+      "k": 10.0,
+      "got": 25.091769078888017,
+      "rel_error": 0.003670763155520689
+    }
+  ],
+  "sensitivity_hot_temperature": [
+    {
+      "T_hot": 50.0,
+      "got": 12.545884539443925,
+      "normalized_got": 0.2509176907888785,
+      "normalized_ref": 0.25,
+      "rel_error_vs_scaled_ref": 0.0036707631555139564
+    },
+    {
+      "T_hot": 100.0,
+      "got": 25.09176907888785,
+      "normalized_got": 0.2509176907888785,
+      "normalized_ref": 0.25,
+      "rel_error_vs_scaled_ref": 0.0036707631555139564
+    },
+    {
+      "T_hot": 200.0,
+      "got": 50.1835381577757,
+      "normalized_got": 0.2509176907888785,
+      "normalized_ref": 0.25,
+      "rel_error_vs_scaled_ref": 0.0036707631555139564
+    }
+  ],
+  "fem_solve_retries": [],
+  "figures": [
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_field.png",
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_convergence.png",
+    "benchmarks/TP-HEAT2D-STATIONARY/fig_profile.png"
+  ],
+  "figure_error": null,
+  "wall_s": 23.694632291793823,
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "git_commit": "7cff861d"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "code": "TP-HEAT2D-STATIONARY",
+  "title": "2-D steady heat conduction in a square plate with mixed BCs: FEM center temperature vs Fourier series closed form",
+  "anchor": "BENCH-TP-HEAT2D-STATIONARY",
+  "physics": "Steady heat conduction in a unit square plate [0,1]x[0,1] with T=100 K on the right edge (x=1) and T=0 K on the other three edges; the exact solution is a Fourier sine series, providing a benchmark for FEM heat solvers with mixed Dirichlet BCs.",
+  "params": {
+    "k": 1.0,
+    "Lx": 1.0,
+    "Ly": 1.0,
+    "bc": "T(0,y)=0, T(1,y)=100, T(x,0)=0, T(x,1)=0",
+    "mesh": "20x20 quad4 (baseline), 40x40 (convergence)",
+    "T_hot": 100.0,
+    "T_cold": 0.0,
+    "solver": "FEM with linear quadrilateral elements, direct solver",
+    "solver_entry_point": "tensorphysics.thermo_mechanical.heat.q4_steady_conduction",
+    "corner_mode": "hot (the two corners touching the hot edge take T_hot; the continuum solution is independent of this choice, see sensitivity_corner_treatment)"
+  },
+  "ref": [
+    {
+      "unit": "K",
+      "value": 25.0,
+      "source": "Carslaw & Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford Univ. Press, p. 255, Eq. (6); Fourier series solution for square plate with one hot edge",
+      "locator": "T(0.5,0.5)=100*sum_{n=1,3,5...}(4/(n*pi))*sinh(n*pi/2)/sinh(n*pi)*sin(n*pi/2); sum converges to 0.25 exactly for square geometry",
+      "quantity": "center_temperature_T_0.5_0.5"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "center temperature T(0.5,0.5)"
+  },
+  "suggested_command": "python benchmarks/TP-HEAT2D-STATIONARY/run.py --Lx 1.0 --Ly 1.0 --T_hot 100.0 --T_cold 0.0 --nx 20 --ny 20",
+  "compute_estimate": "~1 min CPU (2-D FEM heat, 400 quad4 elements)",
+  "notes": "Case spec copied verbatim from the mission contract (mission 35574). The design reference 25.0 K is re-derived at run time by four routes (analytic series, exact 4-fold symmetry identity, 5-point FD eigenbasis + Richardson on a deliberately non-symmetric rectangle, independent sparse-LU FD on the same rectangle); see audit.json."
+}
