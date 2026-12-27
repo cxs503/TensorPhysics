@@ -158,6 +158,8 @@ def render(root, watch=False):
         if "soak" in payload:
             soak = payload["soak"]
         for r in payload["records"]:
+            if r.get("schema") == "tensor-cpu-wc/1" or r.get("mode") == "cpu-work-conserving":
+                continue  # CPU-node records are rendered by cpu_render below
             uid = uid or r.get("device_uuid")
             rows.append((path.name, r))
             match = re.fullmatch(r"pair-(\d+)-(03|04)\.json", path.name)
@@ -305,6 +307,7 @@ def render(root, watch=False):
         + "".join(cells)
         + "</tbody></table></div>"
     )
+    page += cpu_render(root)
     page += "<p>Latest 100 records. ¹ Learned warm start, including snapshots when enabled. CG totals cover the holdout set. GiB measures peak PyTorch allocation. J measures whole-board energy.</p>"
     if links:
         page += "<h2>Hardware evidence</h2>" + links
@@ -312,6 +315,70 @@ def render(root, watch=False):
     tmp.write_text(page + "</html>")
     tmp.replace(root / "dashboard.html")
     return len(ratios) if ratio != "Unverified" else 0
+
+
+
+
+def cpu_render(root):
+    """Render the CPU-node full-compute results (tensor-cpu-wc/1 schema) as a
+    separate table. Only compares within the same hardware (CPU node); the
+    A100 table above is the GPU-side evidence."""
+    rows = []
+    for path in sorted(root.glob("*.json")):
+        if path.name.startswith(("ncu-", "profiled", "a100-")):
+            continue
+        try:
+            payload = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        if payload.get("schema") not in ("tensor-cpu-wc/1", "tensor-a100-demo/2"):
+            continue
+        for r in payload.get("records", []):
+            if r.get("schema") == "tensor-cpu-wc/1" or r.get("mode") == "cpu-work-conserving":
+                rows.append((path.name, r))
+    if not rows:
+        return ""
+    cells = []
+    for name, r in rows:
+        util = r.get("util_summary", {})
+        means = [v.get("mean", 0.0) for v in util.values() if isinstance(v, dict)]
+        mean_util = sum(means) / len(means) if means else 0.0
+        n_cores = 592
+        wasted = r.get("elapsed_s", 0) * n_cores * (1.0 - mean_util)
+        eval_res = r.get("eval") or {}
+        hold = max(eval_res.get("holdout_relative_l2", [0])) if eval_res.get("holdout_relative_l2") else None
+        corr = max(eval_res.get("holdout_corrected_error", [0])) if eval_res.get("holdout_corrected_error") else None
+        values = [
+            name,
+            r.get("mode", "—"),
+            r.get("dofs", "—"),
+            r.get("n_solves", "—"),
+            r.get("n_trains", "—"),
+            r.get("n_regen", "—"),
+            f"{r.get('elapsed_s', 0):.1f}",
+            f"{r.get('n_solves', 0) / max(r.get('elapsed_s', 1), 1e-9):.2f}",
+            f"{mean_util:.3f}",
+            f"{wasted / 1e6:.1f}",
+            f"{hold:.2e}" if hold is not None else "—",
+            f"{corr:.2e}" if corr is not None else "—",
+        ]
+        cells.append(
+            "<tr>" + "".join("<td>" + esc(v if v is not None else "—") + "</td>" for v in values) + "</tr>"
+        )
+    headers = ["Run", "Mode", "DOF", "Solves", "Trains", "Regen", "s", "Cases/s",
+               "Mean util", "Wasted (M core·s)", "Max L₂", "Corrected err"]
+    return (
+        "<h2>CPU node · full-compute (work-conserving)</h2>"
+        "<p>Same-hardware comparison only. Wasted = window × 592 cores × (1 − mean util). "
+        "A100 numbers are in the table above and are not mixed into this CPU table.</p>"
+        "<div class=scroll><table><thead><tr>"
+        + "".join("<th>" + h + "</th>" for h in headers)
+        + "</tr></thead><tbody>"
+        + "".join(cells)
+        + "</tbody></table></div>"
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+<site-home> UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  .to_sparse_csr()
+Traceback (most recent call last):
+  File "<site-home> line 808, in <module>
+    main()
+  File "<site-home> line 802, in main
+    records.append(run(args, mode))
+                   ^^^^^^^^^^^^^^^
+  File "<site-home> line 436, in run
+    else solve_group(p, mode == "06" and i > 0)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<site-home> line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<site-home> line 381, in solve_group
+    u, it, rel = mesh.solve_batch(
+                 ^^^^^^^^^^^^^^^^^
+  File "<site-home> line 220, in solve_batch
+    r = self.batched.batched_pcg(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<site-home> line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<site-home> line 124, in batched_pcg
+    ap = apply(p)
+         ^^^^^^^^
+  File "<site-home> line 72, in apply
+    out = matvec(v)
+          ^^^^^^^^^
+  File "<site-home> line 209, in mv
+    torch.sparse.mm(self.ks[0], x) * e0
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

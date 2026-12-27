@@ -1,0 +1,30 @@
+{
+  "schema": "tensor-a100-demo/a100-reference",
+  "source": "coordinator 2026-12-26 direct run on A100-PCIE-40GB (same code, not in repo)",
+  "hardware": "NVIDIA A100-PCIE-40GB",
+  "workload": {"n": 24, "cases": 64, "group": 8, "steps": 16, "fem_batch": 8},
+  "mode_01_06": {
+    "pair_speedup_median": 1.144,
+    "pair_speedup_range": [1.121, 1.214],
+    "mode_03_serial_s": 4.070,
+    "mode_04_parallel_s": 3.556,
+    "mode_01_s": 3.277,
+    "mode_02_s": 1.061,
+    "mode_06_s": 2.897
+  },
+  "soak_1800s": {
+    "cases_per_s": 18.3,
+    "j_per_case": 8.86,
+    "peak_vram_mib": 648
+  },
+  "numerics": {
+    "residual_max": 1.0e-9,
+    "corrected_relative_displacement_error_max": 1.08e-9
+  },
+  "nsys": {
+    "fem_stream_active_pct": 72,
+    "train_stream_active_pct": 2.5,
+    "csrmm_fp64_time_pct": 58,
+    "note": "overlap window; GPU mostly idle waiting"
+  }
+}

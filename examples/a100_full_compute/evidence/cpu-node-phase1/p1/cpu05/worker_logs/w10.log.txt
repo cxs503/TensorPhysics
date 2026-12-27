@@ -1,0 +1,34 @@
+<site-home> UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  .to_sparse_csr()
+TASK id=10 group=train type=solve tid=solve_15
+DONE id=10 tid=solve_15 ms=17584.3
+TASK id=10 group=train type=train tid=train_0
+DONE id=10 tid=train_0 ms=3465.9
+TASK id=10 group=train type=train tid=train_1
+DONE id=10 tid=train_1 ms=3552.2
+TASK id=10 group=train type=train tid=train_3
+DONE id=10 tid=train_3 ms=3646.8
+TASK id=10 group=train type=train tid=train_2
+DONE id=10 tid=train_2 ms=3941.9
+TASK id=10 group=train type=train tid=train_5
+DONE id=10 tid=train_5 ms=3097.0
+TASK id=10 group=train type=train tid=train_4
+DONE id=10 tid=train_4 ms=3079.4
+TASK id=10 group=train type=train tid=train_6
+DONE id=10 tid=train_6 ms=3540.5
+TASK id=10 group=train type=train tid=train_7
+DONE id=10 tid=train_7 ms=3088.4
+<site-python> UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+<site-python> UserWarning: resource_tracker: '/psm_720994db': [Errno 2] No such file or directory: '/psm_720994db'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_c33bb150': [Errno 2] No such file or directory: '/psm_c33bb150'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_d1532459': [Errno 2] No such file or directory: '/psm_d1532459'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_8252fe7c': [Errno 2] No such file or directory: '/psm_8252fe7c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_4f805409': [Errno 2] No such file or directory: '/psm_4f805409'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+<site-python> UserWarning: resource_tracker: '/psm_ccc11afa': [Errno 2] No such file or directory: '/psm_ccc11afa'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))

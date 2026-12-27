@@ -675,6 +675,26 @@ def main():
         default=None,
         help="hardware gate (default strict-80g, or $A100_ACCEPTANCE)",
     )
+    p.add_argument(
+        "--numa-layout",
+        default=None,
+        help="CPU work-conserving layout, e.g. auto or fem=10,train=3,eval=3; "
+        "dispatches to cpu/orchestrator.py. Default (unset) keeps the single-process path.",
+    )
+    p.add_argument("--numa-domains", type=int, default=16)
+    p.add_argument("--soak-seconds", type=float, default=0.0)
+    p.add_argument("--capacity", type=int, default=None)
+    p.add_argument("--warm", action="store_true")
+    p.add_argument("--amp", action="store_true",
+                   help="BF16 autocast for the CPU orchestrator training tasks")
+    p.add_argument("--util-hz", type=float, default=2.0,
+                   help="per-domain utilization sampling rate (>=1 Hz)")
+    p.add_argument("--hard-timeout", type=float, default=7200,
+                   help="orchestrator safety timeout (s)")
+    p.add_argument("--regen-threshold", type=int, default=16,
+                   help="regenerate more cases when the queue drops below this")
+    p.add_argument("--serial", action="store_true",
+                   help="enforce concurrency=1 (waste baseline: one domain active, rest idle)")
     p.add_argument("--n", type=int, default=2)
     p.add_argument("--cases", type=int, default=8)
     p.add_argument("--group", type=int, default=2)
@@ -725,6 +745,29 @@ def main():
         p.error("expected 1 <= FEM batch <= group")
     if args.save_fields and args.mode in ("05", "all"):
         p.error("save fields in individual evaluation runs")
+    if args.device == "cpu" and args.numa_layout is not None:
+        import sys as _sys
+
+        _cpu = str(Path(__file__).parent / "cpu")
+        if _cpu not in _sys.path:
+            _sys.path.insert(0, _cpu)
+        import orchestrator as _orch
+
+        if args.capacity is None:
+            args.capacity = args.cases + (
+                int(args.soak_seconds // 60 * 64) if args.soak_seconds else 0
+            )
+        _workers = _orch.parse_layout(args.numa_layout, args.numa_domains)
+        # The orchestrator uses its out_dir as a working DIRECTORY (worker
+        # logs, sockets, util.json time series, result.json). Keep that
+        # separate from the final results file so --out stays a file path.
+        _orch_dir = args.out.parent / (args.out.stem + "_orch")
+        _sched = _orch.Scheduler(args, _orch_dir, _workers)
+        _result = _sched.run()
+        write_results(args.out, {"schema": "tensor-a100-demo/2",
+                                 "records": [_result]})
+        print(args.out)
+        return
     modes = (
         ["05", "01", "02", "03", "04", "06", "07"]
         if args.mode == "all"

@@ -1,0 +1,12 @@
+<site-home> UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  .to_sparse_csr()
+TASK id=12 group=train type=solve tid=solve_11
+DONE id=12 tid=solve_11 ms=103031.3
+TASK id=12 group=train type=solve tid=solve_30
+DONE id=12 tid=solve_30 ms=93760.7
+TASK id=12 group=train type=solve tid=solve_46
+DONE id=12 tid=solve_46 ms=96032.9
+TASK id=12 group=train type=solve tid=solve_62
+DONE id=12 tid=solve_62 ms=92059.6
+<site-python> UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
