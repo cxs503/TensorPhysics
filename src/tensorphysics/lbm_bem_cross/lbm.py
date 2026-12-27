@@ -138,6 +138,7 @@ class LBMConfig:
     lateral_bc: str = "freestream"     # "freestream" | "freeslip"
     les_cs: float = 0.0                # Smagorinsky constant (0 -> laminar)
     init: str = "potential"            # "uniform" | "potential"
+    perturbation: float = 0.0          # symmetry-breaking v-kick amplitude / u_in
     dtype: str = "float32"
     backend: str = "auto"              # "auto" | "numpy" (auto uses the C kernel)
     seed: int = 12345
@@ -248,6 +249,22 @@ class CylinderLBM:
         else:
             u = np.full((ny, nx), cfg.u_in)
             v = np.zeros((ny, nx))
+        if cfg.perturbation:
+            # Localised transverse-velocity kick 2 D downstream of the body.
+            # Grid, geometry, inlet profile and the potential initial field are
+            # all *exactly* mirror symmetric about y = cy0 and every operation
+            # of the scheme is element-wise, so the symmetric state is a fixed
+            # point up to float32 round-off: the only seed of the Re > 47
+            # instability is round-off noise (|C_L| ~ 1e-7), which needs ~100
+            # convective time units to reach the shedding limit cycle (measured
+            # at Re = 100, d = 16: onset 96 D/U, saturation 135 D/U, versus 55
+            # D/U with the kick).  The kick makes the transition deterministic
+            # and fast; it does not change the final state (lift amplitude
+            # 0.438 vs 0.439 with and without it).
+            d = float(cfg.diameter)
+            v = v + cfg.perturbation * cfg.u_in * np.exp(
+                -(((self.x - cfg.cx0 - 2.0 * d) / d) ** 2
+                  + ((self.y - cfg.cy0) / d) ** 2))
         u = np.where(self.solid, 0.0, u).astype(self.dt)
         v = np.where(self.solid, 0.0, v).astype(self.dt)
         rho = np.ones((ny, nx), dtype=self.dt)
@@ -458,9 +475,11 @@ class CylinderLBM:
             cl = float(fy / (self.q_inf * d))
             self._cd_hist.append(cd)
             self._cl_hist.append(cl)
+            cd_w, cl_w = self.wall_force_integral()
             self._force_acc[:] = 0.0
             self._force_n = 0
-            self.probe.append({"step": self.step_count, "cd": cd, "cl": cl})
+            self.probe.append({"step": self.step_count, "cd": cd, "cl": cl,
+                               "cd_wall": cd_w, "cl_wall": cl_w})
         return self.probe
 
     # -- state (de)serialisation for checkpointed long runs ----------------------
@@ -513,12 +532,17 @@ class CylinderLBM:
         return float(grid[i_peak + after[0]])
 
     # -- verification helpers ---------------------------------------------------
-    def wall_force_integral(self) -> tuple[float, float]:
+    def wall_force_integral(self, parts: bool = False):
         """Drag/lift from a surface integral of pressure and wall shear.
 
         Independent estimator used to verify the momentum-exchange force:
         ``F = -int p n ds + int tau_w t ds`` with both terms evaluated on the
         first fluid node ring (first-order accurate in the lattice spacing).
+
+        The wall-shear term uses the half-way bounce-back wall position, i.e.
+        the no-slip wall sits half a lattice spacing from the first fluid node,
+        so ``tau_w = rho * nu * u_t / (1/2)``.  With ``parts=True`` the pressure
+        and shear contributions are returned as well (diagnostics).
         """
         idx = self.surface_nodes
         rho_s = self.rho[idx[:, 0], idx[:, 1]].astype(np.float64)
@@ -528,11 +552,34 @@ class CylinderLBM:
         rr = np.maximum(np.hypot(dx, dy), 1e-12)
         # outward normal of the body at the sampling node
         nx_, ny_ = dx / rr, dy / rr
-        dtheta = 2.0 * np.pi / len(idx)
+        # angular span of every sampling node (the stair-stepped ring is not
+        # uniformly spaced, so a flat 2*pi/N weight biases the quadrature)
+        theta = np.mod(np.arctan2(dy, dx), 2.0 * np.pi)
+        order = np.argsort(theta)
+        th_s = theta[order]
+        span = np.empty_like(th_s)
+        span[1:-1] = 0.5 * (th_s[2:] - th_s[:-2])
+        span[0] = 0.5 * (th_s[1] - th_s[-1] + 2.0 * np.pi)
+        span[-1] = 0.5 * (th_s[0] + 2.0 * np.pi - th_s[-2])
+        dtheta = np.empty_like(theta)
+        dtheta[order] = span
         ds = dtheta * 0.5 * self.cfg.diameter
+        # pressure term
         fx = -(p * nx_ * ds).sum()
         fy = -(p * ny_ * ds).sum()
-        return float(fx / (self.q_inf * self.cfg.diameter)), float(fy / (self.q_inf * self.cfg.diameter))
+        # wall-shear term: tau_w = rho * nu * u_t / (1/2), t = (-n_y, n_x)
+        tx, ty = -ny_, nx_
+        u_s = self.u[idx[:, 0], idx[:, 1]].astype(np.float64)
+        v_s = self.v[idx[:, 0], idx[:, 1]].astype(np.float64)
+        ut = u_s * tx + v_s * ty
+        tau_w = 2.0 * rho_s * self.cfg.nu * ut
+        fx_v = (tau_w * tx * ds).sum()
+        fy_v = (tau_w * ty * ds).sum()
+        norm = self.q_inf * self.cfg.diameter
+        if parts:
+            return (float(fx / norm), float(fy / norm),
+                    float(fx_v / norm), float(fy_v / norm))
+        return float((fx + fx_v) / norm), float((fy + fy_v) / norm)
 
     def summary(self) -> dict:
         cd = float(np.nanmean(self._cd_hist[-20:])) if self._cd_hist else float("nan")

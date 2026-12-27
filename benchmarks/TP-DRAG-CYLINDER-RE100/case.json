@@ -1,0 +1,46 @@
+{
+  "code": "TP-DRAG-CYLINDER-RE100",
+  "title": "Steady drag on a circular cylinder at Re=100: FVM force vs experimental correlation",
+  "physics": "Steady incompressible flow past a circular cylinder at Reynolds number Re=100 (based on diameter D and free-stream velocity U); the drag coefficient Cd provides a benchmark for 2-D external flow solvers at moderate Re.",
+  "params": {
+    "D": 1.0,
+    "U": 1.0,
+    "Re": 100.0,
+    "bc": "uniform U at inlet, zero-gradient at outlet, slip at top/bottom (or no-slip on far-field)",
+    "nu": 0.01,
+    "rho": 1000.0,
+    "mesh": "cylindrical O-grid near cylinder, 200 points on circumference, 100 radial points, 200 streamwise points",
+    "domain": "cylinder centered at (0,0), domain [-10*D, 20*D] x [-10*D, 10*D]",
+    "solver": "FVM with second-order upwind, SIMPLE algorithm, steady-state"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.31,
+      "source": "Williamson (1996), J. Fluids Struct. 10, 573-586; experimental and numerical survey of cylinder flow at Re=100, Cd=1.31 for 2-D steady simulation",
+      "locator": "Fig. 4 in Williamson (1996); Cd vs Re for 2-D cylinder, Re=100 gives Cd=1.31",
+      "quantity": "drag_coefficient_Cd"
+    },
+    {
+      "unit": "N/m",
+      "value": 655.0,
+      "source": "Williamson (1996); F_d = 0.5 * rho * U^2 * D * Cd per unit span",
+      "locator": "F_d = 0.5 * 1000 * 1^2 * 1.0 * 1.31 = 655 N/m",
+      "quantity": "drag_force_F_d"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Potential flow theory; Cp = (p - p_inf)/(0.5*rho*U^2) = 1 at stagnation point",
+      "locator": "Cp = 1 at theta=0 (stagnation point)",
+      "quantity": "pressure_coefficient_Cp_stagnation"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "drag coefficient Cd"
+  },
+  "suggested_command": "python benchmarks/TP-DRAG-CYLINDER-RE100/run.py --Re 100.0 --D 1.0 --U 1.0 --rho 1000.0 --nu 0.01 --n_theta 200 --n_r 100 --n_x 200",
+  "compute_estimate": "~15 min CPU (2-D FVM external flow, O-grid, ~40000 cells, steady convergence)",
+  "solver_note": "The design's O-grid SIMPLE FVM does not exist in TensorPhysics. The in-repo real cylinder-CFD capability is the D2Q9 regularised-BGK lattice-Boltzmann solver (tensorphysics.lbm_bem_cross.lbm.CylinderLBM), used here at Re=100. The StaggeredFVM (MAC+projection) is a wall-bounded cavity solver and its projection is not stable for an open external-flow domain (checkerboard pressure mode), so it is not used. This is recorded as ecosystem friction."
+}
