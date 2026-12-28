@@ -1,0 +1,537 @@
+{
+  "schema": "tensorphysics.hpc-agenda.v1",
+  "anchor": "VISION-B1",
+  "generated": "2026-12-28",
+  "scope": "cross-solver HPC capability agenda for the Tensor solver family; every item is a falsifiable hypothesis anchored to a TensorBench case or to a proposed case with a reference-value source",
+  "evidence_roots": {
+    "TensorPhysics": "current repository (docs/, examples/, src/, tests/, .github/workflows/)",
+    "siblings_read_only": "/root/tensor-ecosystem/<Repo>/ for TensorLBM, TensorFEM, TensorFVM, TensorDEM, TensorBEM, TensorSPH, TensorDG, TensorCAD, TensorBench"
+  },
+  "existing_tensorbench_case_ids": [
+    "dtmb5415_fr028",
+    "kvlcc2_fr0142",
+    "suboff_fr02"
+  ],
+  "conventions": {
+    "comparator": "abs_rel_diff<= means |measured-reference|/|reference| <= tolerance; >= means measured >= reference_value; <= means measured <= reference_value",
+    "type": "dev = the delivering change is code in target_repo anchored to an existing TensorBench case; add_case = the anchor case does not exist yet and must be added with the stated reference-value source",
+    "numbers": "every number carries the file path and section it was read from"
+  },
+  "items": [
+    {
+      "id": "AG-01",
+      "rank": 1,
+      "title_zh": "共性 GEMM 单一可微入口（跨 TensorLBM / TensorDG / TensorFVM）",
+      "title_en": "One common differentiable GEMM entry shared by TensorLBM, TensorDG and TensorFVM",
+      "hypothesis": "If the collision / axis-contraction / local-matrix products and their VJPs of TensorLBM, TensorDG and TensorFVM are routed through one device-agnostic module in TensorPhysics, then for each pinned solver configuration (a) the FP64 forward relative difference against the solver-native product is <= 1e-12, (b) the gradient relative L2 difference against a centred directional finite difference is <= 1e-5, and (c) the step-level wall clock is not worse than the native implementation by more than 5% (ratio <= 1.05). Falsified if any of (a)-(c) fails on any of the three solvers.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-GEMM-D3Q19-STEP-AD",
+        "metric": "step_wall_s_ratio_common_gemm_over_native",
+        "reference_value": 1.0,
+        "tolerance": 0.05,
+        "comparator": "<=",
+        "source": "TensorLBM/docs/small_k_gemm.md (Result: step-level 0.82x-0.98x of default, split form, 148 threads); TensorPhysics/docs/infra751.md (Interpretation: FP64 forward absolute/relative 1e-12, gradient relative L2 and centred directional FD 1e-5)"
+      },
+      "baseline": {
+        "metric": "step_wall_s_ratio_vs_default_small_k_gemm",
+        "value": "0.82-0.98 (split form, 148 threads, SUBOFF bare hull); kernel-vs-framework 0.67x-1.82x over the shape table, 1.50x-1.82x at 45.7M cells fp32",
+        "where": "TensorLBM/docs/small_k_gemm.md (Result and section 1 shape table); three separate implementations currently exist: TensorLBM/src/tensorlbm/gemm_step.py, TensorDG/tensordg/gemm.py, TensorFVM/src/tensorfvm/local_linalg.py (batched dense) plus sparse_linalg.py"
+      },
+      "expected_gain": "Replaces three GEM/VJP code paths with one entry, so every later agenda item (AG-02, AG-03, AG-05) edits one module instead of three. Target metric: step-level wall-clock ratio <= 1.05 at unchanged accuracy (current kernels already sit at 0.82-0.98x of the default, i.e. parity is reachable). Cost per A/B round: 2 CPU-node-hours (9 timed samples per stage, medians) + 0 GPU-hours; 3 rounds = 6 CPU-node-hours.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 6,
+        "wall_h": 16
+      },
+      "risk": "Licences differ across repositories (GPL vs MIT), so no cross-vendoring is possible: the shared module may only be imported, never copied. TensorFVM sparse and dense layouts have different gradient contracts (TensorPhysics/docs/infra751.md). A shared entry that regresses the step clock is an honest FAIL, not a refactor.",
+      "difficulty": "medium",
+      "deliverable": {
+        "type": "benchmark_case + shared_module",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_gemm_d3q19_step_ad/spec.json (proposed, sibling repository)",
+          "TensorPhysics/src/tensorphysics/mixed_vjp.py",
+          "TensorPhysics/docs/research/ROADMAP_2026-12.md"
+        ],
+        "pr_title_en": "feat(gemm): converge solver GEMM/VJP onto one differentiable entry and add case TP-GEMM-D3Q19-STEP-AD"
+      },
+      "acceptance": {
+        "pass": "FP64 forward <= 1e-12, gradient <= 1e-5 vs centred FD, step wall-clock ratio <= 1.05 on all three solvers, nine timed samples per stage reporting the median, one fresh process per case, and the same pinned commits across runs",
+        "fail": "Any solver exceeds a tolerance, the change needs a different physical operator or boundary condition, or a fourth code path is introduced"
+      },
+      "prerequisites": [
+        "TensorBench result schema schemas/benchmark-result.schema.json accepts the case",
+        "pinned sibling commits recorded next to the case spec"
+      ]
+    },
+    {
+      "id": "AG-02",
+      "rank": 2,
+      "title_zh": "端到端自动微分覆盖（几何参数 → 阻力 / 刚度）",
+      "title_en": "End-to-end automatic differentiation coverage from shape parameters to drag and stiffness",
+      "hypothesis": "If TensorPhysics exposes one AD entry able to differentiate, through each solver's own step function, then for the seven SUBOFF hull shape parameters the FP64 drag gradient agrees with a centred finite difference within 1% relative and the FP32 gradient within 1e-3, and every solver participating in the ladder (LBM, FEM, FVM) has at least one regression test that fails when the gradient is wrong. Falsified if any solver lacks a differentiable path or the FP64 agreement exceeds 1%.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-AD-SUBOFF-CT-GEOM-GRAD",
+        "metric": "grad_rel_error_vs_centred_fd_fp64",
+        "reference_value": 0.0,
+        "tolerance": 0.01,
+        "comparator": "abs_rel_diff<=",
+        "source": "TensorLBM/docs/suboff_ad_fp32_gradient.md section 1 (float64 autodiff agrees with float32 central difference to 0.005%-0.3%); TensorPhysics/docs/infra751.md (Interpretation: gradient relative L2 and centred directional FD 1e-5)"
+      },
+      "baseline": {
+        "metric": "float32_autodiff_gradient_deviation_vs_float64",
+        "value": "0.4%-18% (l_over_d_mult 3.4%/6.5% at L=12, 0.76%/1.64% at L=40, 1.64%/0.87% at L=60; stern_len_mult 21%/23% at L=12); no end-to-end differentiable path in FVM, DG or BEM",
+        "where": "TensorLBM/docs/suboff_ad_fp32_gradient.md section 1; source-file census 2026-12-28: autograd/requires_grad files under src/ - TensorLBM 52, TensorFEM 34, TensorFVM 5, TensorDEM 2, TensorSPH 9, TensorDG 0, TensorBEM 0"
+      },
+      "expected_gain": "Turns 'differentiable solver' from a per-repository claim into a gated, comparable metric; unblocks gradient-based shape optimisation and inverse problems in every solver. Target: FP64 gradient <= 1% vs centred FD for all seven parameters. Cost: 1 GPU-hour (mixed-precision track reuses AG-03) + 4 CPU-node-hours; wall 24 h.",
+      "cost_estimate": {
+        "gpu_h": 1,
+        "cpu_node_h": 4,
+        "wall_h": 24
+      },
+      "risk": "Non-smooth geometry (voxelisation, mask predicates) produces gradients that are only piecewise valid; a single directional test per input is weaker than a full Jacobian check and must be stated as such.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + AD contract tests",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_ad_suboff_ct_geom_grad/spec.json (proposed, sibling repository)",
+          "TensorPhysics/tests/gradcheck_kit.py",
+          "TensorPhysics/src/tensorphysics/mixed_vjp.py"
+        ],
+        "pr_title_en": "feat(ad): gate end-to-end shape-parameter gradients against centred finite differences and add case TP-AD-SUBOFF-CT-GEOM-GRAD"
+      },
+      "acceptance": {
+        "pass": "FP64 gradient relative error <= 1% for all seven parameters against a centred finite difference at two step sizes, FP32 <= 1e-3, forward field unchanged at <= 1e-12 relative, and the check runs in CI on CPU",
+        "fail": "Any parameter exceeds the bound, or the comparison needs a loosened tolerance, or the test only executes code without asserting the gradient"
+      },
+      "prerequisites": [
+        "AG-01 (one product entry) for comparable gradients across solvers",
+        "a geometry gate (Cb, L/B, volume) on the voxelised hull before differentiating"
+      ]
+    },
+    {
+      "id": "AG-03",
+      "rank": 3,
+      "title_zh": "混合精度门：BF16 / FP32 反向只在同精度正向不变且梯度达标时放行",
+      "title_en": "Mixed-precision gate: BF16/FP32 backward admitted only when the FP64 forward is unchanged and the gradient meets tolerance",
+      "hypothesis": "If the mixed-precision VJP gate is expressed as two machine-checkable conditions (FP64 forward relative difference <= 1e-12 for the same trajectory; gradient relative error vs centred finite difference <= 1e-2), then the BF16 failure observed at L=40 (1.80e-2) is either repaired below 1e-2 or permanently rejected from the production path, and L in {8, 40, 60, 120} all pass or fail consistently across repeats. Falsified if the BF16 error is trajectory-dependent in a way the gate cannot decide, or if reaching 1e-2 requires a loosened threshold.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-MIXED-VJP-GATE-L40L60",
+        "metric": "grad_rel_error_bf16_vs_centred_fd",
+        "reference_value": 0.0,
+        "tolerance": 0.01,
+        "comparator": "abs_rel_diff<=",
+        "source": "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md section 3.3 and section 6 (L=40/10 steps bfloat16 1.80e-2 FAIL vs 1e-2 gate; L=60/10 steps 7.47e-3 PASS; smoke 9.78e-4 PASS; forward difference vs FP64 0.0e+00 at all precisions)"
+      },
+      "baseline": {
+        "metric": "grad_rel_error_bf16_and_fp32_vs_centred_fd",
+        "value": "bfloat16: 1.80e-2 (L=40, 10 steps, FAIL), 7.47e-3 (L=60, 10 steps, PASS), 9.78e-4 (L=8 smoke); float32: 2.99e-7 (L=40) and 3.18e-7 (L=60), 3.30e-9 (smoke); float64: 2.88e-8 (L=40) and 2.28e-8 (L=60)",
+        "where": "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md sections 3.3 and 6"
+      },
+      "expected_gain": "Makes the precision knob a machine-decidable gate instead of a per-run judgement, so a BF16 training path can be used on the 40 GB card class without silently poisoning the gradient. Target: every BF16 configuration <= 1e-2 with unchanged FP64 forward. Cost: 1 GPU-hour + 1 CPU-node-hour; wall 8 h.",
+      "cost_estimate": {
+        "gpu_h": 1,
+        "cpu_node_h": 1,
+        "wall_h": 8
+      },
+      "risk": "The BF16 error sat on the gate boundary (1.80e-2 vs 1e-2) and depends on trajectory length, so a single-trajectory pass proves little; the gate needs repeats and a stated per-trajectory acceptance.",
+      "difficulty": "medium",
+      "deliverable": {
+        "type": "benchmark_case + gate test",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_mixed_vjp_gate_l40l60/spec.json (proposed, sibling repository)",
+          "TensorPhysics/tests/test_mixed_vjp.py"
+        ],
+        "pr_title_en": "test(mixed-precision): gate mixed VJP admission on FP64 forward invariance and gradient tolerance, add case TP-MIXED-VJP-GATE-L40L60"
+      },
+      "acceptance": {
+        "pass": "For each L in {8, 40, 60} and 5 repeats: FP64 forward difference 0, gradient vs centred FD <= 1e-2 for bfloat16 and <= 1e-5 for float32, and the same gate rejects a deliberately corrupted backward (negative control)",
+        "fail": "The threshold is loosened above 1e-2, the gate cannot decide a run without a human, or a precision mode is accepted on a single unrepeated sample"
+      },
+      "prerequisites": [
+        "AG-02 (gradient reference path)",
+        "AG-01 (single product entry so the precision knob has one place to live)"
+      ]
+    },
+    {
+      "id": "AG-04",
+      "rank": 4,
+      "title_zh": "自适应加密（AMR）精度-内存权衡与守恒契约",
+      "title_en": "Adaptive mesh refinement: accuracy-memory trade-off and a conservation contract",
+      "hypothesis": "If the nested shell AMR keeps <= 1% of the uniform-grid memory, then the Re=100 sphere drag error against the Schiller-Naumann correlation falls from the current 5.16% to <= 3%, checkpoint/resume stays bit-identical to an uninterrupted run, and the cellwise-adaptive route that failed at 636% on the device does not reappear. Falsified if accuracy below 3% needs more than 1% of uniform memory, or if any refinement path lacks conservation/interface evidence.",
+      "type": "add_case",
+      "target_repo": "TensorLBM",
+      "benchmark_anchor": {
+        "case_id": "TP-AMR-SPHERE-RE100-CD",
+        "metric": "cd_rel_error_vs_schiller_naumann_1.0917",
+        "reference_value": 0.0,
+        "tolerance": 0.03,
+        "comparator": "abs_rel_diff<=",
+        "source": "TensorLBM/docs/amr-validation-2026-08.md (Results matrix: Schiller-Naumann Cd=1.0917 for the Re=100 sphere, 3-level shell D3Q19 Cd=1.1481, uniform R16 reference 1.1403)"
+      },
+      "baseline": {
+        "metric": "cd_rel_error_and_memory_saving_re100_sphere",
+        "value": "L3 three-level shell (D3Q19): Cd 1.1481, error 5.16%, memory saving 99.4%; uniform R16: Cd 1.1403, error 4.45%, 0% saving; L2 combo shell 6.03%; cellwise adaptive 636% (failed on device)",
+        "where": "TensorLBM/docs/amr-validation-2026-08.md (Results matrix and TL;DR)"
+      },
+      "expected_gain": "Puts a coarse, memory-cheap grid within the 15% precision standard on a case whose exact-reference error is currently 5.16%, and makes the AMR contract machine-checkable (TensorLBM/src/tensorlbm/amr_capability_contract.py refuses to certify frontend physics without coupling evidence: subcycling, ratio, exchange_scheme, geometry_remesh_provenance, flux_inventory_ledger, refinement_decision_evidence). Cost: 0 GPU-hours required for the case itself (evidence was produced locally), 8 CPU-node-hours for the CPU regression path; wall 48 h.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 8,
+        "wall_h": 48
+      },
+      "risk": "The 3-level shell result depends on a device-side implementation; moving it to CI-tested CPU paths may change the achieved error. Also the finite Element side of AMR lives in TensorPhysics (src/tensorphysics/adaptive_fem, T3/CST plane elasticity, 2D only) and is not comparable with the lattice side without a shared case.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + contract tests",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_amr_sphere_re100_cd/spec.json (proposed, sibling repository)",
+          "TensorLBM/src/tensorlbm/amr_capability_contract.py",
+          "TensorPhysics/src/tensorphysics/adaptive_fem/estimator.py"
+        ],
+        "pr_title_en": "feat(amr): tie shell-AMR drag accuracy and memory saving to a machine-checkable contract, add case TP-AMR-SPHERE-RE100-CD"
+      },
+      "acceptance": {
+        "pass": "Cd relative error <= 3% at <= 1% of the uniform R16 memory, checkpoint/resume bit-identical, one conservation check per refinement interface, and the withheld-metadata path still refuses to certify an unevidenced frontend",
+        "fail": "Accuracy below 3% only at > 1% memory, checkpoint path diverges, or the contract certifies a frontend that has no interface conservation evidence"
+      },
+      "prerequisites": [
+        "AG-01 if the refined collision reuses the common GEMM entry",
+        "a stated reference value for the sphere drag at Re=100 (Schiller-Naumann correlation, cited above)"
+      ]
+    },
+    {
+      "id": "AG-05",
+      "rank": 5,
+      "title_zh": "设备核（GPU kernel）：把 FP64 稀疏装配与碰撞热点下沉为原生设备核",
+      "title_en": "Device kernels: move the FP64 sparse assembly and collision hot spots into native device kernels",
+      "hypothesis": "If the FP64 sparse assembly and preconditioned solve of the coupled FEM + neural-operator demo are moved from framework operators (small-kernel launch bound, 25%-58% of kernel time) into fused device kernels, then the mode-03 vs mode-04 wall-clock speedup rises from 1.121x to >= 1.5x on the same device class and precision, with the residual <= 1e-8 and the corrected displacement error <= 1e-7 unchanged. Falsified if the speedup target is met only by relaxing a numerical gate or by synthetic padding.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-GPU-FP64-SOLVE-THROUGHPUT",
+        "metric": "mode03_vs_mode04_parallel_speedup_median",
+        "reference_value": 1.5,
+        "tolerance": 0.0,
+        "comparator": ">=",
+        "source": "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md section 3.1 (median paired speedup 1.121x, range 1.076-1.447, at N=24/CASES=128/GROUP=32; mode 03 throughput 52.89 cases/s; stream overlap 58.2%)"
+      },
+      "baseline": {
+        "metric": "mode03_vs_mode04_speedup_and_throughput",
+        "value": "1.121x median (range 1.076-1.447), 52.89 cases/s serial vs 64.24 cases/s FEM-only at the same scale, overlap 58.2%, peak 402 MiB, 3.16 J/case; sparse GEMM kernel launch bound 25% of kernel time (small) and 58% (medium, coordinator reference); N=32 scale 1.038x and 857 MiB, 10.54 J/case",
+        "where": "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md sections 0, 3.1 and 5"
+      },
+      "expected_gain": "Directly attacks the measured bottleneck (kernel launch bound on sparse FP64 products) and the 58.2% stream overlap; same-precision wall-clock is the only accepted claim. Cost: 6 GPU-hours (pilot, calibration and 5 alternating paired runs) + 2 CPU-node-hours; wall 24 h.",
+      "cost_estimate": {
+        "gpu_h": 6,
+        "cpu_node_h": 2,
+        "wall_h": 24
+      },
+      "risk": "Hardware counters were unavailable on the host (permission denied), so the kernel accounting relies on the timeline export only. Device-specific kernels are not portable; the portability item AG-07 must be able to reject them (fail-closed, no silent CPU fallback). The demo is a 40 GB card class exploration, not a formal acceptance configuration.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + device kernel",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_gpu_fp64_solve_throughput/spec.json (proposed, sibling repository)",
+          "TensorPhysics/examples/a100_full_compute/benchmark.json",
+          "TensorLBM/src/tensorlbm/_voxel_kernels.py"
+        ],
+        "pr_title_en": "perf(gpu): fuse FP64 sparse assembly and solve hot paths behind a device kernel, add case TP-GPU-FP64-SOLVE-THROUGHPUT"
+      },
+      "acceptance": {
+        "pass": ">= 1.5x median over 5 alternating serial/parallel pairs at unchanged precision, residual <= 1e-8, corrected error <= 1e-7, field agreement vs scalar CG <= 1e-7 relative L2, no synthetic padding in the timed window",
+        "fail": "Speedup below 1.5x, any numerical gate loosened, profiling unavailable without retained timing diagnostics, or the gain depends on a different precision"
+      },
+      "prerequisites": [
+        "AG-03 (precision gate) so the speed claim is tied to a precision level",
+        "AG-07 (portability ladder) so a device kernel can be refused on an unsupported backend"
+      ]
+    },
+    {
+      "id": "AG-06",
+      "rank": 6,
+      "title_zh": "大核数 CPU 节点：NUMA 域分片与线程绑定下的有效效率",
+      "title_en": "Large-core CPU node: effective efficiency under NUMA-domain sharding and thread pinning",
+      "hypothesis": "If the work-conserving queue is paired with NUMA-domain placement, thread affinity and per-domain memory binding, then on a 608-core / 16-NUMA-domain node the whole-run utilisation rises from 0.7417 to >= 0.80 and the effective efficiency from 0.3736 to >= 0.45 with no synthetic work items. Falsified if utilisation rises while effective efficiency stays at the memory-bandwidth ceiling, which would show the kernel rather than the scheduler is the limit.",
+      "type": "add_case",
+      "target_repo": "TensorLBM",
+      "benchmark_anchor": {
+        "case_id": "TP-CPU-NODE-NUMA-UTILIZATION",
+        "metric": "whole_run_node_utilization",
+        "reference_value": 0.8,
+        "tolerance": 0.0,
+        "comparator": ">=",
+        "source": "TensorLBM/docs/hybrid_scale.md (Abstract: utilisation 0.7417 [0.7362-0.7456] full run, 0.7827 steady window, effective efficiency 0.3736, idle-slot fraction 0.018; HONEST-FAIL on the 0.80 target)"
+      },
+      "baseline": {
+        "metric": "utilization_and_effective_efficiency",
+        "value": "utilisation 0.7417 (range 0.7362-0.7456), steady 0.7827; effective efficiency 0.3736; idle-slot 0.018; per-domain busy caps at 0.6-0.78; 608-core Armv9 node, 16 NUMA domains, exclusive lease",
+        "where": "TensorLBM/docs/hybrid_scale.md (Abstract and section 1); TensorLBM/docs/cpu_build_compat_matrix.md (two builds differ in thread count 37 vs 24 and binding)"
+      },
+      "expected_gain": "Converts the node-filling question from a scheduler bug into a measured bandwidth ledger; a PASS would validate the three-column ledger (utilisation / effective efficiency / waste) as the standard report format. Cost: 12 CPU-node-hours (three scales x repeats); 0 GPU-hours; wall 24 h.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 12,
+        "wall_h": 24
+      },
+      "risk": "Nodes are shared, so absolute wall-clock numbers carry neighbour noise (load average recorded per row); the effective-efficiency target may be physically unreachable for a bandwidth-saturated kernel, in which case an honest FAIL is the correct outcome.",
+      "difficulty": "medium",
+      "deliverable": {
+        "type": "benchmark_case + node ledger",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_cpu_node_numa_utilization/spec.json (proposed, sibling repository)",
+          "TensorLBM/docs/hybrid_scale.md"
+        ],
+        "pr_title_en": "docs(bench): add TP-CPU-NODE-NUMA-UTILIZATION and report utilisation, effective efficiency and waste on a 608-core NUMA node"
+      },
+      "acceptance": {
+        "pass": "Utilisation >= 0.80 and effective efficiency >= 0.45 over the whole run at all three load scales, with load average, per-domain busy timeline and an idle-slot ledger recorded, and zero synthetic items",
+        "fail": "Target met by padding, by dropping the effective-efficiency column, or by measuring only a hand-picked window"
+      },
+      "prerequisites": [
+        "a reproducible A/B with the same queue and the same item list",
+        "record of host load per timed window"
+      ]
+    },
+    {
+      "id": "AG-07",
+      "rank": 7,
+      "title_zh": "GPU 之外的可移植性：后端等价性阶梯推广到 FEM / FVM / DEM 与第二加速器",
+      "title_en": "Portability beyond the GPU: extend the backend-equivalence ladder to FEM, FVM, DEM and a second accelerator",
+      "hypothesis": "If the three-level equivalence ladder (L0 bitwise or a-priori rounding budget, L1 long-time statistics, L2 conservation) is extended from the single D3Q19 case to FEM, FVM and DEM operators on at least one non-GPU accelerator backend plus CPU, then every (operator, backend, precision) combination yields a machine-decidable L0 budget ratio <= 1, an L2 conservation drift <= 1e-12 for FP64, and an explicit fail-closed refusal for a backend that cannot deliver the requested precision. Falsified if any operator has no ladder entry, or if FP32 is certified on an invariant-sensitive case.",
+      "type": "add_case",
+      "target_repo": "TensorLBM",
+      "benchmark_anchor": {
+        "case_id": "TP-BACKEND-EQUIVALENCE-L0L1L2",
+        "metric": "l0_rounding_budget_ratio",
+        "reference_value": 1.0,
+        "tolerance": 0.0,
+        "comparator": "<=",
+        "source": "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md sections 2(b), 3.1-3.5 (L0 rounding budget 3.908e-11 for FP64; negative control 5.749e-06, ratio 147108; FP32 conservation drift 2.910e-08 vs 1e-12 gate)"
+      },
+      "baseline": {
+        "metric": "ladder_coverage_and_measured_l0",
+        "value": "one case (D3Q19, 64^3, 200 steps) on two backend families x two precisions; FP64 four variants bitwise identical; FP32 certified at L0 (max relative deviation 5.084e-05 and 3.621e-05 inside the budget) but FAIL at L2 (mass drift 2.910e-08); accelerator FP64 1.811 vs CPU fp64 serial 0.649 Mcell*step/s",
+        "where": "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md section 3.1, 3.2 and 3.5"
+      },
+      "expected_gain": "Defines 'change backend, keep the physics' as an executable contract for the whole family, so any new accelerator (GPU or otherwise) is admitted by measurement rather than by a claim. Cost: 2 accelerator-hours + 4 CPU-node-hours; wall 32 h.",
+      "cost_estimate": {
+        "gpu_h": 2,
+        "cpu_node_h": 4,
+        "wall_h": 32
+      },
+      "risk": "Accelerator availability is irregular; the ladder must degrade to 'WITHHELD' rather than silently fall back. The ladder text names one accelerator product; the agenda text stays generic so no site or vendor configuration leaks into the repository.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + equivalence ladder",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_backend_equivalence_l0l1l2/spec.json (proposed, sibling repository)",
+          "TensorLBM/src/tensorlbm/hetero_equivalence.py",
+          "TensorLBM/tests/test_hetero_equivalence.py"
+        ],
+        "pr_title_en": "feat(portability): extend the backend-equivalence ladder to FEM, FVM and DEM operators and add case TP-BACKEND-EQUIVALENCE-L0L1L2"
+      },
+      "acceptance": {
+        "pass": "Ladder entries for at least three operators x (CPU + one other accelerator) x (FP64 + FP32); L0 budget ratio <= 1; FP64 L2 drift <= 1e-12; unsupported backend raises and is recorded; a negative control (changed closure or geometry) is rejected",
+        "fail": "A backend is admitted without a ladder entry, a precision is certified on data invariants where it fails L2, or silent CPU fallback occurs"
+      },
+      "prerequisites": [
+        "AG-01 so all operators share one product entry",
+        "a frozen golden trace with digest chain for each new operator"
+      ]
+    },
+    {
+      "id": "AG-08",
+      "rank": 8,
+      "title_zh": "多节点分布式：强/弱扩展效率与到解墙钟",
+      "title_en": "Multi-node distribution: strong and weak scaling efficiency and time-to-solution",
+      "hypothesis": "If the domain-decomposition assembly and the latency-reduced Krylov solver run on a real message-passing backend with explicit NUMA binding, then a 10^6-DOF Poisson system at P=32 reaches a strong-scaling efficiency >= 0.60 (currently 0.337) and the parallel solution stays within 2.42e-15 relative L2 of the serial solution, while a two-node lattice run at L=240 reaches >= 600 MLUPS (currently 310 MLUPS, the single-node L=120 reference being 603 MLUPS). Falsified if efficiency stays below 0.60 across repeated windows or if the accuracy gate moves.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-DIST-SCALING-STRONG-WEAK",
+        "metric": "strong_scaling_efficiency_P32_1e6dof",
+        "reference_value": 0.6,
+        "tolerance": 0.0,
+        "comparator": ">=",
+        "source": "TensorPhysics/docs/FEM_MPI_SCALING_N07.md section 3 (P=32: t_total 1.003 s, S=10.788, E=0.337, T_comm/T_solve 0.758, N=1002001 DOF fixed 32 iterations; across load windows E = 0.27/0.34/0.37/0.47)"
+      },
+      "baseline": {
+        "metric": "strong_scaling_efficiency_weak_scaling_and_mlups",
+        "value": "E(32)=0.337, S(32)=10.788, T_comm/T_solve=0.758 (3D 64^3, P=8: S=6.575, E=0.822); weak scaling W(32)=4.465; parallel-vs-serial relative L2 <= 2.42e-15; lattice two-node L=240: 1.18 s/step = 310 MLUPS on 8 of 32 NUMA domains, single-node L=120 reference 603 MLUPS; L=480 (2.93e9 cells) not run",
+        "where": "TensorPhysics/docs/FEM_MPI_SCALING_N07.md section 3; TensorPhysics/docs/FEM_MPI_PARALLEL_DECOMPOSITION.md (shared-memory backend because no message-passing library is installed on the host); TensorLBM/docs/suboff_multinode_fast_report.md sections 1-2"
+      },
+      "expected_gain": "Establishes whether the multi-node path is communication-bound or occupancy-bound: the lattice run used only 8 of 32 NUMA domains, so occupancy alone predicts a 310 -> ~1200 MLUPS headroom without changing the algorithm. Cost: 16 CPU-node-hours; 0 GPU-hours; wall 48 h.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 16,
+        "wall_h": 48
+      },
+      "risk": "Nodes are shared (the reported scaling run had load average 344-367 and a repeat-run spread up to 1.75x), so a single window proves nothing; the halo traffic (~29 MB per node per step at L=240) sets a hard floor. Extrapolated 2000-step wall clocks in the lattice report are explicitly not measurements.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + scaling report",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_dist_scaling_strong_weak/spec.json (proposed, sibling repository)",
+          "TensorPhysics/src/tensorphysics/fem_parallel/scaling_n07.py",
+          "TensorLBM/examples/suboff_multinode_fast/"
+        ],
+        "pr_title_en": "feat(distributed): measure strong/weak scaling on a real message-passing backend and add case TP-DIST-SCALING-STRONG-WEAK"
+      },
+      "acceptance": {
+        "pass": "E(32) >= 0.60 stable across >= 3 load windows, parallel-vs-serial relative L2 <= 2.42e-15, weak scaling reported with subdomain-size-constant preconditioning, lattice L=240 >= 600 MLUPS with >= 16 NUMA domains occupied, load average recorded per row",
+        "fail": "Efficiency below 0.60 in any window, accuracy gate relaxed, extrapolated numbers reported as measurements, or a single run used as evidence"
+      },
+      "prerequisites": [
+        "a message-passing library available on the measurement host",
+        "AG-05 if the single-node kernel is changed first (otherwise the scaling baseline moves)"
+      ]
+    },
+    {
+      "id": "AG-09",
+      "rank": 9,
+      "title_zh": "湍流 / 壁面闭合：粗首层网格下的剖面保真与高雷诺数稳定性",
+      "title_en": "Turbulence and wall closure: profile fidelity on a coarse first layer and high-Reynolds stability",
+      "hypothesis": "If a wall model is combined with the existing subgrid closure on a Re_tau=180 channel whose first layer sits at Delta y+ = 5.81, then the mean-velocity and Reynolds-stress profiles deviate from the Re_tau=180 DNS reference by <= 5% (the current golden run deviates by 31.098% and is laminarised: the peak Reynolds shear stress is 3.372e-04 against 0.723), and the flow is flagged turbulent by a quantitative state check rather than by assumption. Falsified if the profile error cannot reach 5%, or if the state check still reports a laminar field at the target cost.",
+      "type": "add_case",
+      "target_repo": "TensorLBM",
+      "benchmark_anchor": {
+        "case_id": "TP-LES-WALLMODEL-CHANNEL-RE180",
+        "metric": "worst_profile_rel_error_vs_dns",
+        "reference_value": 0.0,
+        "tolerance": 0.05,
+        "comparator": "abs_rel_diff<=",
+        "source": "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md section 3.3 (golden vs the Re_tau=180 DNS reference: 31.098%, peak -uv+ 3.372e-04 vs 0.723, turbulent_state=False, honest FAIL); DNS reference: Moser, Kim & Mansour (1999), Re_tau=180 channel data"
+      },
+      "baseline": {
+        "metric": "profile_deviation_vs_dns_and_turbulent_state",
+        "value": "31.098% worst normalised profile deviation vs the Re_tau=180 DNS reference; peak Reynolds shear stress 3.372e-04 vs 0.723 (ratio 4.66e-04) -> turbulent_state=False; configuration 32x32x64, 10000 steps, 700 samples, Delta y+ = 5.81, Smagorinsky Cs=0.1; a 2% paired-comparison criterion only certifies laminar/decay-state equivalence",
+        "where": "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md section 3.3; closure inventory: TensorLBM/src/tensorlbm/turbulence/ (les_chan.c, sgs_lbm.c), TensorLBM/src/tensorlbm/wall_function_common.py, rans_common.py, docs/WALL_FUNCTION_SURVEY.md"
+      },
+      "expected_gain": "Turns the current equivalence ladder from 'laminar-state equivalence' into a turbulent-state claim, which is the precondition for any wall-bounded ship-hull case. Cost: 4 CPU-node-hours (or GPU equivalent) for the channel; wall 32 h.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 4,
+        "wall_h": 32
+      },
+      "risk": "At Delta y+ = 5.81 the near-wall resolution is too coarse for a wall-resolved closure, so only a wall-model can be expected to close the gap; the DNS reference grid differs from the lattice grid, so the comparison needs an interpolation protocol fixed in advance. The existing honest FAIL must stay in the ledger even after any improvement.",
+      "difficulty": "high",
+      "deliverable": {
+        "type": "benchmark_case + closure validation",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_les_wallmodel_channel_re180/spec.json (proposed, sibling repository)",
+          "TensorLBM/src/tensorlbm/wall_function_common.py",
+          "TensorLBM/src/tensorlbm/turbulence/sgs_lbm.c"
+        ],
+        "pr_title_en": "feat(turbulence): close the Re_tau=180 channel within 5% of DNS at Delta y+=5.81 with a quantitative turbulent-state gate"
+      },
+      "acceptance": {
+        "pass": "Worst normalised profile deviation <= 5% against the DNS reference at a declared interpolation protocol, turbulent_state=True by the quantitative check, a paired same-state comparison still passing its 2% criterion, and a negative control with the closure disabled still failing",
+        "fail": "Deviation above 5%, state check still laminar, or the improvement is reported without the retained honest-FAIL entry"
+      },
+      "prerequisites": [
+        "AG-07 (equivalence ladder) because this case is an L1 step of the same ledger",
+        "a frozen DNS interpolation protocol"
+      ]
+    },
+    {
+      "id": "AG-10",
+      "rank": 10,
+      "title_zh": "Agent 可开发性：分架构 CI、跨仓 pin 与基准案例索引",
+      "title_en": "Agent developability: per-architecture CI, cross-repository pins and a benchmark case index",
+      "hypothesis": "If the three core repositories run their core test suites on a single commit under at least two instruction-set architectures and assert that a vectorised or hand-written kernel path is actually taken on the target ISA (not a silent scalar fallback), then a compile-time regression on the non-x86 path is caught by CI rather than by a timing anomaly. Falsified if CI remains single-architecture, or if the kernel-path assertion can be satisfied by the fallback.",
+      "type": "add_case",
+      "target_repo": "TensorPhysics",
+      "benchmark_anchor": {
+        "case_id": "TP-CI-ARCH-MATRIX",
+        "metric": "instruction_set_architectures_with_green_core_ci",
+        "reference_value": 2,
+        "tolerance": 0.0,
+        "comparator": ">=",
+        "source": "TensorPhysics/.github/workflows/ counts on 2026-12-28: 12 workflows, all jobs runs-on ubuntu-latest, python matrix 3.10/3.11/3.12 (tests.yml); TensorPhysics/docs/infra751.md (pinned sibling revisions and a digest check of the loaded solver modules)"
+      },
+      "baseline": {
+        "metric": "ci_architecture_coverage_and_test_surface",
+        "value": "1 architecture (x86_64 hosted runners) across 12 workflows; test file counts: TensorPhysics 472, TensorLBM 1479, TensorFEM 701, TensorFVM 709, TensorDEM 812, TensorBEM 487, TensorSPH 484, TensorDG 384, TensorCAD 386; workflow counts: TensorLBM 18, TensorFEM 3, TensorFVM 0, TensorDEM 3, TensorBEM 1, TensorSPH 3, TensorDG 4, TensorCAD 20",
+        "where": "TensorPhysics/.github/workflows/tests.yml (runs-on ubuntu-latest, python matrix 3.10-3.12) and the other 11 workflow files; per-repository directory census of /root/tensor-ecosystem on 2026-12-28 (tests/ and .github/workflows/ file counts)"
+      },
+      "expected_gain": "A silent fallback from a vectorised kernel to a scalar path is invisible to timing-only checks; an architecture matrix plus an explicit path assertion closes that hole, and a single TensorBench case index lets a new agent find the anchor case without scanning sibling repositories. Cost: 0 accelerator-hours, 2 CPU-node-hours for one cross-architecture verification run; wall 16 h.",
+      "cost_estimate": {
+        "gpu_h": 0,
+        "cpu_node_h": 2,
+        "wall_h": 16
+      },
+      "risk": "Hosted CI runners may not offer a second architecture, so the second leg may need a self-hosted or emulated job; an emulated build only proves compilation, not performance, and must be labelled as such.",
+      "difficulty": "medium",
+      "deliverable": {
+        "type": "benchmark_case + CI matrix",
+        "files": [
+          "TensorBench/benchmarks/cases/tp_ci_arch_matrix/spec.json (proposed, sibling repository)",
+          "TensorPhysics/.github/workflows/tests.yml",
+          "TensorPhysics/docs/research/ROADMAP_2026-12.md"
+        ],
+        "pr_title_en": "ci: add a two-architecture test matrix with kernel-path assertions and a TensorBench case index"
+      },
+      "acceptance": {
+        "pass": "Core tests of at least three repositories green on the same commit under >= 2 architectures, a compile-time probe asserts the intended kernel path per architecture, and the case index lists every anchor case with its status",
+        "fail": "Only compilation is checked (no execution), the kernel-path assertion passes on the fallback, or CI stays single-architecture"
+      },
+      "prerequisites": [
+        "a second-architecture runner or emulator with an explicit 'compile-only' label",
+        "TensorBench case index generated from the spec files"
+      ]
+    },
+    {
+      "id": "AG-11",
+      "rank": 11,
+      "title_zh": "把既有 TensorBench 阻力案例接到求解器路线（dev）",
+      "title_en": "Attach the existing TensorBench resistance cases to a solver route",
+      "hypothesis": "If the existing experimental anchors (SUBOFF bare hull at Fr=0.2, DTMB 5415 at Fr=0.28, KVLCC2 at Fr=0.142) are also produced by a solver route rather than only by the ITTC-78 correlation workload, then the solver total-resistance coefficient is within 15% of the experimental value for SUBOFF and is reproducible from a pinned commit with a stated mesh and closure. Falsified if the solver route cannot reach the existing acceptance threshold or needs a looser tolerance.",
+      "type": "dev",
+      "target_repo": "TensorLBM",
+      "benchmark_anchor": {
+        "case_id": "suboff_fr02",
+        "metric": "Ct",
+        "reference_value": 0.00315,
+        "tolerance": 0.15,
+        "comparator": "abs_rel_diff<=",
+        "source": "TensorBench/benchmarks/cases/suboff/spec.json acceptance.criteria[Ct_range] and acceptance.reference (Ct_exp 0.00315, Huang et al. DTRC-92/001, Fr=0.2); the case spec is status 'experimental' and its workload is benchmarks/workloads/resistance_ittc78.py"
+      },
+      "baseline": {
+        "metric": "Ct_solver_route",
+        "value": "not established (TensorBench has three correlation-workload resistance cases and no solver-backed resistance case; no wall-clock or mesh-convergence metric exists in any of the three specs)",
+        "where": "TensorBench/benchmarks/cases/{dtmb5415,kvlcc2,suboff}/spec.json; TensorBench/benchmarks/workloads/resistance_ittc78.py"
+      },
+      "expected_gain": "Gives the family's flagship drag cases a solver-backed measurement, so the 15% precision standard is applied to a real solver rather than to a correlation. Cost: 6 CPU-node-hours (L=40..120 meshes) or 2 GPU-hours; wall 24 h.",
+      "cost_estimate": {
+        "gpu_h": 2,
+        "cpu_node_h": 6,
+        "wall_h": 24
+      },
+      "risk": "The existing spec tolerance (27% for SUBOFF, 32% for DTMB 5415, 15% for KVLCC2) is looser than the 15% standard; this item deliberately uses the tighter 15% and must report the spec tolerance separately if it fails. High-Reynolds hull flow requires a turbulent closure (AG-09).",
+      "difficulty": "medium",
+      "deliverable": {
+        "type": "solver-backed case run",
+        "files": [
+          "TensorBench/benchmarks/cases/suboff/spec.json",
+          "TensorBench/benchmarks/workloads/resistance_ittc78.py",
+          "TensorLBM/docs/suboff_smooth_boundary.md"
+        ],
+        "pr_title_en": "feat(bench): back the SUBOFF resistance case with a solver route and report mesh convergence and wall clock"
+      },
+      "acceptance": {
+        "pass": "Solver Ct within 15% of 0.00315 at a stated mesh and closure, mesh-refinement trend reported, wall clock per run recorded, pinned commit and geometry gate (Cb, L/B) recorded, result reproduced in a second process",
+        "fail": "Ct outside 15%, no mesh convergence evidence, geometry not validated before the run, or the correlation workload is reported as the solver result"
+      },
+      "prerequisites": [
+        "AG-09 for a turbulent closure at high Reynolds number",
+        "a geometry gate (Cb, L/B) before any drag number is accepted"
+      ]
+    }
+  ]
+}
