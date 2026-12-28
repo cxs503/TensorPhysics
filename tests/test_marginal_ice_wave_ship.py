@@ -45,13 +45,12 @@ def test_c1_attenuation_matches_independent_complex_root():
 
 
 def test_c1_absorb_term_matches_squire_formula_directly():
-    """C1 (direct): alpha_absorb equals (eta/2) k f_ice evaluated
-    independently from the dispersion root."""
+    """First-order complex-dispersion absorption, evaluated independently."""
     att = _att()
     k = att["k"]
     D = flexural_rigidity(H_REF, E_ICE, NU_ICE)
-    f_ice = D * k**4 / (D * k**4 + RHO_W * G * k**2)
-    expected = 0.5 * ETA_LOSS * k * f_ice
+    f_ice = D * k**4 / (D * k**4 + RHO_W * G)
+    expected = ETA_LOSS * k * f_ice / (1 + 4*f_ice)
     assert att["alpha_absorb"] == pytest.approx(expected, rel=1e-12)
     # decomposition identity
     assert att["alpha"] == pytest.approx(att["alpha_absorb"] + att["alpha_scatter"], rel=1e-12)
@@ -95,7 +94,7 @@ def test_c3_negative_control_h_ice_to_zero():
 
 
 def test_c3_open_water_limit_wavenumber():
-    """h -> 0 must recover the open-water dispersion omega^2 = g k^2."""
+    """h -> 0 must recover the open-water dispersion omega^2 = g k."""
     k_ice = _att(h=1e-6)["k"]
     k_open = OMEGA_REF**2 / G
     assert k_ice == pytest.approx(k_open, rel=1e-4)
@@ -161,3 +160,24 @@ def test_wave_energy_decay_law():
     E0, alpha, x = 1000.0, 2e-4, 500.0
     assert wave_energy(x, E0, alpha) == pytest.approx(E0 * np.exp(-2 * alpha * x), rel=1e-12)
     assert wave_energy(x, E0, alpha) < E0
+
+
+@pytest.mark.parametrize("h", [1e-6, 1e-3, 0.1, 0.2, 0.5, 1.0])
+@pytest.mark.parametrize("T", [4.0, 8.0, 12.0])
+def test_deep_water_dispersion_residual(h, T):
+    omega = 2*np.pi/T
+    D = flexural_rigidity(h, E_ICE, NU_ICE)
+    k = wavenumber(omega, D)
+    assert k > 0
+    assert (G*k + D*k**5/RHO_W)/omega**2 == pytest.approx(1.0, rel=1e-11)
+
+
+@pytest.mark.parametrize("h", [0.2, 0.5, 1.0])
+@pytest.mark.parametrize("T", [4.0, 8.0, 12.0])
+def test_absorption_only_vs_independent_complex_root(h, T):
+    omega = 2*np.pi/T
+    att = attenuation_coeff(omega, h, E_ICE, NU_ICE, ETA_LOSS, L_FLOE, 0.0)
+    ref = complex_root_attenuation(omega, h, E_ICE, NU_ICE, ETA_LOSS)
+    assert ref["alpha"] > 0
+    assert abs(att["alpha_absorb"]-ref["alpha"])/ref["alpha"] < 0.05
+    assert att["alpha_scatter"] == 0
