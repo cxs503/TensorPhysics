@@ -1,4 +1,4 @@
-"""3D conservative field mapping between arbitrary hex/tet meshes.
+"""3D conservative field mapping between axis-aligned hex and tetrahedral meshes.
 
 This module implements a supermesh-based conservative mapping operator
 M: φ_s → φ_t between source and target 3D meshes (hexahedral or tetrahedral),
@@ -6,12 +6,12 @@ satisfying the discrete conservation identity:
 
     sum_j phi_t[j] * V_t[j] = sum_i phi_s[i] * V_s[i]
 
-up to machine precision (for the "average" mode) or up to the repair tolerance
-(for the "bounded" mode).
+for coincident covered domains of nonoverlapping cells, subject to numerical
+and overlap-truncation tolerances.
 
-The overlap table is built by exact polyhedron-polyhedron intersection using
-trimesh boolean operations (manifold3d backend), and the projection matrix is
-constructed so that global conservation is an algebraic identity.
+The overlap table uses box intersections for validated axis-aligned hex pairs
+and convex halfspace intersection for tetrahedral and mixed pairs. Non-box
+hexes are rejected. Conservation is assessed from actual intersection volumes.
 
 Usage
 -----
