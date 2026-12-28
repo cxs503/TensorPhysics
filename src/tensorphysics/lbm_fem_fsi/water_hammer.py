@@ -23,6 +23,16 @@ def solve_water_hammer(cfg, equilibrium, EX, EY, W, OPP, CS2):
     inlet = f[:, 0, :].copy()
     valve = []
     upstream = []
+    # Discrete integral budgets: measure boundary exchange directly from
+    # incoming/outgoing populations, separately from the domain integrals.
+    initial_mass = float(f.sum())
+    initial_momentum = float(np.einsum('k,kij->', EX, f))
+    mass_flux = 0.0
+    momentum_flux = 0.0
+    max_mass_residual = 0.0
+    max_momentum_residual = 0.0
+    max_closed_valve_flux = 0.0
+    east, west = EX > 0, EX < 0
     for t in range(cfg.n_steps):
         post = f - (f - equilibrium(rho, ux, uy)) / cfg.tau
         nxt = np.empty_like(f)
@@ -39,7 +49,22 @@ def solve_water_hammer(cfg, equilibrium, EX, EY, W, OPP, CS2):
                     nxt[k, -1] = post[OPP[k], -1] + 6 * W[k] * rho[-1] * ex * cfg.U_valve
             else:
                 nxt[k] = streamed
+        # The transverse direction is periodic; only the two axial planes
+        # exchange mass and axial momentum with the exterior.
+        left_in = float(nxt[east, 0, :].sum())
+        left_out = float(post[west, 0, :].sum())
+        right_in = float(nxt[west, -1, :].sum())
+        right_out = float(post[east, -1, :].sum())
+        mass_flux += left_in - left_out + right_in - right_out
+        momentum_flux += left_in + left_out - right_in - right_out
+        if t >= cfg.closure_step and cfg.U_valve == 0:
+            max_closed_valve_flux = max(max_closed_valve_flux, abs(right_in - right_out))
         f = nxt
+        max_mass_residual = max(max_mass_residual,
+                                abs(float(f.sum()) - initial_mass - mass_flux))
+        max_momentum_residual = max(max_momentum_residual,
+                                    abs(float(np.einsum('k,kij->', EX, f))
+                                        - initial_momentum - momentum_flux))
         rho = f.sum(axis=0)
         if not np.all(np.isfinite(rho) & (rho > 0)):
             raise FloatingPointError('nonphysical water hammer density')
@@ -51,11 +76,23 @@ def solve_water_hammer(cfg, equilibrium, EX, EY, W, OPP, CS2):
     # cannot reach the upstream plane during this conservative window.
     transit = (cfg.nx - 1) / (cfg.c_s + cfg.U_inlet)
     start = cfg.closure_step + max(2, int(0.25 * transit))
-    stop = min(cfg.n_steps, cfg.closure_step + int(0.75 * transit))
+    stop = cfg.closure_step + int(0.75 * transit)
+    complete_window = start < stop <= cfg.n_steps
     # Short smoke runs may end before a pressure plateau can be measured.
     dp_ref = cfg.rho * cfg.c_s * (cfg.U_inlet - cfg.U_valve)
-    dp = float(np.mean(valve[start:stop]) - np.mean(valve[:cfg.closure_step])) if stop > start else None
+    dp = float(np.mean(valve[start:stop]) - np.mean(valve[:cfg.closure_step])) if complete_window else None
     error = (abs(dp - dp_ref) / dp_ref if dp_ref > 0 else abs(dp)) if dp is not None else None
     return {'dp_measured': dp, 'dp_joukowsky': dp_ref, 'error': error,
             'p_history': valve, 'upstream_p_history': upstream,
-            'measurement_window': [start, stop] if stop > start else None}
+            'measurement_window': [start, stop] if complete_window else None,
+            'conservation': {
+                'initial_mass': initial_mass,
+                'initial_axial_momentum': initial_momentum,
+                'net_boundary_mass': mass_flux,
+                'net_boundary_axial_momentum': momentum_flux,
+                'final_mass': float(f.sum()),
+                'final_axial_momentum': float(np.einsum('k,kij->', EX, f)),
+                'max_mass_residual_over_initial_mass': max_mass_residual / initial_mass,
+                'max_momentum_residual_over_initial_mass': max_momentum_residual / initial_mass,
+                'max_closed_valve_mass_flux': (max_closed_valve_flux if cfg.U_valve == 0 else None),
+            }}
