@@ -249,9 +249,9 @@ def vlasov_ode_solution(
             # Fixed at x=0: theta(0)=0, theta'(0)=0
             res[0] = ya[0]
             res[1] = ya[1]
-            # Free at x=L: Torque T(L)=0 => GJ*theta'(L) - EIw*theta'''(L) = 0
-            # => theta'''(L) = (GJ/EIw)*theta'(L) = lam_sq * theta'(L)
-            res[2] = yb[3] - lam_sq * yb[1]
+            # Natural free-end condition: GJ*theta'(L) - EIw*theta'''(L) = T.
+            torque = 0.0 if applied_torque is None else applied_torque
+            res[2] = yb[3] - lam_sq * yb[1] + torque / (E * Iw)
             # Bimoment at free end: B(L) = -EIw*theta''(L) = B0
             # => theta''(L) = -B0 / (EIw)
             if applied_bimoment_end is not None:
@@ -297,9 +297,14 @@ def vlasov_ode_solution(
             y_guess[2] = -applied_bimoment_end / (E * Iw)  # Constant curvature guess
 
     # Solve BVP
-    sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=500, verbose=0)
+    tol = 1e-6 if boundary_condition == "fixed-free" else 1e-3
+    sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=500, verbose=0, tol=tol)
 
     if not sol.success:
+        if boundary_condition == "fixed-free" and applied_torque not in (None, 0):
+            # The legacy fallback does not implement the clamped-warping
+            # combined end-load problem. Do not return false evidence.
+            raise RuntimeError(f"Vlasov fixed-free torque BVP did not converge: {sol.message}")
         # Fallback to analytical if numerical fails
         return _vlasov_analytical(L, E, G, Iw, J, boundary_condition, applied_torque, applied_bimoment_end, n_points)
 
