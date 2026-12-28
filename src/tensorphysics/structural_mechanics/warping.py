@@ -170,7 +170,10 @@ def vlasov_ode_solution(
     boundary_condition: str = "fixed-free",
     applied_torque: Optional[float] = None,
     applied_bimoment_end: Optional[float] = None,
-    n_points: int = 100
+    n_points: int = 100,
+    *,
+    fixed_mesh_intervals: Optional[int] = None,
+    solver_tolerance: Optional[float] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Solve the Vlasov constrained torsion ODE numerically using BVP solver:
@@ -207,7 +210,13 @@ def vlasov_ode_solution(
         For "fixed-free": B0 at x=L, solution B(x) = B0*cosh(λx)/cosh(λL)
         For "free-fixed": B0 at x=0, solution B(x) = B0*cosh(λ(L-x))/cosh(λL)
     n_points : int
-        Number of output points.
+        Number of output points (not solver mesh resolution).
+    fixed_mesh_intervals : int, optional
+        Number of uniform collocation intervals; disables adaptive refinement.
+        Intended for spatial convergence studies. Failure raises rather than
+        silently switching to another method. Default keeps adaptive solving.
+    solver_tolerance : float, optional
+        Explicit positive finite residual tolerance. Defaults are unchanged.
 
     Returns
     -------
@@ -286,8 +295,20 @@ def vlasov_ode_solution(
             raise ValueError(f"Unknown boundary condition: {boundary_condition}")
         return res
 
-    # Initial mesh and guess
-    x_mesh = np.linspace(0, L, 20)
+    # Initial mesh and guess. Output sampling is independent of collocation.
+    if fixed_mesh_intervals is not None and (
+        not isinstance(fixed_mesh_intervals, (int, np.integer))
+        or isinstance(fixed_mesh_intervals, (bool, np.bool_))
+        or fixed_mesh_intervals < 1
+    ):
+        raise ValueError("fixed_mesh_intervals must be a positive integer")
+    if solver_tolerance is not None and (
+        not np.isfinite(solver_tolerance) or solver_tolerance <= 0
+    ):
+        raise ValueError("solver_tolerance must be positive and finite")
+    mesh_points = 20 if fixed_mesh_intervals is None else fixed_mesh_intervals + 1
+    max_nodes = 500 if fixed_mesh_intervals is None else mesh_points
+    x_mesh = np.linspace(0, L, mesh_points)
     y_guess = np.zeros((4, x_mesh.size))
     # Initial guess: linear twist for torque, or zero
     if applied_bimoment_end is not None:
@@ -298,9 +319,13 @@ def vlasov_ode_solution(
 
     # Solve BVP
     tol = 1e-6 if boundary_condition == "fixed-free" else 1e-3
-    sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=500, verbose=0, tol=tol)
+    if solver_tolerance is not None:
+        tol = solver_tolerance
+    sol = solve_bvp(ode, bc, x_mesh, y_guess, max_nodes=max_nodes, verbose=0, tol=tol)
 
     if not sol.success:
+        if fixed_mesh_intervals is not None or solver_tolerance is not None:
+            raise RuntimeError(f"Vlasov requested BVP discretization did not converge: {sol.message}")
         if boundary_condition == "fixed-free" and applied_torque not in (None, 0):
             # The legacy fallback does not implement the clamped-warping
             # combined end-load problem. Do not return false evidence.
