@@ -1,0 +1,792 @@
+{
+ "ledger_snapshot": "the platform benchmark-case ledger snapshot of 2026-12-28",
+ "ledger_entries": 789,
+ "agenda": "hpc_agenda_2026-12.json",
+ "items": [
+  {
+   "id": "AG-01",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "gemm",
+    "small_k",
+    "small-k",
+    "differentiable",
+    "vjp",
+    "autodiff",
+    "matrix",
+    "product",
+    "contraction",
+    "axis",
+    "local_matrix"
+   ],
+   "n_matched": 31,
+   "top_matches": [
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 3,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative: 1e-12 precision anchor for the sketch Jacobian"
+    },
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK-ORACLE",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 3,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative oracle (5 analytic expressions)"
+    },
+    {
+     "code": "LBM-DROP-SHEAR-TAYLOR-CA",
+     "repo": "TensorLBM",
+     "phase": "parked",
+     "score": 2,
+     "title": "Drop deformation in a plane shear flow: Taylor (1934) small-deformation law D = Ca (19 lambda + 16)/(16 lambda + 16)"
+    },
+    {
+     "code": "BEM-CONE-INDENTATION",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Rigid conical indenter on an elastic half-space: load and contact radius vs Sneddon (1965) closed form"
+    },
+    {
+     "code": "BEM-ELLIPSOID-ROTATION",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Tri-axial ellipsoid ROTATIONAL added moments of inertia (unbounded fluid): A44/A55/A66 vs Lamb-Newman closed form"
+    },
+    {
+     "code": "BEM-FD-CYL-DIFF",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Finite-depth 2-D submerged cylinder diffraction: Haskind reciprocity force + R/T energy balance"
+    },
+    {
+     "code": "BEM-FD-CYL-RAD",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Finite-depth 2-D submerged cylinder heave radiation: added mass/damping with deep-water collapse to Ursell"
+    },
+    {
+     "code": "BEM-FD-CYL-RAD-SWAY",
+     "repo": "TensorBEM",
+     "phase": "done",
+     "score": 1,
+     "title": "Finite-depth 2-D submerged cylinder sway radiation: heave-sway split that vanishes only in deep water"
+    }
+   ]
+  },
+  {
+   "id": "AG-02",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "autodiff",
+    "autograd",
+    "gradient",
+    "ad_",
+    "ad-",
+    "suboff",
+    "shape",
+    "drag",
+    "stiffness",
+    "differenti"
+   ],
+   "n_matched": 271,
+   "top_matches": [
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 12,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative: 1e-12 precision anchor for the sketch Jacobian"
+    },
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK-ORACLE",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 12,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative oracle (5 analytic expressions)"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-HIGHKA",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 9,
+     "title": "Second-order difference-frequency QTF of fixed bottom-mounted cylinder at ka=(0.6,0.8) vs machine-precision closed form"
+    },
+    {
+     "code": "CAD-SUBOFF-AFF8-UNION-VOLUME",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 7,
+     "title": "SUBOFF AFF-8 full-model union volume: bare hull plus sail and four fins without double counting"
+    },
+    {
+     "code": "CAD-SUBOFF-FULL-VOLUME",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 7,
+     "title": "DARPA SUBOFF full configuration (bare hull + sail + cruciform fins, min-union) voxel volume vs the closed-form union vol"
+    },
+    {
+     "code": "CAD-SUBOFF-VOLUME",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 7,
+     "title": "SUBOFF bare hull mesh-integrated displacement volume vs the published DARPA SUBOFF value"
+    },
+    {
+     "code": "CAD-SUBOFF-VOXEL-VOLUME",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 7,
+     "title": "SUBOFF bare-hull SDF voxel-grid volume vs the published DARPA SUBOFF displacement"
+    },
+    {
+     "code": "CAD-SUBOFF-WETTED",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 7,
+     "title": "SUBOFF bare-hull mesh-integrated wetted surface area vs the published experimental value"
+    }
+   ]
+  },
+  {
+   "id": "AG-03",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "bf16",
+    "bfloat16",
+    "mixed_precision",
+    "mixed-precision",
+    "vjp",
+    "precision",
+    "backward",
+    "gate",
+    "fp32",
+    "fp64"
+   ],
+   "n_matched": 60,
+   "top_matches": [
+    {
+     "code": "BEM-QTF-DRIFT-ALLCOMP",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "QTF full 6x6 matrix: bottom-mounted cylinder second-order drift vs MacCamy-Fuchs closed form"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-CLOSED",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Second-order difference-frequency QTF of a fixed bottom-mounted cylinder vs machine-precision closed form"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-CONV",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "QTF off-diagonal convergence: bottom-mounted cylinder second-order drift vs MacCamy-Fuchs closed form"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-DIAG",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Second-order QTF diagonal (near-field mean drift) of a fixed bottom-mounted cylinder vs MacCamy-Fuchs closed form"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-HIGHKA",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Second-order difference-frequency QTF of fixed bottom-mounted cylinder at ka=(0.6,0.8) vs machine-precision closed form"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-REFINED",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 1,
+     "title": "Second-order difference-frequency QTF of a fixed bottom-mounted cylinder vs MacCamy-Fuchs closed form (off-diagonal conv"
+    },
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 1,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative: 1e-12 precision anchor for the sketch Jacobian"
+    },
+    {
+     "code": "CAD-ICECHANNEL-VOLUME-CONSERVATION",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 1,
+     "title": "Ice-channel corridor: 3-D mesh volume vs 2-D plan volume - conservation across two independent integration paths"
+    }
+   ]
+  },
+  {
+   "id": "AG-04",
+   "target_repo": "TensorLBM",
+   "keywords": [
+    "amr",
+    "adaptive",
+    "refinement",
+    "nested_shell",
+    "nested-shell",
+    "sphere",
+    "re100",
+    "re=100",
+    "cd",
+    "drag",
+    "conservation"
+   ],
+   "n_matched": 228,
+   "top_matches": [
+    {
+     "code": "TP-ADAPTIVE-COOK",
+     "repo": "TensorPhysics",
+     "phase": "parked",
+     "score": 6,
+     "title": "Cook membrane (tapered panel, clamped left, uniform shear right): adaptive h-refinement FEM tip deflection vs classical "
+    },
+    {
+     "code": "FVM-SPHERE-RE100-DRAG",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 5,
+     "title": "3D flow past a sphere at Re=100: steady drag coefficient vs the Clift/Schiller-Naumann correlation"
+    },
+    {
+     "code": "LBM-SPHERE-DRAG-RE100",
+     "repo": "TensorLBM",
+     "phase": "parked",
+     "score": 5,
+     "title": "Free-stream sphere drag at Re=100 vs Schiller-Naumann correlation"
+    },
+    {
+     "code": "LBM-SPHERE-DRAG-SN-RE100",
+     "repo": "TensorLBM",
+     "phase": "done",
+     "score": 5,
+     "title": "球绕流 Re=100 阻力系数——Schiller-Naumann 关联对标"
+    },
+    {
+     "code": "CAD-REFINE-CUBE-CONSERVATION",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 4,
+     "title": "Geometry-neutral mesh refinement conserves cube volume, area, centroid, and topology"
+    },
+    {
+     "code": "FVM-CYL-RE100-DRAG-ST",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Unbounded circular cylinder at Re=100 (von Karman shedding): mean drag coefficient and Strouhal number"
+    },
+    {
+     "code": "FVM-SQUARE-CYL-RE100",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "2D unbounded square cylinder at Re=100: mean drag and Strouhal number"
+    },
+    {
+     "code": "LBM-IB3D-MDF-SPHERE-RE100",
+     "repo": "TensorLBM",
+     "phase": "parked",
+     "score": 4,
+     "title": "3D diffuse-interface multiple-direct-forcing (MDF) sphere drag at Re=100 vs Schiller-Naumann"
+    }
+   ]
+  },
+  {
+   "id": "AG-05",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "gpu",
+    "throughput",
+    "speedup",
+    "kernel",
+    "fused",
+    "sparse",
+    "assembly",
+    "precondition",
+    "stream",
+    "overlap"
+   ],
+   "n_matched": 63,
+   "top_matches": [
+    {
+     "code": "FVM-CYL-POTENTIAL-2D",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "2D potential flow around a circular cylinder: inviscid, exact closed-form reference"
+    },
+    {
+     "code": "LBM-SPHERE-DRAG-SN-LADDER2",
+     "repo": "TensorLBM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Free-stream sphere drag Re-ladder (10/50/100/500/1000) vs Schiller-Naumann correlation, per-arm verified configs"
+    },
+    {
+     "code": "BEM-FD-CYL-DIFF-CONV",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Finite-depth 2-D submerged cylinder diffraction: panel mesh convergence of excitation force to MFS"
+    },
+    {
+     "code": "CAD-AUTODIFF-GRADCHECK-ORACLE",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 3,
+     "title": "Forward-mode autodiff gradient vs the complex-step derivative oracle (5 analytic expressions)"
+    },
+    {
+     "code": "CAD-FILLET-CIRCLE-LIMIT",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 3,
+     "title": "Fillet of a square section to its circle limit: exact area/perimeter/second-moment vs closed form"
+    },
+    {
+     "code": "CAD-LOFT-CYLINDER-EXACT",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 3,
+     "title": "Exact NURBS skin through rational circles is the cylinder: radial deviation + area vs closed form"
+    },
+    {
+     "code": "CAD-LOFT-SPHERE-EXACT",
+     "repo": "TensorCAD",
+     "phase": "verifying",
+     "score": 3,
+     "title": "NURBS loft through the exact rational circles of a sphere: radial deviation + area vs the analytic sphere"
+    },
+    {
+     "code": "CAD-SPHERE-SPHERE-INTERSECT-CIRCLE",
+     "repo": "TensorCAD",
+     "phase": "verifying",
+     "score": 3,
+     "title": "Sphere-sphere surface intersection: the common circle (plane offset, centre, radius) vs the closed form"
+    }
+   ]
+  },
+  {
+   "id": "AG-06",
+   "target_repo": "TensorLBM",
+   "keywords": [
+    "numa",
+    "utilization",
+    "utilisation",
+    "effective_efficiency",
+    "cpu_node",
+    "pinning",
+    "affinity",
+    "bandwidth",
+    "idle",
+    "queue"
+   ],
+   "n_matched": 1,
+   "top_matches": [
+    {
+     "code": "DEM-ANGULAR-MOMENTUM-CONSERVATION",
+     "repo": "TensorDEM",
+     "phase": "done",
+     "score": 1,
+     "title": "Frictionless Oblique Collision: Spin and Tangential-Velocity Conservation"
+    }
+   ]
+  },
+  {
+   "id": "AG-07",
+   "target_repo": "TensorLBM",
+   "keywords": [
+    "equivalence",
+    "backend",
+    "portability",
+    "ladder",
+    "l0",
+    "l1",
+    "l2",
+    "accelerator",
+    "bitwise",
+    "rounding",
+    "conservation",
+    "golden"
+   ],
+   "n_matched": 119,
+   "top_matches": [
+    {
+     "code": "DG-COSBELL-ROT-LADDER",
+     "repo": "TensorDG",
+     "phase": "parked",
+     "score": 6,
+     "title": "2D cosine bell rigid-body rotation: full convergence ladder (P1/P2, 16->100) + declared 100x100 P2 acceptance (LeVeque C"
+    },
+    {
+     "code": "DG-EULER-1D-STRONG-SHOCK",
+     "repo": "TensorDG",
+     "phase": "parked",
+     "score": 6,
+     "title": "1D Euler strong-shock Riemann problem (Toro test 3, pressure ratio 1e5): exact two-state solution"
+    },
+    {
+     "code": "DG-SMOOTH-BUMP-ROT-EOC",
+     "repo": "TensorDG",
+     "phase": "parked",
+     "score": 6,
+     "title": "2D C1 compact smooth-bump rigid-body rotation design-order convergence ladder (P1/P2/P3 x 16/32/64)"
+    },
+    {
+     "code": "DG-EULER-CURVED-VORTEX",
+     "repo": "TensorDG",
+     "phase": "done",
+     "score": 4,
+     "title": "2D isentropic vortex on a warped (curvilinear) mesh: general-mesh DG accuracy + free-stream preservation"
+    },
+    {
+     "code": "FVM-ADVECT-SMOOTH-ORDER",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "1D smooth advection convergence order (cosine bump, manufactured solution)"
+    },
+    {
+     "code": "FVM-BURGERS-SHOCK",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "1D inviscid Burgers equation Riemann problem: shock speed, shock position and L1 convergence vs the exact solution"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-HIGHKA",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Second-order difference-frequency QTF of fixed bottom-mounted cylinder at ka=(0.6,0.8) vs machine-precision closed form"
+    },
+    {
+     "code": "CAD-BICONE-VOLUME-LADDER",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 3,
+     "title": "Bicone (two cones base-to-base, r=R*(1-|2x/L-1|)) mesh volume vs pi*R^2*L/3: 3-rung resolution ladder"
+    }
+   ]
+  },
+  {
+   "id": "AG-08",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "scaling",
+    "mpi",
+    "strong_scaling",
+    "weak_scaling",
+    "multinode",
+    "multi-node",
+    "domain_decomposition",
+    "krylov",
+    "poisson",
+    "dof",
+    "mlups"
+   ],
+   "n_matched": 40,
+   "top_matches": [
+    {
+     "code": "DEM-VIBRATING-BED-CONVECTION",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Vibrating Granular Bed: Convection Roll Velocity vs Froude Scaling"
+    },
+    {
+     "code": "TP-LOCKIN-SDOF",
+     "repo": "TensorPhysics",
+     "phase": "parked",
+     "score": 4,
+     "title": "SDOF magnification factor vs exact linear frequency-response closed form"
+    },
+    {
+     "code": "BEM-2D-CYL-RADIATION",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "2-D cylinder radiation (surge/heave) in deep water: added mass & damping vs analytical"
+    },
+    {
+     "code": "BEM-CAUSALITY-KRAMERS-KRONIG",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Kramers-Kronig causality consistency of floating-hemisphere radiation coefficients (BEM sweep vs exact causal identity)"
+    },
+    {
+     "code": "BEM-CYL-SWAY-DEEP",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Deep-water vertical cylinder SWAY radiation: added mass and damping vs MacCamy-Fuchs closed form (ka sweep)"
+    },
+    {
+     "code": "BEM-FD-CYL-RAD",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Finite-depth 2-D submerged cylinder heave radiation: added mass/damping with deep-water collapse to Ursell"
+    },
+    {
+     "code": "BEM-FD-CYL-RAD-SWAY",
+     "repo": "TensorBEM",
+     "phase": "done",
+     "score": 3,
+     "title": "Finite-depth 2-D submerged cylinder sway radiation: heave-sway split that vanishes only in deep water"
+    },
+    {
+     "code": "BEM-HASKIND-HEMISPHERE",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Haskind relation consistency check for a floating hemisphere (radiation added mass, damping, and wave-making coefficient"
+    }
+   ]
+  },
+  {
+   "id": "AG-09",
+   "target_repo": "TensorLBM",
+   "keywords": [
+    "wall_model",
+    "wall-model",
+    "wallmodel",
+    "les",
+    "channel",
+    "re_tau",
+    "retau",
+    "re180",
+    "dns",
+    "laminaris",
+    "reynolds_stress"
+   ],
+   "n_matched": 128,
+   "top_matches": [
+    {
+     "code": "BEM-HULME-HEMISPHERE-DAMP",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Floating hemisphere radiation damping: surge B11 and heave B33 vs Hulme (1982) multipole"
+    },
+    {
+     "code": "DEM-ICE-RIDGE-CRUSH-SCALE",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Ice Ridge Keel Crushing: Energy-Balance Closure + Peak-Force Scale Invariance"
+    },
+    {
+     "code": "DEM-GRANULAR-GAS-HAFF",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Granular Gas Cooling: Haff's Law theta ~ (1 + t/tau)^-2"
+    },
+    {
+     "code": "FVM-PERIODIC-HILLS-R2800",
+     "repo": "TensorFVM",
+     "phase": "parked",
+     "score": 4,
+     "title": "ERCOFTAC periodic hills Re=2800: reattachment length and y/H=0.5 velocity profile vs Breuer (2009) DNS"
+    },
+    {
+     "code": "BEM-2D-ACOUSTIC-IMPED-CYL",
+     "repo": "TensorBEM",
+     "phase": "done",
+     "score": 3,
+     "title": "2-D impedance (mixed BC) cylinder acoustic scattering: far-field pressure vs exact Hankel series"
+    },
+    {
+     "code": "BEM-2D-ACOUSTIC-RADIATING-CYL",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "2-D acoustic dipole radiation from a translating circular cylinder: surface potential and field vs exact Hankel H_1 solu"
+    },
+    {
+     "code": "BEM-ACOUSTIC-TRANSLATING-SPHERE",
+     "repo": "TensorBEM",
+     "phase": "done",
+     "score": 3,
+     "title": "Acoustic dipole radiation from a translating sphere: surface pressure and directivity vs exact spherical-Hankel solution"
+    },
+    {
+     "code": "BEM-CONE-INDENTATION",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 3,
+     "title": "Rigid conical indenter on an elastic half-space: load and contact radius vs Sneddon (1965) closed form"
+    }
+   ]
+  },
+  {
+   "id": "AG-10",
+   "target_repo": "TensorPhysics",
+   "keywords": [
+    "cross_arch",
+    "cross-arch",
+    "isa",
+    "architecture",
+    "sve",
+    "neon",
+    "avx",
+    "ci",
+    "workflow",
+    "vectoris",
+    "fallback",
+    "compile"
+   ],
+   "n_matched": 389,
+   "top_matches": [
+    {
+     "code": "CAD-ELLIPTIC-SECTION-GZ",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 6,
+     "title": "Elliptic-section prism righting arm vs the exact closed form: ring-count convergence"
+    },
+    {
+     "code": "BEM-CYL-SWAY-DEEP",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Deep-water vertical cylinder SWAY radiation: added mass and damping vs MacCamy-Fuchs closed form (ka sweep)"
+    },
+    {
+     "code": "BEM-FD-CYL-DIFF-CONV",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Finite-depth 2-D submerged cylinder diffraction: panel mesh convergence of excitation force to MFS"
+    },
+    {
+     "code": "BEM-QTF-DRIFT-SWAY",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Sway QTF of a fixed bottom-mounted cylinder in head seas: mirror-symmetry conservation check"
+    },
+    {
+     "code": "CAD-CONE-VOLUME-LADDER",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 4,
+     "title": "Cone mesh volume vs (1/3)*pi*r^2*h: 3-rung radial ladder"
+    },
+    {
+     "code": "CAD-CYLINDER-VOLUME-LADDER",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 4,
+     "title": "Cylinder mesh volume vs pi*r^2*h: 3-rung radial ladder"
+    },
+    {
+     "code": "CAD-ICOSA-VOLUME-EXACT",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 4,
+     "title": "Regular icosahedron mesh volume vs the Platonic-solid closed form (exact oracle)"
+    },
+    {
+     "code": "LBM-INCLINED-POISEUILLE-BFL",
+     "repo": "TensorLBM",
+     "phase": "parked",
+     "score": 4,
+     "title": "Plane Poiseuille flow between lattice-misaligned walls: BFL interpolated bounce-back exactness and second-order wall loc"
+    }
+   ]
+  },
+  {
+   "id": "AG-11",
+   "target_repo": "TensorLBM",
+   "keywords": [
+    "suboff",
+    "resistance",
+    "ittc",
+    "friction",
+    "ct_",
+    "hull",
+    "drag",
+    "correlation",
+    "fr02",
+    "fr028",
+    "fr0142"
+   ],
+   "n_matched": 450,
+   "top_matches": [
+    {
+     "code": "CAD-ITTC57-FRICTION-LINE",
+     "repo": "TensorCAD",
+     "phase": "parked",
+     "score": 9,
+     "title": "ITTC-1957 friction line vs the standard formula at model/ship Reynolds numbers"
+    },
+    {
+     "code": "DEM-PENETRATION-DEPTH",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 7,
+     "title": "Sphere Penetration into Granular Bed: Penetration Depth vs Impact Velocity"
+    },
+    {
+     "code": "BEM-CONE-INDENTATION",
+     "repo": "TensorBEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Rigid conical indenter on an elastic half-space: load and contact radius vs Sneddon (1965) closed form"
+    },
+    {
+     "code": "CAD-VOXEL-TORUS-VOLUME",
+     "repo": "TensorCAD",
+     "phase": "done",
+     "score": 6,
+     "title": "Torus occupancy-lattice (voxel) volume vs Pappus 2*pi^2*R*r^2: 3-rung uniform-spacing ladder"
+    },
+    {
+     "code": "DEM-ANGULAR-MOMENTUM-CONSERVATION",
+     "repo": "TensorDEM",
+     "phase": "done",
+     "score": 6,
+     "title": "Frictionless Oblique Collision: Spin and Tangential-Velocity Conservation"
+    },
+    {
+     "code": "DEM-CLUMP-DIRECT-SHEAR",
+     "repo": "TensorDEM",
+     "phase": "auditing",
+     "score": 6,
+     "title": "Direct-Shear Calibration with Clump Particles: Macroscopic mu vs Target mu_p"
+    },
+    {
+     "code": "DEM-CLUMP-REPOSE-BAND-V2",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Clump Repose Angle vs Literature Band (v2): Converged Multi-Sphere Pile"
+    },
+    {
+     "code": "DEM-CLUMP-REPOSE-CALIB-BAND",
+     "repo": "TensorDEM",
+     "phase": "parked",
+     "score": 6,
+     "title": "Clump Repose Angle: Rolling-Resistance Reachability vs Ai et al. 2011 Band"
+    }
+   ]
+  }
+ ]
+}

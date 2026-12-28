@@ -1,0 +1,537 @@
+{
+ "reviewed": "docs/research/hpc_agenda_2026-12.json",
+ "reviewer": "independent cross-model review (anchor RV-VISION-B1)",
+ "reviewed_at": "2026-12-28",
+ "ledger_snapshot": "the platform benchmark-case ledger snapshot of 2026-12-28",
+ "sibling_snapshots": {
+  "TensorLBM": "origin/main 2026-12-28T17:05:25+08:00",
+  "TensorDG": "origin/main 2026-12-28T18:20:01+08:00",
+  "TensorFVM": "origin/main 2026-11-25T07:42:54+08:00 (stale; claims about TensorFVM read against this snapshot)",
+  "TensorBench": "origin/main 2026-12-28T13:59:22+08:00",
+  "TensorPhysics": "origin/main 2026-12-28T17:01:06+08:00 (identical to the reviewed working tree)"
+ },
+ "recomputations": {
+  "schiller_naumann_cd_re100": {
+   "formula": "24/Re*(1+0.15*Re^0.687)",
+   "recomputed": 1.091731,
+   "cited": 1.0917,
+   "rel_diff": 2.85e-05
+  },
+  "amr_cd_error_L3_shell_pct": {
+   "recomputed": 5.166,
+   "cited": 5.16
+  },
+  "amr_cd_error_uniform_R16_pct": {
+   "recomputed": 4.452,
+   "cited": 4.45
+  },
+  "fem_strong_scaling_E32": {
+   "recomputed": 0.3371,
+   "cited": 0.337,
+   "from": "S=10.788, P=32"
+  },
+  "mlups_2node_L240": {
+   "recomputed": 310.4,
+   "cited": 310,
+   "from": "3.66e8 cells / 1.179 s / 1e6"
+  }
+ },
+ "items": [
+  {
+   "id": "AG-01",
+   "verdict": "PASS",
+   "reasons": [
+    "All cited baseline numbers verified in the sibling snapshot (step-level 0.82x-0.98x, kernel 0.67x-1.82x, 110 GB/s, 3x target missed).",
+    "Existing common module confirmed: TensorPhysics src/tensorphysics/mixed_vjp.py (mixed_mm, FP64 forward + first-order VJP, constant left matrix) with tests/test_mixed_vjp.py and tests/test_mixed_vjp_cuda.py; TensorLBM mixed_ad.py routes to it only when TENSORLBM_VJP_BACKEND=tensorphysics.",
+    "The three separate product paths are real: TensorLBM gemm_step.py/gemm_collision.py, TensorDG tensordg/gemm.py (_FlatAxisAD), TensorFVM local_linalg.py (torch.bmm) + sparse_linalg.py.",
+    "Increment over existing work is concrete: one device-agnostic entry for all three solvers plus a step-level wall-clock no-regression gate (<=1.05), not a from-scratch novelty claim.",
+    "Anchor case TP-GEMM-D3Q19-STEP-AD does not exist in TensorBench (only 3 resistance cases), so type=add_case with a stated reference source is the correct form."
+   ],
+   "evidence": [
+    "TensorLBM/docs/small_k_gemm.md (Result, lines 16-23, 139-202)",
+    "TensorPhysics/src/tensorphysics/mixed_vjp.py; TensorPhysics/tests/test_mixed_vjp.py; TensorPhysics/docs/infra751.md",
+    "TensorLBM/src/tensorlbm/mixed_ad.py (mixed_mm, TENSORLBM_VJP_BACKEND branch)",
+    "TensorDG/tensordg/gemm.py (_FlatAxisAD); TensorDG/benchmarks/benchmark_gemm_axis.py",
+    "TensorFVM/src/tensorfvm/local_linalg.py; TensorFVM/src/tensorfvm/sparse_linalg.py"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorPhysics/src/tensorphysics/mixed_vjp.py (existing shared VJP, first-order, constant left matrix)",
+     "TensorLBM/src/tensorlbm/gemm_step.py, gemm_collision.py, mixed_ad.py, autograd_path.py, triton_autograd_path.py",
+     "TensorDG/tensordg/gemm.py (_FlatAxisAD)",
+     "TensorFVM/src/tensorfvm/local_linalg.py (torch.bmm), sparse_linalg.py"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "step ratio 0.82-0.98x and kernel 0.67-1.82x verified verbatim in small_k_gemm.md; reference_value 1.0 with <=1.05 is a no-regression guard, not a self-derived target"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu_node_h 6 / wall 16 / gpu 0 matches 3 solvers x 9 timed samples x (forward+backward) plus CI; no synthetic padding in the acceptance text"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "acceptance is machine-decidable: 1e-12 forward, 1e-5 gradient vs centred FD, <=1.05 step ratio, 9 samples, median, fresh process, pinned commits"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-GEMM-D3Q19-STEP-AD must land in TensorBench (sibling repo) before the TensorPhysics module PR; deliverable already lists the spec.json as a sibling-repo file, so the ticket must be two: spec ticket (TensorBench) then implementation ticket (TensorPhysics)."
+   }
+  },
+  {
+   "id": "AG-02",
+   "verdict": "FIX",
+   "reasons": [
+    "Baseline verified: FP32 AD deviation 0.4%-18% (growing for shorter windows), FP64 AD vs FP32 centred FD 0.005%-0.3%, stern_len_mult 21%/23% at L=12 (suboff_ad_fp32_gradient.md lines 15-22).",
+    "Defect: acceptance.pass says 'FP32 <= 1e-3' without stating the reference (centred FD at which precision, or the FP64 gradient). As written the FP32 sub-criterion is not machine-decidable, which violates the agenda's own machine-checkable standard.",
+    "The FP64 part (<=1% vs centred FD at two step sizes, seven SUBOFF parameters) is well defined and falsifiable.",
+    "Anchor case TP-AD-SUBOFF-CT-GEOM-GRAD does not exist in TensorBench; add_case form is correct."
+   ],
+   "evidence": [
+    "TensorLBM/docs/suboff_ad_fp32_gradient.md (section 1, lines 15-22, 45-52)",
+    "TensorLBM/src/tensorlbm/suboff_ad_shard.py, autograd_path.py, triton_autograd_path.py, autograd_calib.py",
+    "TensorPhysics/src/tensorphysics/mixed_vjp.py"
+   ],
+   "ledger_check": {
+    "status": "PARTIAL",
+    "matches": [
+     {
+      "code": "CAD-AUTODIFF-GRADCHECK",
+      "repo": "TensorCAD",
+      "phase": "done"
+     },
+     {
+      "code": "CAD-AUTODIFF-GRADCHECK-ORACLE",
+      "repo": "TensorCAD",
+      "phase": "parked"
+     }
+    ]
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorLBM/src/tensorlbm/suboff_ad_shard.py (existing SUBOFF AD path)",
+     "TensorLBM/src/tensorlbm/autograd_path.py, triton_autograd_path.py, autograd_calib.py",
+     "TensorPhysics/src/tensorphysics/mixed_vjp.py"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "0.4%-18% / 0.005%-0.3% / 21%-23% figures verified verbatim; the 1% FP64 gate is stricter than the current FP64-vs-FP32-FD spread, i.e. a real improvement target, not a self-derived one"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "gpu 1h / cpu 4h / wall 24h matches 7 parameters x 2 step sizes x centred-FD pairs plus CI; minimal set"
+   },
+   "falsifiability": {
+    "ok": false,
+    "note": "FP64 criterion machine-decidable; FP32 criterion 'FP32 <= 1e-3' lacks a defined reference, so the pass condition is not fully machine-decidable as written"
+   },
+   "suggested_fix": "In the case spec (TensorBench) and acceptance text, define the FP32 reference explicitly: either 'FP32 gradient vs centred FD computed in FP64' or 'FP32 gradient vs the FP64 gradient of the same run', with the comparator and step sizes stated; keep the FP64 criterion unchanged.",
+   "wave1": {
+    "action": "split",
+    "note": "Fix the FP32 reference first; then two tickets: case spec (TensorBench) + AD contract tests (TensorPhysics)."
+   }
+  },
+  {
+   "id": "AG-03",
+   "verdict": "PASS",
+   "reasons": [
+    "All baseline numbers verified: BF16 L=40 1.80e-2 FAIL vs 1e-2 gate, L=60 7.47e-3 PASS, L=8 9.78e-4; FP32 2.99e-7 (L=40) / 3.18e-7 (L=60) vs centred FD (REPORT-phase2.md lines 93, 96, 119).",
+    "The gate is expressed as two machine-checkable conditions (FP64 forward unchanged; gradient vs centred FD per precision), with a deliberate-corruption negative control and 5 repeats per L.",
+    "Existing module (mixed_vjp.py + tests/test_mixed_vjp.py) is the natural home; increment is the admission gate, not a new operator."
+   ],
+   "evidence": [
+    "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md (section 3.3, section 6, lines 93-96, 119, 134-138)",
+    "TensorPhysics/src/tensorphysics/mixed_vjp.py; TensorPhysics/tests/test_mixed_vjp.py"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorPhysics/src/tensorphysics/mixed_vjp.py (existing mixed-precision VJP)",
+     "TensorPhysics/tests/test_mixed_vjp.py (existing gate-style test)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "1.80e-2 / 7.47e-3 / 2.99e-7 / 3.18e-7 verified verbatim in REPORT-phase2.md; the 1e-2 gate is the already-registered threshold, not a new self-derived one"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "gpu 1h / cpu 1h / wall 8h matches L in {8,40,60} x 5 repeats plus negative control; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "two explicit numeric conditions + negative control + repeat count; a run is decidable without a human"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-MIXED-VJP-GATE-L40L60 in TensorBench, then the gate test in TensorPhysics."
+   }
+  },
+  {
+   "id": "AG-04",
+   "verdict": "PASS",
+   "reasons": [
+    "All baseline numbers verified: 3-level shell Cd 1.1481 / 5.16% / 99.4% saving, uniform R16 1.1403 / 4.45%, cellwise adaptive 636% failure, checkpoint/resume bit-identical (amr-validation-2026-08.md lines 9-13, 22-32).",
+    "Reference value independently recomputed: Schiller-Naumann Cd(Re=100) = 24/Re*(1+0.15*Re^0.687) = 1.091731 vs the cited 1.0917 (rel diff 2.8e-5); documented errors recompute to 5.166% and 4.452% vs cited 5.16% / 4.45%.",
+    "The <=3% target at <=1% memory is a genuine accuracy improvement (current best at that memory is 5.16%; even uniform R16 is 4.45%), so the hypothesis is a real bet, falsifiable by one 8000-step run plus the conservation contract.",
+    "Existing AMR machinery confirmed: TensorLBM amr2d/, amr_block.py, amr_capability_contract.py (fail-closed), nested shells under turbulence/; TensorPhysics adaptive_fem/ is 2D-only, so no overlap on the 3D LBM side."
+   ],
+   "evidence": [
+    "TensorLBM/docs/amr-validation-2026-08.md (Results matrix, lines 22-32)",
+    "TensorLBM/src/tensorlbm/amr2d/, amr_block.py, amr_capability_contract.py",
+    "TensorPhysics/src/tensorphysics/adaptive_fem/ (2D h-refinement only)"
+   ],
+   "ledger_check": {
+    "status": "PARTIAL",
+    "matches": [
+     {
+      "code": "LBM-SPHERE-DRAG-RE100",
+      "repo": "TensorLBM",
+      "phase": "parked"
+     },
+     {
+      "code": "LBM-SPHERE-DRAG-SN-RE100",
+      "repo": "TensorLBM",
+      "phase": "done"
+     },
+     {
+      "code": "FVM-SPHERE-RE100-DRAG",
+      "repo": "TensorFVM",
+      "phase": "parked"
+     }
+    ]
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorLBM/src/tensorlbm/amr2d/, amr_block.py, amr_capability_contract.py (existing AMR + fail-closed contract)",
+     "TensorLBM/src/tensorlbm/turbulence/ (nested shells)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "reference 1.0917 recomputed to 1.091731 (2.8e-5 rel diff); 5.16%/4.45% errors recompute from the documented Cd values; tolerance 3% is stricter than the 15% platform standard"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu 8h / wall 48h matches one 8000-step run plus checkpoint/resume and per-interface conservation checks; no GPU needed per the stated configuration"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "Cd <=3% at <=1% memory, bit-identical resume, per-interface conservation, fail-closed metadata refusal - all machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Base sphere-drag cases already exist in the ledger (LBM-SPHERE-DRAG-SN-RE100 done); the AMR variant spec TP-AMR-SPHERE-RE100-CD goes to TensorBench, implementation to TensorLBM."
+   }
+  },
+  {
+   "id": "AG-05",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified: median paired speedup 1.121x (range 1.076-1.447), 52.89 vs 64.24 cases/s, 402 MiB peak, 3.16 J/case, 58.2% stream overlap (REPORT-phase2.md line 76); sparse FP64 csrmm launch-bound at 25% (small) / 58% (med) of kernel time (line 17).",
+    "The 1.5x target sits above the current best pair (1.447), so it is an improvement target, not a restatement of the current measurement.",
+    "Acceptance ties the speed claim to unchanged precision (residual <=1e-8, corrected error <=1e-7, field agreement vs scalar CG <=1e-7) and forbids synthetic padding - consistent with the wall-clock-only performance standard."
+   ],
+   "evidence": [
+    "TensorPhysics/examples/a100_full_compute/REPORT-phase2.md (section 0, section 3.1, lines 17, 76)",
+    "TensorLBM/src/tensorlbm/_voxel_kernels.py"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorPhysics/examples/a100_full_compute/ (existing GPU benchmark suite)",
+     "TensorLBM/src/tensorlbm/_voxel_kernels.py (existing voxel binning kernels)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "1.121x / 58.2% / 52.89 / 64.24 / 402 / 3.16 verified verbatim; 25%/58% kernel-time share verified at line 17"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "gpu 6h / cpu 2h / wall 24h matches 5 alternating serial/parallel pairs with retained timing diagnostics; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": ">=1.5x median over 5 alternating pairs with numeric precision gates; machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-GPU-FP64-SOLVE-THROUGHPUT in TensorBench, then the fused-kernel work in TensorPhysics (with the TensorLBM voxel-kernel touch listed in the deliverable)."
+   }
+  },
+  {
+   "id": "AG-06",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified: utilisation 0.7417 [0.7362-0.7456] whole run, 0.7827 steady, effective efficiency 0.3736, idle-slot 0.018 (hybrid_scale.md lines 16-22, 181, 226).",
+    "Targets 0.80 / 0.45 are new thresholds, not back-derived from the current 0.7417 / 0.3736, so the item is not self-certifying; the 'zero synthetic items' guard is explicit.",
+    "Acceptance requires the three-column ledger (utilisation / effective efficiency / idle slots) plus per-domain busy timeline and load average - machine-decidable."
+   ],
+   "evidence": [
+    "TensorLBM/docs/hybrid_scale.md (Abstract lines 16-22, table line 181, line 226)"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorLBM/docs/hybrid_scale.md (existing whole-run measurement with NUMA-domain workers)",
+     "TensorLBM work-conserving queue (existing scheduler)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "0.7417 / 0.7827 / 0.3736 / 0.018 verified verbatim in hybrid_scale.md"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu 12h / wall 24h matches a same-queue A/B at three load scales with per-window host-load records; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "utilisation >=0.80 and effective efficiency >=0.45 over the whole run at all three load scales, with recorded ledgers; machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-CPU-NODE-NUMA-UTILIZATION in TensorBench, then placement/affinity work in TensorLBM."
+   }
+  },
+  {
+   "id": "AG-07",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified: L0 rounding budget 3.908e-11 (FP64), negative control 5.749e-06 FAIL, sdaa_fp64 1.811 vs cpu_fp64 0.649 Mcell-step/s, FP32 L0 pass at 5.084e-05 / 3.621e-05, FP32 L2 conservation FAIL at 2.910e-08 vs 1e-12 (ladder doc lines 66-72, 84, 123).",
+    "Existing ladder confirmed: TensorLBM src/tensorlbm/hetero_equivalence.py + tests/test_hetero_equivalence.py, one case (D3Q19 64^3, 200 steps) on two backend families x two precisions.",
+    "Increment is coverage (FEM/FVM/DEM operators, second accelerator) plus the unsupported-backend-raises contract, not a new method."
+   ],
+   "evidence": [
+    "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md (sections 2(b), 3.1-3.5, lines 66-72, 84, 123)",
+    "TensorLBM/src/tensorlbm/hetero_equivalence.py; TensorLBM/tests/test_hetero_equivalence.py"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorLBM/src/tensorlbm/hetero_equivalence.py (existing L0/L1/L2 ladder, single case)",
+     "TensorLBM/tests/test_hetero_equivalence.py"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "3.908e-11 / 5.749e-06 / 1.811 / 0.649 / 5.084e-05 / 3.621e-05 / 2.910e-08 verified verbatim in the ladder doc"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "gpu 2h / cpu 4h / wall 32h matches >=3 operators x (CPU + one accelerator) x (FP64+FP32) plus negative controls; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "L0 budget ratio <=1, FP64 L2 drift <=1e-12, unsupported backend raises and is recorded, negative control must fail; machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-BACKEND-EQUIVALENCE-L0L1L2 in TensorBench, then ladder extension in TensorLBM."
+   }
+  },
+  {
+   "id": "AG-08",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified: P=32 t_total 1.003 s, S=10.788, E=0.337, T_comm/T_solve 0.758 (FEM_MPI_SCALING_N07.md line 68); E recomputed as S/P = 10.788/32 = 0.3371; parallel-vs-serial 2.42e-15 verified at line 109.",
+    "Two-node 310 MLUPS (L=240) and single-node 603 MLUPS (L=120, baseline not in that repository) verified in suboff_multinode_fast_report.md lines 11, 103, 119, 154; 310 MLUPS recomputes as 3.66e8/1.179/1e6 = 310.4.",
+    "Note (non-blocking): the acceptance mixes an FEM strong/weak-scaling gate (E(32) >= 0.60, L2 <= 2.42e-15) with an LBM lattice time-to-solution sub-goal (L=240 >= 600 MLUPS, >= 16 NUMA domains). Both are machine-decidable, but the report must keep the two workloads as separate sub-verdicts so one cannot mask the other."
+   ],
+   "evidence": [
+    "TensorPhysics/docs/FEM_MPI_SCALING_N07.md (section 3, line 68; line 109)",
+    "TensorLBM/docs/suboff_multinode_fast_report.md (lines 11, 103, 119, 154)"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorPhysics/docs/FEM_MPI_SCALING_N07.md (existing single-node scaling measurement)",
+     "TensorLBM/docs/suboff_multinode_fast_report.md (existing two-node measurement)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "S=10.788 / E=0.337 / 2.42e-15 / 310 MLUPS / 603 MLUPS all verified; E and MLUPS independently recomputed (0.3371, 310.4)"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu 16h / wall 48h matches strong scaling P=1..32 plus weak scaling across >=3 load windows; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "E(32) >= 0.60 stable across >=3 windows, L2 <= 2.42e-15, weak scaling with constant subdomain size, MLUPS >= 600 with >=16 domains; machine-decidable (keep FEM and LBM sub-verdicts separate)"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-DIST-SCALING-STRONG-WEAK in TensorBench, then the message-passing backend work in TensorPhysics (with the LBM lattice sub-goal reported separately)."
+   }
+  },
+  {
+   "id": "AG-09",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified: Re_tau=180 channel at Delta y+ = 5.81, golden vs MKM-1999 DNS normalised deviation 31.098%, peak -uv+ 3.372e-04 vs 0.723, laminarised (ladder doc lines 26, 97-103, 204, 211).",
+    "The DNS reference is identified (MKM-1999, already used as the anchor column in the ladder doc), so the reference-value source for the case spec is sufficient; the frozen interpolation protocol is listed as a prerequisite and must be written into the spec.",
+    "Existing closure machinery confirmed: TensorLBM wall_function_common.py and turbulence/sgs_lbm.c exist; the increment is the wall model plus the <=5% DNS gate with a quantitative turbulent_state check."
+   ],
+   "evidence": [
+    "TensorLBM/docs/P106W3A2_N01_BACKEND_EQUIVALENCE_LADDER.md (section 3.3, lines 26, 97-103, 204, 211)",
+    "TensorLBM/src/tensorlbm/wall_function_common.py; TensorLBM/src/tensorlbm/turbulence/sgs_lbm.c"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorLBM/src/tensorlbm/wall_function_common.py (existing wall-function code)",
+     "TensorLBM/src/tensorlbm/turbulence/sgs_lbm.c (existing subgrid closure)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "31.098% / 3.372e-04 / 0.723 / 5.81 verified verbatim; the 5% gate is a new threshold against the DNS reference, not back-derived from the 31.098%"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu 4h / wall 32h matches one channel run plus profile comparison and the paired same-state 2% check; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "worst normalised profile deviation <=5% at a declared interpolation protocol, turbulent_state=True by quantitative check, paired comparison still passing 2%; machine-decidable once the protocol is frozen in the spec"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Freeze the MKM-1999 interpolation protocol in the case spec (TensorBench) first; then the wall-model work in TensorLBM."
+   }
+  },
+  {
+   "id": "AG-10",
+   "verdict": "PASS",
+   "reasons": [
+    "Baseline verified by recount: 12 workflow files in .github/workflows/, all runs-on lines (13) are ubuntu-latest, python matrix 3.10/3.11/3.12 - no second ISA anywhere.",
+    "The silent-scalar-fallback risk is real and documented in the ecosystem trap ledger (inlined/vectorised kernels can fall back silently); asserting the kernel path is taken is the correct falsifiable form.",
+    "reference_value 2 (>= 2 ISAs) with a compile-only label for the second architecture is a minimal, cheap gate."
+   ],
+   "evidence": [
+    "TensorPhysics/.github/workflows/ (12 files, all ubuntu-latest, recounted 2026-12-28)",
+    "TensorPhysics/.github/workflows/tests.yml (python matrix)"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": []
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorPhysics/.github/workflows/ (existing 12 single-ISA workflows)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "12 workflows / all ubuntu-latest verified by direct recount of the working tree"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "cpu 2h / wall 16h matches a second-architecture compile-only runner plus the path-taken assertion; the cheapest item in the agenda"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": ">=2 ISAs, vectorised/hand-written path asserted taken (not silent fallback), compile-only label; machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "split",
+    "note": "Case spec TP-CI-ARCH-MATRIX in TensorBench, then the CI matrix change in TensorPhysics."
+   }
+  },
+  {
+   "id": "AG-11",
+   "verdict": "PASS",
+   "reasons": [
+    "Anchor case verified: TensorBench/benchmarks/cases/suboff/spec.json exists with benchmark_id tensorbench.resistance.suboff, acceptance.reference Ct_exp 0.00315 (Huang et al., DTRC-92/001, Fr=0.2), spec tolerance 27%; the agenda's 15% is stricter and the item requires reporting the original tolerance as well.",
+    "The other two anchors exist: dtmb5415 (Ct_exp 0.0038, Fr 0.28, 32%) and kvlcc2 (Ct_exp 0.0041, Fr 0.142); case ids dtmb5415_fr028 / kvlcc2_fr0142 / suboff_fr02 all appear in the three spec.json files.",
+    "type=dev on an existing case is the correct form; no case-spec ticket is needed, so this is the only item that does not require a split.",
+    "Acceptance includes the geometry gate (Cb, L/B), mesh-refinement trend, wall clock, pinned commit and a second-process reproduction - machine-decidable."
+   ],
+   "evidence": [
+    "TensorBench/benchmarks/cases/suboff/spec.json (acceptance.reference, tolerance 27%)",
+    "TensorBench/benchmarks/cases/dtmb5415/spec.json; TensorBench/benchmarks/cases/kvlcc2/spec.json",
+    "TensorBench/benchmarks/workloads/resistance_ittc78.py"
+   ],
+   "ledger_check": {
+    "status": "NOVEL",
+    "matches": [
+     {
+      "code": "CAD-ITTC57-FRICTION-LINE",
+      "repo": "TensorCAD",
+      "phase": "parked"
+     }
+    ]
+   },
+   "sibling_overlap": {
+    "status": "PARTIAL",
+    "existing": [
+     "TensorBench/benchmarks/cases/suboff/ (existing case, correlation workload only)",
+     "TensorBench/benchmarks/workloads/resistance_ittc78.py (existing ITTC-78 correlation workload)"
+    ]
+   },
+   "numeric_check": {
+    "status": "PASS",
+    "note": "Ct_exp 0.00315 and the 27% spec tolerance verified in the spec; 15% < 27% confirmed; the CAD-ITTC57-FRICTION-LINE ledger match is a CAD friction-line case, not a duplicate of this solver-route item"
+   },
+   "cost_sanity": {
+    "ok": true,
+    "note": "gpu 2h / cpu 6h / wall 24h matches solver runs at a stated mesh plus refinement trend and a second-process reproduction; minimal set"
+   },
+   "falsifiability": {
+    "ok": true,
+    "note": "Ct within 15% of 0.00315 with recorded mesh/closure/wall-clock/commit/geometry gate and second-process reproduction; machine-decidable"
+   },
+   "suggested_fix": null,
+   "wave1": {
+    "action": "dev",
+    "note": "Single dev ticket in TensorPhysics (solver-backed run of the existing suboff_fr02 case); no TensorBench spec ticket needed."
+   }
+  }
+ ]
+}
