@@ -47,7 +47,7 @@ class IceCrystalPlasticity:
     Parameters
     ----------
     E, nu : elastic modulus [Pa] and Poisson ratio
-    system : active slip system (default: max-Schmid for c-axis load)
+    system : active slip system (default: max-Schmid for an inclined load)
     tau_c : base critical resolved shear stress [Pa]
     hp : Hall-Petch parameters (grain-size dependence)
     rate : Arrhenius rate-dependence parameters
@@ -66,7 +66,7 @@ class IceCrystalPlasticity:
                  d: float = 1.0e-3):
         self.E = E
         self.nu = nu
-        self._lambda = E / (2.0 * (1.0 + nu))
+        self._lambda = E * nu / ((1.0 + nu) * (1.0 - 2.0 * nu))
         self._mu = E / (2.0 * (1.0 + nu))
         if system is None:
             systems = hexagonal_slip_systems()
@@ -104,7 +104,7 @@ class IceCrystalPlasticity:
         return C
 
     def _stress(self, eps_e: np.ndarray) -> np.ndarray:
-        return np.einsum("ijkl,jl->ik", self.C, eps_e)
+        return np.einsum("ijkl,kl->ij", self.C, eps_e)
 
     @property
     def S(self) -> np.ndarray:
@@ -173,7 +173,7 @@ class IceCrystalPlasticity:
         # plastic: radial return, strain-consistent
         st.n_yield += 1
         sign = 1.0 if tau_trial >= 0 else -1.0
-        K = float(np.einsum("ik,ijkl,lj->", S, self.C, S))  # = mu
+        K = float(np.einsum("ij,ijkl,kl->", S, self.C, S))  # = mu
         d_gamma = (tau_trial - sign * tau_c) / K
         gamma_dot_p = d_gamma / dt
         st.gamma_p += d_gamma
@@ -186,7 +186,7 @@ class IceCrystalPlasticity:
         eps_dot_p = S * gamma_dot_p
         tensor_power = float(np.einsum('ij,ij->', sigma, eps_dot_p))
         slip_power = tau * gamma_dot_p
-        diss_rate = abs(slip_power)
+        diss_rate = slip_power  # associated flow must dissipate, not hide a sign error
         st.dissipated += diss_rate * dt
         residual = abs(tensor_power - slip_power) / max(diss_rate, 1e-30)
         return {
