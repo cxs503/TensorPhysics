@@ -443,8 +443,8 @@ class TestFixedBottomBC:
     def test_fixed_bottom_vs_series(self):
         """(a-ext) Top step + bottom fixed T_b: exact eigenfunction series.
 
-        T(z,t) = T_b + (T_s-T_b) z/H + sum_n b_n exp(-a (n pi/H)^2 t) sin(n pi z/H)
-        b_n = 2(1-(-1)^n)/(n pi) * (T_i - (T_s+T_b)/2)
+        T(z,t) = T_s + (T_b-T_s) z/H + sum_n b_n exp(-a (n pi/H)^2 t) sin(n pi z/H)
+        b_n = 2*((T_i-T_s)-(-1)^n*(T_i-T_b))/(n pi)
         """
         H = 1.0
         T_s, T_i, T_b = -15.0, -5.0, -1.0
@@ -460,16 +460,41 @@ class TestFixedBottomBC:
         z = solver.z
         T_num = solver.temperature_profile()
 
-        T_ss = T_b + (T_s - T_b) * z / H
+        T_ss = T_s + (T_b - T_s) * z / H
         T_ana = T_ss.copy()
         for n in range(1, 401):
-            b_n = 2.0 * (1.0 - (-1.0)**n) / (n * math.pi) * (T_i - (T_s + T_b) / 2.0)
+            b_n = 2.0 * ((T_i - T_s) - (-1.0)**n * (T_i - T_b)) / (n * math.pi)
             if abs(b_n) < 1e-12:
                 continue
-            T_ana += b_n * np.exp(-ALPHA_ICE * (n * math.pi / H)**2 * t_test) * np.sin(n * math.pi * z / H)
+            T_ana += b_n * np.exp(-ALPHA_ICE * (n * math.pi / H)**2 * solver.time) * np.sin(n * math.pi * z / H)
 
         err = np.max(np.abs(T_num - T_ana)) / abs(T_i - T_b)
         assert err <= 0.03, f"Fixed-bottom temperature error {err:.4f} exceeds 3%"
+
+
+class TestThermalBoundaryRegression:
+    def test_fractional_boundary_with_integer_initial_temperature(self):
+        solver = IceThermalConduction(
+            H=1.0, T_init=-10, T_surface=-10.25,
+            bc_bottom='fixed', T_bottom=-1.25,
+        )
+        assert solver.T[0] == -10.25
+        assert solver.T[-1] == -1.25
+        assert np.issubdtype(solver.T.dtype, np.floating)
+
+    def test_insulated_eigenmode_spatial_convergence(self):
+        errors = []
+        for nz in (21, 41, 81):
+            solver = IceThermalConduction(
+                H=1.0, T_init=0.0, T_surface=0.0,
+                bc_bottom='insulated', nz=nz, dt=100.0,
+            )
+            solver.T[:] = np.sin(np.pi * solver.z / 2)
+            solver.step(1000)
+            exact = np.exp(-ALPHA_ICE * (np.pi/2)**2 * solver.time) * np.sin(np.pi * solver.z/2)
+            errors.append(np.max(np.abs(solver.T - exact)))
+        orders = np.log2(np.array(errors[:-1]) / errors[1:])
+        assert np.min(orders) >= 1.8, orders
 
 
 class TestTemperatureDependentProperties:
