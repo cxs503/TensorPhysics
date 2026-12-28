@@ -211,94 +211,55 @@ class TestRigidBodyObjectivity:
 # =============================================================================
 
 class TestMeshConvergence:
-    """Test mesh convergence for Vlasov torsion solution."""
+    """Separate fixed collocation mesh convergence from output sampling."""
+
+    @staticmethod
+    def exact_twist(x, E, G, Iw, J, L, T):
+        lam = np.sqrt(G * J / (E * Iw))
+        # Integrate v'' - lambda**2*v = -T/(EIw) with
+        # v(0)=0, v'(L)=0, theta(0)=0.
+        return T / (G * J) * (
+            x - (np.sinh(lam * L) - np.sinh(lam * (L - x)))
+            / (lam * np.cosh(lam * L))
+        )
 
     def test_convergence_order(self):
-        """
-        Criterion (d): Mesh convergence order >= 1.8.
-
-        Refine the discretization and check the convergence rate
-        of the twist angle solution against the analytical solution.
-        """
-        E = 210e9
-        G = 81e9
-        Iw = 1e-7
-        J = 1e-6
-        L = 10.0
-        T = 1e4  # Applied torque
-
-        lam = np.sqrt(G * J / (E * Iw))
-
-        # Analytical solution for fixed-free with end torque
-        def theta_analytical(x):
-            return (T / (G * J)) * (x - np.sinh(lam * x) / (lam * np.cosh(lam * L)))
-
+        """Refine actual BVP collocation intervals on a common evaluation grid."""
+        E, G, Iw, J, L, T = 210e9, 81e9, 1e-7, 1e-6, 10., 1e4
         errors = []
-        n_elem_list = [4, 8, 16, 32, 64]
+        for n in (16, 32, 64, 128):
+            x, theta, rate, B = vlasov_ode_solution(
+                L, E, G, Iw, J, applied_torque=T, n_points=2001,
+                fixed_mesh_intervals=n, solver_tolerance=0.005,
+            )
+            exact = self.exact_twist(x, E, G, Iw, J, L, T)
+            errors.append(np.linalg.norm(theta - exact) / np.linalg.norm(exact))
+            assert abs(theta[0]) < 1e-10
+            assert abs(rate[0]) < 1e-10
+            assert abs(B[-1]) < 1e-8
+        errors = np.asarray(errors)
+        assert np.all(np.isfinite(errors)) and np.all(errors > 0)
+        orders = np.log2(errors[:-1] / errors[1:])
+        assert np.min(orders) >= 1.8, f"Measured BVP convergence orders: {orders}"
+        assert errors[-1] < 1e-5
 
-        for n_elem in n_elem_list:
-            # Use vlasov_ode_solution with n_points = n_elem + 1
+    def test_adaptive_bvp_accuracy_on_output_grids(self):
+        """Default adaptive solve must be accurate independently of sample count."""
+        E, G, Iw, J, L, T = 210e9, 81e9, 1e-7, 1e-6, 10., 1e4
+        for n in (17, 33, 65, 129, 2001):
             x, theta, _, _ = vlasov_ode_solution(
-                L, E, G, Iw, J,
-                boundary_condition="fixed-free",
-                applied_torque=T,
-                n_points=n_elem + 1
+                L, E, G, Iw, J, applied_torque=T, n_points=n,
             )
+            exact = self.exact_twist(x, E, G, Iw, J, L, T)
+            assert np.max(np.abs(theta - exact)) < 1e-5 * np.max(np.abs(exact))
 
-            theta_ana = theta_analytical(x)
-            error = np.sqrt(np.mean((theta - theta_ana) ** 2))
-            errors.append(error)
-
-        # Compute convergence order
-        orders = []
-        for i in range(1, len(errors)):
-            if errors[i] > 0 and errors[i-1] > 0:
-                ratio = n_elem_list[i] / n_elem_list[i-1]
-                order = np.log(errors[i-1] / errors[i]) / np.log(ratio)
-                orders.append(order)
-
-        if orders:
-            min_order = min(orders)
-            assert min_order >= 1.8, (
-                f"Minimum convergence order: {min_order:.2f} < 1.8. "
-                f"Orders: {orders}"
-            )
-
-    def test_convergence_with_elements(self):
-        """Test convergence using beam element assembly."""
-        E = 210e9
-        G = 81e9
-        A = 0.01
-        Iy = Iz = 1e-6
-        J = 1e-6
-        Iw = 1e-7
-        L = 10.0
-        T = 1e4
-
-        lam = np.sqrt(G * J / (E * Iw))
-
-        def theta_analytical(x):
-            return (T / (G * J)) * (x - np.sinh(lam * x) / (lam * np.cosh(lam * L)))
-
-        errors = []
-        n_elem_list = [2, 4, 8, 16, 32]
-
-        for n_elem in n_elem_list:
-            x = np.linspace(0, L, n_elem + 1)
-            _, theta, _, _ = vlasov_ode_solution(
-                L, E, G, Iw, J,
-                boundary_condition="fixed-free",
-                applied_torque=T,
-                n_points=n_elem + 1
-            )
-            theta_ana = theta_analytical(x)
-            error = np.max(np.abs(theta - theta_ana))
-            errors.append(error)
-
-        # Check that errors decrease
-        for i in range(1, len(errors)):
-            assert errors[i] <= errors[i-1], (
-                f"Error not decreasing: {errors[i-1]:.2e} -> {errors[i]:.2e}"
+    def test_underresolved_fixed_mesh_fails_closed(self):
+        """No analytical fallback may hide a failed fixed-mesh experiment."""
+        with pytest.raises(RuntimeError, match="requested BVP discretization"):
+            vlasov_ode_solution(
+                10., 210e9, 81e9, 1e-7, 1e-6,
+                applied_torque=1e4, fixed_mesh_intervals=1,
+                solver_tolerance=1e-6,
             )
 
 
