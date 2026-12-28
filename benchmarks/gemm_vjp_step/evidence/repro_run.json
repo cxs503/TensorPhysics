@@ -1,0 +1,97 @@
+{
+  "case_id": "TP-GEMM-D3Q19-STEP-AD",
+  "agenda_item": "AG-01 (TensorPhysics HPC agenda wave-1)",
+  "note": "Fresh-process re-run (2026-12-29) on the local CPU runner; sibling repos at pinned commits via TENSOR_ECOSYSTEM_ROOT. Forward/gradient metrics bit-identical to the original evidence; wallclock ratios vary with timing noise.",
+  "seed": 20261229,
+  "fd_step": 1e-05,
+  "metrics": {
+    "forward_rel_diff_fp64::tensorlbm": 0.0,
+    "grad_rel_l2_vs_centred_fd::tensorlbm": 1.4094326561708982e-09,
+    "step_wallclock_ratio_module_vs_native::tensorlbm": 1.0857932810908135,
+    "forward_rel_diff_fp64::tensordg": 0.0,
+    "grad_rel_l2_vs_centred_fd::tensordg": 5.636273658039059e-10,
+    "step_wallclock_ratio_module_vs_native::tensordg": 0.9231963994175528,
+    "forward_rel_diff_fp64::tensorfvm": 0.0,
+    "grad_rel_l2_vs_centred_fd::tensorfvm": 3.0737302340590036e-10,
+    "step_wallclock_ratio_module_vs_native::tensorfvm": 1.4016638805738055
+  },
+  "per_scope": {
+    "tensorlbm": {
+      "pin": {
+        "repo": "TensorLBM",
+        "commit": "fb02d68305eb8d877ec5bfafa2ad9ce580327c9d",
+        "tree_path": "src/tensorlbm"
+      },
+      "shapes": {
+        "f": [
+          19,
+          6,
+          6,
+          6
+        ],
+        "P": [
+          4,
+          19
+        ],
+        "M": [
+          19,
+          29
+        ],
+        "tau": 0.75
+      },
+      "forward_max_abs_diff": 0.0,
+      "wallclock_medians_s": {
+        "module": 0.0012625493109226227,
+        "native": 0.001162789762020111
+      }
+    },
+    "tensordg": {
+      "pin": {
+        "repo": "TensorDG",
+        "commit": "523d3d55c0a61da73c102ae067900a3392fac30b",
+        "tree_path": "tensordg"
+      },
+      "shapes": {
+        "values": [
+          24,
+          24,
+          16
+        ],
+        "operator": [
+          20,
+          16
+        ]
+      },
+      "forward_max_abs_diff": 0.0,
+      "wallclock_medians_s": {
+        "module": 0.00038971006870269775,
+        "native": 0.0004221312701702118
+      }
+    },
+    "tensorfvm": {
+      "pin": {
+        "repo": "TensorFVM",
+        "commit": "ca7a91d8ae96634f5a2651de8b31d954044c28ee",
+        "tree_path": "src/tensorfvm"
+      },
+      "shapes": {
+        "matrix": [
+          128,
+          6,
+          4
+        ],
+        "rhs": [
+          128,
+          4,
+          3
+        ]
+      },
+      "forward_max_abs_diff": 0.0,
+      "wallclock_medians_s": {
+        "module": 0.0002686306834220886,
+        "native": 0.00019165128469467163
+      }
+    }
+  },
+  "generated_utc": "2026-12-29T00:00:00Z"
+}
