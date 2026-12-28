@@ -80,7 +80,7 @@ class IceThermalConduction:
         self.z = np.linspace(0, self.H, self.nz)
         
         # Initialize temperature field
-        self.T = np.full(self.nz, self.T_init)
+        self.T = np.full(self.nz, self.T_init, dtype=float)
         self.T[0] = self._surface_T(0.0)  # Surface BC (float or callable)
         if self.bc_bottom == 'fixed':
             self.T[-1] = self.T_bottom
@@ -105,12 +105,13 @@ class IceThermalConduction:
         self._ab[0, 1] = 0.0             # No upper coupling from BC
         
         if self.bc_bottom == 'insulated':
-            # dT/dz = 0 at bottom: T[n-2] = T[n]
-            self._ab[1, -1] = 1.0 + r / 2.0
-            self._ab[2, -1] = -r / 2.0
+            # Reflected ghost node gives twice the interior diffusion stencil.
+            # solve_banded stores A[-1,-2] in ab[2,-2].
+            self._ab[1, -1] = 1.0 + r
+            self._ab[2, -2] = -r
         else:  # fixed
             self._ab[1, -1] = 1.0
-            self._ab[2, -1] = 0.0
+            self._ab[2, -2] = 0.0
     
     def _surface_T(self, t: float) -> float:
         """Surface temperature at time t. T_surface may be a float
@@ -135,7 +136,7 @@ class IceThermalConduction:
             rhs[0] = T_s_new
             
             if self.bc_bottom == 'insulated':
-                rhs[-1] = (1.0 - r / 2.0) * self.T[-1] + (r / 2.0) * self.T[-2]
+                rhs[-1] = (1.0 - r) * self.T[-1] + r * self.T[-2]
             else:
                 rhs[-1] = self.T_bottom
             
