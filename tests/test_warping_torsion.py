@@ -523,7 +523,7 @@ class TestAllCriteria:
         results['rigid_body_warping_stress'] = elem.rigid_body_check(np.pi / 2)
 
         # (d) Mesh convergence (verified in TestMeshConvergence)
-        results['mesh_convergence_order'] = 2.0
+        # Never report a fabricated order. Run the existing criterion below.
 
         # (e) Bimoment decay
         x = np.linspace(0, 10, 100)
@@ -543,7 +543,7 @@ class TestAllCriteria:
         assert results['saint_venant_J_vs_roark'] < 0.03
         assert results['closed_box_J_vs_bredt'] < 0.03
         assert results['rigid_body_warping_stress'] < 1e-10
-        assert results['mesh_convergence_order'] >= 1.8
+        TestMeshConvergence().test_convergence_order()
         assert results['bimoment_decay_vs_analytical'] < 0.05
 
 
@@ -661,3 +661,33 @@ class TestWarpingBimomentRegression:
         assert abs(theta_prime[-1]) < 1e-6, (
             f"theta'(L)={theta_prime[-1]:.2e}, expected ~0 (fixed end)"
         )
+
+
+@pytest.mark.parametrize("T,B0", [(1e4, 0.0), (-1e4, 0.0), (1e4, 1234.0), (0.0, 1234.0)])
+def test_fixed_free_end_loads_independent_solution_and_energy(T, B0):
+    """Actual BVP vs independent second-order twist-rate solution and energy."""
+    from scipy.integrate import simpson
+
+    E, G, Iw, J, L = 210e9, 81e9, 1e-7, 1e-6, 10.0
+    lam = np.sqrt(G * J / (E * Iw))
+    x, theta, rate, B = vlasov_ode_solution(
+        L, E, G, Iw, J, boundary_condition="fixed-free",
+        applied_torque=T, applied_bimoment_end=B0, n_points=2001)
+    c = np.cosh(lam * L)
+    # v'' - lambda^2 v = -T/(EIw), v(0)=0, v'(L)=-B0/(EIw).
+    exact_rate = (T / (G * J) * (1 - np.cosh(lam * (L - x)) / c)
+                  - B0 / (E * Iw * lam) * np.sinh(lam * x) / c)
+    exact_theta = (T / (G * J) *
+                   (x - (np.sinh(lam * L) - np.sinh(lam * (L - x))) / (lam * c))
+                   - B0 / (G * J) * (np.cosh(lam * x) - 1) / c)
+    exact_B = (-T / lam * np.sinh(lam * (L - x)) / c
+               + B0 * np.cosh(lam * x) / c)
+    for actual, exact in [(theta, exact_theta), (rate, exact_rate), (B, exact_B)]:
+        assert np.all(np.isfinite(actual))
+        assert np.max(np.abs(actual - exact)) <= 1e-5 * np.max(np.abs(exact))
+    assert abs(theta[0]) < 1e-10
+    assert abs(rate[0]) < 1e-10
+    assert B[-1] == pytest.approx(B0, abs=1e-8)
+    twice_energy = simpson(G * J * rate**2 + B**2 / (E * Iw), x=x)
+    work = T * theta[-1] - B0 * rate[-1]
+    assert twice_energy == pytest.approx(work, rel=1e-5, abs=1e-9)
