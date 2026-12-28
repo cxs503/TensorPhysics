@@ -317,8 +317,20 @@ class TestParameterSensitivity:
         cfg2 = FlagConfig(Re=400)
         result1 = run_flag_case(cfg1, fast=True)
         result2 = run_flag_case(cfg2, fast=True)
-        assert result1 is not None
-        assert result2 is not None
+        # The flag is still a cylinder proxy. Verify the actual solver
+        # configuration and lattice relaxation time, not just a non-null result.
+        for result, cfg in ((result1, cfg1), (result2, cfg2)):
+            assert result.config.Re == cfg.Re
+            assert result.config.tau == pytest.approx(
+                0.5 + 3.0 * cfg.U * result.config.diameter / cfg.Re)
+            assert np.isfinite(result.y).all()
+        assert result1.config.tau > result2.config.tau
+        assert not np.array_equal(result1.y, result2.y)
+
+    @pytest.mark.parametrize("re", [0.0, -1.0, np.nan, np.inf])
+    def test_flag_re_rejects_invalid_inputs(self, re):
+        with pytest.raises(ValueError, match="Reynolds number"):
+            run_flag_case(FlagConfig(Re=re), fast=True)
 
 
 # ============================================================================

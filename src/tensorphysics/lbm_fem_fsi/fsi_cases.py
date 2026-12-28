@@ -28,7 +28,7 @@ class FlagConfig:
     # Lattice parameters
     nx: int = 160  # Smaller domain for MVP
     ny: int = 128  # Smaller domain for MVP
-    tau: float = 0.515  # nu = 0.005, Re = U*L/nu. U=0.1, L=100 -> Re=200.
+    tau: float = 0.515  # Legacy flag field; the cylinder proxy derives tau from Re.
     U: float = 0.1
     
     # Beam parameters (in lattice units)
@@ -49,6 +49,9 @@ class FlagConfig:
     # Simulation
     n_steps: int = 5000
     ramp_steps: int = 1000
+    # Reynolds number of the current cylinder proxy (diameter = 16 nodes).
+    # Keep this at the end for compatibility with positional callers.
+    Re: float = 200.0
 
 
 def run_flag_case(cfg: FlagConfig | None = None, fast: bool = False) -> FSIResult:
@@ -68,10 +71,12 @@ def run_flag_case(cfg: FlagConfig | None = None, fast: bool = False) -> FSIResul
     # For the MVP, we'll use the existing cylinder case as a proxy.
     # The flag case requires arbitrary geometry support, which is not yet implemented.
     
-    # Create a cylinder case
+    # Create a cylinder case. Reject invalid physical inputs before solving.
+    if not np.isfinite(cfg.Re) or cfg.Re <= 0.0:
+        raise ValueError("Flag proxy Reynolds number must be finite and positive")
     cyl_cfg = FSIConfig(
         diameter=16,
-        Re=200.0,
+        Re=cfg.Re,
         U=cfg.U,
         domain_len=10.0,  # Smaller domain for MVP
         domain_ht=8.0,    # Smaller domain for MVP
