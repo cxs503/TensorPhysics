@@ -194,28 +194,68 @@ def test_negative_control_elastic_below_tau_c():
     # Hooke check for constrained uniaxial strain (eps_11=eps_22=0):
     # sigma_33 = (lambda + 2 mu) * eps_33
     E, nu = model.E, model.nu
-    lam = E / (2.0 * (1.0 + nu))
+    lam = E * nu / ((1.0 + nu) * (1.0 - 2.0 * nu))
     mu = E / (2.0 * (1.0 + nu))
     assert abs(out["sigma"][2, 2] - (lam + 2 * mu) * 1.0e-6) \
         < 1e-6 * E * 1.0e-6
 
 
-def test_plastic_flow_and_energy_conservation():
-    # criterion (e): large load -> yield, dissipation = tau * gamma_dot
-    model = IceCrystalPlasticity()
-    eps = np.diag([0.0, 0.0, -1.0e-2])  # compressive c-axis strain
+@pytest.mark.parametrize("family", ["basal", "pyramidal"])
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_plastic_flow_and_energy_conservation(family, sign):
+    # A resolved-shear loading path, not an inactive c-axis load.
+    system = next(s for s in hexagonal_slip_systems() if s.family == family)
+    model = IceCrystalPlasticity(system=system)
+    mu = model.E / (2.0 * (1.0 + model.nu))
+    tau_c = model.tau_c_effective(1.0e-3)
+    # Independent single-slip solution: gamma_y=tau_c/mu, then
+    # equal elastic and plastic slip at twice the yield strain.
+    gamma_y = tau_c / mu
+    eps = sign * 2.0 * gamma_y * model.S
     out = model.step(eps, edot_target=1.0e-3, dt=1.0)
     assert out["yielded"]
-    assert model.state.gamma_p != 0.0
+    assert model.state.gamma_p == pytest.approx(sign * gamma_y, rel=1e-10)
     assert out["energy_residual"] <= 0.01
-    # return to yield surface
     assert abs(abs(out["tau"]) - out["tau_c"]) < 1e-6 * out["tau_c"]
+    assert out["dissipation_rate"] > 0.0
+    # Exact monotone work (elastic triangle + plastic rectangle).
+    work = 1.5 * tau_c * gamma_y
+    stored = 0.5 * np.sum(out["sigma"] * model.state.eps_e)
+    assert abs(work - stored - model.state.dissipated) / work <= 0.01
+    assert model.state.dissipated == pytest.approx(tau_c * gamma_y, rel=1e-10)
+    assert np.allclose(model.state.eps_e + model.state.eps_p, eps, atol=1e-15)
+
+
+def test_inactive_c_axis_remains_elastic():
+    # All shipped slip tensors have S_zz=0. Do not invent c-axis slip.
+    for system in hexagonal_slip_systems():
+        model = IceCrystalPlasticity(system=system)
+        out = model.step(np.diag([0.0, 0.0, -1.0e-2]), 1.0e-3, 1.0)
+        assert not out["yielded"]
+        assert model.state.dissipated == 0.0
+
+
+@pytest.mark.parametrize("eps", [np.eye(3)*1e-6,
+                                  np.diag([0.0, 0.0, 1e-6]),
+                                  np.array([[0,1e-6,0],[1e-6,0,0],[0,0,0]])])
+def test_isotropic_hooke_tensor_independent(eps):
+    model = IceCrystalPlasticity()
+    # Independent bulk/shear formula, without the production rank-four tensor.
+    bulk = model.E / (3.0 * (1.0 - 2.0 * model.nu))
+    mu = model.E / (2.0 * (1.0 + model.nu))
+    tr = np.trace(eps)
+    expected = bulk * tr * np.eye(3) + 2.0 * mu * (eps - tr/3.0*np.eye(3))
+    out = model.step(eps, 1.0e-3, 1.0)
+    assert not out["yielded"]
+    np.testing.assert_allclose(out["sigma"], expected, rtol=1e-12, atol=1e-10)
 
 
 def test_strain_consistency_after_plastic_step():
     model = IceCrystalPlasticity()
-    eps = np.diag([0.0, 0.0, -1.0e-2])
-    model.step(eps, edot_target=1.0e-3, dt=1.0)
+    gamma_y = model.tau_c_effective(1e-3) / (model.E / (2*(1+model.nu)))
+    eps = -2.0 * gamma_y * model.S
+    out = model.step(eps, edot_target=1.0e-3, dt=1.0)
+    assert out["yielded"]
     st = model.state
     assert np.allclose(st.eps_e + st.eps_p, eps, atol=1e-15)
 
