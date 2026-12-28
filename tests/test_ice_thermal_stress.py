@@ -220,44 +220,21 @@ class TestCrackInitiation:
     """Test crack initiation predictions."""
     
     def test_crack_time_vs_analytical(self):
-        """(c) Crack initiation time t_c verification.
-        
-        Verify that both numerical and analytical methods give reasonable results.
-        Note: The two methods use different assumptions and may give different values.
-        """
-        H = 1.0
-        T_init = -10.0
-        T_surface = -15.0  # ΔT = 5°C
-        
-        # Analytical estimate
-        t_c_analytical = crack_initiation_time(
-            H=H,
-            T_surface=T_surface,
-            T_init=T_init,
-        )
-        
-        # Numerical solution
-        thermal_solver = IceThermalConduction(
-            H=H,
-            T_init=T_init,
-            T_surface=T_surface,
-            nz=51,
-            dt=60.0,
-        )
-        
-        crack_solver = CrackInitiationSolver(thermal_solver)
-        t_c_numerical = crack_solver.crack_initiation_time()
-        
-        # Both should give finite, positive times
-        assert t_c_analytical > 0, "Analytical t_c should be positive"
-        assert t_c_numerical > 0, "Numerical t_c should be positive"
-        assert t_c_analytical < float('inf'), "Analytical t_c should be finite"
-        assert t_c_numerical < float('inf'), "Numerical t_c should be finite"
-        
-        # Both should be physically reasonable (seconds to days)
-        assert t_c_analytical < 365 * 24 * 3600, "Analytical t_c unreasonably large"
-        assert t_c_numerical < 365 * 24 * 3600, "Numerical t_c unreasonably large"
-    
+        """A supercritical sudden step initiates at t=0+, not the decay root."""
+        H, T_init, T_surface = 1.0, -10.0, -15.0
+        assert crack_initiation_time(H, T_surface, T_init) == 0.0
+        for nz in (51, 101, 201):
+            solver = IceThermalConduction(H, T_init, T_surface, nz=nz)
+            crack = CrackInitiationSolver(solver)
+            assert crack.crack_initiation_time() == 0.0
+            assert crack.is_cracked()
+
+    def test_no_observed_crossing_is_not_an_estimate(self):
+        assert math.isinf(crack_initiation_time(1.0, -11.0, -10.0))
+        solver = IceThermalConduction(1.0, -10.0, -11.0, nz=101, dt=60.0)
+        assert math.isinf(CrackInitiationSolver(solver).crack_initiation_time(max_time=600))
+        assert solver.time == 600.0
+
     def test_critical_temperature_difference(self):
         """Test critical temperature difference for cracking."""
         H = 1.0
@@ -494,7 +471,8 @@ class TestTemperatureDependentProperties:
             thermal_stress_profile_Tdep, E_REF_T,
         )
         z = np.linspace(0, 1, 51)
-        T = E_REF_T + 3.0 * np.sin(np.pi * z)  # mean = E_REF_T
+        T = E_REF_T + 3.0 * np.cos(np.pi * z)  # thickness mean = E_REF_T
+        assert abs(np.trapezoid(T, z) / (z[-1] - z[0]) - E_REF_T) < 1e-12
         sigma_const = thermal_stress_profile(z, T)
         sigma_Tdep = thermal_stress_profile_Tdep(z, T)
         assert np.max(np.abs(sigma_const - sigma_Tdep)) < 1e-9
@@ -503,21 +481,31 @@ class TestTemperatureDependentProperties:
 class TestCrackInitiationCriterion:
     """(c) t_c: numerical first-crossing vs analytical estimate, error <= 10%."""
 
-    def test_t_c_within_10_percent(self):
-        H = 1.0
-        T_init = -10.0
-        T_surface = -15.0  # dT = 5 C -> sigma_inst ~ 3.36 MPa > sigma_t
+    @pytest.mark.parametrize("dt", [8.0, 4.0, 2.0, 1.0])
+    def test_t_c_within_10_percent(self, dt):
+        """Finite onset under a linear cooling ramp: independent Duhamel solution."""
+        from scipy.optimize import brentq
+        H, T_init, rate = 1.0, -10.0, 0.01
+        K = E_ICE * ALPHA_T_ICE / (1.0 - NU_ICE)
+        # Integrate the semi-infinite step-response thickness mean over ramp history.
+        def analytical_stress(t):
+            return K * rate * (t - 4 * math.sqrt(ALPHA_ICE) * t**1.5
+                               / (3 * math.sqrt(math.pi) * H))
+        t_ref = brentq(lambda t: analytical_stress(t) - SIGMA_T_ICE, 0, 500)
+        assert math.sqrt(ALPHA_ICE * t_ref) / H < 0.02
+        solver = IceThermalConduction(H, T_init, lambda t: T_init-rate*t,
+                                      nz=201, dt=dt)
+        crack = CrackInitiationSolver(solver)
+        t_num = crack.crack_initiation_time(max_time=500)
+        assert math.isfinite(t_num) and crack.is_cracked()
+        assert abs(t_num - t_ref) / t_ref <= 0.10
 
-        t_c_ana = crack_initiation_time(H=H, T_surface=T_surface, T_init=T_init)
-
-        thermal_solver = IceThermalConduction(
-            H=H, T_init=T_init, T_surface=T_surface, nz=101, dt=60.0,
-        )
-        crack_solver = CrackInitiationSolver(thermal_solver)
-        t_c_num = crack_solver.crack_initiation_time()
-
-        err = abs(t_c_num - t_c_ana) / t_c_ana
-        assert err <= 0.10, f"t_c error {err:.4f} exceeds 10%"
+    def test_ramp_not_yet_crossed(self):
+        solver = IceThermalConduction(1.0, -10.0, lambda t: -10.0-0.01*t,
+                                      nz=201, dt=2.0)
+        crack = CrackInitiationSolver(solver)
+        assert math.isinf(crack.crack_initiation_time(max_time=100))
+        assert not crack.is_cracked()
 
 
 if __name__ == "__main__":
