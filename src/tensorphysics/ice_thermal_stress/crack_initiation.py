@@ -19,7 +19,8 @@ Physical Model:
     For early times (semi-infinite approximation):
       σ_max(t) ≈ E*α_T/(1-ν) * (T_init - T_surface) * [1 - 2*sqrt(alpha*t)/(sqrt(pi)*H)]
     
-    Solving for t_c gives an estimate of crack initiation time.
+    This decays after a sudden cooling step; the positive equality root is
+    a downward crossing, not onset. A supercritical step initiates at t=0+.
 
 Validation:
   Crack initiation time validated against analytical estimates for simple cases.
@@ -32,7 +33,6 @@ from dataclasses import dataclass
 from typing import Optional
 
 import numpy as np
-from scipy.optimize import brentq
 
 from .thermal_conduction import IceThermalConduction, ALPHA_ICE
 from .thermal_stress import ThermalStressSolver, SIGMA_T_ICE, E_ICE, NU_ICE, ALPHA_T_ICE
@@ -70,72 +70,29 @@ class CrackInitiationSolver:
             alpha_T=self.alpha_T,
         )
     
-    def crack_initiation_time(self, tol: float = 1e-3) -> float:
-        """Find time t_c when thermal stress first reaches tensile strength.
-        
-        Solves: σ_max(t_c) = σ_tensile
-        
-        Uses time-stepping to find when stress crosses threshold.
-        
-        Parameters
-        ----------
-        tol : float
-            Relative tolerance for time (fraction of total time).
-        
-        Returns
-        -------
-        t_c : float
-            Crack initiation time (s).
+    def crack_initiation_time(self, tol: float = 1e-3, *, max_time: float = 86400.0) -> float:
+        """Return first sampled threshold crossing from the initial boundary state.
+
+        Infinity means no crossing was observed within max_time, not a proof
+        of no future cracking. Time resolution is dt; tol is retained for API
+        compatibility. The thermal state is left at the crossing or final sample.
         """
-        # Save initial state
-        T_init_saved = self.thermal_solver.T_init
-        T_surface_saved = self.thermal_solver.T_surface
-        
-        # Reset to uniform initial temperature (no surface cooling yet)
-        self.thermal_solver.T[:] = T_init_saved
-        self.thermal_solver.time = 0.0
-        
-        # Check initial stress (should be zero for uniform temperature)
-        sigma_max_0 = self.stress_solver.max_tensile_stress()
-        if sigma_max_0 >= self.sigma_tensile:
+        solver = self.thermal_solver
+        if not math.isfinite(max_time) or max_time < 0 or not math.isfinite(solver.dt) or solver.dt <= 0:
+            raise ValueError("max_time must be finite and nonnegative; dt must be finite and positive")
+        solver.T = np.full(solver.nz, solver.T_init, dtype=float)
+        solver.time = 0.0
+        solver.T[0] = solver._surface_T(0.0)
+        if solver.bc_bottom == 'fixed':
+            solver.T[-1] = solver.T_bottom
+        if self.stress_solver.max_tensile_stress() >= self.sigma_tensile:
             return 0.0
-        
-        # Apply surface cooling
-        self.thermal_solver.T[0] = T_surface_saved
-        
-        # Estimate upper bound for t_c
-        delta_T = T_init_saved - T_surface_saved
-        sigma_max_instant = self.E * self.alpha_T * delta_T / (1.0 - self.nu)
-        
-        if sigma_max_instant < self.sigma_tensile:
-            # Stress never reaches tensile strength
-            return float('inf')
-        
-        # Estimate t_c from linearized relation
-        ratio = 1.0 - self.sigma_tensile / sigma_max_instant
-        if ratio <= 0:
-            return 0.0
-        
-        t_estimate = (ratio * math.sqrt(math.pi) * self.thermal_solver.H / 2.0)**2 / ALPHA_ICE
-        
-        # Time-stepping to find t_c
-        dt = self.thermal_solver.dt
-        max_time = max(t_estimate * 2.0, 3600.0 * 24)  # At least 1 day
-        
-        t = 0.0
-        while t < max_time:
-            # Advance one time step
-            self.thermal_solver.step(1)
-            t = self.thermal_solver.time
-            
-            # Check if cracked
-            sigma_max = self.stress_solver.max_tensile_stress()
-            if sigma_max >= self.sigma_tensile:
-                return t
-        
-        # If not found, return estimate
-        return t_estimate
-    
+        for _ in range(int(math.floor(max_time / solver.dt))):
+            solver.step(1)
+            if self.stress_solver.max_tensile_stress() >= self.sigma_tensile:
+                return solver.time
+        return float('inf')
+
     def crack_initiation_location(self) -> float:
         """Find depth where crack initiates (typically surface).
         
@@ -164,54 +121,15 @@ def crack_initiation_time(
     alpha_T: float = ALPHA_T_ICE,
     alpha: float = ALPHA_ICE,
 ) -> float:
-    """Analytical estimate of crack initiation time.
-    
-    For semi-infinite solid with surface cooling:
-      σ_max(t) ≈ E*α_T/(1-ν) * (T_init - T_surface) * [1 - 2*sqrt(alpha*t)/(sqrt(pi)*H)]
-    
-    Setting σ_max(t_c) = σ_tensile and solving:
-      t_c ≈ [sqrt(pi)*H/(2*sqrt(alpha))]² * [1 - σ_tensile*(1-ν)/(E*α_T*ΔT)]²
-    
-    Parameters
-    ----------
-    H : float
-        Ice thickness (m).
-    T_surface : float
-        Surface temperature (°C).
-    T_init : float
-        Initial temperature (°C).
-    sigma_tensile : float
-        Tensile strength (Pa).
-    E : float
-        Young's modulus (Pa).
-    nu : float
-        Poisson's ratio.
-    alpha_T : float
-        Thermal expansion coefficient (1/K).
-    alpha : float
-        Thermal diffusivity (m²/s).
-    
-    Returns
-    -------
-    t_c : float
-        Crack initiation time (s).
+    """First onset for a sudden constant surface cooling step.
+
+    In the continuum cooling-step model, the initial surface stress is
+    E*alpha_T*(T_init-T_surface)/(1-nu) and subsequently decays.
+    A supercritical step therefore cracks at t=0+, and a subcritical
+    step has no onset. The old positive root was a downward crossing,
+    not initiation. H and alpha are retained for API compatibility.
     """
-    delta_T = T_init - T_surface
-    
-    # Maximum instantaneous stress
-    sigma_max_instant = E * alpha_T * delta_T / (1.0 - nu)
-    
-    if sigma_max_instant < sigma_tensile:
-        return float('inf')
-    
-    # Solve for t_c
-    ratio = 1.0 - sigma_tensile / sigma_max_instant
-    if ratio <= 0:
-        return 0.0
-    
-    t_c = (math.sqrt(math.pi) * H / (2.0 * math.sqrt(alpha)))**2 * ratio**2
-    
-    return t_c
+    return 0.0 if E*alpha_T*(T_init-T_surface)/(1-nu)>=sigma_tensile else float('inf')
 
 
 def critical_temperature_difference(

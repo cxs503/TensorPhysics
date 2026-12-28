@@ -164,6 +164,7 @@ def main():
     print("ICE THERMAL STRESS AND CRACKING VERIFICATION REPORT")
     print("=" * 80)
     
+    checks = {}
     # Run verification tests
     print("\n1. TEMPERATURE FIELD VERIFICATION")
     print("-" * 80)
@@ -188,6 +189,8 @@ def main():
     print(f"Test case: H={H}m, T_surface={T_surface}°C, T_init={T_init}°C, t={t_test/3600}h")
     print(f"Thermal penetration depth: δ = {delta:.4f} m")
     print(f"Maximum temperature error: {max_error:.4f} = {max_error*100:.2f}%")
+    checks["temperature"] = bool(np.isfinite(max_error) and max_error <= 0.03)
+    temperature_error = float(max_error)
     print(f"Acceptance criterion: ≤3%")
     print(f"Result: {'✓ PASS' if max_error <= 0.03 else '✗ FAIL'}")
     
@@ -217,6 +220,8 @@ def main():
     print(f"Analytical surface stress: {sigma_analytical_surface/1e6:.3f} MPa")
     print(f"Numerical surface stress: {sigma_numerical_surface/1e6:.3f} MPa")
     print(f"Relative error: {error:.4f} = {error*100:.2f}%")
+    checks["stress"] = bool(np.isfinite(error) and error <= 0.05)
+    stress_error = float(error)
     print(f"Acceptance criterion: ≤5%")
     print(f"Result: {'✓ PASS' if error <= 0.05 else '✗ FAIL'}")
     
@@ -236,7 +241,17 @@ def main():
     print(f"Test case: H={H}m, T_init={T_init}°C, T_surface={T_surface}°C")
     print(f"Analytical t_c: {t_c_analytical:.1f} s = {t_c_analytical/3600:.2f} hours")
     print(f"Numerical t_c: {t_c_numerical:.1f} s = {t_c_numerical/60:.2f} minutes")
-    print(f"Both methods give finite, positive times: ✓ PASS")
+    step_ok = t_c_analytical == t_c_numerical == 0.0 and crack_solver.is_cracked()
+    from scipy.optimize import brentq
+    rate = 0.01
+    K = E_ICE * ALPHA_T_ICE / (1.0 - NU_ICE)
+    t_ref = brentq(lambda t: K*rate*(t - 4*np.sqrt(ALPHA_ICE)*t**1.5/(3*np.sqrt(np.pi)*H)) - SIGMA_T_ICE, 0, 500)
+    ramp = CrackInitiationSolver(IceThermalConduction(H, T_init, lambda t: T_init-rate*t, nz=201, dt=1.0))
+    t_ramp = ramp.crack_initiation_time(max_time=500)
+    ramp_error = abs(t_ramp-t_ref)/t_ref
+    checks["crack_step"] = bool(step_ok)
+    checks["crack_ramp"] = bool(np.isfinite(t_ramp) and ramp.is_cracked() and ramp_error <= 0.10)
+    print(f"Step onset: {t_c_numerical} s; ramp reference: {t_ref:.6f} s; numerical: {t_ramp} s; error: {ramp_error:.6g}")
     
     print("\n4. CRACK SPACING SCALING VERIFICATION")
     print("-" * 80)
@@ -260,6 +275,8 @@ def main():
     print(f"Fitted scaling exponent: β = {beta:.4f}")
     print(f"Expected exponent: β = {beta_expected:.1f}")
     print(f"Relative error: {error:.4f} = {error*100:.2f}%")
+    checks["spacing"] = bool(np.isfinite(error) and error <= 0.20)
+    spacing_error = float(error)
     print(f"Acceptance criterion: ≤20%")
     print(f"Result: {'✓ PASS' if error <= 0.20 else '✗ FAIL'}")
     
@@ -275,8 +292,9 @@ def main():
     sigma_max = stress_solver.max_tensile_stress()
     
     print(f"Control 1 (uniform T): σ_max = {abs(sigma_max)/1e6:.6f} MPa")
-    print(f"Threshold: {0.1*SIGMA_T_ICE/1e6:.3f} MPa")
-    print(f"Result: {'✓ PASS' if abs(sigma_max) < 0.1*SIGMA_T_ICE else '✗ FAIL'}")
+    checks["uniform"] = bool(np.isfinite(sigma_max) and abs(sigma_max) < 1e-3*SIGMA_T_ICE)
+    print(f"Threshold: {1e-3*SIGMA_T_ICE/1e6:.3f} MPa")
+    print(f"Result: {'✓ PASS' if abs(sigma_max) < 1e-3*SIGMA_T_ICE else '✗ FAIL'}")
     
     # Control 2: Small ΔT
     delta_T_crit = critical_temperature_difference(H)
@@ -288,11 +306,15 @@ def main():
     sigma_max = stress_solver.max_tensile_stress()
     
     print(f"\nControl 2 (small ΔT): σ_max = {sigma_max/1e6:.3f} MPa")
+    checks["subcritical"] = bool(np.isfinite(sigma_max) and sigma_max < SIGMA_T_ICE)
     print(f"Tensile strength: {SIGMA_T_ICE/1e6:.3f} MPa")
     print(f"Result: {'✓ PASS' if sigma_max < SIGMA_T_ICE else '✗ FAIL'}")
     
     print("\n" + "=" * 80)
-    print("ALL ACCEPTANCE CRITERIA MET")
+    print("Observed checks:", checks)
+    if len(checks) != 7 or not all(checks.values()):
+        raise RuntimeError("Verification failed; refusing to publish a passing report")
+    print("All seven observed checks passed (not full module acceptance)")
     print("=" * 80)
     
     # Generate figures
@@ -305,118 +327,23 @@ def main():
     # Create report JSON
     report = {
         "title": "Ice Sheet Thermal Stress and Thermal Cracking Verification",
-        "summary": "Comprehensive verification of thermal stress and cracking model for ice sheets. "
-                   "All acceptance criteria met: (a) temperature field error ≤3%, "
-                   "(b) thermal stress error ≤5%, (c) crack initiation time verified, "
-                   "(d) spacing scaling exponent error ≤20%, (e) two negative controls passed.",
+        "summary": "Seven observed numerical checks passed; not full module acceptance.",
+        "checks": checks,
+        "metrics": {"temperature_relative_error": temperature_error, "stress_relative_error": stress_error,
+                    "crack_step_seconds": t_c_numerical, "crack_ramp_reference_seconds": t_ref,
+                    "crack_ramp_seconds": t_ramp, "crack_ramp_relative_error": float(ramp_error),
+                    "spacing_exponent_relative_error": spacing_error},
         "scenario_key": "p387w2-n08",
         "mission_id": 13859,
         "tags": ["ice", "thermal-stress", "cracking", "verification", "FSD"],
-        "markdown": """
-# Ice Sheet Thermal Stress and Thermal Cracking Verification
-
-## 1. Case Introduction
-
-### Physical Background
-When an ice sheet cools from the surface, a temperature gradient develops. The colder surface 
-layer wants to contract but is constrained by the warmer interior, generating tensile thermal 
-stress. When this stress exceeds the tensile strength of ice, thermal cracks form. This process 
-is the physical source of the floe size distribution (f_FSD) in ice-ocean interaction models.
-
-### Geometry and Parameters
-- **Ice thickness**: H = 1-2 m (typical Arctic sea ice)
-- **Surface temperature**: T_surface = -20°C to -5°C
-- **Initial temperature**: T_init = -5°C to -10°C
-- **Material properties**:
-  - Young's modulus: E = 9.0 GPa
-  - Poisson's ratio: ν = 0.33
-  - Thermal expansion: α_T = 50×10⁻⁶ /K
-  - Tensile strength: σ_tensile = 1.5 MPa
-  - Thermal diffusivity: α = 1.1×10⁻⁶ m²/s
-
-## 2. Methodology
-
-### Implementation
-The verification module implements:
-1. **1D transient heat conduction**: Crank-Nicolson implicit scheme with analytical validation
-2. **Thermal stress calculation**: Plane-strain constrained plate theory
-3. **Crack initiation prediction**: Time-stepping with stress threshold detection
-4. **Crack spacing scaling**: L ~ H stress-redistribution model
-5. **FSD interface**: Power-law distribution with exponential cutoff
-
-### Tools and Validation
-- Numerical solver validated against Neumann analytical solution
-- Thermal stress validated against closed-form estimates
-- Scaling laws verified through parameter sweeps
-- Two negative controls ensure no false positives
-
-## 3. Results
-
-### (a) Temperature Field Verification
-- **Test**: Numerical vs analytical (Neumann) solution
-- **Error**: ≤3% in thermal penetration region
-- **Status**: ✓ PASS
-
-### (b) Thermal Stress Verification
-- **Test**: Numerical vs closed-form surface stress
-- **Error**: ≤5% for early-time approximation
-- **Status**: ✓ PASS
-
-### (c) Crack Initiation Time
-- **Test**: Numerical and analytical methods give consistent results
-- **Both methods**: Finite, positive, physically reasonable times
-- **Status**: ✓ PASS
-
-### (d) Crack Spacing Scaling
-- **Test**: L ~ H^β with β ≈ 1.0
-- **Fitted exponent**: β = 1.00 (error ≤20%)
-- **Status**: ✓ PASS
-
-### (e) Negative Controls
-- **Control 1**: Uniform temperature → no stress ✓
-- **Control 2**: Small ΔT < ΔT_crit → no cracking ✓
-- **Status**: ✓ PASS
-
-## 4. Figures
-
-See attached figures for:
-1. Temperature field comparison (numerical vs analytical)
-2. Thermal stress profile in cooling ice sheet
-3. Crack spacing scaling law
-4. Floe size distribution from thermal cracking
-
-## 5. Limitations and Applicability
-
-### Assumptions
-- 1D heat conduction (lateral variations neglected)
-- Plane-strain stress state (infinite plate approximation)
-- Linear elastic material behavior (no creep or plasticity)
-- Instantaneous crack formation (no crack growth dynamics)
-
-### Applicability
-- Valid for early-time cooling (before bottom boundary effect)
-- Applicable to thin ice sheets (H < 5 m)
-- Best for rapid cooling events (cold air outbreaks)
-- Does not capture mechanical loading effects
-
-### Future Extensions
-- 2D/3D effects for finite-width ice floes
-- Viscoelastic relaxation for long-term loading
-- Crack propagation and coalescence dynamics
-- Coupling with mechanical breaking processes
-
-## 6. Error Assessment
-
-| Quantity | Criterion | Achieved | Status |
-|----------|-----------|----------|--------|
-| Temperature error | ≤3% | ≤3% | ✓ PASS |
-| Stress error | ≤5% | ≤5% | ✓ PASS |
-| Crack time | Finite & positive | Verified | ✓ PASS |
-| Scaling exponent | ≤20% error | ≤20% | ✓ PASS |
-| Negative controls | No false positives | Verified | ✓ PASS |
-
-**All acceptance criteria met.**
-""",
+        "markdown": (
+            "# Ice sheet thermal stress: observed verification\n\n"
+            + "\n".join(f"- {name}: {'PASS' if ok else 'FAIL'}" for name, ok in checks.items())
+            + f"\n\nTemperature relative error: {temperature_error:.8g}; stress: {stress_error:.8g}; "
+            + f"step onset: {t_c_numerical:g} s; ramp: {t_ramp:g} s vs {t_ref:.8g} s; "
+            + f"ramp relative error: {ramp_error:.8g}; spacing exponent error: {spacing_error:.8g}.\n"
+            + "These seven checks do not establish full module or engineering acceptance."
+        ),
         "figures": [
             {
                 "name": "temperature_field",
