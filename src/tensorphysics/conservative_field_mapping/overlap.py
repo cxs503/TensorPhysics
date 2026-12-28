@@ -1,14 +1,15 @@
 """3D overlap table builder for conservative field mapping.
 
 Builds the sparse projection matrix M between source and target 3D meshes
-using exact polyhedron-polyhedron intersection via trimesh boolean operations.
+using convex tetrahedral intersection and validated axis-aligned hex cells.
 
 For each pair of source/target elements that intersect, we compute the
 intersection volume. The projection matrix is:
 
-    M[j, i] = |T_j cap S_i| / |T_j|
+    M[j, i] = |T_j cap S_i|
 
-so that ``phi_tgt[j] = sum_i M[j,i] * phi_src[i]`` is conservative by construction.
+Divide by the target volume for cell averages. Global conservation requires
+matching covered domains and nonoverlapping cells.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from .mesh import HexMesh, TetMesh
+from .intersection import intersection_volume, validate_box
 
 __all__ = [
     "OverlapTable3D",
@@ -91,15 +93,16 @@ def build_overlap_table(
 ) -> OverlapTable3D:
     """Build the overlap table between two 3D meshes.
     
-    Uses bounding-box filtering to avoid O(N_s * N_t) brute force, then exact
-    polyhedron-polyhedron intersection for candidate pairs.
+    Uses bounding boxes only to reject disjoint candidates, followed by
+    convex intersection for tetrahedral pairs and mixed pairs. Hex cells
+    must be axis aligned; unsupported geometries raise explicitly.
     
     Parameters
     ----------
     source, target : HexMesh or TetMesh
         Source (donor) and target (receiver) meshes.
     volume_tol : float
-        Minimum overlap volume to keep (absolute).
+        Minimum overlap relative to mean source-cell volume.
     bbox_filter : bool
         Whether to use bounding-box filtering.
     
@@ -107,73 +110,51 @@ def build_overlap_table(
     -------
     OverlapTable3D with the sparse projection matrix.
     """
-    import trimesh
-    
-    src_volumes = source.volumes()
-    tgt_volumes = target.volumes()
+    def cell_data(mesh):
+        if isinstance(mesh, HexMesh):
+            vertices = mesh.vertices[mesh.hexes]
+            volumes = np.array([validate_box(v) for v in vertices], dtype=float)
+        elif isinstance(mesh, TetMesh):
+            vertices = mesh.vertices[mesh.tets]
+            volumes = mesh.volumes()
+        else:
+            raise TypeError(f"unsupported mesh: {type(mesh)}")
+        if not np.isfinite(vertices).all() or not np.isfinite(volumes).all() or np.any(volumes <= 0):
+            raise ValueError("nonfinite or degenerate volume cell")
+        return vertices, volumes
+
+    src_cells, src_volumes = cell_data(source)
+    tgt_cells, tgt_volumes = cell_data(target)
     mean_src_vol = float(src_volumes.mean()) if len(src_volumes) > 0 else 1.0
+    if not np.isfinite(volume_tol) or volume_tol < 0:
+        raise ValueError("volume_tol must be finite and nonnegative")
     vol_atol = volume_tol * mean_src_vol
-    
-    # Build bounding boxes
-    src_bboxes = source.bounding_boxes()  # (n_src, 6)
-    tgt_bboxes = target.bounding_boxes()  # (n_tgt, 6)
-    
+    src_bboxes = source.bounding_boxes()
+    tgt_bboxes = target.bounding_boxes()
     rows, cols, vals = [], [], []
     coverage = np.zeros(target.n_elements)
-    
-    # Precompute trimesh elements for non-box meshes
-    src_tets = []
-    tgt_tets = []
-    if isinstance(source, TetMesh):
-        for i in range(source.n_elements):
-            src_tets.append(_make_trimesh_tet(source.vertices[source.tets[i]]))
-    if isinstance(target, TetMesh):
-        for i in range(target.n_elements):
-            tgt_tets.append(_make_trimesh_tet(target.vertices[target.tets[i]]))
-    
-    if bbox_filter:
-        # Vectorized bounding-box overlap check
-        for i in range(source.n_elements):
+    both_boxes = isinstance(source, HexMesh) and isinstance(target, HexMesh)
+
+    for i in range(source.n_elements):
+        if bbox_filter:
             sx0, sx1, sy0, sy1, sz0, sz1 = src_bboxes[i]
-            mask = (tgt_bboxes[:, 0] < sx1 + 1e-14) & (tgt_bboxes[:, 1] > sx0 - 1e-14) & \
-                   (tgt_bboxes[:, 2] < sy1 + 1e-14) & (tgt_bboxes[:, 3] > sy0 - 1e-14) & \
-                   (tgt_bboxes[:, 4] < sz1 + 1e-14) & (tgt_bboxes[:, 5] > sz0 - 1e-14)
-            js = np.nonzero(mask)[0]
-            for j in js:
-                # Compute intersection volume
-                if isinstance(source, HexMesh) and isinstance(target, HexMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                elif isinstance(source, HexMesh) and isinstance(target, TetMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                elif isinstance(source, TetMesh) and isinstance(target, HexMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                else:  # Tet-Tet
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                
-                if inter_vol > vol_atol:
-                    rows.append(j)
-                    cols.append(i)
-                    vals.append(float(inter_vol))
-                    coverage[j] += inter_vol
-    else:
-        # Brute force (for small meshes)
-        for i in range(source.n_elements):
-            for j in range(target.n_elements):
-                if isinstance(source, HexMesh) and isinstance(target, HexMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                elif isinstance(source, HexMesh) and isinstance(target, TetMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                elif isinstance(source, TetMesh) and isinstance(target, HexMesh):
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                else:  # Tet-Tet
-                    inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
-                
-                if inter_vol > vol_atol:
-                    rows.append(j)
-                    cols.append(i)
-                    vals.append(float(inter_vol))
-                    coverage[j] += inter_vol
-    
+            mask = ((tgt_bboxes[:, 0] < sx1) & (tgt_bboxes[:, 1] > sx0) &
+                    (tgt_bboxes[:, 2] < sy1) & (tgt_bboxes[:, 3] > sy0) &
+                    (tgt_bboxes[:, 4] < sz1) & (tgt_bboxes[:, 5] > sz0))
+            js = np.flatnonzero(mask)
+        else:
+            js = range(target.n_elements)
+        for j in js:
+            if both_boxes:
+                inter_vol = _box_intersection_volume(src_bboxes[i], tgt_bboxes[j])
+            else:
+                inter_vol = intersection_volume(src_cells[i], tgt_cells[j])
+            if inter_vol > vol_atol:
+                rows.append(j)
+                cols.append(i)
+                vals.append(float(inter_vol))
+                coverage[j] += inter_vol
+
     M = sp.coo_matrix(
         (vals, (rows, cols)), shape=(target.n_elements, source.n_elements)
     ).tocsr()
