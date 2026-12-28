@@ -1,0 +1,129 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorphysics.moving_load.tp_fryba_critical",
+    "name": "Simply-supported beam under moving load at critical speed: Newmark vs Fryba modal series",
+    "domain": "structural_dynamics",
+    "version": "1.0.0",
+    "owner": "TensorPhysics",
+    "description": "Undamped simply-supported Euler-Bernoulli beam (L=100 m, EI=1e9 N*m^2, rho*A=1000 kg/m) traversed by a constant point force P=5000 N at the first-mode critical speed V_cr = omega_1*L/pi. The modal-superposition Newmark (beta=1/4, gamma=1/2) mid-span displacement time history is verified against the exact Fryba (1972) modal series, with the resonance limit as the primary anchor: at t = pi/(2*omega_1) the load is at midspan and the first-mode displacement equals the closed form P/(2*M_1*omega_1^2).",
+    "status": "experimental"
+  },
+  "workload": {
+    "workload_id": "tp_fryba_critical",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/TP-FRYBA-CRITICAL/run.py",
+      "--L", "100",
+      "--P", "5000",
+      "--EI", "1e9",
+      "--rhoA", "1000",
+      "--V", "31.4159265359",
+      "--t_end", "5",
+      "--dt", "0.01",
+      "--n_modes", "20"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "case": "TP-FRYBA-CRITICAL",
+      "L_m": 100.0,
+      "P_N": 5000.0,
+      "EI_Nm2": 1000000000.0,
+      "rhoA_kgm": 1000.0,
+      "V_m_s": 31.4159265359,
+      "t_end_s": 5.0,
+      "dt_s": 0.01,
+      "n_modes": 20,
+      "boundary": "simply-supported at x=0 and x=L",
+      "x_entry_m": 0.0
+    },
+    "primary_metric": "midspan_displacement_at_resonance"
+  },
+  "metrics": [
+    {
+      "name": "midspan_displacement_at_resonance",
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "First-mode mid-span displacement at the resonance instant t = pi/(2*omega_1) (load at midspan), Newmark beta=1/4 gamma=1/2, dt=0.01 s"
+    },
+    {
+      "name": "midspan_displacement_at_resonance_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error of the Newmark first-mode value against the closed-form Fryba resonance value P/(2*M_1*omega_1^2)"
+    },
+    {
+      "name": "critical_speed",
+      "unit": "m/s",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "First-mode critical speed V_cr = omega_1*L/pi = (pi/L)*sqrt(EI/rhoA)"
+    },
+    {
+      "name": "critical_speed_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error of the computed V_cr against the spec value 31.4159265359 m/s"
+    },
+    {
+      "name": "full_response_at_resonance",
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Full 20-mode mid-span displacement at the resonance instant (secondary, reported)"
+    },
+    {
+      "name": "peak_midspan_displacement",
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Peak |mid-span displacement| over 0..t_end (secondary, reported)"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "midspan_resonance_rel_tol",
+        "metric": "midspan_displacement_at_resonance_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "dimensionless",
+        "rationale": "Reference: Fryba, Vibration of Solids and Structures under Moving Loads, 2nd ed., 1999, section 3.2.3. At critical speed V_cr = omega_1*L/pi the first-mode response is q_1(t) = (P/(2*M_1*omega_1)) * [sin(omega_1*t)/omega_1 - t*cos(omega_1*t)]; at t = pi/(2*omega_1) the load is at midspan (x = L/2) and u = P/(2*M_1*omega_1^2) = 0.051329911273 m for P=5000 N, M_1=rho*A*L/2=50000 kg, omega_1=(pi/L)^2*sqrt(EI/rhoA)=0.9869604401 rad/s. rel_tol 3% gates the Newmark (dt=0.01 s) first-mode value against this closed form; the dominant error contribution is the time-grid offset (evaluation at the nearest grid point), not integrator error."
+      },
+      {
+        "criterion_id": "critical_speed_rel_tol",
+        "metric": "critical_speed_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "dimensionless",
+        "rationale": "V_cr = omega_1*L/pi = (pi/L)*sqrt(EI/rhoA) = 31.4159265359 m/s (Fryba 1999, section 3.2.3). Sanity gate on the beam property chain (omega_1, modal mass, critical velocity)."
+      }
+    ],
+    "reference": {
+      "source": "Fryba, Vibration of Solids and Structures under Moving Loads, 2nd ed., 1999, section 3.2.3 (resonance limit of the modal series); independently re-derived in run.py STEP-0 and in the R1 independent review (m32383)",
+      "midspan_displacement_at_resonance_m": 0.051329911273,
+      "critical_speed_m_s": 31.4159265359,
+      "tolerance_pct": 3
+    }
+  },
+  "execution": {
+    "timeout_seconds": 300,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

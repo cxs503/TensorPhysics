@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "tp-fryba-critical-20261215T203211",
+  "benchmark": {
+    "benchmark_id": "tensorphysics.moving_load.tp_fryba_critical",
+    "version": "1.0.0"
+  },
+  "implementation": {
+    "project": "TensorPhysics",
+    "revision": "8aa4e41990c6ab9d174390df54a63e56da3152a4",
+    "dirty": true
+  },
+  "workload": {
+    "workload_id": "tp_fryba_critical",
+    "version": "1.0.0",
+    "configuration": {
+      "case": "TP-FRYBA-CRITICAL",
+      "L_m": 100.0,
+      "P_N": 5000.0,
+      "EI_Nm2": 1000000000.0,
+      "rhoA_kgm": 1000.0,
+      "V_m_s": 31.4159265359,
+      "t_end_s": 5.0,
+      "dt_s": 0.01,
+      "n_modes": 20,
+      "boundary": "simply-supported at x=0 and x=L",
+      "x_entry_m": 0.0
+    },
+    "repetitions": 1
+  },
+  "environment": {
+    "os": "Linux",
+    "architecture": "loongarch64",
+    "cpu": "loongarch64",
+    "cpu_cores": 128,
+    "runtime": {
+      "python": "3.11.6"
+    },
+    "dependencies": {
+      "numpy": "2.4.6"
+    },
+    "precision": "float64"
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-15T20:32:11Z",
+    "ended_at": "2026-12-15T20:32:12Z",
+    "duration_seconds": 0.48933772929012775,
+    "exit_code": 0,
+    "command": "python benchmarks/TP-FRYBA-CRITICAL/run.py --L 100 --P 5000 --EI 1e+09 --rhoA 1000 --V 31.4159 --t_end 5 --dt 0.01 --n_modes 20",
+    "timeout_seconds": 300
+  },
+  "metrics": [
+    {
+      "name": "midspan_displacement_at_resonance",
+      "value": 0.05120595268743148,
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "modal Newmark beta=1/4 gamma=1/2, first mode, at nearest grid point to t=pi/(2*omega_1)"
+    },
+    {
+      "name": "midspan_displacement_at_resonance_rel_error",
+      "value": 0.0024149386374330106,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "|got-ref|/|ref| vs closed form P/(2*M_1*omega_1^2)"
+    },
+    {
+      "name": "critical_speed",
+      "value": 31.415926535897935,
+      "unit": "m/s",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "V_cr = omega_1*L/pi from beam properties"
+    },
+    {
+      "name": "critical_speed_rel_error",
+      "value": 6.570319181973979e-14,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "|got-ref|/|ref| vs spec 31.4159265359 m/s"
+    },
+    {
+      "name": "full_response_at_resonance",
+      "value": 0.05331804095924814,
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "full 20-mode Newmark midspan at resonance instant (secondary)"
+    },
+    {
+      "name": "peak_midspan_displacement",
+      "value": 0.1612515800577595,
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "max |midspan displacement| over 0..t_end (secondary)"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "results.json",
+      "uri": "benchmarks/TP-FRYBA-CRITICAL/results.json",
+      "media_type": "application/json",
+      "size_bytes": 3689
+    },
+    {
+      "name": "verdict.json",
+      "uri": "benchmarks/TP-FRYBA-CRITICAL/verdict.json",
+      "media_type": "application/json",
+      "size_bytes": 2327
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "passed",
+    "comparability": "not_applicable",
+    "details": "verdict=PASS; primary rel_error=2.4149e-03 vs rel_tol=0.03; deterministic rerun bit-identical (R1 review m32383)"
+  },
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "midspan_resonance_rel_tol",
+        "metric": "midspan_displacement_at_resonance_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "dimensionless",
+        "rationale": "Reference: Fryba, Vibration of Solids and Structures under Moving Loads, 2nd ed., 1999, section 3.2.3. At critical speed V_cr = omega_1*L/pi the first-mode response is q_1(t) = (P/(2*M_1*omega_1)) * [sin(omega_1*t)/omega_1 - t*cos(omega_1*t)]; at t = pi/(2*omega_1) the load is at midspan (x = L/2) and u = P/(2*M_1*omega_1^2) = 0.051329911273 m for P=5000 N, M_1=rho*A*L/2=50000 kg, omega_1=(pi/L)^2*sqrt(EI/rhoA)=0.9869604401 rad/s. rel_tol 3% gates the Newmark (dt=0.01 s) first-mode value against this closed form; the dominant error contribution is the time-grid offset (evaluation at the nearest grid point), not integrator error.",
+        "value": 0.0024149386374330106,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "critical_speed_rel_tol",
+        "metric": "critical_speed_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "dimensionless",
+        "rationale": "V_cr = omega_1*L/pi = (pi/L)*sqrt(EI/rhoA) = 31.4159265359 m/s (Fryba 1999, section 3.2.3). Sanity gate on the beam property chain (omega_1, modal mass, critical velocity).",
+        "value": 6.570319181973979e-14,
+        "passed": true,
+        "state": "passed"
+      }
+    ],
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "reference": {
+      "source": "Fryba, Vibration of Solids and Structures under Moving Loads, 2nd ed., 1999, section 3.2.3 (resonance limit of the modal series); independently re-derived in run.py STEP-0 and in the R1 independent review (m32383)",
+      "midspan_displacement_at_resonance_m": 0.051329911273,
+      "critical_speed_m_s": 31.4159265359,
+      "tolerance_pct": 3
+    },
+    "method": "relative error of computed quantities vs Fryba (1999) closed-form references"
+  },
+  "score": {
+    "kind": "criteria_ratio",
+    "value": 1.0,
+    "status": "passed",
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "primary_metric": {
+      "name": "midspan_displacement_at_resonance",
+      "value": 0.05120595268743148,
+      "unit": "m",
+      "better": "target"
+    },
+    "method": "fraction of predeclared acceptance criteria passed"
+  },
+  "provenance": {
+    "spec_sha256": "3a96aa02e3e52c595fb71a03bf91b4d213c175ccc65e2110b0d5691a8e0e2c17",
+    "configuration_sha256": "0d0f57518d06e8c3620f4010a1e475e51dcd073a87671776887a3fd8580e7f29",
+    "criteria_sha256": "2d18e2b96c98867aecd7b2daa9b598ee9e638b71b81ea69b0ad690c2c6be79fb"
+  }
+}

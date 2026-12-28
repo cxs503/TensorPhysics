@@ -1,0 +1,40 @@
+{
+  "code": "TP-FRYBA-CRITICAL",
+  "title": "Simply-supported beam under moving load at critical speed: Newmark response vs Fryba modal series",
+  "physics": "Undamped simply-supported Euler-Bernoulli beam under a moving point force P at constant speed V = V_cr (critical speed where W_1 = omega_1): verify mid-span displacement time history against the exact Fryba (1972) modal series solution including the resonance limit.",
+  "params": {
+    "L_m": 100.0,
+    "P_N": 5000.0,
+    "dt_s": 0.01,
+    "V_m_s": 31.4159265359,
+    "EI_Nm2": 1000000000.0,
+    "n_modes": 20,
+    "t_end_s": 5.0,
+    "V_cr_m_s": 31.4159265359,
+    "boundary": "simply-supported at x=0 and x=L",
+    "rhoA_kgm": 1000.0,
+    "x_entry_m": 0.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.051329911273,
+      "source": "Fryba, Vibration of Solids and Structures under Moving Loads, 2nd ed., 1999, §3.2.3: at critical speed V_cr = omega_1 L / pi, the first-mode response grows linearly in time: q_1(t) = (P / (2 M_1 omega_1)) * [sin(omega_1 t)/omega_1 - t cos(omega_1 t)]; mid-span u(L/2, t) = q_1(t) * sin(pi/2) = q_1(t); at t = pi/(2*omega_1), u = P / (2 M_1 omega_1^2)",
+      "locator": "src/tensorphysics/moving_load/analytic.py analytic_undamped_response; independently verified: P=5000, M_1=50000, omega_1=0.9869604401 -> u_max = 5000 / (2 * 50000 * 0.9869604401^2) = 5.1329911273e-2 m at t = pi/(2*omega_1)",
+      "quantity": "midspan_displacement_at_resonance"
+    },
+    {
+      "unit": "m/s",
+      "value": 31.4159265359,
+      "source": "Fryba (1999) §3.2.3: V_cr = omega_1 L / pi = (pi/L) * sqrt(EI/rhoA)",
+      "locator": "src/tensorphysics/moving_load/analytic.py; independently verified: (pi/100) * sqrt(1e9/1000) = 31.4159265359 m/s",
+      "quantity": "critical_speed"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "midspan_displacement_at_resonance"
+  },
+  "suggested_command": "python benchmarks/TP-FRYBA-CRITICAL/run.py --P 5000 --L 100 --EI 1e9 --rhoA 1000 --V 31.4159265359 --t_end 5 --dt 0.01 --n_modes 20",
+  "compute_estimate": "~5 min CPU"
+}

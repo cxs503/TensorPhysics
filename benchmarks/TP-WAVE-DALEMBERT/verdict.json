@@ -1,0 +1,38 @@
+{
+  "mission_id": "m32631",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "u_05_05": 6.123233995736766e-17,
+    "u_05_1": -1.0,
+    "E_exact": 2.4674011002723395
+  },
+  "got": {
+    "u_05_05": 3.027959621828462e-06,
+    "u_05_1": -0.9999999999816679,
+    "E_final": 2.46472261480328,
+    "l2_rel_error": 7.68682570582678e-06
+  },
+  "rel_error": {
+    "u_05_05": 3.0279596217672298e-06,
+    "u_05_1": 1.8332113604913047e-11,
+    "energy_drift": 0.0010855492723756746,
+    "l2_rel_error": 7.68682570582678e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "max relative error of u vs dAlembert; relative energy drift"
+  },
+  "repro_cmd": "python benchmarks/TP-WAVE-DALEMBERT/run.py --L 1 --c 1 --t 1 --nx 400 --cfl 0.5",
+  "artifacts": [
+    "benchmarks/TP-WAVE-DALEMBERT/case.json",
+    "benchmarks/TP-WAVE-DALEMBERT/run.py",
+    "benchmarks/TP-WAVE-DALEMBERT/make_figs.py",
+    "artifacts/TP-WAVE-DALEMBERT/results.json",
+    "artifacts/TP-WAVE-DALEMBERT/field_data.json",
+    "artifacts/TP-WAVE-DALEMBERT/fig01_final_state.png",
+    "artifacts/TP-WAVE-DALEMBERT/fig02_energy.png",
+    "artifacts/TP-WAVE-DALEMBERT/fig03_convergence.png"
+  ],
+  "notes": "PASS: All quantities within 2% tolerance. u(0.5,0.5) rel_err=3.0e-6, u(0.5,1.0) rel_err=1.8e-11, energy_drift=1.1e-3, L2_rel_err=7.7e-6. Convergence order ~2.0 confirmed across nx=200/400/800. Energy drift decreases with grid refinement as expected for leapfrog scheme."
+}

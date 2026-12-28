@@ -1,0 +1,63 @@
+{
+  "mission_id": 32383,
+  "round": 1,
+  "role": "independent_reviewer_R1",
+  "reviewed_mission": "m32369",
+  "case_code": "TP-FRYBA-CRITICAL",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "python benchmarks/TP-FRYBA-CRITICAL/run.py --L 100 --P 5000 --EI 1e+09 --rhoA 1000 --V 31.4159 --t_end 5 --dt 0.01 --n_modes 20",
+    "source_of_cmd": "verdict.json.repro_cmd (used verbatim, config unchanged)",
+    "deterministic": true,
+    "bit_identical_to_prior_run": true,
+    "wall_time_s": 1.19
+  },
+  "rerun_got": {
+    "critical_speed_m_s": 31.415926535897935,
+    "midspan_displacement_at_resonance_m": 0.05120595268743148,
+    "midspan_displacement_full_at_resonance_m": 0.05331804095924814,
+    "peak_midspan_displacement_m": 0.1612515800577595
+  },
+  "ref": {
+    "critical_speed_m_s": 31.4159265359,
+    "midspan_displacement_at_resonance_m": 0.05132991127342167,
+    "midspan_displacement_full_at_resonance_m": 0.053323780497813514,
+    "peak_midspan_displacement_m": 0.1612569134044262
+  },
+  "rel_error": {
+    "critical_speed": 6.570319181973979e-14,
+    "midspan_displacement_at_resonance": 0.0024149386374330106,
+    "full_response_at_resonance": 0.00010763562732777097,
+    "peak_midspan_displacement": 3.3073600096237594e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "midspan_displacement_at_resonance",
+    "primary_rel_error": 0.0024149386374330106,
+    "within_tol": true
+  },
+  "ref_check": "PASS. Reference values independently re-derived WITHOUT any repo code. (1) Pure-math derivation: omega_1=(pi/100)^2*sqrt(1e9/1000)=0.9869604401089359 rad/s, M_1=rhoA*L/2=50000 kg, V_cr=omega_1*L/pi=31.415926535897935 m/s (rel err vs spec 6.57e-14), u_res=P/(2*M_1*omega_1^2)=0.05132991127342167 m (rel err vs spec 8.2e-12, spec value truncated to 12 dp). Load at t_res=pi/(2*omega_1)=1.5915494309 s is at x=V_cr*t_res=50.0 m = L/2 (midspan), consistent with the spec's u=q_1*sin(pi/2)=q_1. (2) Closed-form resonance solution q_1(t)=(P/(2 M_1 omega_1))[sin(omega_1 t)/omega_1 - t cos(omega_1 t)] verified against an INDEPENDENT scipy RK45 integration of q''+omega_1^2 q=(P/M_1) sin(omega_1 t) (rtol=1e-12): q_1(t_res)=0.05132991127343326 m vs closed form 0.05132991127342167 m, rel err 2.26e-13. (3) General (non-resonant) Fryba modal formula in analytic.py verified against the same independent ODE at V=0.99*V_cr for t in {0.5,1.0,1.5,2.0}: rel err ~1e-13. Literature anchor Fryba (1999/1972) is the canonical moving-load reference; the resonant SDOF response is standard textbook physics. All reference values confirmed; no source mismatch.",
+  "tamper_check": "PASS. git diff origin/main...HEAD --name-status shows 8 files, ALL additions (A), ZERO modifications (M): benchmarks/TP-FRYBA-CRITICAL/{case.json,fig_midspan_timehistory.png,make_figure.py,results.json,run.py,verdict.json}, docs/m32369/TP-FRYBA-CRITICAL-report.md, publish_m32369_report.py. No src/ or tests/ touched; no reference value, tolerance, or test altered to force a pass. The 'got' values in run.py are computed from solve_modal_response (genuine Newmark beta=1/4 gamma=1/2, standard coefficients verified by reading modal_solver.py) and analytic_undamped_response (genuine Fryba series with correct L'Hopital resonance limit, verified by reading analytic.py); grep confirms no got-value literals hardcoded in run.py. The only hardcoded constants are the reference cross-checks (REF_CRITICAL_SPEED_M_S, REF_RESONANCE_U_M), and the gated verdict uses the COMPUTED ref_u=P/(2*M_1*omega_1^2) from beam properties, which independently match the spec refs to 0.0 rel err. DECISIVE: an independent from-scratch single-mode Newmark integrator (no repo code) reproduces the repo's q1_newmark=0.05120595268743148 m to rel diff 4.0e-14 (machine precision), proving the 'got' is a genuine Newmark result, not rigged.",
+  "error_decomposition": {
+    "note": "The primary rel error 2.415e-3 is dominated by the time-grid offset, not integrator error. The benchmark evaluates Newmark at the nearest grid point t=1.59 s (i_res=round(t_res/dt)=159) while the reference is the exact value at t_res=1.5915494 s.",
+    "grid_offset_contribution": 0.002401,
+    "integrator_contribution": 1.4e-05,
+    "total_reported": 0.002415,
+    "assessment": "Standard, transparent practice (evaluate at nearest grid point). The true Newmark integrator error at the grid point is only 1.4e-5, far below the 3% gate. Does not affect the PASS verdict."
+  },
+  "evidence": [
+    "Rerun with verdict.json repro_cmd verbatim: deterministic, bit-identical to m32369 results.json (q1=0.05120595268743148, rel_err=2.4149e-3, verdict=PASS), wall 1.19 s.",
+    "Independent pure-math reference derivation (no repo code): V_cr rel err 6.57e-14, u_res rel err 8.2e-12 vs spec.",
+    "Independent scipy RK45 (rtol=1e-12) ODE integration confirms closed-form resonance solution to 2.26e-13 and general Fryba formula to ~1e-13.",
+    "Independent from-scratch Newmark (beta=1/4,gamma=1/2,dt=0.01) reproduces repo q1_newmark to 4.0e-14.",
+    "git diff origin/main...HEAD: 8 additions, 0 modifications, no src/tests/ref/tolerance changes.",
+    "grep: no got-value literals in run.py; got computed from genuine solver calls.",
+    "Error decomposition: grid offset 2.401e-3 + integrator 1.4e-5 = 2.415e-3 total."
+  ],
+  "limitations": [
+    "Pre-work knowledge checks (knowledge_base / negative_knowledge_ledger / oss_solutions, keywords=TensorPhysics) could not be completed: the tables exist in the tensorplatform DB but the current psql role (root) is permission-denied, and no API endpoint for them is exposed (all probed paths 404). Recorded as a due-diligence gap, not a blocking issue for this numeric audit.",
+    "The repro_cmd in verdict.json uses V=31.4159 (6 dp) whereas the case-spec suggested_command uses V=31.4159265359 (full precision); the difference (rel 8.4e-7) is negligible and the primary reference u_res is V-independent (closed form at the resonance instant). Rerun used the verdict.json repro_cmd verbatim per the review protocol."
+  ],
+  "disposition": "approve",
+  "headline": "PASS"
+}

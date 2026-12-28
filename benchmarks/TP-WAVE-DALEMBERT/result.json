@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "TP-WAVE-DALEMBERT-2026-12-16T07:26:27.195852+00:00",
+  "benchmark": {
+    "benchmark_id": "tensorbench.wave.dalembert",
+    "version": "1.0.0"
+  },
+  "implementation": {
+    "project": "TensorPhysics",
+    "revision": "6006461d"
+  },
+  "workload": {
+    "workload_id": "wave_dalembert_fd",
+    "version": "1.0.0"
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-16T07:26:27.195852+00:00",
+    "ended_at": "2026-12-16T07:26:27.195852+00:00",
+    "exit_code": 0,
+    "command": "benchmarks/TP-WAVE-DALEMBERT/run.py --L 1 --c 1 --t 1 --nx 400 --cfl 0.5 --grids 200 400 800"
+  },
+  "metrics": [
+    {
+      "name": "u_05_05",
+      "value": 3.027959621828462e-06,
+      "unit": "m",
+      "kind": "measured",
+      "better": "target"
+    },
+    {
+      "name": "u_05_1",
+      "value": -0.9999999999816679,
+      "unit": "m",
+      "kind": "measured",
+      "better": "target"
+    },
+    {
+      "name": "E_final",
+      "value": 2.46472261480328,
+      "unit": "J per unit rho",
+      "kind": "measured",
+      "better": "target"
+    },
+    {
+      "name": "energy_drift",
+      "value": 0.0010855492723756746,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "better": "lower"
+    },
+    {
+      "name": "l2_rel_error",
+      "value": 7.68682570582678e-06,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "better": "lower"
+    },
+    {
+      "name": "max_rel_error",
+      "value": 0.0010855492723756746,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "better": "lower"
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "passed",
+    "comparability": "passed"
+  },
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "u_05_05_rel",
+        "metric": "rel_err_u_05_05",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "d'Alembert exact u(0.5,0.5)=sin(pi/2)cos(pi/2)=0",
+        "value": 3.0279596217672298e-06,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "u_05_1_rel",
+        "metric": "rel_err_u_05_1",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "d'Alembert exact u(0.5,1)=sin(pi/2)cos(pi)=-1",
+        "value": 1.8332113604913047e-11,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "energy_drift",
+        "metric": "energy_drift",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "Exact energy E=pi^2/4=2.4674011 conserved for linear wave equation",
+        "value": 0.0010855492723756746,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "l2_rel_error",
+        "metric": "l2_rel_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "L2 relative error of u vs dAlembert at t_final",
+        "value": 7.68682570582678e-06,
+        "passed": true,
+        "state": "passed"
+      }
+    ],
+    "criteria_total": 4,
+    "criteria_passed": 4
+  },
+  "score": {
+    "kind": "pass_ratio",
+    "value": 1.0,
+    "status": "passed"
+  }
+}

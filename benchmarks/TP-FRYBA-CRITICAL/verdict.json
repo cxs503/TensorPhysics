@@ -1,0 +1,35 @@
+{
+  "mission_id": "m32369",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "critical_speed_m_s": 31.4159265359,
+    "midspan_displacement_at_resonance_m": 0.05132991127342167,
+    "midspan_displacement_full_at_resonance_m": 0.053323780497813514,
+    "peak_midspan_displacement_m": 0.1612569134044262
+  },
+  "got": {
+    "critical_speed_m_s": 31.415926535897935,
+    "midspan_displacement_at_resonance_m": 0.05120595268743148,
+    "midspan_displacement_full_at_resonance_m": 0.05331804095924814,
+    "peak_midspan_displacement_m": 0.1612515800577595
+  },
+  "rel_error": {
+    "critical_speed": 6.570319181973979e-14,
+    "midspan_displacement_at_resonance": 0.0024149386374330106,
+    "full_response_at_resonance": 0.00010763562732777097,
+    "peak_midspan_displacement": 3.3073600096237594e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "midspan_displacement_at_resonance"
+  },
+  "repro_cmd": "python benchmarks/TP-FRYBA-CRITICAL/run.py --L 100 --P 5000 --EI 1e+09 --rhoA 1000 --V 31.4159 --t_end 5 --dt 0.01 --n_modes 20",
+  "artifacts": [
+    "benchmarks/TP-FRYBA-CRITICAL/case.json",
+    "benchmarks/TP-FRYBA-CRITICAL/run.py",
+    "benchmarks/TP-FRYBA-CRITICAL/results.json",
+    "benchmarks/TP-FRYBA-CRITICAL/verdict.json"
+  ],
+  "notes": "STEP-0 REF CHECK: all case-spec reference values independently re-derived and confirmed -- omega_1=(pi/100)^2*sqrt(1e9/1000)=0.9869604401 rad/s, M_1=rho*A*L/2=50000 kg, V_cr=omega_1*L/pi=31.4159265359 m/s, u_res=P/(2*M_1*omega_1^2)=0.051329911273 m at t=pi/(2*omega_1)=1.591549431 s (load at midspan x=50 m). PRIMARY: 20-mode undamped Newmark (dt=0.01) first-mode midspan displacement at resonance q1=0.051205952687 m vs closed-form 0.051329911273 m, rel_err=2.4149e-03 (<=3%). SECONDARY: full 20-mode Newmark vs 20-term Fryba series at the resonance instant 0.053318040959 vs 0.053323780498 m, rel_err=1.0764e-04; peak midspan 0.161251580058 vs 0.161256913404 m, rel_err=3.3074e-05; time-history max rel err (|u|>=1% peak) 5.5916e-03, max abs err 3.180e-05 m. Higher odd modes add 3.88% at the resonance instant (reported, not part of the gated reference). SENSITIVITY: dt 0.01->0.005 q1 rel change 1.0529e-05; n_modes 20->40 full-res rel change 3.5342e-05; analytic 20->100 terms series rel change 3.9367e-05. Undamped power-balance residual 3.345e-05 (<5%)."
+}

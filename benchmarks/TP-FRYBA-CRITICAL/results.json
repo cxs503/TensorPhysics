@@ -1,0 +1,114 @@
+{
+  "case_code": "TP-FRYBA-CRITICAL",
+  "params": {
+    "L_m": 100.0,
+    "P_N": 5000.0,
+    "EI_Nm2": 1000000000.0,
+    "rhoA_kgm": 1000.0,
+    "V_m_s": 31.4159265359,
+    "V_cr_m_s": 31.415926535897935,
+    "t_end_s": 5.0,
+    "dt_s": 0.01,
+    "n_modes": 20,
+    "n_modes_analytic": 20,
+    "dt_fine_s": 0.005,
+    "n_modes_high": 40,
+    "n_modes_analytic_high": 100,
+    "boundary": "simply-supported at x=0 and x=L",
+    "x_entry_m": 0.0
+  },
+  "reference_verification": {
+    "omega_1_rad_s": 0.9869604401089359,
+    "ref_omega_1_rad_s": 0.9869604401089359,
+    "omega_1_rel_error": 0.0,
+    "M_1_kg": 50000.0,
+    "ref_M_1_kg": 50000.0,
+    "M_1_rel_error": 0.0,
+    "V_cr_m_s": 31.415926535897935,
+    "ref_V_cr_m_s": 31.4159265359,
+    "V_cr_rel_error": 6.570319181973979e-14,
+    "t_res_s": 1.5915494309189533,
+    "ref_u_res_m": 0.05132991127342167,
+    "ref_u_res_spec_m": 0.05132991127342167,
+    "ref_u_rel_error": 0.0,
+    "load_x_at_t_res_m": 50.0
+  },
+  "primary": {
+    "quantity": "midspan_displacement_at_resonance (first mode)",
+    "t_res_s": 1.5915494309189533,
+    "t_actual_s": 1.59,
+    "q1_newmark_m": 0.05120595268743148,
+    "ref_u_m": 0.05132991127342167,
+    "rel_error": 0.0024149386374330106
+  },
+  "secondary_full_response": {
+    "u_modal_full_res_m": 0.05331804095924814,
+    "u_analytic_full_res_m": 0.053323780497813514,
+    "rel_error_at_res": 0.00010763562732777097,
+    "higher_mode_share": 0.038844197757736135,
+    "peak_u_modal_m": 0.1612515800577595,
+    "peak_u_analytic_m": 0.1612569134044262,
+    "rel_error_peak": 3.3073600096237594e-05,
+    "max_rel_hist_gt1pct_peak": 0.00559156346561175,
+    "t_max_rel_hist_s": 4.79,
+    "max_abs_hist_m": 3.1799865236492586e-05,
+    "t_max_abs_hist_s": 4.21
+  },
+  "sensitivity": {
+    "dt": {
+      "dt_s": 0.01,
+      "q1_newmark_m": 0.05120595268743148,
+      "dt_fine_s": 0.005,
+      "q1_fine_m": 0.05120649182747549,
+      "q1_rel_change": 1.0528854863864897e-05,
+      "u_full_res_rel_change": 0.00013836370734714363
+    },
+    "n_modes": {
+      "n_modes": 20,
+      "u_modal_full_res_m": 0.05331804095924814,
+      "n_modes_high": 40,
+      "u_high_full_res_m": 0.053319925343666516,
+      "full_res_rel_change": 3.5342341625286045e-05,
+      "peak_rel_change": 2.539000475988529e-07
+    },
+    "analytic_terms": {
+      "n_terms": 20,
+      "u_analytic_full_res_m": 0.053323780497813514,
+      "n_terms_high": 100,
+      "u_analytic_high_res_m": 0.05332587970453306,
+      "series_rel_change": 3.9367177269601116e-05,
+      "peak_series_rel_change": 2.7221597172736965e-08
+    }
+  },
+  "energy": {
+    "relative_residual": 3.3450922771981995e-05,
+    "peak_energy_j": 634.0283266472456,
+    "peak_work_j": 634.0449572611731
+  },
+  "got": {
+    "critical_speed_m_s": 31.415926535897935,
+    "midspan_displacement_at_resonance_m": 0.05120595268743148,
+    "midspan_displacement_full_at_resonance_m": 0.05331804095924814,
+    "peak_midspan_displacement_m": 0.1612515800577595
+  },
+  "ref": {
+    "critical_speed_m_s": 31.4159265359,
+    "midspan_displacement_at_resonance_m": 0.05132991127342167,
+    "midspan_displacement_full_at_resonance_m": 0.053323780497813514,
+    "peak_midspan_displacement_m": 0.1612569134044262
+  },
+  "rel_error": {
+    "critical_speed": 6.570319181973979e-14,
+    "midspan_displacement_at_resonance": 0.0024149386374330106,
+    "full_response_at_resonance": 0.00010763562732777097,
+    "peak_midspan_displacement": 3.3073600096237594e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "midspan_displacement_at_resonance"
+  },
+  "verdict": "PASS",
+  "all_within_tol": true,
+  "max_rel_error": 0.0024149386374330106,
+  "wall_time_s": 0.48754327930510044
+}
