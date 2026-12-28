@@ -129,59 +129,32 @@ class ThinWalledBeam7DOF:
         K[10, 8] = K[8, 10]
         K[10, 10] = 4 * k_bend_z * L ** 2
 
-        # Saint-Venant torsion (DOFs 3, 10) - θx
-        k_torsion = G * J / L
-        K[3, 3] = k_torsion
-        K[3, 10] = -k_torsion
-        K[10, 3] = -k_torsion
-        K[10, 10] = k_torsion
-
-        # Warping torsion (DOFs 3, 6, 10, 13) - θx, θx'
+        # Torsion / warping: cubic Hermite interpolation of theta,
+        # with nodal theta and theta' as the four generalized DOFs.
+        # The energy is 1/2 integral (GJ theta'^2 + EIw theta''^2) dx.
+        # These matrices integrate the polynomial derivatives exactly;
+        # the element is a convergent Galerkin approximation, not an
+        # exact hyperbolic dynamic stiffness element.
         if Iw > 0:
-            lam_sq = G * J / (E * Iw)
-            lam = np.sqrt(lam_sq)
-            lam_L = lam * L
-
-            sinh = np.sinh(lam_L)
-            cosh = np.cosh(lam_L)
-            denom = sinh ** 2 - lam_L ** 2
-
-            if abs(denom) < 1e-15:
-                # Fallback for small lam_L
-                k_warp = E * Iw / L ** 3
-                K[6, 6] = 4 * k_warp * L ** 2
-                K[6, 13] = 2 * k_warp * L ** 2
-                K[13, 6] = K[6, 13]
-                K[13, 13] = 4 * k_warp * L ** 2
-            else:
-                # Vlasov warping stiffness coefficients
-                c1 = E * Iw * lam ** 3 / denom
-                c2 = E * Iw * lam ** 2 / denom
-
-                # θx-θx' coupling
-                K[3, 3] += c1 * (sinh * cosh - lam_L)
-                K[3, 6] += c2 * (1 - cosh)
-                K[3, 10] += c1 * (lam_L - sinh * cosh)
-                K[3, 13] += c2 * (1 - cosh)
-
-                K[6, 3] = K[3, 6]
-                K[6, 6] += c1 * L * (sinh - lam_L * cosh) / lam
-                K[6, 10] = K[3, 13]
-                K[6, 13] += c1 * L * (lam_L * cosh - sinh) / lam
-
-                K[10, 3] = K[3, 10]
-                K[10, 6] = K[6, 10]
-                K[10, 10] += K[3, 3] - c1 * (sinh * cosh - lam_L)
-                K[10, 13] = K[3, 6]
-
-                K[13, 3] = K[3, 13]
-                K[13, 6] = K[6, 13]
-                K[13, 10] = K[10, 13]
-                K[13, 13] += K[6, 6]
+            h = L
+            kg = G * J / (30 * h) * np.array([
+                [36, 3*h, -36, 3*h],
+                [3*h, 4*h*h, -3*h, -h*h],
+                [-36, -3*h, 36, -3*h],
+                [3*h, -h*h, -3*h, 4*h*h]])
+            kw = E * Iw / h**3 * np.array([
+                [12, 6*h, -12, 6*h],
+                [6*h, 4*h*h, -6*h, 2*h*h],
+                [-12, -6*h, 12, -6*h],
+                [6*h, 2*h*h, -6*h, 4*h*h]])
+            dofs = [3, 6, 10, 13]
+            K[np.ix_(dofs, dofs)] = kg + kw
         else:
-            # No warping: θx' DOFs are decoupled
-            K[6, 6] = 1e-10  # Small penalty to avoid singularity
-            K[13, 13] = 1e-10
+            # Preserve the existing no-warping branch.
+            k_torsion = G * J / L
+            K[3, 3] = K[10, 10] = k_torsion
+            K[3, 10] = K[10, 3] = -k_torsion
+            K[6, 6] = K[13, 13] = 1e-10
 
         self._K = K
 
