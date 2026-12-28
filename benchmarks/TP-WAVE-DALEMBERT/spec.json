@@ -1,0 +1,139 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.wave.dalembert",
+    "name": "1-D linear wave equation: finite-difference vs exact d'Alembert solution (energy conservation / CFL stability)",
+    "domain": "physics",
+    "version": "1.0.0",
+    "owner": "TensorBench",
+    "description": "1-D linear wave equation u_tt = c^2 u_xx on [0,L] with fixed ends and IC u(x,0)=sin(pi x/L), u_t(x,0)=0. Finite-difference (central 2nd-order space, leapfrog time) at CFL=0.5 is compared against the exact d'Alembert solution u=sin(pi x/L) cos(pi c t/L) and the conserved mechanical energy E=0.5 int(u_t^2 + c^2 u_x^2) dx = pi^2 c^2/(4L). Canonical wave-propagation and CFL-stability benchmark.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "wave_dalembert_fd",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/TP-WAVE-DALEMBERT/run.py",
+      "--L", "1",
+      "--c", "1",
+      "--t", "1",
+      "--nx", "400",
+      "--cfl", "0.5"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "L": 1.0,
+      "c": 1.0,
+      "bc": "u(0,t)=u(1,t)=0 (fixed ends)",
+      "ic": "u(x,0)=sin(pi x), u_t(x,0)=0",
+      "grid": "200 cells baseline, 400/800 convergence",
+      "scheme": "finite-difference (central 2nd-order space, leapfrog time) at CFL=0.5",
+      "t_final": 1.0
+    },
+    "primary_metric": "max_rel_error"
+  },
+  "metrics": [
+    {
+      "name": "u_05_05",
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "u(0.5, t=0.5) vs d'Alembert exact value 0"
+    },
+    {
+      "name": "u_05_1",
+      "unit": "m",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "u(0.5, t=1) vs d'Alembert exact value -1"
+    },
+    {
+      "name": "E_final",
+      "unit": "J per unit rho",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Total mechanical energy E=0.5 int(u_t^2 + c^2 u_x^2) dx at t_final; exact value pi^2/4 = 2.4674011"
+    },
+    {
+      "name": "energy_drift",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative energy drift |E_final - E_exact|/E_exact over t in [0,1]"
+    },
+    {
+      "name": "l2_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "L2 relative error of u vs d'Alembert exact solution at t_final"
+    },
+    {
+      "name": "max_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Max of u_05_05 rel err, u_05_1 rel err, energy_drift, l2_rel_error"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "u_05_05_rel",
+        "metric": "rel_err_u_05_05",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "d'Alembert exact u(0.5,0.5)=sin(pi/2)cos(pi/2)=0 (locator: 1*0=0). Relative error of the numerical solution must stay within 2%."
+      },
+      {
+        "criterion_id": "u_05_1_rel",
+        "metric": "rel_err_u_05_1",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "d'Alembert exact u(0.5,1)=sin(pi/2)cos(pi)=-1 (locator: 1*(-1)=-1). Relative error of the numerical solution must stay within 2%."
+      },
+      {
+        "criterion_id": "energy_drift",
+        "metric": "energy_drift",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "Exact energy E=pi^2 c^2/(4L)=pi^2/4=2.4674011 is conserved for the linear wave equation. Relative energy drift over t in [0,1] must stay within 2% (CFL-stability / conservation check)."
+      },
+      {
+        "criterion_id": "l2_rel_error",
+        "metric": "l2_rel_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "L2 relative error of the full field u vs d'Alembert exact solution at t_final must stay within 2%."
+      }
+    ],
+    "reference": {
+      "source": "d'Alembert exact solution u=sin(pi x/L) cos(pi c t/L); exact energy E=0.5 int(u_t^2 + c^2 u_x^2) dx = pi^2 c^2/(4L)",
+      "u_05_05": 0.0,
+      "u_05_1": -1.0,
+      "E_exact": 2.4674011002723395,
+      "tolerance_pct": 2
+    }
+  },
+  "execution": {
+    "timeout_seconds": 300,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "code": "TP-NERNST-PEMFC",
+  "title": "Nernst reversible voltage of a PEM fuel cell vs closed form",
+  "physics": "Verify the electrochemical thermodynamics model reproduces the Nernst reversible cell voltage for a PEM fuel cell at a representative operating temperature and reactant partial pressures (green-shipping energy domain).",
+  "params": {
+    "P_H2": 202650.0,
+    "P_O2": 21278.0,
+    "units": {
+      "P_H2": "Pa",
+      "P_O2": "Pa",
+      "T_operating": "K"
+    },
+    "T_operating": 353.15
+  },
+  "ref": [
+    {
+      "unit": "V",
+      "value": 1.1809234251426803,
+      "source": "Nernst, W. (1889), Physikalische Chemie, 2nd ed. (Nernst equation); standard PEMFC reversible potential E0(T) = 1.229 - 0.85e-3*(T-298.15) V with the -0.85 mV/K temperature coefficient (Larminie & Dahn 2003, Fuel Cell Systems Explained)",
+      "locator": "E = [1.229 - 0.85e-3*(353.15-298.15)] + (8.314462618*353.15)/(2*96485.33212)*ln((202650/101325)*sqrt(21278/101325)) = 1.18225 + 0.0152168*ln(2.0*0.458258) = 1.18225 - 0.0013266 = 1.1809234251426803 V",
+      "quantity": "reversible_cell_voltage"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "reversible_cell_voltage"
+  },
+  "suggested_command": "python benchmarks/TP-NERNST-PEMFC/run.py --T 353.15 --P-H2 202650 --P-O2 21278",
+  "compute_estimate": "~1 min CPU"
+}

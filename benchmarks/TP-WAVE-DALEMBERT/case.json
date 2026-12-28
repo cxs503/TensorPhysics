@@ -1,0 +1,43 @@
+{
+  "code": "TP-WAVE-DALEMBERT",
+  "title": "1-D linear wave equation: finite-difference vs exact d'Alembert solution (energy conservation / CFL stability)",
+  "physics": "1-D linear wave equation u_tt = c^2 u_xx on [0,L] with fixed ends and IC u(x,0)=sin(pi x/L), u_t(x,0)=0; the exact d'Alembert solution u=sin(pi x/L) cos(pi c t/L) and the conserved energy E=0.5 int(u_t^2 + c^2 u_x^2) dx = pi^2 c^2/(4L) are canonical wave-propagation and CFL-stability benchmarks.",
+  "params": {
+    "L": 1.0,
+    "c": 1.0,
+    "bc": "u(0,t)=u(1,t)=0 (fixed ends)",
+    "ic": "u(x,0)=sin(pi x), u_t(x,0)=0",
+    "grid": "200 cells baseline, 400/800 convergence",
+    "scheme": "finite-difference (central 2nd-order space, leapfrog time) at CFL=0.5",
+    "t_final": 1.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.0,
+      "source": "d'Alembert exact solution u=sin(pi x/L) cos(pi c t/L)",
+      "locator": "sin(pi/2) cos(pi/2) = 0",
+      "quantity": "u(0.5, t=0.5)"
+    },
+    {
+      "unit": "m",
+      "value": -1.0,
+      "source": "d'Alembert exact solution",
+      "locator": "sin(pi/2) cos(pi) = -1",
+      "quantity": "u(0.5, t=1)"
+    },
+    {
+      "unit": "J per unit rho (E = 0.5 int (u_t^2 + c^2 u_x^2) dx)",
+      "value": 2.4674011002723395,
+      "source": "exact energy of the standing wave; conserved for the linear wave equation. E = pi^2/4",
+      "locator": "pi^2/4 = 2.4674011002723395",
+      "quantity": "total mechanical energy E(t=0)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "max relative error of u vs d'Alembert; relative energy drift over t in [0,1]"
+  },
+  "suggested_command": "python benchmarks/TP-WAVE-DALEMBERT/run.py --L 1 --c 1 --t 1 --nx 400 --cfl 0.5",
+  "compute_estimate": "~1 min CPU (1-D finite-difference, 400 cells, ~800 steps)"
+}

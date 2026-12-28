@@ -1,0 +1,26 @@
+{
+  "mission_id": "m32779",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "reversible_cell_voltage_V": 1.1809234251426803
+  },
+  "got": {
+    "reversible_cell_voltage_V": 1.1809234251426803
+  },
+  "rel_error": {
+    "reversible_cell_voltage": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "reversible_cell_voltage"
+  },
+  "repro_cmd": "python benchmarks/TP-NERNST-PEMFC/run.py --T 353.15 --P-H2 202650 --P-O2 21278",
+  "artifacts": [
+    "benchmarks/TP-NERNST-PEMFC/case.json",
+    "benchmarks/TP-NERNST-PEMFC/run.py",
+    "benchmarks/TP-NERNST-PEMFC/results.json",
+    "benchmarks/TP-NERNST-PEMFC/verdict.json"
+  ],
+  "notes": "Nernst reversible PEMFC cell voltage at T=353.15 K, P_H2=202650 Pa, P_O2=21278 Pa: E = 1.180923425142680 V vs the closed-form reference (Nernst 1889; Larminie & Dahn 2003) 1.180923425142680 V, rel_error = 0.00e+00 (<= 1e-06 gate).  Temperature sensitivity: dE/dT analytic = -0.000854 V/K vs numeric -0.000854 V/K (diff 7.36e-17 V/K, < 1e-9).  Pressure log-law: doubling P_H2 adds 0.010547 V vs expected 0.010547 V (diff 1.68e-16 V); standard-condition round-trip (T=298.15 K, P=1 atm) E = 1.229000 V vs E0 anchor 1.229 V (diff 0.00e+00 V).  PASS."
+}

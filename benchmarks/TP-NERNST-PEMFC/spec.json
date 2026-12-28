@@ -1,0 +1,67 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.electrochemistry.tp-nernst-pemfc",
+    "name": "TP-NERNST-PEMFC: Nernst reversible voltage of a PEM fuel cell vs closed form",
+    "domain": "electrochemical_thermodynamics",
+    "version": "1.0.0",
+    "owner": "TensorBench",
+    "description": "Verify that the TensorPhysics electrochemical-thermodynamics capability (tensorphysics.fuel_cell.nernst_voltage) reproduces the Nernst reversible cell voltage of a PEM fuel cell at a representative operating temperature (T = 353.15 K) and reactant partial pressures (P_H2 = 202650 Pa = 2.0 atm, P_O2 = 21278 Pa = 0.21 atm). Green-shipping energy domain: PEM fuel-cell reversible potential is the thermodynamic ceiling against which real cell efficiency is measured.",
+    "status": "validated"
+  },
+  "workload": {
+    "case_id": "TP-NERNST-PEMFC",
+    "inputs": {
+      "T_operating_K": 353.15,
+      "P_H2_Pa": 202650.0,
+      "P_O2_Pa": 21278.0
+    },
+    "units": {
+      "P_H2": "Pa",
+      "P_O2": "Pa",
+      "T_operating": "K"
+    },
+    "suggested_command": "python benchmarks/TP-NERNST-PEMFC/run.py --T 353.15 --P-H2 202650 --P-O2 21278"
+  },
+  "metrics": {
+    "primary": {
+      "quantity": "reversible_cell_voltage",
+      "unit": "V",
+      "ref_value": 1.1809234251426803,
+      "ref_source": "Nernst, W. (1889), Physikalische Chemie, 2nd ed. (Nernst equation); standard PEMFC reversible potential E0(T) = 1.229 - 0.85e-3*(T-298.15) V with the -0.85 mV/K temperature coefficient (Larminie & Dahn 2003, Fuel Cell Systems Explained)",
+      "ref_locator": "E = [1.229 - 0.85e-3*(353.15-298.15)] + (8.314462618*353.15)/(2*96485.33212)*ln((202650/101325)*sqrt(21278/101325)) = 1.18225 + 0.0152168*ln(2.0*0.458258) = 1.18225 - 0.0013266 = 1.1809234251426803 V"
+    },
+    "diagnostics": [
+      {
+        "quantity": "dE_dT_temperature_coefficient",
+        "unit": "V/K",
+        "ref_value": -0.000854,
+        "note": "analytic -0.85e-3 V/K vs numeric finite-difference; diff 7.36e-17"
+      },
+      {
+        "quantity": "delta_E_doubling_PH2",
+        "unit": "V",
+        "ref_value": 0.010546966459729799,
+        "note": "doubling P_H2 adds (RT/2F)*ln(2) = 0.01055 V; diff 1.68e-16"
+      },
+      {
+        "quantity": "E_std_condition",
+        "unit": "V",
+        "ref_value": 1.229,
+        "note": "standard-condition (25 C, 1 atm) reversible potential; abs diff 0.0"
+      }
+    ]
+  },
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "reversible_cell_voltage_rel_tol",
+        "metric": "reversible_cell_voltage",
+        "comparator": "<=",
+        "threshold": 1e-06,
+        "unit": "V",
+        "rel_tol": 1e-06,
+        "rationale": "Closed-form Nernst equation with CODATA constants (R = 8.314462618 J/mol/K, F = 96485.33212 C/mol) is exact to machine precision; the implementation must reproduce the reference value 1.1809234251426803 V (Nernst 1889; Larminie & Dahn 2003, Fuel Cell Systems Explained) to within rel_tol = 1e-6. This is a pure algebraic verification, so a 1e-6 relative tolerance is appropriate and stricter than the 15% platform acceptance floor."
+      }
+    ]
+  }
+}
