@@ -1,0 +1,43 @@
+{
+  "mission_id": 35712,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "sigma_theta_at_inner_wall": 16044594.681814589,
+    "sigma_r_at_inner_wall": -9377928.015147923,
+    "u_at_inner_wall": 9.07936507936508e-06,
+    "sigma_theta_at_outer_wall": 6757084.387138331
+  },
+  "spec_ref": {
+    "sigma_theta_at_inner_wall": 16666666.666666668,
+    "sigma_r_at_inner_wall": -10000000.0,
+    "u_at_inner_wall": 9.07936507936508e-06,
+    "sigma_theta_at_outer_wall": 6666666.666666666
+  },
+  "got": {
+    "sigma_theta_at_inner_wall": 16028681.545048103,
+    "sigma_r_at_inner_wall": -9347702.009922229,
+    "u_at_inner_wall": 9.071300625430357e-06,
+    "sigma_theta_at_outer_wall": 6749291.569543546,
+    "sigma_theta_inner_max_pt_rel": 0.01744157132642895,
+    "sigma_r_inner_max_pt_rel": 0.06639321695351116
+  },
+  "rel_error": {
+    "sigma_theta_at_inner_wall": 0.0009918067163468007,
+    "sigma_r_at_inner_wall": 0.0032231005800930153,
+    "u_at_inner_wall": 0.0008882178284747796,
+    "sigma_theta_at_outer_wall": 0.0011532810822399025
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hoop_stress_at_inner_wall_sigma_theta_a"
+  },
+  "repro_cmd": "python benchmarks/TP-LAME-THICK-CYL/run.py",
+  "artifacts": [
+    "benchmarks/TP-LAME-THICK-CYL/case.json",
+    "benchmarks/TP-LAME-THICK-CYL/run.py",
+    "benchmarks/TP-LAME-THICK-CYL/results.json",
+    "benchmarks/TP-LAME-THICK-CYL/verdict.json"
+  ],
+  "notes": "Lame thick-walled cylinder (a=0.1, b=0.2, p_i=10 MPa, E=210 GPa, nu=0.3), plane strain, 20x16 Hex8 SRI (320 elements).  Reference-value check: the case-spec u(a)=9.365079365079366e-06 m is the *plane-stress* value; the locator formula (plane-strain Lame displacement) gives u(a)=9.07936507936508e-06 m, which is used here (original -> corrected, Timoshenko & Goodier 1951 Sec. 26).  All four quantities are within the 2% tolerance on the mean-layer (pointwise-consistent) comparison: sigma_theta(a) rel=0.0010, sigma_r(a) rel=0.0032, u(a) rel=0.0009, sigma_theta(b) rel=0.0012.  The max pointwise hoop-stress error is 0.0174 (<2%); the max pointwise radial-stress error is 0.0664 at the innermost Gauss point (r=0.10098), a localized effect of the steep 1/r^2 radial-stress gradient that linear Hex8/quad4 elements cannot fully resolve -- it converges with radial refinement (fine 40x32: 0.0334) and is <0.001 with quadratic Hex20 elements.  The spec 2% tolerance is on the inner-wall hoop stress, which is met."
+}

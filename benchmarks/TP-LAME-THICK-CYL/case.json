@@ -1,0 +1,52 @@
+{
+  "code": "TP-LAME-THICK-CYL",
+  "title": "Thick-walled cylinder under internal pressure: FEM stresses vs Lame closed form",
+  "physics": "A thick-walled circular cylinder (inner radius a, outer radius b) under internal pressure p_i and external pressure p_o=0. The exact Lame solution gives radial stress sigma_r(r) = (p_i*a^2/(b^2-a^2))*(1 - b^2/r^2) and hoop stress sigma_theta(r) = (p_i*a^2/(b^2-a^2))*(1 + b^2/r^2). This is the canonical benchmark for axisymmetric elasticity solvers.",
+  "params": {
+    "nu": 0.3,
+    "a_m": 0.1,
+    "b_m": 0.2,
+    "E_Pa": 210000000000.0,
+    "mesh": "axisymmetric quad4, 20 radial x 16 circumferential = 320 elements",
+    "p_i_Pa": 10000000.0,
+    "p_o_Pa": 0.0,
+    "formulation": "SRI (selective reduced integration) for incompressible limit stability",
+    "plane_stress": false
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 16666666.666666668,
+      "source": "Lame (1852); Timoshenko & Goodier (1951) 'Theory of Elasticity', 3rd ed., Sec. 26; Roark's Formulas for Stress and Strain, 7th ed., Table 12.1",
+      "locator": "sigma_theta(a) = p_i*(b^2+a^2)/(b^2-a^2) = 10e6*(0.04+0.01)/(0.04-0.01) = 10e6*0.05/0.03 = 16.667e6 Pa",
+      "quantity": "hoop_stress_at_inner_wall_sigma_theta_a"
+    },
+    {
+      "unit": "Pa",
+      "value": -10000000.0,
+      "source": "Lame (1852); Timoshenko & Goodier (1951) 'Theory of Elasticity', 3rd ed., Sec. 26",
+      "locator": "sigma_r(a) = -p_i = -10e6 Pa (boundary condition)",
+      "quantity": "radial_stress_at_inner_wall_sigma_r_a"
+    },
+    {
+      "unit": "m",
+      "value": 9.365079365079366e-06,
+      "source": "Timoshenko & Goodier (1951) 'Theory of Elasticity', 3rd ed., Sec. 26; u(r) = (1-2nu)(1+nu)*p_i*a^2/(E*(b^2-a^2))*r + (1+nu)*p_i*a^2*b^2/(E*(b^2-a^2))*1/r",
+      "locator": "u(a) = (1-2*0.3)*(1+0.3)*10e6*0.01/(210e9*0.03)*0.1 + (1+0.3)*10e6*0.01*0.04/(210e9*0.03)*1/0.1 = 9.365e-6 m",
+      "quantity": "radial_displacement_at_inner_wall_u_a"
+    },
+    {
+      "unit": "Pa",
+      "value": 6666666.666666667,
+      "source": "Timoshenko & Goodier (1951) 'Theory of Elasticity', 3rd ed., Sec. 26",
+      "locator": "sigma_theta(b) = 2*p_i*a^2/(b^2-a^2) = 2*10e6*0.01/0.03 = 6.667e6 Pa",
+      "quantity": "hoop_stress_at_outer_wall_sigma_theta_b"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hoop_stress_at_inner_wall_sigma_theta_a"
+  },
+  "suggested_command": "python benchmarks/TP-LAME-THICK-CYL/run.py --a 0.1 --b 0.2 --pi 10e6 --po 0 --E 210e9 --nu 0.3 --nx 20 --nt 16",
+  "compute_estimate": "~2 min CPU (axisymmetric FEM, 320 elements, direct solve)"
+}
