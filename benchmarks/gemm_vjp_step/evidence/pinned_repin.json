@@ -1,0 +1,27 @@
+{
+  "case_id": "TP-GEMM-D3Q19-STEP-AD",
+  "note": "FVM re-pinned from spec-time ddb2b022 (stale local origin/main, lacks local_linalg.py) to descendant ca7a91d8; see repin_note.md",
+  "native_entry_points": [
+    {
+      "repo": "TensorLBM",
+      "commit": "fb02d68305eb8d877ec5bfafa2ad9ce580327c9d",
+      "path": "src/tensorlbm/gemm_step.py",
+      "function": "collide_gemm(split=True)",
+      "sha256": "ff08b663f325e272f8d10f89d80f9c283cf1b1e14a6a7f379db1527b16cd3f5d"
+    },
+    {
+      "repo": "TensorDG",
+      "commit": "523d3d55c0a61da73c102ae067900a3392fac30b",
+      "path": "tensordg/gemm.py",
+      "function": "apply_axis(backend='custom_ad') -> _FlatAxisAD",
+      "sha256": "26f7f88c59c1908cdaaf4ef1d5df434c520d1d730e6c36122281866b23db3f4f"
+    },
+    {
+      "repo": "TensorFVM",
+      "commit": "ca7a91d8ae96634f5a2651de8b31d954044c28ee",
+      "path": "src/tensorfvm/local_linalg.py",
+      "function": "apply_local_matrix",
+      "sha256": "ede45f18e9217536f708c95877eb299326da702e565f52604b29cf204d3d4c77"
+    }
+  ]
+}
