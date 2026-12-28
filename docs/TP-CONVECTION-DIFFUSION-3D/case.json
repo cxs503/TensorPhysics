@@ -1,0 +1,81 @@
+{
+  "schema_version": "tensorphysics-benchmark-case/1",
+  "code": "TP-CONVECTION-DIFFUSION-3D",
+  "title": "3-D steady convection-diffusion with exact solution: FVM concentration profile vs exp(Pe*x) at Pe=10",
+  "physics": "Steady convection-diffusion of a scalar in a 3-D rectangular domain with uniform velocity U in x-direction and diffusion coefficient Gamma; the exact solution c(x,y,z)=exp(Pe*x) with Pe=U*L/Gamma provides a canonical benchmark for convective-dominated flow solvers.",
+  "params": {
+    "U": 10.0,
+    "Lx": 1.0,
+    "Ly": 1.0,
+    "Lz": 1.0,
+    "Pe": 10.0,
+    "bc": "Dirichlet: c(0,y,z)=1, c(Lx,y,z)=exp(Pe), c(x,0,z)=exp(Pe*x), c(x,Ly,z)=exp(Pe*x), c(x,y,0)=exp(Pe*x), c(x,y,Lz)=exp(Pe*x)",
+    "grid": "40x40x40 (baseline), 80x80x80 (convergence)",
+    "Gamma": 1.0,
+    "solver": "FVM with upwind/WENO convection scheme, or FEM with SUPG stabilization"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (c/c_ref)",
+      "value": 148.4131591025766,
+      "source": "Roache (1976), Computational Fluid Dynamics, Hermosa Publishers; exact solution c(x,y,z)=exp(Pe*x) for Pe=U*L/Gamma=10",
+      "locator": "c(0.5,0.5,0.5)=exp(10*0.5)=exp(5)=148.4131591025766",
+      "quantity": "center_concentration_c_0.5_0.5_0.5"
+    },
+    {
+      "unit": "dimensionless (c/c_ref)",
+      "value": 22026.465794806718,
+      "source": "Roache (1976); exact solution c(x,y,z)=exp(Pe*x)",
+      "locator": "c(1.0,0.5,0.5)=exp(10*1.0)=exp(10)=22026.465794806718",
+      "quantity": "outlet_concentration_c_Lx_0.5_0.5"
+    },
+    {
+      "unit": "dimensionless (c/c_ref)",
+      "value": 1.0,
+      "source": "Roache (1976); Dirichlet BC c(0,y,z)=1",
+      "locator": "c(0,0.5,0.5)=exp(10*0)=1",
+      "quantity": "inlet_concentration_c_0_0.5_0.5"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "concentration profile c(x,y,z) at Pe=10"
+  },
+  "suggested_command": "python docs/TP-CONVECTION-DIFFUSION-3D/run.py --U 10.0 --Gamma 1.0 --Lx 1.0 --Ly 1.0 --Lz 1.0 --nx 40 --ny 40 --nz 40",
+  "compute_estimate": "~5 min CPU (3-D FVM, 64000 cells, steady-state)",
+  "reference_check": {
+    "method": "independent recomputation of exp(Pe*x) at the three locator points with Python math.exp (IEEE-754 double)",
+    "checked_values": {
+      "center_concentration_c_0.5_0.5_0.5": 148.4131591025766,
+      "outlet_concentration_c_Lx_0.5_0.5": 22026.465794806718,
+      "inlet_concentration_c_0_0.5_0.5": 1.0
+    },
+    "correction_needed": false,
+    "note": "All three design values match the exact solution c(x,y,z)=exp(Pe*x) at Pe=10 to all printed digits; no correction applied."
+  },
+  "experiment_plan": {
+    "decision": "Accept the 3-D steady convection-diffusion FVM discretisation for this benchmark only if all three reference quantities (inlet, center, outlet concentration at Pe=10) agree with the exact solution c(x,y,z)=exp(Pe*x) within 3% relative error on the 40x40x40 baseline grid.",
+    "alternatives": [
+      "H0: max rel_error over the three reference quantities <= 0.03 on 40x40x40 with the primary scheme; benchmark PASS.",
+      "H1: any reference quantity rel_error > 0.03; benchmark FAIL with failure mode recorded."
+    ],
+    "hypothesis": "A vertex-centred 3-D FVM with central 2nd-order diffusion and 5th-order upwind convection (smooth-region limit of WENO-5) reproduces c(x,y,z)=exp(Pe*x) at Pe=10 within 3% on a 40x40x40 grid (cell Peclet number Pe*h = 0.25 < 2).",
+    "metrics": [
+      "Primary: center_concentration_c_0.5_0.5_0.5, outlet_concentration_c_Lx_0.5_0.5, inlet_concentration_c_0_0.5_0.5.",
+      "Error: rel_error = abs(got-ref)/abs(ref) per quantity.",
+      "Diagnostics: full centerline profile c(x,0.5,0.5) vs exact, grid-convergence trend 40x40x40 -> 80x80x80, and scheme-order sensitivity (1st/2nd/3rd/5th-order upwind)."
+    ],
+    "baseline_control": "The exact analytic solution c(x,y,z)=exp(Pe*x) (independently recomputed with math.exp) is the control; no empirical tuning or fitted correction is used.",
+    "predeclared_thresholds_and_stopping_rule": "PASS requires rel_error <= 0.03 for all three quantities on the primary 40x40x40 run. The linear system is solved to machine precision (direct sparse LU), so there is no iterative stopping rule; a non-finite or non-converged solve is reported as FAIL, not hidden.",
+    "variables_and_confounders": [
+      "Controlled: U=10, Gamma=1, Lx=Ly=Lz=1, Pe=10, Dirichlet BC c=exp(Pe*x), uniform grid, direct sparse solve.",
+      "Changed only in auxiliary diagnostics: grid 80x80x80 (convergence) and convection order 1/2/3 (scheme sensitivity).",
+      "Confounders checked: the exact solution and all BCs are z- and y-independent, so the discrete 3-D solution is y- and z-independent by uniqueness of the (diagonally dominant) linear system; the centerline profile is therefore the full solution. Ghost nodes upstream of the inlet use the constant inlet value c=1 (standard Dirichlet extension). Inlet/outlet reference points lie on Dirichlet boundaries, so they are satisfied to machine precision by construction; the center point is the discriminating quantity."
+    ],
+    "repetition_rationale": "The solver is deterministic (direct sparse LU), so one official run per configuration is sufficient for the acceptance decision; grid and scheme runs are sensitivity diagnostics, not additional acceptance samples.",
+    "environment": "Python 3, NumPy 2.4.6, SciPy 1.16.0 (sparse direct solve), matplotlib for figures; platform, command, timestamp, and elapsed time recorded in results.json. Runs are local because the measured runtime is far below the 10-minute local limit.",
+    "analysis": "Reference values recomputed independently (math.exp) and compared to the design values before any solver run; relative errors computed without outlier exclusion or post-hoc tolerance changes. Sensitivity results are reported separately and do not alter the primary verdict.",
+    "safety_and_resource_limits": "No hazardous physical system is involved. Local execution is limited to the declared short benchmark; runs expected to exceed 10 minutes must be submitted to the cluster queue without selecting a node.",
+    "interpretation_limits": "This is a numerical verification of one steady, 3-D, uniform-velocity convection-diffusion case at Pe=10. It does not validate unsteady flows, variable velocity fields, complex 3-D geometries, or engineering predictive accuracy. TensorPhysics has no in-repo 3-D convection-diffusion solver; the FVM is implemented inside this benchmark harness (recorded as ecosystem friction)."
+  }
+}
