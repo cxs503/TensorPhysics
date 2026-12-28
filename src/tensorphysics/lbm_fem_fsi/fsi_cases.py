@@ -172,59 +172,15 @@ class WaterHammerConfig:
 
 
 def run_water_hammer_case(cfg: WaterHammerConfig | None = None) -> Dict[str, Any]:
-    """Run the Water Hammer (Joukowsky) case.
-    
-    Verifies: Delta p = rho * c_s * Delta V.
+    """Measure the incident pressure rise at the downstream valve.
+
+    Joukowsky is the linear acoustic reference, not an exact finite-Mach
+    solution. A short run with no measurement window returns None for the
+    measured rise and error. The pressure history is at the valve.
     """
+    from .lattice import W, OPP
+    from .water_hammer import solve_water_hammer
+
     if cfg is None:
         cfg = WaterHammerConfig()
-    
-    # Initialize
-    rho = np.full((cfg.nx, cfg.ny), cfg.rho)
-    ux = np.full((cfg.nx, cfg.ny), cfg.U_inlet)
-    uy = np.zeros((cfg.nx, cfg.ny))
-    f = equilibrium(rho, ux, uy)
-    
-    # Simulation
-    p_history = []
-    for t in range(cfg.n_steps):
-        # Collision
-        f_eq = equilibrium(rho, ux, uy)
-        f = f - (1.0 / cfg.tau) * (f - f_eq)
-        
-        # Streaming
-        f_new = np.zeros_like(f)
-        for k in range(9):
-            f_new[k, :, :] = np.roll(f[k, :, :], (EX[k], EY[k]), axis=(0, 1))
-        f = f_new
-        
-        # Macroscopic variables
-        rho = f.sum(axis=0)
-        ux = (f[1, :, :] - f[3, :, :] + 2*(f[2, :, :] - f[4, :, :]) + f[5, :, :] - f[6, :, :] - f[7, :, :] + f[8, :, :]) / rho
-        uy = (f[2, :, :] - f[4, :, :] + f[5, :, :] - f[6, :, :] + f[7, :, :] - f[8, :, :]) / rho
-        
-        # Measure pressure at the inlet
-        p = rho * CS2  # Pressure in LBM: p = rho * c_s^2
-        p_history.append(p[0, cfg.ny//2])
-        
-        # Valve closure
-        if t == cfg.closure_step:
-            ux[:, :] = cfg.U_valve
-    
-    # Calculate pressure rise
-    p_initial = np.mean(p_history[:cfg.closure_step])
-    p_final = np.mean(p_history[cfg.closure_step+10:])  # Average after stabilization
-    dp = p_final - p_initial
-    
-    # Joukowsky prediction
-    dp_joukowsky = cfg.rho * cfg.c_s * (cfg.U_inlet - cfg.U_valve)
-    
-    # Error
-    error = abs(dp - dp_joukowsky) / dp_joukowsky
-    
-    return {
-        "dp_measured": dp,
-        "dp_joukowsky": dp_joukowsky,
-        "error": error,
-        "p_history": p_history,
-    }
+    return solve_water_hammer(cfg, equilibrium, EX, EY, W, OPP, CS2)
