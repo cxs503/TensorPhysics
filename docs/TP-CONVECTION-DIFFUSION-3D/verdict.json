@@ -1,0 +1,36 @@
+{
+  "mission_id": 35739,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "center_concentration_c_0.5_0.5_0.5": 148.4131591025766,
+    "outlet_concentration_c_Lx_0.5_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5_0.5": 1.0
+  },
+  "got": {
+    "center_concentration_c_0.5_0.5_0.5": 163.49777726182566,
+    "outlet_concentration_c_Lx_0.5_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5_0.5": 1.0
+  },
+  "rel_error": {
+    "center_concentration_c_0.5_0.5_0.5": 0.10163935765846235,
+    "outlet_concentration_c_Lx_0.5_0.5": 0.0,
+    "inlet_concentration_c_0_0.5_0.5": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "concentration profile c(x,y,z) at Pe=10"
+  },
+  "repro_cmd": "python docs/TP-CONVECTION-DIFFUSION-3D/run.py --U 10.0 --Gamma 1.0 --Lx 1.0 --Ly 1.0 --Lz 1.0 --nx 20 --ny 20 --nz 20 --order 5",
+  "artifacts": [
+    "docs/TP-CONVECTION-DIFFUSION-3D/results.json",
+    "docs/TP-CONVECTION-DIFFUSION-3D/verdict.json",
+    "docs/TP-CONVECTION-DIFFUSION-3D/figures/centerline_profile.png",
+    "docs/TP-CONVECTION-DIFFUSION-3D/figures/contour_slice_z05.png",
+    "docs/TP-CONVECTION-DIFFUSION-3D/figures/convergence_schemes.png",
+    "/root/tp-agent/work/m35739/docs/TP-CONVECTION-DIFFUSION-3D/figures/centerline_profile.png",
+    "/root/tp-agent/work/m35739/docs/TP-CONVECTION-DIFFUSION-3D/figures/contour_slice_z05.png",
+    "/root/tp-agent/work/m35739/docs/TP-CONVECTION-DIFFUSION-3D/figures/convergence_schemes.png"
+  ],
+  "notes": "Reference values independently recomputed (math.exp) and match the design values to all printed digits (no correction). The exact solution c(x,y,z)=exp(Pe*x) is correct for the given BCs. Verdict: FAIL (center rel error 0.1016 > 0.03). Scheme-order sensitivity at 20x20x20: upwind-1 1.1658, upwind-2 0.3166, upwind-3 0.1482, WENO-5 0.1016; convergence 80x80x80 WENO-5 0.0221. All runs in results.json runs.*."
+}
