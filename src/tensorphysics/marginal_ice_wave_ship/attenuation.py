@@ -6,16 +6,16 @@ Deep-water flexural-gravity waves under a thin elastic ice plate.
 
 Dispersion relation (deep water, no surface tension):
 
-    D k^4 - rho_w g k^2 - rho_w omega^2 = 0,      D = E h^3 / (12 (1-nu^2))
+    D k^5 + rho_w g k - rho_w omega^2 = 0,      D = E h^3 / (12 (1-nu^2))
 
 The (real) wavenumber k is the positive root.  The fraction of wave energy
 stored in the ice plate is
 
-    f_ice = D k^4 / (D k^4 + rho_w g k^2)          (-> 0 as h -> 0, -> 1 as h -> inf)
+    f_ice = D k^4 / (D k^4 + rho_w g)          (-> 0 as h -> 0, -> 1 as h -> inf)
 
-Absorption (flexural damping, Squire 2007 energy method):
+Absorption (small-loss perturbation of the complex dispersion relation):
 
-    alpha_absorb = (eta / 2) * k * f_ice
+    alpha_absorb = eta * k * f_ice / (1 + 4*f_ice)
 
 Scattering (floe-edge scattering in a broken field, Rayleigh-to-geometric
 interpolation on the dimensionless floe size k*L_floe):
@@ -33,7 +33,10 @@ h_ice -> 0 (negative control C3).
 
 from __future__ import annotations
 
+from math import isfinite
+
 import numpy as np
+from scipy.optimize import brentq
 
 from .constants import G, RHO_W
 
@@ -46,35 +49,33 @@ def flexural_rigidity(h: float, E: float, nu: float) -> float:
 
 
 def wavenumber(omega: float, D: float, rho_w: float = RHO_W, g: float = G) -> float:
-    """Positive real root of D k^4 - rho_w g k^2 - rho_w omega^2 = 0.
-
-    Solved in u = k^2:  D u^2 - rho_w g u - rho_w omega^2 = 0.
-    """
-    if omega < 0:
-        raise ValueError("omega must be >= 0")
-    if D <= 0:
-        # open water: omega^2 = g k^2
-        return omega**2 / g if omega > 0 else 0.0
-    a = D
-    b = -rho_w * g
-    c = -rho_w * omega**2
-    disc = b * b - 4.0 * a * c
-    u = (-b + np.sqrt(disc)) / (2.0 * a)
-    return float(np.sqrt(max(u, 0.0)))
+    """Positive root of g*k + D*k**5/rho_w = omega**2 (deep water)."""
+    if not all(isfinite(v) for v in (omega, D, rho_w, g)) or omega < 0 or D < 0 or rho_w <= 0 or g <= 0:
+        raise ValueError("finite omega,D >= 0 and rho_w,g > 0 required")
+    if omega == 0 or D == 0:
+        return omega**2 / g
+    # Scale by the tighter of the gravity and flexural upper bounds.
+    k0 = omega**2 / g
+    kf = (rho_w * omega**2 / D)**0.2
+    scale = min(k0, kf)
+    a = scale / k0
+    b = (scale / kf)**5
+    q = brentq(lambda q: a*q + b*q**5 - 1.0, 0.0, 1.0, xtol=1e-14)
+    return float(scale*q)
 
 
 def ice_energy_fraction(k: float, D: float, rho_w: float = RHO_W, g: float = G) -> float:
-    """f_ice = D k^4 / (D k^4 + rho_w g k^2) in [0, 1]."""
+    """f_ice = D k^4 / (D k^4 + rho_w g) in [0, 1]."""
     if k <= 0 or D <= 0:
         return 0.0
     dk4 = D * k**4
-    wgk2 = rho_w * g * k**2
-    return float(dk4 / (dk4 + wgk2))
+    return float(dk4 / (dk4 + rho_w * g))
 
 
 def alpha_absorb(k: float, D: float, eta: float, rho_w: float = RHO_W, g: float = G) -> float:
-    """Squire (2007) flexural absorption: (eta/2) k f_ice  [1/m]."""
-    return 0.5 * eta * k * ice_energy_fraction(k, D, rho_w, g)
+    """First-order spatial absorption for exp(i*(kx-omega*t))."""
+    f = ice_energy_fraction(k, D, rho_w, g)
+    return eta*k*f/(1.0+4.0*f)
 
 
 def alpha_scatter(k: float, D: float, L_floe: float, C_s: float,
