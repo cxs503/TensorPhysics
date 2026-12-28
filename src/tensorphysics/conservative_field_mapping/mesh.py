@@ -34,54 +34,57 @@ def mesh_to_trimesh(mesh) -> "trimesh.Trimesh":  # noqa: F821
         raise TypeError(f"Unknown mesh type: {type(mesh)}")
 
 
-def hexmesh_to_trimesh(mesh: "HexMesh") -> "trimesh.Trimesh":  # noqa: F821
-    """Convert a HexMesh to a trimesh.Trimesh by creating its 6 faces.
-    
-    Each hexahedron is represented as a polyhedron with 6 quad faces,
-    which trimesh converts to triangles internally.
-    
-    Vertex ordering (for hex at (i,j,k)):
-    - 0: [x[i], y[j], z[k]]
-    - 1: [x[i], y[j], z[k+1]]
-    - 2: [x[i], y[j+1], z[k+1]]
-    - 3: [x[i], y[j+1], z[k]]
-    - 4: [x[i+1], y[j], z[k]]
-    - 5: [x[i+1], y[j], z[k+1]]
-    - 6: [x[i+1], y[j+1], z[k+1]]
-    - 7: [x[i+1], y[j+1], z[k]]
+# Local face connectivity for the documented HexMesh ordering.
+_HEX_FACES = ((0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1),
+              (3, 2, 6, 7), (0, 1, 2, 3), (4, 7, 6, 5))
+_TET_FACES = ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+
+
+def _boundary_surface(vertices, cells, local_faces):
+    """Extract exterior faces and orient them away from their owning cell.
+
+    Shared faces of conforming volume cells are not surface faces.
     """
     import trimesh
-    
-    vertices = mesh.vertices
-    hexes = mesh.hexes
-    
-    # Create faces for all hexes
-    all_faces = []
-    for hex_idx in range(len(hexes)):
-        hex_verts = hexes[hex_idx]  # (8,) vertex indices
-        # 6 faces, each as a quad (CCW when viewed from outside)
-        faces = [
-            [hex_verts[0], hex_verts[3], hex_verts[7], hex_verts[4]],  # bottom (z=z[k])
-            [hex_verts[1], hex_verts[2], hex_verts[6], hex_verts[5]],  # top (z=z[k+1])
-            [hex_verts[0], hex_verts[1], hex_verts[5], hex_verts[4]],  # front (y=y[j])
-            [hex_verts[3], hex_verts[2], hex_verts[6], hex_verts[7]],  # back (y=y[j+1])
-            [hex_verts[0], hex_verts[3], hex_verts[2], hex_verts[1]],  # left (x=x[i])
-            [hex_verts[4], hex_verts[5], hex_verts[6], hex_verts[7]],  # right (x=x[i+1])
-        ]
-        # Convert quads to triangles
-        for face in faces:
-            all_faces.append([face[0], face[1], face[2]])
-            all_faces.append([face[0], face[2], face[3]])
-    
-    all_faces = np.array(all_faces, dtype=int)
-    return trimesh.Trimesh(vertices=vertices, faces=all_faces, process=True)
+
+    faces = {}
+    for cell in cells:
+        center = vertices[cell].mean(axis=0)
+        for local in local_faces:
+            face = tuple(int(cell[i]) for i in local)
+            key = tuple(sorted(face))
+            if key in faces:
+                count, prior = faces[key]
+                if count != 1:
+                    raise ValueError("non-manifold volume face")
+                faces[key] = (2, prior)
+                continue
+            xyz = vertices[list(face)]
+            normal = np.cross(xyz[1] - xyz[0], xyz[2] - xyz[0])
+            outward = np.dot(normal, xyz.mean(axis=0) - center)
+            if not np.isfinite(outward) or outward == 0:
+                raise ValueError("degenerate volume face")
+            if outward < 0:
+                face = face[::-1]
+            faces[key] = (1, face)
+    triangles = []
+    for count, face in faces.values():
+        if count == 1:
+            triangles.extend((face[0], face[i], face[i + 1])
+                             for i in range(1, len(face) - 1))
+    return trimesh.Trimesh(vertices=vertices,
+                           faces=np.asarray(triangles, dtype=int).reshape(-1, 3),
+                           process=True)
+
+
+def hexmesh_to_trimesh(mesh: "HexMesh") -> "trimesh.Trimesh":  # noqa: F821
+    """Convert the exterior of a conforming hexahedral volume mesh."""
+    return _boundary_surface(mesh.vertices, mesh.hexes, _HEX_FACES)
 
 
 def tetmesh_to_trimesh(mesh: "TetMesh") -> "trimesh.Trimesh":  # noqa: F821
-    """Convert a TetMesh to a trimesh.Trimesh."""
-    import trimesh
-    
-    return trimesh.Trimesh(vertices=mesh.vertices, faces=mesh.tets, process=True)
+    """Convert the exterior of a conforming tetrahedral volume mesh."""
+    return _boundary_surface(mesh.vertices, mesh.tets, _TET_FACES)
 
 
 @dataclass
@@ -110,33 +113,14 @@ class HexMesh:
         return int(self.hexes.shape[0])
     
     def volumes(self) -> np.ndarray:
-        """Compute volume of each hexahedron using trimesh."""
-        import trimesh
-        
+        """Compute positive cell volumes from consistently oriented faces."""
         vols = np.zeros(self.n_elements)
-        for i in range(self.n_elements):
-            hex_verts = self.vertices[self.hexes[i]]  # (8, 3)
-            # Create faces for the hexahedron (CCW when viewed from outside)
-            faces = np.array([
-                [0, 3, 7, 4],  # bottom (z=z[k])
-                [1, 2, 6, 5],  # top (z=z[k+1])
-                [0, 1, 5, 4],  # front (y=y[j])
-                [3, 2, 6, 7],  # back (y=y[j+1])
-                [0, 3, 2, 1],  # left (x=x[i])
-                [4, 5, 6, 7],  # right (x=x[i+1])
-            ])
-            # Convert quads to triangles
-            tri_faces = []
-            for face in faces:
-                tri_faces.append([face[0], face[1], face[2]])
-                tri_faces.append([face[0], face[2], face[3]])
-            tri_faces = np.array(tri_faces)
-            
-            tm = trimesh.Trimesh(vertices=hex_verts, faces=tri_faces, process=True)
-            vols[i] = abs(tm.volume)
-        
+        local_cell = np.arange(8).reshape(1, 8)
+        for i, cell in enumerate(self.hexes):
+            surface = _boundary_surface(self.vertices[cell], local_cell, _HEX_FACES)
+            vols[i] = surface.volume
         return vols
-    
+
     def centroids(self) -> np.ndarray:
         """Compute centroid of each hexahedron (average of 8 vertices)."""
         return self.vertices[self.hexes].mean(axis=1)
@@ -192,30 +176,18 @@ class HexMesh:
         xv, yv, zv = np.meshgrid(x, y, z, indexing="ij")
         vertices = np.stack([xv.ravel(), yv.ravel(), zv.ravel()], axis=1)
         
-        # Create hexes
-        # Vertex ordering: z varies fastest, then y, then x
-        # n000 = k * (nx+1) * (ny+1) + j * (nx+1) + i
-        # n100 = n000 + 1 (z varies)
-        # n010 = n000 + (nx+1) (y varies)
-        # n110 = n010 + 1 (z varies)
-        # n001 = n000 + (nx+1) * (ny+1) (x varies)
-        # n101 = n001 + 1 (z varies)
-        # n011 = n010 + (nx+1) * (ny+1) (x varies)
-        # n111 = n011 + 1 (z varies)
+        # C-order flattening: z varies fastest, followed by y and x.
+        stride_x = (ny + 1) * (nz + 1)
+        stride_y = nz + 1
         hexes = []
-        for k in range(nz):
+        for i in range(nx):
             for j in range(ny):
-                for i in range(nx):
-                    n000 = k * (nx + 1) * (ny + 1) + j * (nx + 1) + i
-                    n100 = n000 + 1
-                    n010 = n000 + (nx + 1)
-                    n110 = n010 + 1
-                    n001 = n000 + (nx + 1) * (ny + 1)
-                    n101 = n001 + 1
-                    n011 = n010 + (nx + 1) * (ny + 1)
-                    n111 = n011 + 1
-                    hexes.append([n000, n100, n110, n010, n001, n101, n111, n011])
-        
+                for k in range(nz):
+                    a = i * stride_x + j * stride_y + k
+                    b = a + stride_x
+                    hexes.append([a, a + 1, a + stride_y + 1, a + stride_y,
+                                  b, b + 1, b + stride_y + 1, b + stride_y])
+
         return HexMesh(
             vertices=vertices,
             hexes=np.array(hexes, dtype=int),
