@@ -302,64 +302,46 @@ class TetMesh:
     
     @staticmethod
     def from_hexmesh(hex_mesh: HexMesh, n_subdiv: int = 2) -> "TetMesh":
-        """Convert a hexahedral mesh to a tetrahedral mesh by subdividing each hex.
-        
-        Parameters
-        ----------
-        hex_mesh : HexMesh
-            Source hexahedral mesh.
-        n_subdiv : int
-            Number of subdivisions per axis (creates n_subdiv^3 tets per hex).
+        """Subdivide conforming axis-aligned hex cells into 6*n_subdiv**3 tets.
+
+        Shared grid points and face diagonals are identical across adjacent
+        boxes. Non-box cells are unsupported, as in the overlap builder.
         """
-        from scipy.spatial import Delaunay
-        
-        vertices = hex_mesh.vertices
-        hexes = hex_mesh.hexes
-        
-        all_tets = []
-        for hex_idx in range(hexes.shape[0]):
-            hex_verts = vertices[hexes[hex_idx]]  # (8, 3)
-            
-            # Subdivide the hex into n_subdiv^3 smaller hexes, then each into 5 tets
-            # For simplicity, just decompose the hex into 5 tets
-            tets = [
-                [0, 1, 2, 6],
-                [0, 2, 3, 6],
-                [0, 3, 7, 6],
-                [0, 7, 4, 6],
-                [0, 4, 1, 6],
-            ]
-            for tet in tets:
-                all_tets.append(hex_verts[tet])
-        
-        all_tets = np.array(all_tets)
-        
-        # Merge duplicate vertices
-        unique_verts, inverse = np.unique(all_tets, axis=0, return_inverse=True)
-        # Actually, we need to merge vertices that are close to each other
-        # For now, just use the original vertices
-        unique_verts = vertices
-        tets_flat = all_tets.reshape(-1, 4)
-        
-        # Map tet vertices to original vertex indices
-        vert_map = {}
-        for i, v in enumerate(vertices):
-            vert_map[tuple(v)] = i
-        
-        new_tets = []
-        for tet in tets_flat:
-            new_tet = []
-            for vi in tet:
-                key = tuple(vertices[vi])
-                if key in vert_map:
-                    new_tet.append(vert_map[key])
-                else:
-                    new_tet.append(len(vert_map))
-                    vert_map[key] = new_tet[-1]
-            new_tets.append(new_tet)
-        
+        from .intersection import validate_box
+
+        if (isinstance(n_subdiv, (bool, np.bool_)) or
+                not isinstance(n_subdiv, (int, np.integer)) or n_subdiv < 1):
+            raise ValueError("n_subdiv must be a positive integer")
+        n = int(n_subdiv)
+        vertices, tets, vertex_ids = [], [], {}
+        # Uniform_grid uses the same global xyz ordering for every box.
+        # The six tetrahedra share the 0--6 body diagonal.
+        ring = (1, 2, 3, 7, 4, 5)
+        pattern = [(0, ring[i], ring[(i + 1) % 6], 6) for i in range(6)]
+        for cell in hex_mesh.hexes:
+            xyz = hex_mesh.vertices[cell]
+            validate_box(xyz)
+            lo, hi = xyz.min(axis=0), xyz.max(axis=0)
+            grid = HexMesh.uniform_grid((n, n, n), tuple(lo) + tuple(hi))
+            indices = []
+            for point in grid.vertices:
+                key = tuple(point)
+                if key not in vertex_ids:
+                    vertex_ids[key] = len(vertices)
+                    vertices.append(point)
+                indices.append(vertex_ids[key])
+            for subcell in grid.hexes:
+                for local in pattern:
+                    tet = [indices[subcell[i]] for i in local]
+                    v = np.asarray([vertices[i] for i in tet])
+                    signed6 = np.dot(v[1] - v[0], np.cross(v[2] - v[0], v[3] - v[0]))
+                    if not np.isfinite(signed6) or signed6 == 0:
+                        raise ValueError("degenerate tetrahedron after subdivision")
+                    if signed6 < 0:
+                        tet[1], tet[2] = tet[2], tet[1]
+                    tets.append(tet)
         return TetMesh(
-            vertices=vertices,
-            tets=np.array(new_tets, dtype=int),
+            vertices=np.asarray(vertices, dtype=float).reshape(-1, 3),
+            tets=np.asarray(tets, dtype=int).reshape(-1, 4),
             label=f"tet_from_hex_{hex_mesh.label}",
         )
