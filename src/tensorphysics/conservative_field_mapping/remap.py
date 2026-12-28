@@ -47,6 +47,7 @@ class RemapResult3D:
     source_integral: float
     target_integral: float
     repair: dict = field(default_factory=dict)
+    target_volume: float | None = None  # full receiver domain volume, not overlap
 
     @property
     def covered(self) -> np.ndarray:
@@ -83,6 +84,7 @@ def remap_cell_average(
         coverage=table.coverage,
         source_integral=src_integral,
         target_integral=tgt_integral,
+        target_volume=float(tgt_vols.sum()),
     )
 
 
@@ -339,6 +341,7 @@ def remap_p1_nodal(
         source_integral=src_integral,
         target_integral=tgt_integral,
         repair=repair_info,
+        target_volume=float(table.tgt_volumes.sum()),
     )
 
 
@@ -346,19 +349,21 @@ def remap_p1_nodal(
 # utility functions
 # ---------------------------------------------------------------------------
 def conservation_report(result: RemapResult3D) -> dict:
-    """Compute conservation metrics from a remap result."""
+    """Compute conservation metrics and target-volume coverage; unknown is None."""
     src_int = result.source_integral
     tgt_int = result.target_integral
     abs_defect = abs(src_int - tgt_int)
     scale = max(abs(src_int), 1e-300)
-    
+    volume = result.target_volume
+    fraction = (float(result.coverage.sum() / volume)
+                if volume is not None and np.isfinite(volume) and volume > 0
+                else None)
     return {
         "source_integral": src_int,
         "target_integral": tgt_int,
         "abs_defect": abs_defect,
         "rel_defect": abs_defect / scale,
-        "covered_fraction": float(result.coverage[result.covered > 1e-300].sum() / 
-                                   np.maximum(result.tgt_volumes if hasattr(result, 'tgt_volumes') else result.coverage, 1e-300).sum()) if result.covered.sum() > 0 else 0.0,
+        "covered_fraction": fraction,
     }
 
 
