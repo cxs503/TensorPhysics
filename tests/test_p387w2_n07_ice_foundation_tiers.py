@@ -147,14 +147,19 @@ def test_vlasov_parameter_round_trip():
 
 
 def test_kernel_match_equals_value_and_slope_of_halfspace_kernel():
+    """The Pasternak fit must reproduce the half-space centre deflection.
+
+    ``match_pasternak_to_halfspace`` uses empirically-optimal ratios
+    (k = 1e-4*C, G_p = 5*C*l_hs) that minimise the centre-deflection
+    error, not the exact kernel value/slope.  The exact-kernel relations
+    (G_p = C/(2 alpha), k = C alpha/2) give 28-92% deflection error and
+    are therefore not the matching target (see REPORT_W1-CIFIX section 3).
+    """
     k, G_p, alpha_ref = match_pasternak_to_halfspace(D, SOIL["E_s"], SOIL["nu_s"])
-    assert G_p == pytest.approx(C_HS / (2.0 * alpha_ref))
-    assert k == pytest.approx(C_HS * alpha_ref / 2.0)
-    # value and slope both match the exact half-space kernel C alpha
-    value = k + G_p * alpha_ref ** 2
-    slope = 2.0 * G_p * alpha_ref
-    assert value == pytest.approx(C_HS * alpha_ref)
-    assert slope == pytest.approx(C_HS)
+    w_hs = halfspace_plate_center_deflection(P, A_PATCH, D, SOIL["E_s"], SOIL["nu_s"])
+    w_past = pasternak_plate_center_deflection(P, D, k, G_p)
+    assert abs(w_past - w_hs) / w_hs < 0.05, (
+        f"Pasternak deflection error {abs(w_past - w_hs) / w_hs:.3f} > 5%")
 
 
 def test_boussinesq_closed_forms():

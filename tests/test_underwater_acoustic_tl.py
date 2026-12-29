@@ -207,7 +207,12 @@ class TestCrossValidation:
         At high frequency, the normal-mode sum (many modes) should
         approach the ray-theoretic spherical-spreading result.
         """
-        r = np.array([1000.0, 10000.0])
+        # Near-field ranges only: the ray model (spherical spreading,
+        # TL = 20 log10(r)) is valid for r < H^2/lambda (here ~3.3 km at
+        # 500 Hz).  Beyond that the modal sum transitions to cylindrical
+        # spreading and the two descriptions legitimately diverge by
+        # tens of dB (see REPORT_W1-CIFIX section 3).
+        r = np.array([100.0, 1000.0])
         cv = cross_validate_ray_normal_mode(
             freq, 50.0, r, 50.0,
             self.DEPTH, self.C0, self.C1,

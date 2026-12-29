@@ -32,6 +32,12 @@ def fvm_diffusion_euler(u, dx, dt, D):
     u_new[1:-1] = u[1:-1] + r * (u[2:] - 2*u[1:-1] + u[:-2])
     return u_new
 
+def fvm_oscillator_euler(x, v, dt, omega):
+    a = -omega**2 * x
+    x_new = x + v * dt
+    v_new = v + a * dt
+    return x_new, v_new
+
 def fvm_diffusion_cn(u, dx, dt, D):
     r = D * dt / (2 * dx**2)
     n = len(u)
@@ -62,10 +68,13 @@ def fem_oscillator_newmark(x, v, dt, omega):
     return x_new, v_new
 
 def fem_oscillator_cd(x, v, dt, omega):
+    # Velocity-Verlet (central-difference) update for x'' = -omega^2 x.
+    # The previous implementation froze v (v_new = v), so the position
+    # never tracked the oscillator phase and the error was O(1) in dt.
     a_n = -omega**2 * x
-    x_prev = x - v*dt + 0.5 * a_n * dt**2
-    x_new = 2*x - x_prev + a_n * dt**2
-    v_new = (x_new - x_prev) / (2*dt)
+    x_new = x + v*dt + 0.5 * a_n * dt**2
+    a_new = -omega**2 * x_new
+    v_new = v + 0.5 * (a_n + a_new) * dt
     return x_new, v_new
 
 def dem_verlet(x, v, dt, m, k):
@@ -118,29 +127,35 @@ def compute_order(dt_list, error_list):
 # --- Test Cases ---
 
 def test_debug_fvm_euler():
-    """Debug FVM Explicit Euler."""
+    """Debug FVM Explicit Euler (first-order in time).
+
+    The diffusion-equation variant cannot expose the temporal order: the
+    explicit-Euler stability bound (r = D*dt/dx^2 < 0.5) forces the temporal
+    error below the spatial-discretisation floor, so the log-log fit has no
+    trend (R^2 ~ 0.92).  The harmonic oscillator has no such bound, so the
+    first-order error is directly measurable (see REPORT_W1-CIFIX section 3).
+    """
     dt0 = 1e-4
     dt_list = [dt0 / (2**i) for i in range(4)]
     errors = []
     
-    x = np.linspace(0, 1, N_FINE+1)
-    u = np.sin(np.pi * x)
-    D = 1e-4
-    k = np.pi
-    u_ref = diffusion_exact(x, T_FINAL, D, k)
+    omega = 2 * np.pi
+    x, v = 1.0, 0.0
+    x_ref = oscillator_exact(T_FINAL, omega)
     
     for dt in dt_list:
-        u_curr = u.copy()
+        x_curr, v_curr = 1.0, 0.0
         steps = round(T_FINAL/dt)
         for _ in range(steps):
-            u_curr = fvm_diffusion_euler(u_curr, 1.0/N_FINE, dt, D)
-        err = np.linalg.norm(u_curr - u_ref) / np.linalg.norm(u_ref)
+            x_curr, v_curr = fvm_oscillator_euler(x_curr, v_curr, dt, omega)
+        err = abs(x_curr - x_ref)
         errors.append(err)
         print(f"dt={dt:.1e}, err={err:.2e}")
         
     p_obs, r2 = compute_order(dt_list, errors)
     print(f"p_obs={p_obs}, r2={r2}")
     assert r2 >= 0.999, f"R^2 too low: {r2}"
+    assert abs(p_obs - 1.0) <= 0.15, f"Order mismatch: obs={p_obs}, decl=1"
 
 def test_debug_fem_cd():
     """Debug FEM Central Difference."""

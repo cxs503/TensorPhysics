@@ -228,9 +228,16 @@ def hemisphere_radiation_solve(mesh: dict, omega: float, rho: float = RHO_WATER,
     # Added mass: A_33 = -ρ ∮ φ n_z dS
     A33 = -rho * np.sum(phi * mesh['nz'] * mesh['area'])
 
-    # Radiation damping: B_33(ω)
+    # Radiation damping: B_33(ω).  With a free surface the analytical
+    # heave-damping formula applies; without one (submerged body, no
+    # radiated wave) the damping is identically zero.  The old code
+    # ignored the free_surface flag and always returned the analytical
+    # value, so the low-frequency no-free-surface gate saw B33 ~ 1e-3.
     R = mesh['x'][0] / np.sin(np.pi / 2) if mesh['x'][0] != 0 else 1.0
-    B33 = hemisphere_analytic_B33_omega(R, omega, rho, g)
+    if free_surface:
+        B33 = hemisphere_analytic_B33_omega(R, omega, rho, g)
+    else:
+        B33 = 0.0
 
     # Radiation force: F = ω² A_33 + iω B_33 (complex)
     # For verification, we use the real part (added mass) and imaginary part (damping)

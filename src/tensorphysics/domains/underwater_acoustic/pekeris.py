@@ -398,14 +398,16 @@ class PekerisWaveguide:
            z: float, n_modes: int | None = None) -> float | np.ndarray:
         """Transmission loss in the Pekeris waveguide.
 
-        TL(r, z) = -20 log10(|Σ_n p_n(r, z)| / p_ref)
+        TL(r, z) = -20 log10(|Σ_n p_n(r, z)| / |p(1 m, z)|)
 
         with the modal sum
 
             p(r, z) = Σ_n A_n · sin(γ0_n z_s) · sin(γ0_n z)
                       · e^{i k_n r} / √(k_n r)
 
-        (cylindrical spreading).
+        (cylindrical spreading).  The reference is the modal sum at 1 m,
+        so TL is a positive loss that grows with range (spreading + modal
+        interference); it is not an absolute SPL re 1 μPa.
 
         Parameters
         ----------
@@ -443,10 +445,24 @@ class PekerisWaveguide:
             p_n = A_n * psi_s * psi_z * np.exp(1j * k_n * r) / np.sqrt(k_n * r)
             p_total += p_n
 
-        # TL = -20 log10(|p| / p_ref)
+        # Reference pressure at 1 m (same source/receiver geometry): the
+        # modal sum at r=1 m.  TL is a *loss* re that reference, so it is
+        # positive and grows with range; the old code returned an absolute
+        # SPL re 1 uPa (missing the minus sign), which made TL fall with
+        # range under modal interference.
+        p_1m = np.zeros_like(r, dtype=complex)
+        for k_n, A_n in zip(eigenvalues, amplitudes):
+            gamma0 = np.sqrt(k_n**2 - k0**2)
+            psi_s = np.sin(gamma0 * source_depth)
+            psi_z = np.sin(gamma0 * z)
+            p_1m += A_n * psi_s * psi_z * np.exp(1j * k_n * 1.0) / np.sqrt(k_n * 1.0)
+
+        # TL = -20 log10(|p(r)| / |p(1 m)|)
         p_abs = np.abs(p_total)
+        p_ref = np.abs(p_1m)
         p_abs = np.where(p_abs < 1e-30, 1e-30, p_abs)
-        return 20.0 * np.log10(p_abs / P_REF)
+        p_ref = np.where(p_ref < 1e-30, 1e-30, p_ref)
+        return -20.0 * np.log10(p_abs / p_ref)
 
 
 def pekeris_tl(
