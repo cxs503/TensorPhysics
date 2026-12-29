@@ -205,3 +205,32 @@ def test_perturbed_axis_vjp_fails():
         fp.reshape(-1)[i] += h; fm.reshape(-1)[i] -= h
         fd.reshape(-1)[i] = (objective(fp) - objective(fm)) / (2 * h)
     assert rel_error(perturbed, fd) > GRAD_TOL
+
+
+# --------------------------------------------------------------------------- #
+# (iv) pinned measurement shape: the local product is a plain bmm
+# --------------------------------------------------------------------------- #
+def test_local_pinned_shape_forward_and_vjp():
+    """Pinned AG-01 measurement shape (128, 6, 4) x (128, 4, 3): the forward and
+    both-operand VJP of the (plain-bmm) local product match the reference, so the
+    optimization (no custom ``autograd.Function`` wrapper) keeps the exact VJP."""
+    gen = torch.Generator().manual_seed(759)
+    matrix = torch.randn(128, 6, 4, generator=gen, dtype=torch.float64)
+    rhs = torch.randn(128, 4, 3, generator=gen, dtype=torch.float64)
+    gY = torch.randn(128, 6, 3, generator=gen, dtype=torch.float64)
+
+    # forward is bit-identical to the native bmm
+    got = local_matrix_product(matrix, rhs)
+    assert _rel_l2(got, torch.bmm(matrix, rhs)) <= FWD_RTOL
+
+    # rhs-operand VJP (the measurement's differentiable input)
+    leaf = rhs.clone().requires_grad_(True)
+    (dX,) = torch.autograd.grad(local_matrix_product(matrix, leaf), leaf, gY)
+    ref_dX = torch.bmm(matrix.transpose(1, 2), gY)
+    assert _rel_l2(dX, ref_dX) <= 1e-12
+
+    # matrix-operand VJP
+    m_leaf = matrix.clone().requires_grad_(True)
+    (dA,) = torch.autograd.grad(local_matrix_product(m_leaf, rhs), m_leaf, gY)
+    ref_dA = torch.bmm(gY, rhs.transpose(1, 2))
+    assert _rel_l2(dA, ref_dA) <= 1e-12

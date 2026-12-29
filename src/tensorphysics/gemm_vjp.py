@@ -12,17 +12,27 @@ solver repositories each implement natively:
 * **local matrix product** (TensorFVM ``apply_local_matrix``) -- batched dense
   ``Y = bmm(A, X)``.
 
-Each product is a :class:`torch.autograd.Function` with an **explicit forward** and an
-**explicit VJP** (the ``backward`` method), so it is usable through ``torch.autograd``
-and is device-agnostic: every operation is a plain dense linear-algebra call that runs
-on whatever device the inputs live on (CPU or CUDA), in the inputs' dtype (FP64 for the
-accuracy contract).  No solver code is vendored; the module only re-expresses the same
-mathematics so that one entry serves all three solvers.
+The collision and axis-contraction products are :class:`torch.autograd.Function`
+with an **explicit forward** and an **explicit VJP** (the ``backward`` method),
+because their VJPs are multi-step (a chain of ``mm`` / elementwise / reshape
+passes) and their solver-native counterparts are themselves custom-Function or
+wrapped products.  The local matrix product is a **plain ``torch.bmm``**: its
+VJP is exactly the native ``bmm`` backward (``dA = bmm(g, X^T)``,
+``dX = bmm(A^T, g)``, gated on ``needs_input_grad``), which is the lightest
+possible registration and is bit-identical to the solver-native path — a
+hand-written ``autograd.Function`` wrapper around ``bmm`` only added Python-call
+overhead at the pinned step shape without changing the mathematics (see
+``docs/research/REPORT_W1-AG-01O.md`` §4).
 
-The forward of each product follows the solver-native operation sequence, so on a given
-device the FP64 forward agrees with the native product to rounding (relative difference
-at or below the 1e-12 contract).  The VJP is the exact reverse-mode derivative of that
-forward; it is checked against a centred directional finite difference in the tests.
+All products are device-agnostic: every operation is a plain dense linear-algebra
+call that runs on whatever device the inputs live on (CPU or CUDA), in the
+inputs' dtype (FP64 for the accuracy contract).  No solver code is vendored; the
+module only re-expresses the same mathematics so that one entry serves all three
+solvers.  The forward of each product follows the solver-native operation
+sequence, so on a given device the FP64 forward agrees with the native product to
+rounding (relative difference at or below the 1e-12 contract).  The VJP is the
+exact reverse-mode derivative of that forward; it is checked against a centred
+directional finite difference in the tests.
 """
 from __future__ import annotations
 
@@ -130,32 +140,17 @@ def axis_contraction(values: torch.Tensor, operator: torch.Tensor) -> torch.Tens
 # --------------------------------------------------------------------------- #
 # local matrix product (TensorFVM apply_local_matrix)
 # --------------------------------------------------------------------------- #
-class _LocalMatrixProduct(torch.autograd.Function):
-    """Batched dense product ``bmm(A, X)`` with an explicit VJP for both operands."""
-
-    @staticmethod
-    def forward(ctx, matrix, rhs):
-        ctx.save_for_backward(matrix, rhs)
-        return torch.bmm(matrix, rhs)
-
-    @staticmethod
-    @once_differentiable
-    def backward(ctx, grad_output):
-        matrix, rhs = ctx.saved_tensors
-        dA = dX = None
-        if ctx.needs_input_grad[0]:
-            dA = torch.bmm(grad_output, rhs.transpose(1, 2))
-        if ctx.needs_input_grad[1]:
-            dX = torch.bmm(matrix.transpose(1, 2), grad_output)
-        return dA, dX
-
-
 def local_matrix_product(matrix: torch.Tensor, rhs: torch.Tensor) -> torch.Tensor:
     """Apply ``(batch, rows, cols)`` to ``(batch, cols, fields)`` -> ``(batch, rows, fields)``.
 
-    Both operands are differentiable.
+    Both operands are differentiable.  The VJP is the native ``bmm`` backward
+    (``dA = bmm(g, rhs^T)``, ``dX = bmm(matrix^T, g)``, gated on
+    ``needs_input_grad``) — the exact reverse-mode derivative of the forward and
+    the lightest possible registration: a hand-written ``autograd.Function``
+    wrapper around ``bmm`` only added Python-call overhead at the pinned step
+    shape without changing the mathematics (see ``REPORT_W1-AG-01O`` §4).
     """
     if matrix.ndim != 3 or rhs.ndim != 3 or matrix.shape[0] != rhs.shape[0] \
             or matrix.shape[2] != rhs.shape[1]:
         raise ValueError("local_matrix_product expects (B, R, C) and (B, C, F)")
-    return _LocalMatrixProduct.apply(matrix, rhs)
+    return torch.bmm(matrix, rhs)
