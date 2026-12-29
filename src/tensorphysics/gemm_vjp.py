@@ -50,10 +50,10 @@ __all__ = [
 # collision product (TensorLBM D3Q19 BGK, split form)
 # --------------------------------------------------------------------------- #
 class _CollisionSplit(torch.autograd.Function):
-    """BGK collision in split GEMM form with an explicit VJP with respect to ``f``.
+    """BGK collision in split GEMM form with first-order VJPs for all operands.
 
-    ``P`` (4, 19) and ``M`` (19, 29) are treated as constants (the solver builds them
-    per relaxation time); the differentiable input is the population tensor ``f``.
+    ``P`` (4, 19) and ``M`` (19, 29) may be constants or differentiable.
+    Gradients are computed only for requested operands.
     """
 
     @staticmethod
@@ -85,16 +85,29 @@ class _CollisionSplit(torch.autograd.Function):
         g_jy = 2.0 * jy * g_q[1] + jx * g_q[3] + jz * g_q[5]
         g_jz = 2.0 * jz * g_q[2] + jx * g_q[4] + jy * g_q[5]
         g_rho_j = g_rho_j + torch.stack([g_rho_div, g_jx, g_jy, g_jz])   # (4, N)
-        g_f = M[0, 0] * g2 + torch.mm(P.T, g_rho_j)
-        return g_f.reshape(g.shape), None, None
+        g_f = g_p = g_m = None
+        if ctx.needs_input_grad[0]:
+            g_f = (M[0, 0] * g2 + torch.mm(P.T, g_rho_j)).reshape(g.shape)
+        if ctx.needs_input_grad[1]:
+            g_p = torch.mm(g_rho_j, f2.T)
+        if ctx.needs_input_grad[2]:
+            # The split expression reads only M[0,0] and M[:,19:].
+            # All other entries have zero derivative; do not differentiate
+            # the unused packed collision matrix coefficients.
+            g_m = torch.zeros_like(M)
+            g_m[0, 0] = (g2 * f2).sum()
+            g_m[:, 19:23] = torch.mm(g2, rho_j.T)
+            g_m[:, 23:] = torch.mm(g2, k.T)
+        return g_f, g_p, g_m
 
 
 def collision_split(f: torch.Tensor, P: torch.Tensor, M: torch.Tensor) -> torch.Tensor:
     """D3Q19 BGK collision (split form) as a differentiable product.
 
     ``f`` is ``(19, ...)`` populations, ``P`` is ``(4, 19)`` and ``M`` is ``(19, 29)``.
-    Returns the collided populations with the same shape as ``f``.  The VJP with
-    respect to ``f`` is exact; ``P`` and ``M`` are constants.
+    Returns the collided populations with the same shape as ``f``. First-order
+    VJPs are exact for all three operands of the split expression, including
+    relaxation-time dependence carried through ``M``. No double backward.
     """
     if f.shape[0] != 19 or P.shape != (4, 19) or M.shape != (19, 29):
         raise ValueError("collision_split expects f (19, ...), P (4, 19), M (19, 29)")
