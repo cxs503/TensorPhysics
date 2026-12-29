@@ -1,0 +1,25 @@
+{
+  "case_id": "TP-MIXED-VJP-GATE-L40L60",
+  "agenda_item": "AG-03",
+  "spec_time_pin": "a3ce2ecd8823",
+  "implementation_pin": "ac34277e",
+  "trajectory": "SUBOFF hull trajectory; the same trajectory across all precision modes and all L (the sibling phase-2 evidence files)",
+  "trajectory_files": {
+    "l8": {
+      "path": "examples/a100_full_compute/evidence/a100-40g-phase2/round2/suboff-smoke.json",
+      "sha256": "9806cf893bad2c389298516c8458253b652b5ccc819978b996125d980711fb95"
+    },
+    "l40": {
+      "path": "examples/a100_full_compute/evidence/a100-40g-phase2/round2/suboff09.json",
+      "sha256": "bea5a35a0bc16b384ae841776a92a691a47efa831ec99981b348a88c5854e4bf"
+    },
+    "l60": {
+      "path": "examples/a100_full_compute/evidence/a100-40g-phase2/round2/suboff09-l60.json",
+      "sha256": "240de4ee71c42fac60a47086a43b70ebe3c75ec5d437cd4b3e03cf816c81e60e"
+    }
+  },
+  "lengths": {"l8": 8, "l40": 40, "l60": 60},
+  "steps": {"l8": 3, "l40": 10, "l60": 10},
+  "repeats": 5,
+  "note": "implementation_pin is the TensorPhysics commit that carries the admission gate (P1); the workload commit lands on top of it (P2)."
+}
