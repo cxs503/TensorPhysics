@@ -1,0 +1,54 @@
+{
+  "benchmark_id": "tensorbench.ad.tp_ad_suboff_ct_geom_grad",
+  "case_id": "TP-AD-SUBOFF-CT-GEOM-GRAD",
+  "agenda_item": "AG-02",
+  "wave": "W1",
+  "run_point": {
+    "lbm": {
+      "solver": "gemm",
+      "L": 60.0,
+      "n_steps": 4,
+      "re": 1000.0,
+      "u_in": 0.06,
+      "rho0": 1.0,
+      "epsilon": 0.5,
+      "form": "split",
+      "weight_mode": "sdf",
+      "checkpoint": false,
+      "device": "cpu",
+      "weight_dtype": "float64",
+      "note": "smallest lattice whose hard voxelised hull (SDF<0 solid) passes the 5% geometry gate; AD + centred FD complete in ~8 min on the CPU runner"
+    },
+    "fem": {
+      "deliverable": false,
+      "missing": "no SUBOFF drag step function in the pinned TensorFEM: the repository has structural/ice step functions (nonlinear_step, shell_nonlinear_step, suboff_ice_collision) and a revolved-mesh builder (suboff_geometry), but no differentiable drag functional for the bare hull"
+    },
+    "fvm": {
+      "deliverable": false,
+      "missing": "no SUBOFF drag step function in the pinned TensorFVM: the repository has a general 2-D MAC SIMPLE solver (solver.SimpleSolver) and a Fourier-body discrete adjoint (adjoint_shape), but no SUBOFF bare-hull drag functional and no torch-autograd step for it"
+    }
+  },
+  "pinned_commits": {
+    "TensorPhysics": "e618de5229cf81fb22dfeceac7f20e6f93512a2f",
+    "TensorLBM": "3691c2cf41586f7fa5289701f5efef9524e15e14",
+    "TensorFEM": "29282be8da3a2b6a9c4f76b16cf43a8d7ca4c53e",
+    "TensorFVM": "1107f61eee029561d790712405d261455885aae1",
+    "TensorBench": "082828825d8d396993316bc81b727e0753d2bd5d"
+  },
+  "geometry_gate": {
+    "mother": {
+      "source": "tensorphysics.geometry_fidelity.hulls.suboff_hull (calibrated DARPA SUBOFF)",
+      "L_m": 4.356,
+      "D_m": 0.508,
+      "cb": 0.622004411368254,
+      "l_over_d": 8.574803149606298,
+      "nabla_m3": 0.6992118185852084
+    },
+    "tolerances": {
+      "cb_rel": 0.05,
+      "l_over_d_rel": 0.01,
+      "nabla_rel": 0.05
+    },
+    "measure": "hard SDF<0 solid fraction on the solver's own voxel grid, scaled to the mother's physical frame"
+  }
+}
