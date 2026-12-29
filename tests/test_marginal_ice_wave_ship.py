@@ -36,7 +36,12 @@ def test_c1_attenuation_matches_independent_complex_root():
     for h in (0.2, 0.5, 1.0):
         for T in (4.0, 8.0, 12.0):
             omega = 2.0 * np.pi / T
-            a_prod = _att(omega, h)["alpha"]
+            # Compare the *absorption* term only: the complex-root route
+            # solves the homogeneous damped plate (no floe-edge scattering),
+            # so it must agree with alpha_absorb, not with the total
+            # alpha = alpha_absorb + alpha_scatter (see REPORT_W1-CIFIX
+            # section 3).
+            a_prod = _att(omega, h)["alpha_absorb"]
             a_ref = complex_root_attenuation(omega, h, E_ICE, NU_ICE, ETA_LOSS)["alpha"]
             dev = abs(a_prod - a_ref) / a_ref
             assert dev <= 0.20, f"h={h} T={T}: dev={dev:.3%} > 20%"
