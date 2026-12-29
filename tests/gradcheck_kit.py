@@ -21,6 +21,7 @@ not:
 The kit is test-only: it is not part of any package.
 """
 from __future__ import annotations
+import math
 
 import torch
 
@@ -140,6 +141,8 @@ def rel_error(ad: torch.Tensor, fd: torch.Tensor) -> float:
     gradient is near zero must not dominate the comparison.
     """
     require_float64(ad, fd)
+    if not bool(torch.isfinite(ad).all()) or not bool(torch.isfinite(fd).all()):
+        raise AssertionError("non-finite AD or FD gradient")
     denominator = torch.clamp(ad.detach().abs().max(), min=fd.detach().abs().max())
     if not bool(denominator > 0):
         return 0.0
@@ -325,15 +328,19 @@ def shape_param_fd_sweep(
     sweep: dict[str, dict[float, float]] = {}
     for p in param_names:
         x0 = float(base_values[p])
-        if not x0 > 0:
+        if not math.isfinite(x0) or not x0 > 0:
             raise ValueError(f"base value of {p} must be positive, got {x0}")
         per_step: dict[float, float] = {}
         for s in steps:
             h = s * x0
+            if not math.isfinite(h) or not h > 0:
+                raise ValueError(f"invalid relative step for {p}: {s}")
             f_plus = float(drag_fn({**base_values, p: x0 + h}, reference_dtype))
             f_minus = float(drag_fn({**base_values, p: x0 - h}, reference_dtype))
             g_fd = (f_plus - f_minus) / (2.0 * h)
             g_ad = float(ad["float64"][p])
+            if not all(math.isfinite(v) for v in (f_plus, f_minus, g_fd, g_ad)):
+                raise AssertionError(f"non-finite shape-parameter evidence: {p}, step {s}")
             if abs(g_fd) > 0.0:
                 per_step[s] = abs(g_ad - g_fd) / abs(g_fd)
             elif abs(g_ad) > 0.0:
@@ -349,7 +356,11 @@ def shape_param_grad_max_error(sweep: dict[str, dict[float, float]]) -> float:
     """Max over parameters and steps of the per-parameter relative error."""
     if not sweep:
         raise ValueError("empty sweep")
-    return max(float(v) for per_step in sweep.values() for v in per_step.values())
+    errors = [float(v) for per_step in sweep.values() for v in per_step.values()]
+    # Positive infinity is the explicit nonzero-AD / zero-FD mismatch sentinel.
+    if any(math.isnan(v) or v < 0 for v in errors):
+        raise AssertionError("non-finite (NaN) or negative shape-parameter error")
+    return max(errors)
 
 
 def check_shape_param_grad(
@@ -364,6 +375,8 @@ def check_shape_param_grad(
     non-zero gradient (otherwise a sweep of all-zero cells would pass).
     Returns the worst relative error.
     """
+    if not math.isfinite(tol) or tol < 0:
+        raise ValueError("finite nonnegative shape-parameter tolerance required")
     worst = shape_param_grad_max_error(sweep)
     live = [p for p, per_step in sweep.items() if any(v > 0 for v in per_step.values())]
     if not live:
@@ -423,13 +436,17 @@ def geometry_gate_check(
     deviation dict; raises ``AssertionError`` if any deviation exceeds its
     tolerance (a gate failure invalidates the run).
     """
-    if not cb_ref > 0 or not l_over_d_ref > 0 or not nabla_ref > 0:
+    if not all(math.isfinite(v) and v > 0 for v in (cb_ref, l_over_d_ref, nabla_ref)):
         raise ValueError("positive mother-geometry references are required")
     tol = dict(
         {"cb_rel": 5e-2, "l_over_d_rel": 1e-2, "nabla_rel": 5e-2}
         if tolerances is None
         else tolerances
     )
+    if not all(math.isfinite(v) for v in (cb, l_over_d, nabla)):
+        raise AssertionError(f"{name}: non-finite measured geometry")
+    if not all(math.isfinite(v) and v >= 0 for v in tol.values()):
+        raise ValueError("finite nonnegative geometry tolerances required")
     deviations = {
         "cb_rel": abs(cb - cb_ref) / abs(cb_ref),
         "l_over_d_rel": abs(l_over_d - l_over_d_ref) / abs(l_over_d_ref),
