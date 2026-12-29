@@ -1,0 +1,33 @@
+{
+  "scope": "l40",
+  "repeat": 3,
+  "L": 40,
+  "steps": 10,
+  "cd_fp64": 8.336205719895718,
+  "grad_fp64": -5.210555476865253,
+  "fd": [
+    -5.210555560157815,
+    -5.2105556270021225
+  ],
+  "fp64_forward_diff": 0.0,
+  "grad_rel_error_bf16_vs_centred_fd": 0.00022696646186759484,
+  "grad_rel_error_fp32_vs_centred_fd": 3.276197895196731e-07,
+  "grad_rel_error_fp64_vs_centred_fd": 2.8813984531694814e-08,
+  "negative_control_rejected": 1.0,
+  "negative_control_err_vs_fd": 0.04976169868204705,
+  "gate": {
+    "float64": {
+      "admitted": true,
+      "reasons": []
+    },
+    "float32": {
+      "admitted": true,
+      "reasons": []
+    },
+    "bfloat16": {
+      "admitted": true,
+      "reasons": []
+    }
+  },
+  "wall_s": 49.565140850842
+}
