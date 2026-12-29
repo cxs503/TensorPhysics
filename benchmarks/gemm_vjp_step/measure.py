@@ -243,16 +243,19 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scope", choices=SCOPES, help="run one scope in this (fresh) process")
     ap.add_argument("--out", type=Path, help="per-scope output JSON (worker mode)")
+    ap.add_argument("--evidence-dir", type=Path, default=EVIDENCE,
+                    help="output directory for merged evidence (default: <repo>/benchmarks/gemm_vjp_step/evidence)")
     args = ap.parse_args()
 
     if args.scope:
         worker(args.scope, args.out or EVIDENCE / f"{args.scope}.json")
         return
 
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    ev_dir = args.evidence_dir
+    ev_dir.mkdir(parents=True, exist_ok=True)
     per_scope = {}
     for scope in SCOPES:
-        out = EVIDENCE / f"{scope}.json"
+        out = ev_dir / f"{scope}.json"
         proc = subprocess.run([sys.executable, str(Path(__file__).resolve()),
                                "--scope", scope, "--out", str(out)])
         if proc.returncode != 0:
@@ -263,7 +266,7 @@ def main() -> None:
     for scope in SCOPES:
         for name, value in per_scope[scope]["metrics"].items():
             metrics[f"{name}::{scope}"] = value
-    (EVIDENCE / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    (ev_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 
     manifest = {
         "case_id": "TP-GEMM-D3Q19-STEP-AD",
@@ -281,7 +284,7 @@ def main() -> None:
         "forward_max_abs_diff": {s: per_scope[s]["forward_max_abs_diff"] for s in SCOPES},
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    (EVIDENCE / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (ev_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(metrics, indent=2))
 
 
