@@ -26,16 +26,22 @@ import torch
 
 __all__ = [
     "FD_STEPS",
+    "SHAPE_FD_STEPS",
     "central_fd",
     "central_fd_batched",
     "check_fd_floor",
     "check_gradient",
+    "check_shape_param_grad",
     "check_zero_gradient",
     "fd_sweep",
     "format_sweep",
+    "geometry_gate_check",
+    "negative_control_check",
     "perturbation_stack",
     "rel_error",
     "require_float64",
+    "shape_param_fd_sweep",
+    "shape_param_grad_max_error",
 ]
 
 # Relative perturbations of the inputs, one per decade.
@@ -272,3 +278,167 @@ def check_fd_floor(fn, x: torch.Tensor, *, steps=FD_STEPS) -> dict[float, float]
         raise AssertionError(
             f"finite-difference sweep has no rounding floor: {format_sweep(sweep)}")
     return sweep
+
+
+# --------------------------------------------------------------------------- #
+# Shape-parameter gradient gate (AG-02): per-parameter centred-FD comparison
+# --------------------------------------------------------------------------- #
+# The five traps above are about *vector* gradients.  The SUBOFF shape gate
+# (TensorBench TP-AD-SUBOFF-CT-GEOM-GRAD) is a *per-parameter* comparison: the
+# drag functional is differentiated through a solver's own step function and
+# compared against a centred finite difference, one shape parameter perturbed
+# at a time, at two relative step sizes, in FP64 and FP32.  The per-parameter
+# relative error uses the parameter's own |g_fd| as the denominator (the spec
+# writes max |g_ad - g_fd| / |g_fd| over the seven parameters and both steps);
+# a parameter the bare hull does not use has g_ad = g_fd = 0 and the 0/0 cell
+# is defined as 0 (perfect agreement), never as a NaN that would poison the
+# max.
+
+SHAPE_FD_STEPS = (1e-2, 1e-3)
+
+
+def shape_param_fd_sweep(
+    drag_fn,
+    ad_grad_fn,
+    param_names,
+    base_values,
+    *,
+    steps=SHAPE_FD_STEPS,
+    reference_dtype="float64",
+) -> dict[str, dict[float, float]]:
+    """Per-parameter relative error of AD vs centred FD, one value per step.
+
+    ``drag_fn(values, dtype)`` evaluates the scalar drag functional at a
+    parameter dict (``dtype`` selects the forward precision of the solver);
+    ``ad_grad_fn(dtype)`` returns the AD gradient dict of the same functional
+    at the *base* values.  For each parameter ``p`` and each relative step
+    ``s`` the centred FD is ``(f(x+s|x|) - f(x-s|x|)) / (2 s |x|)`` evaluated
+    in ``reference_dtype``; the per-parameter relative error is
+    ``|g_ad[p] - g_fd[p]| / |g_fd[p]|`` (``0/0 -> 0`` when both are exactly
+    zero).  Returns ``{param: {step: rel_error}}``.
+    """
+    if not param_names:
+        raise ValueError("at least one shape parameter is required")
+    if not steps:
+        raise ValueError("at least one relative step is required")
+    ad = {dtype: ad_grad_fn(dtype) for dtype in ("float64", "float32")}
+    sweep: dict[str, dict[float, float]] = {}
+    for p in param_names:
+        x0 = float(base_values[p])
+        if not x0 > 0:
+            raise ValueError(f"base value of {p} must be positive, got {x0}")
+        per_step: dict[float, float] = {}
+        for s in steps:
+            h = s * x0
+            f_plus = float(drag_fn({**base_values, p: x0 + h}, reference_dtype))
+            f_minus = float(drag_fn({**base_values, p: x0 - h}, reference_dtype))
+            g_fd = (f_plus - f_minus) / (2.0 * h)
+            g_ad = float(ad["float64"][p])
+            if abs(g_fd) > 0.0:
+                per_step[s] = abs(g_ad - g_fd) / abs(g_fd)
+            elif abs(g_ad) > 0.0:
+                # the FD is exactly zero but the AD is not: the AD is wrong
+                per_step[s] = float("inf")
+            else:
+                per_step[s] = 0.0
+        sweep[p] = per_step
+    return sweep
+
+
+def shape_param_grad_max_error(sweep: dict[str, dict[float, float]]) -> float:
+    """Max over parameters and steps of the per-parameter relative error."""
+    if not sweep:
+        raise ValueError("empty sweep")
+    return max(float(v) for per_step in sweep.values() for v in per_step.values())
+
+
+def check_shape_param_grad(
+    sweep: dict[str, dict[float, float]],
+    *,
+    tol: float = 0.01,
+    name: str = "",
+) -> float:
+    """Assert the max per-parameter relative error clears ``tol``.
+
+    The comparison must be non-vacuous: at least one parameter must carry a
+    non-zero gradient (otherwise a sweep of all-zero cells would pass).
+    Returns the worst relative error.
+    """
+    worst = shape_param_grad_max_error(sweep)
+    live = [p for p, per_step in sweep.items() if any(v > 0 for v in per_step.values())]
+    if not live:
+        raise AssertionError(
+            f"{name}: every parameter has a zero gradient; the comparison is vacuous")
+    if worst > tol:
+        raise AssertionError(
+            f"{name}: shape-parameter AD vs centred FD, worst relative error "
+            f"{worst:.3e} > {tol:.0e}; per-parameter: "
+            + " ".join(f"{p}:{max(per_step.values()):.2e}" for p, per_step in sweep.items()))
+    return worst
+
+
+def negative_control_check(
+    wrong_sweep_fn,
+    *,
+    tol: float = 0.01,
+    name: str = "",
+) -> None:
+    """Negative control: a deliberately-wrong gradient must be caught.
+
+    ``wrong_sweep_fn`` returns a sweep whose gradient is deliberately
+    perturbed (e.g. one parameter's AD gradient scaled by 1 + 0.1); the
+    check must raise ``AssertionError``.  If it does not, the gate is
+    accepting wrong gradients and the test fails.
+    """
+    sweep = wrong_sweep_fn()
+    try:
+        check_shape_param_grad(sweep, tol=tol, name=name)
+    except AssertionError:
+        return
+    raise AssertionError(
+        f"{name}: negative control not caught — a deliberately-wrong gradient "
+        "passed the shape-parameter gate")
+
+
+# --------------------------------------------------------------------------- #
+# Geometry gate (AG-02): Cb, L/B and volume of the voxelised hull
+# --------------------------------------------------------------------------- #
+def geometry_gate_check(
+    *,
+    cb: float,
+    l_over_d: float,
+    nabla: float,
+    cb_ref: float,
+    l_over_d_ref: float,
+    nabla_ref: float,
+    tolerances: dict[str, float] | None = None,
+    name: str = "",
+) -> dict[str, float]:
+    """Cb, L/B and volume of the voxelised hull against the mother geometry.
+
+    The three principal quantities are compared in relative terms
+    (``|measured - reference| / |reference|``); the default tolerances are
+    5 % for Cb and volume and 1 % for L/B, written for a soft-sigmoid
+    voxelised field (the solver's own solid fraction).  Returns the
+    deviation dict; raises ``AssertionError`` if any deviation exceeds its
+    tolerance (a gate failure invalidates the run).
+    """
+    if not cb_ref > 0 or not l_over_d_ref > 0 or not nabla_ref > 0:
+        raise ValueError("positive mother-geometry references are required")
+    tol = dict(
+        {"cb_rel": 5e-2, "l_over_d_rel": 1e-2, "nabla_rel": 5e-2}
+        if tolerances is None
+        else tolerances
+    )
+    deviations = {
+        "cb_rel": abs(cb - cb_ref) / abs(cb_ref),
+        "l_over_d_rel": abs(l_over_d - l_over_d_ref) / abs(l_over_d_ref),
+        "nabla_rel": abs(nabla - nabla_ref) / abs(nabla_ref),
+    }
+    failed = [k for k, v in deviations.items() if v > tol[k]]
+    if failed:
+        raise AssertionError(
+            f"{name}: geometry gate failed on {', '.join(failed)} "
+            f"({', '.join(f'{k}:{deviations[k]:.3e}' for k in failed)}); "
+            "a gate failure invalidates the run")
+    return deviations
