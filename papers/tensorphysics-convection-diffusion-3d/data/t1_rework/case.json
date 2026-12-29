@@ -1,0 +1,78 @@
+{
+  "schema_version": "tensorphysics-benchmark-case/1",
+  "code": "TP-CONVECTION-DIFFUSION-3D",
+  "task": "T1 rework (mission 35884)",
+  "mission_id": 35884,
+  "round": 2,
+  "title": "3-D steady convection-diffusion, Pe=10, grid ladder 20^3/40^3/80^3: FVM concentration profile vs exact solution exp(Pe*x)",
+  "physics": "Steady convection-diffusion of a scalar in a 3-D rectangular domain with uniform velocity U in +x and diffusion coefficient Gamma. Dirichlet boundaries carry c=exp(Pe*x) with Pe=U*Lx/Gamma=10, for which c(x,y,z)=exp(Pe*x) is the exact solution (y- and z-independent). Canonical benchmark for convection-dominated solvers (Roache 1976, Computational Fluid Dynamics, Hermosa Publishers, p.138).",
+  "params": {
+    "U": 10.0,
+    "Gamma": 1.0,
+    "Lx": 1.0,
+    "Ly": 1.0,
+    "Lz": 1.0,
+    "Pe": 10.0,
+    "bc": "Dirichlet: c(0,y,z)=1, c(Lx,y,z)=exp(Pe), c(x,0,z)=c(x,Ly,z)=c(x,y,0)=c(x,y,Lz)=exp(Pe*x)",
+    "discretisation": "Vertex-centred finite volumes on a uniform nx*ny*nz grid; central 2nd-order diffusion; 5th-order upwind convection = smooth-region (linear) limit of WENO-5, which is the case-spec allowed scheme ('FVM with upwind/WENO convection scheme'); upstream ghost nodes beyond x=0 take the inlet value c=1.",
+    "grids": [20, 40, 80],
+    "grid_ladder_rule": "Run 20^3, 40^3 and 80^3; all three grids must be measured (no extrapolation)."
+  },
+  "ref": [
+    {
+      "quantity": "center_concentration_c_0.5_0.5_0.5",
+      "locator": "c(0.5,0.5,0.5)=exp(10*0.5)=exp(5)",
+      "value": 148.4131591025766,
+      "unit": "dimensionless",
+      "source": "exact solution c(x,y,z)=exp(Pe*x) of the continuous problem (Roache 1976); same convention as mission 35739"
+    },
+    {
+      "quantity": "outlet_concentration_c_Lx_0.5_0.5",
+      "locator": "c(1.0,0.5,0.5)=exp(10*1.0)=exp(10)",
+      "value": 22026.465794806718,
+      "unit": "dimensionless",
+      "source": "exact solution on Dirichlet outlet face; same convention as mission 35739"
+    },
+    {
+      "quantity": "inlet_concentration_c_0_0.5_0.5",
+      "locator": "c(0,0.5,0.5)=exp(10*0)=1",
+      "value": 1.0,
+      "unit": "dimensionless",
+      "source": "Dirichlet inlet BC; same convention as mission 35739"
+    }
+  ],
+  "reference_recomputation": {
+    "requirement": "Independently recompute the three reference values before any solver run; no correction to the design values unless a mismatch >1e-12 relative is found.",
+    "methods": [
+      "math.exp (IEEE-754 double)",
+      "decimal 60-digit Taylor series of exp(x)",
+      "mpmath mp.dps=60 exp",
+      "scipy solve_ivp DOP853 (rtol=1e-13) integration of the continuous ODE dc/dx=Pe*c, c(0)=1",
+      "sympy symbolic PDE residual check: simplify(U*diff(c,x)-Gamma*diff(c,x,2)) == 0 with c=exp(Pe*x), Pe=U*Lx/Gamma"
+    ]
+  },
+  "acceptance": {
+    "quantity": "center_concentration_c_0.5_0.5_0.5 on the 80^3 grid",
+    "metric": "rel_error = abs(got-ref)/abs(ref)",
+    "rel_tol": 0.03,
+    "rule": "PASS iff 80^3 center rel_error <= 0.03. Otherwise honest FAIL with dominant-error attribution. Reference values and tolerance are fixed; no adjustment allowed.",
+    "prior_record": {
+      "mission_id": 35739,
+      "verdict": "FAIL",
+      "center_rel_error_20x20x20": 0.10163935765846235,
+      "legacy_verdict_path": "docs/TP-CONVECTION-DIFFUSION-3D/verdict.json",
+      "note": "The existing honest FAIL (20^3 baseline) is preserved untouched. Its notes labelled the 2x-grid convergence run '80x80x80' (0.0221), but its results.json runs.convergence.nx=40: that 2.2% figure was a 40^3 measurement. This rework measures 80^3 explicitly."
+    }
+  },
+  "solver": {
+    "direct_sparse_lu": "scipy.sparse.linalg.spsolve on the assembled 3-D FVM matrix (used for 20^3 and 40^3, identical assembly to docs/TP-CONVECTION-DIFFUSION-3D/run.py).",
+    "separable_kronecker_direct": "The 3-D FVM operator is an exact Kronecker sum Ax(x)I(x)I + I(x)Ay(x)I + I(x)I(x)Az with Ay, Az symmetric tridiagonal (Dirichlet). Ay, Az are diagonalised (numpy.linalg.eigh); the 3-D system reduces to my*mz independent mx-by-mx linear solves with Ax + (lambda_p+lambda_q)I. Exact to round-off; used for 80^3 and cross-checked against direct sparse LU on 20^3 and 40^3.",
+    "residual_verification": "For every grid the solved field is substituted back into the full 3-D discrete stencil with Dirichlet faces and the max absolute / relative residual is reported."
+  },
+  "figures": [
+    "figures/centerline_profiles.png",
+    "figures/convergence_ladder.png",
+    "figures/contour_slice_80.png"
+  ],
+  "suggested_command": "python papers/tensorphysics-convection-diffusion-3d/data/t1_rework/run.py"
+}
