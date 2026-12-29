@@ -1,0 +1,80 @@
+{
+  "mission_id": 35884,
+  "round": 2,
+  "case": "TP-CONVECTION-DIFFUSION-3D",
+  "task": "T1 rework",
+  "verdict": "PASS",
+  "criterion": {
+    "quantity": "center_concentration_c_0.5_0.5_0.5",
+    "grid": "80x80x80",
+    "rel_tol": 0.03,
+    "rule": "PASS iff 80^3 center rel_error <= 0.03"
+  },
+  "ref": {
+    "center_concentration_c_0.5_0.5_0.5": 148.4131591025766,
+    "outlet_concentration_c_Lx_0.5_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5_0.5": 1.0
+  },
+  "got": {
+    "center_concentration_c_0.5_0.5_0.5": 149.18153959362263,
+    "outlet_concentration_c_Lx_0.5_0.5": 22026.465794806718,
+    "inlet_concentration_c_0_0.5_0.5": 1.0
+  },
+  "rel_error": {
+    "center_concentration_c_0.5_0.5_0.5": 0.005177307023799422,
+    "outlet_concentration_c_Lx_0.5_0.5": 0.0,
+    "inlet_concentration_c_0_0.5_0.5": 0.0
+  },
+  "grid_ladder_center_rel_error": {
+    "20x20x20": 0.10163935765846235,
+    "40x40x40": 0.022085809514169684,
+    "80x80x80": 0.005177307023799422
+  },
+  "observed_convergence_orders": {
+    "20x20x20->40x40x40": 2.202267545215923,
+    "40x40x40->80x80x80": 2.0928459323345243
+  },
+  "reference_check": {
+    "max_pairwise_relative_spread": 7.795739965474367e-14,
+    "max_design_rel_diff": 0.0,
+    "correction_needed": false,
+    "methods": [
+      "math_exp",
+      "decimal_taylor_70d",
+      "mpmath_60d",
+      "ode_DOP853_rtol1e-13"
+    ],
+    "symbolic_pde_residual": "0"
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "concentration profile c(x,y,z) at Pe=10"
+  },
+  "repro_cmd": "python papers/tensorphysics-convection-diffusion-3d/data/t1_rework/run.py",
+  "artifacts": [
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/case.json",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/run.py",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/results.json",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/verdict.json",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/figures/centerline_profiles.png",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/figures/convergence_ladder.png",
+    "papers/tensorphysics-convection-diffusion-3d/data/t1_rework/figures/contour_slice_80.png"
+  ],
+  "prior_record_preserved": {
+    "mission_id": 35739,
+    "verdict": "FAIL",
+    "center_rel_error_20x20x20": 0.10163935765846235,
+    "legacy_path": "docs/TP-CONVECTION-DIFFUSION-3D/verdict.json",
+    "note": "Existing honest FAIL from mission 35739 is not modified or overwritten. Its notes labelled the 2x-grid convergence run '80x80x80' (0.0221), but its results.json runs.convergence.nx=40: that 2.2% value was a 40^3 measurement. This rework measures 80^3 explicitly."
+  },
+  "error_attribution": {
+    "dominant": "2nd-order central-difference diffusion truncation (plus transverse y/z Dirichlet coupling modulation)",
+    "evidence": [
+      "observed convergence order 20->40 2.20, 40->80 2.09 (about 2, not 5: WENO-5 limit convection truncation would be ~5)",
+      "1-D x-only diagnostic ladder shows the same ~h^2 error (20=12.91%, 40=2.81%, 80=0.66%), so the error is already present without y/z coupling",
+      "coarsest-grid convection-order sensitivity: upwind-1 116.6%, upwind-2 31.7%, upwind-3 14.8%, WENO-5 10.2%: raising convection order from 3 to 5 barely moves the error",
+      "80^3 max transverse y-deviation 1.532e-03 (discrete solution is nearly y-independent at 80^3)"
+    ]
+  },
+  "notes": "Reference values independently recomputed before solver runs via math_exp, decimal_taylor_70d, mpmath_60d, ode_DOP853_rtol1e-13 plus symbolic PDE residual check (0); max pairwise relative spread 7.80e-14, max diff vs mission-35739 design values 0.00e+00 (no correction). 80^3 solved with an exact Kronecker-sum separable direct solver cross-checked against direct sparse LU on 20^3 and 40^3 to machine precision, with discrete residual verification on every grid. Verdict PASS: 80^3 center rel error 0.518% <= 3%. Tolerance and reference values unchanged from mission 35739."
+}
