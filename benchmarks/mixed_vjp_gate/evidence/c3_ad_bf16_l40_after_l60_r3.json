@@ -1,0 +1,39 @@
+{
+  "scope": "l60",
+  "repeat": 3,
+  "L": 60,
+  "steps": 10,
+  "cd_fp64": 7.359704334646466,
+  "grad_fp64": -4.980792791894894,
+  "fd": [
+    -4.980792905291409,
+    -4.980792877722351
+  ],
+  "fp64_forward_diff": 0.0,
+  "grad_rel_error_bf16_vs_centred_fd": 0.00017589998287670383,
+  "grad_rel_error_fp32_vs_centred_fd": 3.4036790752534074e-07,
+  "grad_rel_error_fp64_vs_centred_fd": 2.2766759699699435e-08,
+  "negative_control_rejected": 1.0,
+  "negative_control_err_vs_fd": 0.0498153108287851,
+  "gate": {
+    "float64": {
+      "admitted": true,
+      "reasons": []
+    },
+    "float32": {
+      "admitted": true,
+      "reasons": []
+    },
+    "bfloat16": {
+      "admitted": true,
+      "reasons": []
+    }
+  },
+  "wall_s": 138.115723349154,
+  "workload_wall_s": 102.47132332995534,
+  "timing": {
+    "fp32_s": 35.64425064995885,
+    "bf16_s": 102.47147269919515,
+    "total_s": 138.115723349154
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "case_id": "TP-MIXED-VJP-GATE-L40L60",
+  "anchor": "C3-AD-BF16-L40",
+  "phase": "P4 frozen gate rerun",
+  "source_commit": "7a39b47a2f3ae4ef43ad48ae31d3e2e43bdb0090",
+  "selected_options": "split_bf16",
+  "runtime": "CPU runner; two BF16 GEMMs per mixed VJP; FP64 forward unchanged",
+  "before_metrics": {
+    "l20": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.020353645790803565,
+      "grad_rel_error_fp32_vs_centred_fd": 3.0803147554880894e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    },
+    "l40": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.017866138887904892,
+      "grad_rel_error_fp32_vs_centred_fd": 3.276197895196731e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    },
+    "l60": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.007658076608978659,
+      "grad_rel_error_fp32_vs_centred_fd": 3.4036790785840765e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    }
+  },
+  "after_metrics": {
+    "l20": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.0006107028702906359,
+      "grad_rel_error_fp32_vs_centred_fd": 3.0803147554880894e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    },
+    "l40": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.00022696646186759484,
+      "grad_rel_error_fp32_vs_centred_fd": 3.276197895196731e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    },
+    "l60": {
+      "grad_rel_error_bf16_vs_centred_fd": 0.00017589998287670383,
+      "grad_rel_error_fp32_vs_centred_fd": 3.4036790785840765e-07,
+      "fp64_forward_diff": 0.0,
+      "negative_control_rejected": 1.0
+    }
+  },
+  "fp32_reconciliation": {
+    "l20": {
+      "before": 3.0803147554880894e-07,
+      "after": 3.0803147554880894e-07,
+      "abs_diff": 0.0,
+      "threshold": 1e-12,
+      "pass": true,
+      "reference": "fresh pre-change L=20 run"
+    },
+    "l40": {
+      "before": 3.276197895196731e-07,
+      "after": 3.276197895196731e-07,
+      "abs_diff": 0.0,
+      "threshold": 1e-12,
+      "pass": true,
+      "reference": "#813 metrics.json"
+    },
+    "l60": {
+      "before": 3.4036790785840765e-07,
+      "after": 3.4036790785840765e-07,
+      "abs_diff": 0.0,
+      "threshold": 1e-12,
+      "pass": true,
+      "reference": "#813 metrics.json"
+    }
+  },
+  "bf16_before_after": {
+    "l20": {
+      "before": 0.020353645790803565,
+      "after": 0.0006107028702906359,
+      "ratio": 0.030004593602909763
+    },
+    "l40": {
+      "before": 0.017866138887904892,
+      "after": 0.00022696646186759484,
+      "ratio": 0.0127037220124404
+    },
+    "l60": {
+      "before": 0.007658076608978659,
+      "after": 0.00017589998287670383,
+      "ratio": 0.022969211703950717
+    }
+  },
+  "wall_clock": {
+    "l20": {
+      "before_s": 4.821276891976595,
+      "after_s": 6.403335500508547,
+      "ratio": 1.3281409974948255,
+      "basis": "median of 5 repeats"
+    },
+    "l40": {
+      "before_s": 50.18327555805445,
+      "after_s": 55.556918647140265,
+      "ratio": 1.1070803575360346,
+      "basis": "repeat 0; 32 threads"
+    },
+    "l60": {
+      "before_s": 102.44990153983235,
+      "after_s": 152.58211372047663,
+      "ratio": 1.489333922504093,
+      "basis": "repeat 0; 32 threads"
+    }
+  },
+  "gate_checks": {
+    "l20": {
+      "bf16_admitted_all": true,
+      "fp32_admitted_all": true,
+      "negative_control_rejected_all": true,
+      "forward_diff_max": 0.0
+    },
+    "l40": {
+      "bf16_admitted_all": true,
+      "fp32_admitted_all": true,
+      "negative_control_rejected_all": true,
+      "forward_diff_max": 0.0
+    },
+    "l60": {
+      "bf16_admitted_all": true,
+      "fp32_admitted_all": true,
+      "negative_control_rejected_all": true,
+      "forward_diff_max": 0.0
+    }
+  },
+  "scope_note": "The frozen workload file defines l8/l40/l60. L=20 was executed by importing that unchanged module and adding an in-memory l20 length/step mapping; run_fwd, run_fd, run_vjp and _write_metrics were used unchanged.",
+  "timing_note": "For L=60, FP32 and BF16 evaluations were split across processes to respect the command budget; frozen run_vjp consumed the cached real FP32 result and row wall_s is the sum of the two measured stages.",
+  "raw_files": [
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l20_r0.json",
+      "sha256": "0cb5aff833c23bc56488ccfc0023ba672d5506a0891d654094a817510449834e"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l20_r1.json",
+      "sha256": "89de13b0055a494bf42ae5a7006ac6a917c688a3a868550b110f5273daa71fae"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l20_r2.json",
+      "sha256": "fd420843a2fcf67c9ef760d1883abf69bdb1702695cb6c851c6c69f33fcec241"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l20_r3.json",
+      "sha256": "de33909704f7d14b59d1f759c2f8b4b8662b992d587052a6fa94067f2bedb667"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l20_r4.json",
+      "sha256": "a3f36f7d26aedd23b9184a75a0817d7f1b54d8d7b859a8293bc8ea8a2712fc5f"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l40_r0.json",
+      "sha256": "d43648f39dd5b6ad390f1cfdc7fe0562a377a85b8d25a99c6c8e0d2b407328fd"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l40_r1.json",
+      "sha256": "540a0ff3e5d79d6a2cad6cd7ac9e149845fc30c9ff2d3672d0abee3eb5ddb15c"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l40_r2.json",
+      "sha256": "59cf8da8295728449105944f1b2de4c927f1af89c07880f56ca45be5947e06c5"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l40_r3.json",
+      "sha256": "c4f855d3acdd3adad897211d900a39d723b80606bcf1cd6389cc31f6bc109d02"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l40_r4.json",
+      "sha256": "5233c7f7c1d29b0e59105bca1ea0680bc0d7bdcf1e1959e4ebb6630713831f76"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l60_r0.json",
+      "sha256": "bddf1a8556e819ac3994775da15b82938fc047e913a481f86db637d13426ec0f"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l60_r1.json",
+      "sha256": "de1b7859740dbc0077a147ec64163de4e211c9bc9e5aa37eb0ddd0e7a2f6781f"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l60_r2.json",
+      "sha256": "1a0bbce502226df97ad42b1f4bbdc673aad19124e5897986504f26f8ac0b9481"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l60_r3.json",
+      "sha256": "dbc061c719c6a462a02a6ec803dd6d670d23de16b453547f3d45ee2cf59e5554"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_after_l60_r4.json",
+      "sha256": "b4c1b64a9eede657811ddb8c5998936de99e892238f125310180831d3e0ee499"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_before_l20_r0.json",
+      "sha256": "7185b8e4762e4a42d972ccc7b4c576be59677266321d5428eb6098a05e5d2a78"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_before_l20_r1.json",
+      "sha256": "f93fb622dd57be1bbc4e314c3a856a012c07776520f0558fe11b90a64b4e6cd4"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_before_l20_r2.json",
+      "sha256": "1cbe8326e70bb8f47c7503a849e233399b7b7a38189b5da174d5ad8472c3e037"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_before_l20_r3.json",
+      "sha256": "fce6063b8ce162bca6ee79869c5a13bbc90283780f63b398173907fc193bf741"
+    },
+    {
+      "path": "benchmarks/mixed_vjp_gate/evidence/c3_ad_bf16_l40_before_l20_r4.json",
+      "sha256": "8f7a829096b7e2a8e1522bd95eb8d59bd6ef753a1b5661de69f529000357af8e"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "case_id": "TP-MIXED-VJP-GATE-L40L60",
+  "anchor": "C3-AD-BF16-L40",
+  "phase": "P0 baseline reproduction",
+  "source_commit": "46b3dea375384ad44d3d1278cbc7b147c2065299",
+  "command": "python3 benchmarks/mixed_vjp_gate/workload.py --phase vjp --scopes l40 --repeats 1 --threads 32 --out <tmp>/metrics.json --evidence-dir <tmp>",
+  "runtime": "CPU runner; torch bf16 mm with bf16 output",
+  "reference_inputs": {
+    "fwd_sha256": "0a2d9418f222711dd4cba227195ac803ff732981de577d22ab4d7eb6e7f87d31",
+    "fd_sha256": "01248c0d59e7a9112e36326c3cfc11f4daadbeeb6816e069a9cbb09ea217bb62"
+  },
+  "row": {
+    "scope": "l40",
+    "repeat": 0,
+    "L": 40,
+    "steps": 10,
+    "cd_fp64": 8.336205719895718,
+    "grad_fp64": -5.210555476865253,
+    "fd": [
+      -5.210555560157815,
+      -5.2105556270021225
+    ],
+    "fp64_forward_diff": 0.0,
+    "grad_rel_error_bf16_vs_centred_fd": 0.017866138887904892,
+    "grad_rel_error_fp32_vs_centred_fd": 3.276197895196731e-07,
+    "grad_rel_error_fp64_vs_centred_fd": 2.8813984531694814e-08,
+    "negative_control_rejected": 1.0,
+    "negative_control_err_vs_fd": 0.0687594458323002,
+    "gate": {
+      "float64": {
+        "admitted": true,
+        "reasons": []
+      },
+      "float32": {
+        "admitted": true,
+        "reasons": []
+      },
+      "bfloat16": {
+        "admitted": false,
+        "reasons": [
+          "gradient rel error 1.787e-02 exceeds 1e-02 for bfloat16"
+        ]
+      }
+    },
+    "wall_s": 30.961965139955282
+  },
+  "metrics": {
+    "grad_rel_error_bf16_vs_centred_fd::l40": 0.017866138887904892,
+    "grad_rel_error_fp32_vs_centred_fd::l40": 3.276197895196731e-07,
+    "fp64_forward_diff::l40": 0.0,
+    "negative_control_rejected::l40": 1.0
+  },
+  "conclusion": "baseline reproduced: bf16 L=40 remains above the 1e-2 admission tolerance; fp32 remains admitted"
+}
