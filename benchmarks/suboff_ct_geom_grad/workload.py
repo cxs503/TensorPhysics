@@ -59,6 +59,7 @@ if str(_REPO / "src") not in sys.path:
     sys.path.insert(0, str(_REPO / "src"))
 
 from tensorlbm.autograd_path import obstacle_force  # noqa: E402
+from tensorphysics.suboff_evidence_metrics import forward_history_error, relative_error  # noqa: E402
 
 # The seven differentiable SuboffConfig axes (TensorLBM DIFF_PARAM_NAMES).
 DIFF_PARAM_NAMES = (
@@ -217,20 +218,14 @@ def run_lbm_scope() -> dict:
             fd64[p][s] = (f_plus - f_minus) / (2.0 * h)
 
     # -- per-parameter relative errors ---------------------------------------
-    def _rel(ad, fd):
-        return 0.0 if abs(fd) == 0.0 and abs(ad) == 0.0 else (
-            float("inf") if abs(fd) == 0.0 else abs(ad - fd) / abs(fd))
-
-    err_fp64 = {p: max(_rel(g_ad64[p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
-    err_fp32 = {p: max(_rel(g_ad32[p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
-    diff_32_64 = {p: _rel(g_ad32[p], g_ad64[p]) for p in DIFF_PARAM_NAMES}
+    err_fp64 = {p: max(relative_error(g_ad64[p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
+    err_fp32 = {p: max(relative_error(g_ad32[p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
+    diff_32_64 = {p: relative_error(g_ad32[p], g_ad64[p]) for p in DIFF_PARAM_NAMES}
 
     # -- forward field (fp32 vs fp64) ----------------------------------------
     fwd32 = _lbm_forward_field("float32")
     fwdf64 = _lbm_forward_field("float64")
-    fwd_rel = max(
-        (abs(a - b) / abs(b) if abs(b) > 0 else 0.0) for a, b in zip(fwd32, fwdf64, strict=True)
-    )
+    fwd_rel = forward_history_error(fwd32, fwdf64)
 
     metrics = {
         "grad_rel_error_fp64_vs_centred_fd": max(err_fp64.values()),
@@ -355,9 +350,7 @@ def _part_fwd() -> dict:
     """Forward field (per-probe drag force history), fp32 and fp64."""
     fwd32 = _lbm_forward_field("float32")
     fwdf64 = _lbm_forward_field("float64")
-    rel = max(
-        (abs(a - b) / abs(b) if abs(b) > 0 else 0.0) for a, b in zip(fwd32, fwdf64, strict=True)
-    )
+    rel = forward_history_error(fwd32, fwdf64)
     return {"fp32": fwd32, "fp64": fwdf64, "rel_diff": rel}
 
 
@@ -367,24 +360,22 @@ def _part_assemble() -> dict:
 
     ad = _json.loads((_EVIDENCE / "lbm_ad.json").read_text())
     fwd = _json.loads((_EVIDENCE / "lbm_fwd.json").read_text())
+    # Recompute from raw probes rather than trusting a cached scalar.
+    fwd_rel = forward_history_error(fwd["fp32"], fwd["fp64"])
     fd64 = {}
     for p in DIFF_PARAM_NAMES:
         part = _json.loads((_EVIDENCE / f"lbm_fd_{p}.json").read_text())
         fd64[p] = {float(s): v for s, v in part["fd"].items()}
 
-    def _rel(ad_, fd_):
-        return 0.0 if abs(fd_) == 0.0 and abs(ad_) == 0.0 else (
-            float("inf") if abs(fd_) == 0.0 else abs(ad_ - fd_) / abs(fd_))
-
-    err_fp64 = {p: max(_rel(ad["ad_fp64"][p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
-    err_fp32 = {p: max(_rel(ad["ad_fp32"][p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
-    diff_32_64 = {p: _rel(ad["ad_fp32"][p], ad["ad_fp64"][p]) for p in DIFF_PARAM_NAMES}
+    err_fp64 = {p: max(relative_error(ad["ad_fp64"][p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
+    err_fp32 = {p: max(relative_error(ad["ad_fp32"][p], fd64[p][s]) for s in FD_STEPS) for p in DIFF_PARAM_NAMES}
+    diff_32_64 = {p: relative_error(ad["ad_fp32"][p], ad["ad_fp64"][p]) for p in DIFF_PARAM_NAMES}
 
     metrics = {
         "grad_rel_error_fp64_vs_centred_fd": max(err_fp64.values()),
         "grad_rel_error_fp32_vs_centred_fd_fp64": max(err_fp32.values()),
         "grad_rel_diff_fp32_vs_fp64_same_run": max(diff_32_64.values()),
-        "forward_field_rel_diff": fwd["rel_diff"],
+        "forward_field_rel_diff": fwd_rel,
         "geometry_gate_pass": 1.0 if ad["gate_pass"] else 0.0,
     }
     return {
@@ -401,7 +392,7 @@ def _part_assemble() -> dict:
         },
         "geometry": {"voxelised": ad["geometry"], "gate_deviations": ad["gate_deviations"],
                      "gate_pass": ad["gate_pass"]},
-        "forward_field": {"fp32": fwd["fp32"], "fp64": fwd["fp64"], "rel_diff": fwd["rel_diff"]},
+        "forward_field": {"fp32": fwd["fp32"], "fp64": fwd["fp64"], "rel_diff": fwd_rel},
     }
 
 
