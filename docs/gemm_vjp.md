@@ -16,16 +16,14 @@ from tensorphysics.gemm_vjp import (
 )
 ```
 
-All three are `torch.autograd.Function` subclasses with an **explicit forward** and
-an **explicit VJP** (the `backward` method), so they are usable through
+Collision and axis contraction are `torch.autograd.Function` subclasses with an explicit VJP; local matrix product uses native `torch.bmm` autograd. They are usable through
 `torch.autograd` (`torch.autograd.grad`, `loss.backward()`,
 `torch.utils.checkpoint`) on any device.
 
 ### `collision_split(f, P, M) -> f_col`
 
 D3Q19 BGK collision in split GEMM form.  `f` is `(19, ...)` populations, `P` is
-`(4, 19)` and `M` is `(19, 29)` (both constants, built per relaxation time by the
-solver).  The forward follows the solver-native operation sequence:
+`(4, 19)` and `M` is `(19, 29)` (built per relaxation time by the solver; either may require gradients).  The forward follows the solver-native operation sequence:
 
 ```
 [rho, J] = P @ f2                      (4, N)
@@ -35,7 +33,7 @@ f_col    = M[0,0] f2 + M[:, 19:23] @ [rho, J] + M[:, 23:] @ K
 
 The VJP with respect to `f` is exact: it back-propagates through the two split GEMMs
 and through `K = q / rho` (including the `-K d(rho)/rho` term), then through
-`[rho, J] = P @ f2`.  `P` and `M` are not differentiated.
+`[rho, J] = P @ f2`. First-order VJPs for `P` and `M` are also supported when requested. Only the actually read entries of `M` receive gradients: `M[0,0]` and columns 19–28. This preserves tau connectivity through the LBM moment-matrix builder. Double backward remains unsupported.
 
 ### `axis_contraction(values, operator) -> y`
 
@@ -78,7 +76,7 @@ mathematics, so the switch is a one-line routing change per product:
 Because the FP64 forward is bit-identical to the native product on the pinned
 configurations (measured relative difference 0.0, see
 `benchmarks/gemm_vjp_step/evidence/metrics.json`), the switch changes no numerics;
-the only measured effect is the step-level wall clock (see the W1-AG-01 report,
+the historical measured effect is the step-level wall clock (retest after this VJP change; do not infer current-version timing parity) (see the W1-AG-01 report,
 `docs/research/REPORT_W1-AG-01.md`).
 
 ## Verification
