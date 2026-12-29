@@ -1,0 +1,75 @@
+{
+  "kind": "bounded_cpu_operator_recheck",
+  "torch": "2.7.1+cpu",
+  "python": "3.12.16",
+  "threads": 1,
+  "dtype": "float64",
+  "seed": 20261229,
+  "source_blobs": {
+    "tp_gemm.py": "1c3b231010de8568c5acb3ecebd6ad710d0306db",
+    "dg_gemm.py": "0ce876b8acfb6fb1e217c059f3ac065962f37bec",
+    "fvm_linalg.py": "5bc1eb756e1d02ba20f1f15ba6dd975ee73e08d5"
+  },
+  "source_pins": {
+    "tp_gemm.py": {
+      "repository": "TensorPhysics",
+      "revision": "8414ff1a70eafca33ef0356380e6981e6f735da0",
+      "path": "src/tensorphysics/gemm_vjp.py",
+      "blob": "1c3b231010de8568c5acb3ecebd6ad710d0306db"
+    },
+    "dg_gemm.py": {
+      "repository": "TensorDG",
+      "revision": "289a7854ce43a5f9d26ecfd612b635f3959e8d08",
+      "path": "tensordg/gemm.py",
+      "blob": "0ce876b8acfb6fb1e217c059f3ac065962f37bec"
+    },
+    "fvm_linalg.py": {
+      "repository": "TensorFVM",
+      "revision": "93f8df54c60d3ff2d1197a1d5cae1623aae6de12",
+      "path": "src/tensorfvm/local_linalg.py",
+      "blob": "5bc1eb756e1d02ba20f1f15ba6dd975ee73e08d5"
+    }
+  },
+  "patched_blob": "7d2f6d975735f65ffad0ba860578b11094f47ca1",
+  "lbm_analytic_bgk": [
+    {
+      "tau": 0.55,
+      "forward_rel_l2": 3.753198111997189e-16,
+      "moment_abs_max": 7.355227538141662e-16,
+      "tau_ad": 0.06096575360640255,
+      "tau_reference": 0.060965753606402315,
+      "tau_fd": 0.060965753630492885,
+      "tau_fd_rel_error": 3.9514534734365406e-10
+    },
+    {
+      "tau": 0.75,
+      "forward_rel_l2": 2.95438030875091e-16,
+      "moment_abs_max": 3.0878077872387166e-16,
+      "tau_ad": 0.032786027494998926,
+      "tau_reference": 0.03278602749499859,
+      "tau_fd": 0.03278602751056605,
+      "tau_fd_rel_error": 4.748097028146805e-10
+    },
+    {
+      "tau": 1.2,
+      "forward_rel_l2": 2.50928835696154e-16,
+      "moment_abs_max": 2.949029909160572e-16,
+      "tau_ad": 0.012807041990234413,
+      "tau_reference": 0.012807041990233824,
+      "tau_fd": 0.012807041994475337,
+      "tau_fd_rel_error": 3.311399764567269e-10
+    }
+  ],
+  "dg_native": {
+    "forward_rel_l2": 0.0,
+    "operand_1_vjp_rel_l2": 0.0,
+    "operand_2_vjp_rel_l2": 0.0
+  },
+  "fvm_native": {
+    "forward_rel_l2": 0.0,
+    "operand_1_vjp_rel_l2": 0.0,
+    "operand_2_vjp_rel_l2": 0.0
+  },
+  "full_solver": false,
+  "timing": false
+}
