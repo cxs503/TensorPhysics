@@ -69,6 +69,7 @@ def bisect(
     if (fa > 0.0) == (fb > 0.0):
         return RootResult(a, fa, 0, False, "bisect")
     lo, hi, f_lo = (a, b, fa) if fa < 0.0 else (b, a, fb)
+    iteration = 0
     for iteration in range(1, maxiter + 1):
         x = 0.5 * (lo + hi)
         fx = _evaluate(f, x)
@@ -83,7 +84,7 @@ def bisect(
     x = 0.5 * (lo + hi)
     fx = _evaluate(f, x)
     converged = abs(hi - lo) <= 8.0 * rtol * max(abs(lo), abs(hi), 1.0)
-    return RootResult(x, fx, maxiter, converged, "bisect")
+    return RootResult(x, fx, iteration, converged, "bisect")
 
 
 def brent(
