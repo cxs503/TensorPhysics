@@ -43,7 +43,7 @@ jobs:
         id: core-tests
         run: |
           set +e
-          python -m pytest
+          bash scripts/run_core_ci_matrix.sh
           code=$?
           if [ "$code" -eq 0 ]; then
             echo "tests_green=true" >> "$GITHUB_OUTPUT"
