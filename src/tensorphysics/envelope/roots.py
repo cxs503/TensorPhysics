@@ -13,6 +13,7 @@ chain: a silently unconverged root must be visible, never averaged away.
 from __future__ import annotations
 
 import math
+import operator
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
@@ -61,6 +62,7 @@ def bisect(
     rtol: float = DEFAULT_RTOL,
     maxiter: int = DEFAULT_MAXITER,
 ) -> RootResult:
+    _validate_controls(rtol, maxiter)
     fa, fb = _evaluate(f, a), _evaluate(f, b)
     if fa == 0.0:
         return RootResult(a, fa, 0, True, "bisect")
@@ -96,6 +98,7 @@ def brent(
 ) -> RootResult:
     """Brent's method on a bracket ``[a, b]`` with ``f(a) * f(b) <= 0``."""
 
+    _validate_controls(rtol, maxiter)
     fa, fb = _evaluate(f, a), _evaluate(f, b)
     if fa == 0.0:
         return RootResult(a, fa, 0, True, "brent")
@@ -154,6 +157,7 @@ def bracket(
     on a scan node is never lost.
     """
 
+    _validate_tolerance(tol, "tol")
     values = [_evaluate(f, x) for x in xs]
     brackets: list[tuple[float, float]] = []
     for i in range(len(xs) - 1):
@@ -182,6 +186,7 @@ def refine_bracket(
 ) -> RootResult:
     """Brent first; if it fails to converge, bisection on the same bracket."""
 
+    _validate_controls(rtol, maxiter)
     if a == b:
         return RootResult(a, _evaluate(f, a), 0, True, "degenerate")
     result = brent(f, a, b, rtol=rtol, maxiter=maxiter)
@@ -199,3 +204,18 @@ def assert_finite(value: float, what: str = "value") -> float:
 def _evaluate(f: Callable[[float], float], x: float) -> float:
     """Reject invalid samples before they can become convergence evidence."""
     return assert_finite(f(assert_finite(x, "root coordinate")), "root function value")
+
+
+def _validate_tolerance(value: float, name: str) -> None:
+    if not math.isfinite(value) or value < 0.0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+
+
+def _validate_controls(rtol: float, maxiter: int) -> None:
+    _validate_tolerance(rtol, "rtol")
+    try:
+        budget = operator.index(maxiter)
+    except TypeError as exc:
+        raise ValueError("maxiter must be a nonnegative integer") from exc
+    if budget < 0:
+        raise ValueError("maxiter must be a nonnegative integer")
