@@ -8,6 +8,11 @@ on:
       - "examples/research_benchmark_dem3d_bending.py"
       - "tests/test_research_benchmark_dem3d_bending.py"
       - "src/tensorphysics/**"
+      - "scripts/run_core_ci_matrix.sh"
+      - "requirements-cross-clock.txt"
+      - "benchmarks/suboff_ct_geom_grad/pinned.json"
+      - "tests/test_suboff_ct_geom_grad_lbm_regression.py"
+      - "tests/test_ci_dem3d_bending_isolation.py"
   push:
     branches: [main]
     paths:
@@ -15,11 +20,17 @@ on:
       - "examples/research_benchmark_dem3d_bending.py"
       - "tests/test_research_benchmark_dem3d_bending.py"
       - "src/tensorphysics/**"
+      - "scripts/run_core_ci_matrix.sh"
+      - "requirements-cross-clock.txt"
+      - "benchmarks/suboff_ct_geom_grad/pinned.json"
+      - "tests/test_suboff_ct_geom_grad_lbm_regression.py"
+      - "tests/test_ci_dem3d_bending_isolation.py"
 
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The core suite alone has taken about 30 minutes on x86-64.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +70,17 @@ jobs:
           if-no-files-found: warn
       # Preserve the complete test gate, but do not let unrelated test failures
       # prevent the scientific evidence from being collected and uploaded.
+      - name: Run pinned DEM bending regression
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: TensorPhysics
+        run: python -m pytest -q tests/test_research_benchmark_dem3d_bending.py
       - name: Run TensorPhysics tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: TensorPhysics
-        run: python -m pytest -q
+        run: |
+          # Keep the DEM benchmark checkout separate from the historical core
+          # pins and the modern SUBOFF pin. Reuse the canonical full-suite gate.
+          core_env=$(mktemp -d "${RUNNER_TEMP:-/tmp}/dem3d-core.XXXXXXXX")
+          python -m venv "$core_env"
+          env -u PYTHONPATH "$core_env/bin/python" -m pip install -e ".[test]" -r requirements-cross-clock.txt
+          env -u PYTHONPATH PATH="$core_env/bin:$PATH" bash scripts/run_core_ci_matrix.sh
