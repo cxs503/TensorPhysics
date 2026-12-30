@@ -114,7 +114,7 @@ def ring_case(r_inner: float = 0.5, r_outer: float = 1.0, centre: tuple = (1.0, 
 
 
 def parabola_case() -> any:
-    """Parabola with vertical tangent at alpha=0."""
+    """Legacy strip fixture retained for the C1 invariance check."""
     return _case({
         "case_id": "synth_parabola",
         "mode": "plane",
@@ -139,8 +139,41 @@ def parabola_case() -> any:
     })
 
 
+def vertical_tangent_case() -> any:
+    """Region beta**2 <= alpha <= 1, with a vertical tangent at alpha=0."""
+    return _case({
+        "case_id": "synth_vertical_tangent",
+        "mode": "plane",
+        "axes": [
+            {"name": "alpha", "lo": -1.5, "hi": 1.5},
+            {"name": "beta", "lo": -1.5, "hi": 1.5},
+        ],
+        "conditions": [{"label": "one", "params": {}}],
+        "constraints": [
+            {"id": "parabolic_boundary", "kind": "inequality", "side": "ge",
+             "value": {"op": "sub", "a": {"op": "var", "name": "alpha"},
+                       "b": {"op": "square", "arg": {"op": "var", "name": "beta"}}}},
+            {"id": "right_boundary", "kind": "inequality", "side": "ge",
+             "value": {"op": "sub", "a": {"op": "const", "value": 1.0},
+                       "b": {"op": "var", "name": "alpha"}}},
+        ],
+        "anchor": {"alpha": 0.5, "beta": 0.0},
+        "contract": {"min_boundary_order": 1.9, "area_rel_tol": 1e-3},
+    })
+
+
 def separated_case() -> any:
-    """Two separated circles."""
+    """Union of two disjoint discs, not intersection of their exteriors."""
+    def disc_margin(cx):
+        return {
+            "op": "sub", "a": {"op": "const", "value": 0.04},
+            "b": {"op": "sum", "terms": [
+                {"op": "square", "arg": {"op": "sub",
+                    "a": {"op": "var", "name": "alpha"},
+                    "b": {"op": "const", "value": cx}}},
+                {"op": "square", "arg": {"op": "var", "name": "beta"}},
+            ]},
+        }
     return _case({
         "case_id": "synth_separated",
         "mode": "plane",
@@ -149,45 +182,36 @@ def separated_case() -> any:
             {"name": "beta", "lo": -1.5, "hi": 1.5},
         ],
         "conditions": [{"label": "one", "params": {}}],
-        "constraints": [
-            {
-                "id": "c_c1",
-                "kind": "inequality",
-                "side": "le",
-                "value": {
-                    "op": "sub",
-                    "a": {"op": "const", "value": 0.04},
-                    "b": {
-                        "op": "sum",
-                        "terms": [
-                            {"op": "square", "arg": {"op": "sub", "a": {"op": "var", "name": "alpha"}, "b": {"op": "const", "value": 0.8}}},
-                            {"op": "square", "arg": {"op": "sub", "a": {"op": "var", "name": "beta"}, "b": {"op": "const", "value": 0.0}}},
-                        ],
-                    },
-                },
-                "contract": {"convex": True},
-            },
-            {
-                "id": "c_c2",
-                "kind": "inequality",
-                "side": "le",
-                "value": {
-                    "op": "sub",
-                    "a": {"op": "const", "value": 0.04},
-                    "b": {
-                        "op": "sum",
-                        "terms": [
-                            {"op": "square", "arg": {"op": "sub", "a": {"op": "var", "name": "alpha"}, "b": {"op": "const", "value": -0.8}}},
-                            {"op": "square", "arg": {"op": "sub", "a": {"op": "var", "name": "beta"}, "b": {"op": "const", "value": 0.0}}},
-                        ],
-                    },
-                },
-                "contract": {"convex": True},
-            },
-        ],
-        "anchor": {"alpha": 0.0, "beta": 0.0},
+        "constraints": [{
+            "id": "disc_union", "kind": "inequality", "side": "ge",
+            "value": {"op": "max", "args": [disc_margin(0.8), disc_margin(-0.8)]},
+            "contract": {"convex": False},
+        }],
+        "anchor": {"alpha": 0.8, "beta": 0.0},
         "contract": {"min_boundary_order": 1.9, "area_rel_tol": 1e-3},
     })
+
+
+def test_c3_fixture_membership():
+    case = vertical_tangent_case()
+    for alpha, beta, expected in [
+        (0.5, 0.0, True), (0.25, 0.5, True), (0.1, 0.5, False),
+        (-0.1, 0.0, False), (1.1, 0.0, False),
+    ]:
+        assert case.constraints.continuous_feasible(
+            case.params_with("one", alpha=alpha, beta=beta)
+        ) == expected
+
+
+def test_c4_fixture_membership():
+    case = separated_case()
+    for alpha, beta, expected in [
+        (-0.8, 0.0, True), (0.8, 0.0, True), (0.0, 0.0, False),
+        (0.8, 0.3, False), (-0.8, -0.3, False), (1.4, 1.4, False),
+    ]:
+        assert case.constraints.continuous_feasible(
+            case.params_with("one", alpha=alpha, beta=beta)
+        ) == expected
 
 
 # -- Tests -------------------------------------------------------------------
@@ -238,8 +262,8 @@ class TestEnvelopeV2:
     
     def test_c3_vertical_tangent_non_collapse(self):
         """C3: Vertical tangent non-collapse (fit index >= 1.8)."""
-        case = parabola_case()
-        exact_area = 4.0 / 3.0  # integral of (1-u^2) from -1 to 1
+        case = vertical_tangent_case()
+        exact_area = 4.0 / 3.0  # integral of 2*sqrt(alpha) from 0 to 1
         
         h_values = [1e-2, 3e-2, 1e-1, 3e-1, 1e0]
         errors = []
@@ -292,7 +316,7 @@ class TestEnvelopeV2:
                 "constraints": [{
                     "id": "c_rand",
                     "kind": "inequality",
-                    "side": "le",
+                    "side": "ge",
                     "value": {
                         "op": "sub",
                         "a": {"op": "const", "value": r * r},
@@ -310,6 +334,8 @@ class TestEnvelopeV2:
                 "contract": {"min_boundary_order": 1.9, "area_rel_tol": 1e-3},
             })
             
+            assert case.constraints.continuous_feasible(case.params_with("one", alpha=u0, beta=v0))
+            assert not case.constraints.continuous_feasible(case.params_with("one", alpha=u0+r+0.05, beta=v0))
             engine = EnvelopeEngineV2(case)
             res = engine.run(condition="one", n_lines=50, n_scan=50)
             if len(res["components"]) == 1:
