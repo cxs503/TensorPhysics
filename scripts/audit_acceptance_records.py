@@ -131,7 +131,7 @@ def summarise(root: Path) -> dict:
         "n_sealed": sum(1 for r in rows if r["sealed"]),
         "n_unsealed": sum(1 for r in rows if not r["sealed"]),
         "n_duplicated_bodies": len(copied_paths),
-        "all_sealed": all(r["sealed"] for r in rows) if rows else True,
+        "all_sealed": bool(rows) and all(r["sealed"] for r in rows),
         "records": rows,
         "copies": copies,
         "verdict": "ok" if rows and all(r["sealed"] for r in rows) else
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json-out", default=None, help="write the census here")
     ap.add_argument("--md-out", default=None, help="write a markdown table here")
     ap.add_argument("--fail-on-unsealed", action="store_true",
-                    help="exit 1 unless every record's seal verifies")
+                    help="exit 1 unless at least one record exists and every seal verifies")
     ap.add_argument("--quiet", action="store_true", help="print nothing on stdout")
     args = ap.parse_args(argv)
 
@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             if not row["sealed"]:
                 print(f"unsealed: {row['path']} ({row['reason']})")
     if args.fail_on_unsealed and not report["all_sealed"]:
-        print("acceptance-record audit: FAIL (unsealed records present)")
+        print(f"acceptance-record audit: FAIL ({report['verdict']})")
         return 1
     return 0
 
