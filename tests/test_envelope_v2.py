@@ -293,7 +293,8 @@ class TestEnvelopeV2:
         
         # Separated case
         case_sep = separated_case()
-        res_sep = engine.run(condition="one", n_lines=100, n_scan=100)
+        engine_sep = EnvelopeEngineV2(case_sep)
+        res_sep = engine_sep.run(condition="one", n_lines=100, n_scan=100)
         assert len(res_sep["components"]) == 2, f"Separated regions should have 2 components, got {len(res_sep['components'])}"
         
         # 50 random circles
