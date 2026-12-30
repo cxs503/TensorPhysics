@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Mapping, Sequence, Tuple
 
 from .case import AxesSpec, ContractPolicy, WindowCase, case_from_dict
@@ -50,6 +50,7 @@ from .marching import (
     _overlaps,
     _section_constraints,
     _intervals_from_spans,
+    _same_structure,
 )
 from .roots import DEFAULT_MAXITER, DEFAULT_RTOL, RootResult, bracket, linspace, refine_bracket
 from .subgrid import ResolutionLedger, ResolutionPolicy, Span, resolve as resolve_spans
@@ -257,19 +258,32 @@ def window_1d_v2(
         counter = EvalCounter()
     
     section = _section_constraints(constraints)
-    current = _window_once_v2(section, params, axis, n, counter, policy)
+    start = counter.count
+    current = _window_once_v2(section, dict(params), axis, n, counter, policy)
     if not verify:
-        return current
-    # Simplified verification: just return the result
-    return Window1D(
-        axis=current.axis,
-        intervals=current.intervals,
-        roots=current.roots,
-        n_evals=current.n_evals,
-        attempts=1,
-        verified=True,
-        span_truncated=current.span_truncated,
-        resolution=current.resolution,
+        return replace(current, n_evals=counter.count - start)
+
+    def clean(window: Window1D) -> bool:
+        return (
+            window.resolution is not None
+            and window.resolution.resolved
+            and all(r.converged and math.isfinite(r.x)
+                    and math.isfinite(r.residual) for r in window.roots)
+            and all(math.isfinite(i.lo) and math.isfinite(i.hi)
+                    for i in window.intervals)
+        )
+
+    # An exhausted or unresolved scan is not verified by repeating its label.
+    if not clean(current):
+        return replace(current, n_evals=counter.count - start)
+    finer = _window_once_v2(section, dict(params), axis, 2 * n, counter, policy)
+    # Keep the requested-resolution geometry; verification is a bounded
+    # reproducibility check, not a claim of analytical or global accuracy.
+    return replace(
+        current,
+        n_evals=counter.count - start,
+        attempts=2,
+        verified=clean(finer) and _same_structure(current, finer),
     )
 
 
@@ -297,7 +311,9 @@ def march_plane_v2(
         params[u_axis.name] = u
         window = window_1d_v2(
             constraints, params, v_axis, n=n_scan, counter=counter,
-            verify=True, policy=policy,
+            # The plane march uses single-resolution lines, as before.
+            # It does not claim the independent 1-D verification result.
+            verify=False, policy=policy,
         )
         lines.append(window.intervals)
         if window.resolution is not None:
