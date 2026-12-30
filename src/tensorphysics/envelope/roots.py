@@ -61,7 +61,7 @@ def bisect(
     rtol: float = DEFAULT_RTOL,
     maxiter: int = DEFAULT_MAXITER,
 ) -> RootResult:
-    fa, fb = f(a), f(b)
+    fa, fb = _evaluate(f, a), _evaluate(f, b)
     if fa == 0.0:
         return RootResult(a, fa, 0, True, "bisect")
     if fb == 0.0:
@@ -71,7 +71,7 @@ def bisect(
     lo, hi, f_lo = (a, b, fa) if fa < 0.0 else (b, a, fb)
     for iteration in range(1, maxiter + 1):
         x = 0.5 * (lo + hi)
-        fx = f(x)
+        fx = _evaluate(f, x)
         if fx == 0.0:
             return RootResult(x, fx, iteration, True, "bisect")
         if (fx < 0.0) == (f_lo < 0.0):
@@ -81,7 +81,7 @@ def bisect(
         if abs(hi - lo) <= rtol * max(abs(lo), abs(hi), 1.0) or fx == 0.0:
             break
     x = 0.5 * (lo + hi)
-    fx = f(x)
+    fx = _evaluate(f, x)
     converged = abs(hi - lo) <= 8.0 * rtol * max(abs(lo), abs(hi), 1.0)
     return RootResult(x, fx, maxiter, converged, "bisect")
 
@@ -95,7 +95,7 @@ def brent(
 ) -> RootResult:
     """Brent's method on a bracket ``[a, b]`` with ``f(a) * f(b) <= 0``."""
 
-    fa, fb = f(a), f(b)
+    fa, fb = _evaluate(f, a), _evaluate(f, b)
     if fa == 0.0:
         return RootResult(a, fa, 0, True, "brent")
     if fb == 0.0:
@@ -137,7 +137,7 @@ def brent(
                 d = e = m
         a, fa = b, fb
         b = b + (d if abs(d) > tol else (tol if m > 0.0 else -tol))
-        fb = f(b)
+        fb = _evaluate(f, b)
     return RootResult(
         b, fb, maxiter, abs(0.5 * (c - b)) <= 8.0 * rtol * max(abs(b), 1.0), "brent"
     )
@@ -153,7 +153,7 @@ def bracket(
     on a scan node is never lost.
     """
 
-    values = [f(x) for x in xs]
+    values = [_evaluate(f, x) for x in xs]
     brackets: list[tuple[float, float]] = []
     for i in range(len(xs) - 1):
         fa, fb = values[i], values[i + 1]
@@ -182,7 +182,7 @@ def refine_bracket(
     """Brent first; if it fails to converge, bisection on the same bracket."""
 
     if a == b:
-        return RootResult(a, f(a), 0, True, "degenerate")
+        return RootResult(a, _evaluate(f, a), 0, True, "degenerate")
     result = brent(f, a, b, rtol=rtol, maxiter=maxiter)
     if result.converged or not fallback:
         return result
@@ -193,3 +193,8 @@ def assert_finite(value: float, what: str = "value") -> float:
     if not math.isfinite(value):
         raise ValueError(f"{what} is not finite ({value!r})")
     return value
+
+
+def _evaluate(f: Callable[[float], float], x: float) -> float:
+    """Reject invalid samples before they can become convergence evidence."""
+    return assert_finite(f(assert_finite(x, "root coordinate")), "root function value")
