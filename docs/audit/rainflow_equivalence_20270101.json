@@ -1,0 +1,556 @@
+{
+  "analytic_mismatches": [
+    {
+      "case": "monotonic_open",
+      "variant": "physics_legacy"
+    },
+    {
+      "case": "monotonic_open",
+      "variant": "physics_stack"
+    },
+    {
+      "case": "closed_triangle",
+      "variant": "physics_ice_chain"
+    },
+    {
+      "case": "plateau_triangle",
+      "variant": "physics_ice_chain"
+    },
+    {
+      "case": "nested_closed",
+      "variant": "physics_legacy"
+    },
+    {
+      "case": "nested_closed",
+      "variant": "physics_ice_chain"
+    },
+    {
+      "case": "alternating",
+      "variant": "physics_ice_chain"
+    }
+  ],
+  "cases": [
+    {
+      "all_equal": true,
+      "analytic_expected": [],
+      "case": "constant",
+      "samples": [
+        2,
+        2,
+        2
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 0,
+          "matches_analytic": true,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0,
+          "matches_analytic": true,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        },
+        "physics_legacy": {
+          "cycle_weight": 0,
+          "matches_analytic": true,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        },
+        "physics_stack": {
+          "cycle_weight": 0,
+          "matches_analytic": true,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": [
+        [
+          2.0,
+          1.0,
+          0.5
+        ]
+      ],
+      "case": "monotonic_open",
+      "samples": [
+        0,
+        2
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 0.5,
+          "matches_analytic": true,
+          "range_cubed_sum": 4.0,
+          "range_mean_count": [
+            [
+              2.0,
+              1.0,
+              0.5
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0.5,
+          "matches_analytic": true,
+          "range_cubed_sum": 4.0,
+          "range_mean_count": [
+            [
+              2.0,
+              1.0,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 0,
+          "matches_analytic": false,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        },
+        "physics_stack": {
+          "cycle_weight": 0,
+          "matches_analytic": false,
+          "range_cubed_sum": 0,
+          "range_mean_count": []
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": [
+        [
+          1.0,
+          0.5,
+          1.0
+        ]
+      ],
+      "case": "closed_triangle",
+      "samples": [
+        0,
+        1,
+        0
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 1.0,
+          "range_mean_count": [
+            [
+              1.0,
+              0.5,
+              1.0
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0.5,
+          "matches_analytic": false,
+          "range_cubed_sum": 0.5,
+          "range_mean_count": [
+            [
+              1.0,
+              0.5,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 1.0,
+          "range_mean_count": [
+            [
+              1.0,
+              0.5,
+              1.0
+            ]
+          ]
+        },
+        "physics_stack": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 1.0,
+          "range_mean_count": [
+            [
+              1.0,
+              0.5,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": [
+        [
+          5.0,
+          2.5,
+          1.0
+        ]
+      ],
+      "case": "plateau_triangle",
+      "samples": [
+        0,
+        0,
+        5,
+        5,
+        0,
+        0
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 125.0,
+          "range_mean_count": [
+            [
+              5.0,
+              2.5,
+              1.0
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0.5,
+          "matches_analytic": false,
+          "range_cubed_sum": 62.5,
+          "range_mean_count": [
+            [
+              5.0,
+              2.5,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 125.0,
+          "range_mean_count": [
+            [
+              5.0,
+              2.5,
+              1.0
+            ]
+          ]
+        },
+        "physics_stack": {
+          "cycle_weight": 1.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 125.0,
+          "range_mean_count": [
+            [
+              5.0,
+              2.5,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": [
+        [
+          1.0,
+          9.5,
+          1.0
+        ],
+        [
+          20.0,
+          10.0,
+          1.0
+        ]
+      ],
+      "case": "nested_closed",
+      "samples": [
+        0,
+        10,
+        9,
+        20,
+        0
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 2.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 8001.0,
+          "range_mean_count": [
+            [
+              1.0,
+              9.5,
+              1.0
+            ],
+            [
+              20.0,
+              10.0,
+              1.0
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 1.5,
+          "matches_analytic": false,
+          "range_cubed_sum": 4001.0,
+          "range_mean_count": [
+            [
+              1.0,
+              9.5,
+              1.0
+            ],
+            [
+              20.0,
+              10.0,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 2.0,
+          "matches_analytic": false,
+          "range_cubed_sum": 5166.0,
+          "range_mean_count": [
+            [
+              1.0,
+              9.5,
+              0.5
+            ],
+            [
+              10.0,
+              5.0,
+              0.5
+            ],
+            [
+              11.0,
+              14.5,
+              0.5
+            ],
+            [
+              20.0,
+              10.0,
+              0.5
+            ]
+          ]
+        },
+        "physics_stack": {
+          "cycle_weight": 2.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 8001.0,
+          "range_mean_count": [
+            [
+              1.0,
+              9.5,
+              1.0
+            ],
+            [
+              20.0,
+              10.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": [
+        [
+          3.0,
+          1.5,
+          3.0
+        ]
+      ],
+      "case": "alternating",
+      "samples": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 3.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 81.0,
+          "range_mean_count": [
+            [
+              3.0,
+              1.5,
+              3.0
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0.5,
+          "matches_analytic": false,
+          "range_cubed_sum": 13.5,
+          "range_mean_count": [
+            [
+              3.0,
+              1.5,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 3.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 81.0,
+          "range_mean_count": [
+            [
+              3.0,
+              1.5,
+              3.0
+            ]
+          ]
+        },
+        "physics_stack": {
+          "cycle_weight": 3.0,
+          "matches_analytic": true,
+          "range_cubed_sum": 81.0,
+          "range_mean_count": [
+            [
+              3.0,
+              1.5,
+              3.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "all_equal": false,
+      "analytic_expected": null,
+      "case": "asymmetric_open",
+      "samples": [
+        3,
+        7,
+        2,
+        9,
+        1,
+        4
+      ],
+      "variants": {
+        "dem_whipping": {
+          "cycle_weight": 2.5,
+          "matches_analytic": null,
+          "range_cubed_sum": 420.5,
+          "range_mean_count": [
+            [
+              3.0,
+              2.5,
+              0.5
+            ],
+            [
+              4.0,
+              5.0,
+              1.0
+            ],
+            [
+              7.0,
+              5.5,
+              1.0
+            ]
+          ]
+        },
+        "physics_ice_chain": {
+          "cycle_weight": 0.5,
+          "matches_analytic": null,
+          "range_cubed_sum": 13.5,
+          "range_mean_count": [
+            [
+              3.0,
+              2.5,
+              0.5
+            ]
+          ]
+        },
+        "physics_legacy": {
+          "cycle_weight": 2.5,
+          "matches_analytic": null,
+          "range_cubed_sum": 610.5,
+          "range_mean_count": [
+            [
+              2.0,
+              3.0,
+              0.5
+            ],
+            [
+              4.0,
+              5.0,
+              0.5
+            ],
+            [
+              5.0,
+              4.5,
+              0.5
+            ],
+            [
+              8.0,
+              5.0,
+              1.0
+            ]
+          ]
+        },
+        "physics_stack": {
+          "cycle_weight": 2.5,
+          "matches_analytic": null,
+          "range_cubed_sum": 535.5,
+          "range_mean_count": [
+            [
+              3.0,
+              2.5,
+              0.5
+            ],
+            [
+              4.0,
+              5.0,
+              0.5
+            ],
+            [
+              5.0,
+              4.5,
+              0.5
+            ],
+            [
+              7.0,
+              5.5,
+              0.5
+            ],
+            [
+              8.0,
+              5.0,
+              0.5
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "divergent_cases": [
+    "monotonic_open",
+    "closed_triangle",
+    "plateau_triangle",
+    "nested_closed",
+    "alternating",
+    "asymmetric_open"
+  ],
+  "numpy_version": "2.3.5",
+  "schema": "tensor.rainflow-equivalence-audit/v1",
+  "scope": "bounded synthetic histories; no standard-wide certification or life prediction",
+  "source_git_blobs": {
+    "dem": "12352dfd0ca5def70acc4ff497eeca8b7e218f3e",
+    "ice": "2382c48540938946f1fce0e4d2b3e2cda94fd301",
+    "physics": "1af9e06d115f06500ea6c7040ea33013dc1998cb"
+  },
+  "verdict": "DIVERGENCE"
+}
