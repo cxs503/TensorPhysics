@@ -1,0 +1,47 @@
+name: TAC rainflow open-record audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/audit/audit_rainflow_open_boundary.py'
+      - 'tools/audit/audit_rainflow_equivalence.py'
+      - 'src/tensorphysics/fatigue/rainflow.py'
+      - 'src/tensorphysics/ice_fatigue_life_chain/rainflow.py'
+      - '.github/workflows/tac-rainflow-open-boundary.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-cpu-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorDEM
+          ref: e44d958d65d1a7929961a0b7bf1ea9ab7fef13d0
+          path: pinned-dem
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - name: Audit exact source blobs (divergence remains a failure)
+        run: |
+          python tools/audit/audit_rainflow_open_boundary.py \
+            --physics src/tensorphysics/fatigue/rainflow.py \
+            --physics-oid 1af9e06d115f06500ea6c7040ea33013dc1998cb \
+            --ice src/tensorphysics/ice_fatigue_life_chain/rainflow.py \
+            --ice-oid 2382c48540938946f1fce0e4d2b3e2cda94fd301 \
+            --dem pinned-dem/src/tensordem/whipping/rainflow.py \
+            --dem-oid 12352dfd0ca5def70acc4ff497eeca8b7e218f3e \
+            --json tac-rainflow-open-boundary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tac-rainflow-open-boundary
+          path: tac-rainflow-open-boundary.json
+          if-no-files-found: error
